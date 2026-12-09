@@ -47,6 +47,10 @@ type R2Packs struct {
 	Objects Objects
 	Now     func() time.Time
 	Log     *slog.Logger
+	// OnCurrent, when set, hears of each pack that becomes current (the
+	// grader warms its runs). It is called under the source's lock and must
+	// not block.
+	OnCurrent func(*Pack)
 
 	mu      sync.Mutex
 	current *Pack
@@ -72,6 +76,11 @@ func (r *R2Packs) Current(ctx context.Context) (*Pack, error) {
 			return r.current, nil
 		}
 		return nil, fmt.Errorf("%w: %w", ErrNoPack, err)
+	}
+	if r.current == nil || r.current.Version != p.Version {
+		if r.OnCurrent != nil {
+			r.OnCurrent(p)
+		}
 	}
 	r.current = p
 	return p, nil

@@ -20,12 +20,14 @@ import (
 // routes answer 503.
 func nflDraft(ctx context.Context, cfg config.API, pool *pgxpool.Pool, now func() time.Time, log *slog.Logger) *nfldraft.Handler {
 	var packs nfldraft.Packs = nfldraft.NewStaticPacks()
+	grader := nfldraft.NewGrader()
 	if cfg.Runs.Configured() {
 		objects, err := runs.NewR2Objects(cfg.Runs)
 		if err != nil {
 			log.Error("nfldraft: runs bucket", "err", err)
 		} else {
-			r2 := &nfldraft.R2Packs{Objects: objects, Now: now, Log: log}
+			r2 := &nfldraft.R2Packs{Objects: objects, Now: now, Log: log,
+				OnCurrent: func(p *nfldraft.Pack) { grader.Warm(ctx, p, log) }}
 			go func() {
 				if _, err := r2.Current(context.WithoutCancel(ctx)); err != nil {
 					log.Warn("nfldraft: no pack at start", "err", err)
@@ -35,7 +37,7 @@ func nflDraft(ctx context.Context, cfg config.API, pool *pgxpool.Pool, now func(
 		}
 	}
 	return &nfldraft.Handler{
-		Packs: packs, Store: &nfldraft.PGStore{Pool: pool}, Grader: nfldraft.NewGrader(),
+		Packs: packs, Store: &nfldraft.PGStore{Pool: pool}, Grader: grader,
 		Now: now, NewID: uuid.New, Seed: rand.Uint64, Log: log,
 	}
 }

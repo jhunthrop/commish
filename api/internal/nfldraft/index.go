@@ -73,6 +73,9 @@ func buildIndex(p *Pack) index {
 // team is a team by code, nil when the pack has none.
 func (p *Pack) team(code string) *Team { return p.idx.teams[code] }
 
+// rounds is how many rounds the pack's order holds.
+func (p *Pack) rounds() int { return p.Order.Picks[len(p.Order.Picks)-1].Round }
+
 // capIn is the league cap in the season at index s.
 func (p *Pack) capIn(s int) int64 { return p.Cap[s].Cap }
 

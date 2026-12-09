@@ -1,12 +1,6 @@
 package nfldraft
 
-import (
-	"fmt"
-	"slices"
-	"sync"
-
-	"github.com/jhunthrop/commish/api/internal/apitypes"
-)
+import "github.com/jhunthrop/commish/api/internal/apitypes"
 
 const (
 	// gradeSeasons is the roster value's horizon (design §8.2).
@@ -116,85 +110,6 @@ func (d draft) score(team string) teamScore {
 				out.roster += s.Roster
 			}
 		}
-	}
-	return out
-}
-
-// Grader places members' drafts among the computer's, keeping each pack's
-// runs once computed.
-type Grader struct {
-	mu   sync.Mutex
-	runs map[string]*distribution
-}
-
-// distribution is every team's scores over the computer's runs, sorted.
-type distribution struct {
-	once   sync.Once
-	scores map[string][]float64
-}
-
-// NewGrader is an empty grader.
-func NewGrader() *Grader { return &Grader{runs: map[string]*distribution{}} }
-
-// distribution runs the computer's drafts of a pack at a length lazily,
-// once per process.
-func (g *Grader) distribution(p *Pack, rounds int) map[string][]float64 {
-	key := fmt.Sprintf("%s/%d", p.Version, rounds)
-	g.mu.Lock()
-	dist, ok := g.runs[key]
-	if !ok {
-		dist = &distribution{}
-		g.runs[key] = dist
-	}
-	g.mu.Unlock()
-	dist.once.Do(func() { dist.scores = computerRuns(p, rounds) })
-	return dist.scores
-}
-
-func computerRuns(p *Pack, rounds int) map[string][]float64 {
-	out := map[string][]float64{}
-	for i := range gradeRuns {
-		st := newState(p, nil, rounds, string(apitypes.NFLDraftSessionCreateSpeedInstant), rng(uint64(i), "grade-run", p.Version).Uint64())
-		d := draft{p: p, st: &st}
-		_, _ = d.advance(apitypes.NFLDraftAdvanceInputUntilMember)
-		for _, team := range p.idx.teamOrder {
-			out[team] = append(out[team], d.score(team).total())
-		}
-	}
-	for team := range out {
-		slices.Sort(out[team])
-	}
-	return out
-}
-
-func percentile(sorted []float64, x float64) float64 {
-	below, equal := 0, 0
-	for _, v := range sorted {
-		switch {
-		case v < x:
-			below++
-		case v == x:
-			equal++
-		}
-	}
-	return points(100 * (float64(below) + 0.5*float64(equal)) / float64(len(sorted)))
-}
-
-// grades is every member team's grade.
-func (g *Grader) grades(d draft) apitypes.NFLDraftGrades {
-	dist := g.distribution(d.p, d.st.Rounds)
-	start := newState(d.p, d.st.Members, d.st.Rounds, d.st.Speed, d.st.Seed)
-	before := draft{p: d.p, st: &start}
-	out := apitypes.NFLDraftGrades{Teams: []apitypes.NFLDraftTeamGrade{}}
-	for _, team := range d.st.Members {
-		sc := d.score(team)
-		pct := percentile(dist[team], sc.total())
-		out.Teams = append(out.Teams, apitypes.NFLDraftTeamGrade{
-			Team: team, Letter: letterFor(percentileBands, pct), Percentile: pct,
-			Picks: d.pickGrades(team), Trades: d.tradeGrades(team),
-			RosterValueChange: points(sc.roster), CapChange: d.capSpace(team) - before.capSpace(team),
-			Parts: apitypes.NFLDraftGradeParts{Picks: points(sc.picks), Trades: points(sc.trades), Cap: points(sc.cap)},
-		})
 	}
 	return out
 }

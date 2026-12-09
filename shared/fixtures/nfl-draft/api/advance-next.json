@@ -4,25 +4,25 @@
       {
         "kind": "pick",
         "overall": 2,
-        "prospect_id": "cfbd:9900002",
+        "prospect_id": "cfbd:9900004",
         "team": "CLE"
       }
     ],
     "session": {
       "board": [
         {
+          "board_rank": 2,
+          "name": "Devin Blackwood",
+          "position": "OT",
+          "prospect_id": "cfbd:9900002",
+          "school": "Oregon"
+        },
+        {
           "board_rank": 3,
           "name": "Landry Calloway",
           "position": "RB",
           "prospect_id": "cfbd:9900003",
           "school": "Clemson"
-        },
-        {
-          "board_rank": 4,
-          "name": "Elijah Draycott",
-          "position": "CB",
-          "prospect_id": "cfbd:9900004",
-          "school": "Miami"
         },
         {
           "board_rank": 5,
@@ -555,10 +555,10 @@
           "via": "pick"
         },
         {
-          "name": "Devin Blackwood",
+          "name": "Elijah Draycott",
           "overall": 2,
-          "position": "OT",
-          "prospect_id": "cfbd:9900002",
+          "position": "CB",
+          "prospect_id": "cfbd:9900004",
           "team": "CLE",
           "via": "pick"
         }
