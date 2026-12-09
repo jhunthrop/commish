@@ -14,6 +14,7 @@ Every table lives in the `research` Postgres schema and is defined once here, by
     published     published_boards, the published run's board rows (revision 0006)
     venues        stadiums and nws_grid_points, the game's place and its forecast grid (revision 0010)
     game_history  nflverse_pbp_plays, nflverse_depth_chart_weeks, game_weather (revision 0009)
+    draftsim_inputs nfl_player_seasons, the mock draft's on-field inputs per player and season (revision 0029)
     images        headshot_copies, our headshot copies per player and season (revision 0022)
     draftsim      the mock draft's contracts, cap lines, cap, rookie scale, draft outcomes, combine, trades, pick
                   rulings and ownership, prospects and board ranks (revision 0028, Lane 311)
@@ -50,6 +51,7 @@ from research.db.schema.draftsim import (
     PROSPECT_BOARD_RANKS,
     PROSPECTS,
 )
+from research.db.schema.draftsim_inputs import NFL_PLAYER_SEASONS
 from research.db.schema.game_history import GAME_WEATHER, NFLVERSE_DEPTH_CHART_WEEKS, NFLVERSE_PBP_PLAYS
 from research.db.schema.identity import PLAYER_CROSSWALK, PLAYERS, PROPS_PLAYER_MAP, PROVIDER_PLAYERS
 from research.db.schema.images import HEADSHOT_COPIES
@@ -112,6 +114,7 @@ __all__ = [
     "NFL_DRAFT_PICKS",
     "NFL_PICK_OWNERSHIP",
     "NFL_PICK_RULINGS",
+    "NFL_PLAYER_SEASONS",
     "NFL_ROOKIE_SCALE",
     "NFL_TRADES",
     "NWS_GRID_POINTS",
