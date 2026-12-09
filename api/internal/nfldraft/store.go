@@ -33,12 +33,12 @@ type Repository interface {
 // PGStore keeps sessions in app.nfl_draft_sessions.
 type PGStore struct{ Pool *pgxpool.Pool }
 
-const sessionColumns = `id, account_id, pack_version, state, version, created_at, updated_at`
+const sessionColumns = `id, account_id, pack_version, state, version, done, created_at, updated_at`
 
 func scanSession(row pgx.Row) (Session, error) {
 	var s Session
 	var raw []byte
-	if err := row.Scan(&s.ID, &s.AccountID, &s.PackVersion, &raw, &s.Version, &s.CreatedAt, &s.UpdatedAt); err != nil {
+	if err := row.Scan(&s.ID, &s.AccountID, &s.PackVersion, &raw, &s.Version, &s.Done, &s.CreatedAt, &s.UpdatedAt); err != nil {
 		return Session{}, err
 	}
 	if err := json.Unmarshal(raw, &s.State); err != nil {
