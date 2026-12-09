@@ -1,13 +1,14 @@
 // Package nfldraft is the NFL mock draft (spec
 // docs/superpowers/specs/2026-12-09-nfl-mock-draft-design.md, contracts §2 and
 // §3): the draft pack, sessions, the trade engine and the grades.
-//
-// Stage A of Lane 313 mounts the routes of the contract so the web and the apps
-// can build against them; each answers 501 until the engine lands.
 package nfldraft
 
 import (
+	"log/slog"
 	"net/http"
+	"time"
+
+	"github.com/google/uuid"
 
 	"github.com/jhunthrop/commish/api/internal/httpx"
 )
@@ -25,26 +26,33 @@ const (
 	limitGradesPerMinute  = 20
 )
 
+// bodyLimit bounds a request body: an offer of 24 assets is well under it.
+const bodyLimit = 16 << 10
+
 // Handler serves the NFL mock draft routes.
-type Handler struct{}
+type Handler struct {
+	Packs  Packs
+	Store  Repository
+	Grader *Grader
+	Now    func() time.Time
+	NewID  func() uuid.UUID
+	// Seed draws a new session's seed.
+	Seed func() uint64
+	Log  *slog.Logger
+}
 
 // Routes is the NFL mock draft's surface, every route of contracts §3.
 func (h *Handler) Routes() []httpx.Route {
 	return []httpx.Route{
-		{Method: http.MethodGet, Path: "/nfl-draft/order", Access: httpx.Public, Limit: httpx.PerMinute(limitOrderPerMinute), Handler: notYet},
-		{Method: http.MethodPost, Path: "/nfl-draft/sessions", Access: httpx.Public, Limit: httpx.PerMinute(limitCreatePerMinute), Handler: notYet},
-		{Method: http.MethodGet, Path: "/nfl-draft/sessions", Access: httpx.SignedIn, Limit: httpx.PerMinute(limitListPerMinute), Handler: notYet},
-		{Method: http.MethodGet, Path: "/nfl-draft/sessions/{id}", Access: httpx.Public, Limit: httpx.PerMinute(limitSessionPerMinute), Handler: notYet},
-		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/advance", Access: httpx.Public, Limit: httpx.PerMinute(limitSessionPerMinute), Handler: notYet},
-		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/pick", Access: httpx.Public, Limit: httpx.PerMinute(limitSessionPerMinute), Handler: notYet},
-		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/trades/preview", Access: httpx.Public, Limit: httpx.PerMinute(limitPreviewPerMinute), Handler: notYet},
-		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/trades", Access: httpx.Public, Limit: httpx.PerMinute(limitTradePerMinute), Handler: notYet},
-		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/offers/{offer_id}", Access: httpx.Public, Limit: httpx.PerMinute(limitSessionPerMinute), Handler: notYet},
-		{Method: http.MethodGet, Path: "/nfl-draft/sessions/{id}/grades", Access: httpx.Public, Limit: httpx.PerMinute(limitGradesPerMinute), Handler: notYet},
+		{Method: http.MethodGet, Path: "/nfl-draft/order", Access: httpx.Public, Limit: httpx.PerMinute(limitOrderPerMinute), Handler: h.order},
+		{Method: http.MethodPost, Path: "/nfl-draft/sessions", Access: httpx.Public, Limit: httpx.PerMinute(limitCreatePerMinute), Handler: h.create},
+		{Method: http.MethodGet, Path: "/nfl-draft/sessions", Access: httpx.SignedIn, Limit: httpx.PerMinute(limitListPerMinute), Handler: h.list},
+		{Method: http.MethodGet, Path: "/nfl-draft/sessions/{id}", Access: httpx.Public, Limit: httpx.PerMinute(limitSessionPerMinute), Handler: h.get},
+		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/advance", Access: httpx.Public, Limit: httpx.PerMinute(limitSessionPerMinute), Handler: h.advance},
+		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/pick", Access: httpx.Public, Limit: httpx.PerMinute(limitSessionPerMinute), Handler: h.pick},
+		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/trades/preview", Access: httpx.Public, Limit: httpx.PerMinute(limitPreviewPerMinute), Handler: h.preview},
+		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/trades", Access: httpx.Public, Limit: httpx.PerMinute(limitTradePerMinute), Handler: h.propose},
+		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/offers/{offer_id}", Access: httpx.Public, Limit: httpx.PerMinute(limitSessionPerMinute), Handler: h.answer},
+		{Method: http.MethodGet, Path: "/nfl-draft/sessions/{id}/grades", Access: httpx.Public, Limit: httpx.PerMinute(limitGradesPerMinute), Handler: h.grades},
 	}
-}
-
-// notYet answers every route until the engine lands (Lane 313 stage B).
-func notYet(w http.ResponseWriter, r *http.Request) {
-	httpx.WriteError(w, r, http.StatusNotImplemented, httpx.CodeUnavailable, "The NFL mock draft is not open yet", nil)
 }

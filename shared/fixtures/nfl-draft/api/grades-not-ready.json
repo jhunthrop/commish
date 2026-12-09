@@ -1,0 +1,9 @@
+{
+  "data": null,
+  "error": {
+    "code": "conflict",
+    "message": "Grades come once your last pick is made"
+  },
+  "ok": false,
+  "request_id": ""
+}

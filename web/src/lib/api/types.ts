@@ -5920,7 +5920,10 @@ export interface components {
 			/** @description plain words */
 			text: string;
 			team: components['schemas']['NFLDraftTeamCode'];
-			/** @description points, or dollars for over_cap; null when no amount applies */
+			/**
+			 * Format: double
+			 * @description points, or dollars for over_cap; null when no amount applies
+			 */
 			amount: number | null;
 		};
 		NFLDraftEvent: {
@@ -6025,7 +6028,10 @@ export interface components {
 		NFLDraftTradePreview: {
 			legal: boolean;
 			problems: components['schemas']['NFLDraftReason'][];
-			/** @description points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more */
+			/**
+			 * Format: double
+			 * @description points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more
+			 */
 			neutral_balance: number;
 		};
 		NFLDraftTradeAnswer: {
@@ -6041,31 +6047,47 @@ export interface components {
 		NFLDraftPickGrade: {
 			overall: number;
 			prospect_id: string;
-			/** @description points over the slot's expected value */
+			/**
+			 * Format: double
+			 * @description points over the slot's expected value
+			 */
 			value_vs_slot: number;
 			need_fit: components['schemas']['NFLDraftNeedLevel'];
 			letter: components['schemas']['NFLDraftLetter'];
 		};
 		NFLDraftTradeGrade: {
 			offer: components['schemas']['NFLDraftOffer'];
-			/** @description points the team gained in its own frame */
+			/**
+			 * Format: double
+			 * @description points the team gained in its own frame
+			 */
 			frame_gain: number;
-			/** @description points it gained in a neutral frame */
+			/**
+			 * Format: double
+			 * @description points it gained in a neutral frame
+			 */
 			neutral_gain: number;
 			letter: components['schemas']['NFLDraftLetter'];
 		};
 		NFLDraftGradeParts: {
+			/** Format: double */
 			picks: number;
+			/** Format: double */
 			trades: number;
+			/** Format: double */
 			cap: number;
 		};
 		NFLDraftTeamGrade: {
 			team: components['schemas']['NFLDraftTeamCode'];
 			letter: components['schemas']['NFLDraftLetter'];
+			/** Format: double */
 			percentile: number;
 			picks: components['schemas']['NFLDraftPickGrade'][];
 			trades: components['schemas']['NFLDraftTradeGrade'][];
-			/** @description points over three seasons */
+			/**
+			 * Format: double
+			 * @description points over three seasons
+			 */
 			roster_value_change: number;
 			/**
 			 * Format: int64

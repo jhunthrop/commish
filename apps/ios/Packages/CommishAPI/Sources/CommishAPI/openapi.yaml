@@ -12841,6 +12841,7 @@ components:
           $ref: "#/components/schemas/NFLDraftTeamCode"
         amount:
           type: number
+          format: double
           nullable: true
           description: points, or dollars for over_cap; null when no amount applies
     NFLDraftEvent:
@@ -13133,6 +13134,7 @@ components:
             $ref: "#/components/schemas/NFLDraftReason"
         neutral_balance:
           type: number
+          format: double
           description: points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more
     NFLDraftTradeAnswer:
       type: object
@@ -13190,6 +13192,7 @@ components:
           type: string
         value_vs_slot:
           type: number
+          format: double
           description: points over the slot's expected value
         need_fit:
           $ref: "#/components/schemas/NFLDraftNeedLevel"
@@ -13207,9 +13210,11 @@ components:
           $ref: "#/components/schemas/NFLDraftOffer"
         frame_gain:
           type: number
+          format: double
           description: points the team gained in its own frame
         neutral_gain:
           type: number
+          format: double
           description: points it gained in a neutral frame
         letter:
           $ref: "#/components/schemas/NFLDraftLetter"
@@ -13222,10 +13227,13 @@ components:
       properties:
         picks:
           type: number
+          format: double
         trades:
           type: number
+          format: double
         cap:
           type: number
+          format: double
     NFLDraftTeamGrade:
       type: object
       required:
@@ -13244,6 +13252,7 @@ components:
           $ref: "#/components/schemas/NFLDraftLetter"
         percentile:
           type: number
+          format: double
           minimum: 0
           maximum: 100
         picks:
@@ -13256,6 +13265,7 @@ components:
             $ref: "#/components/schemas/NFLDraftTradeGrade"
         roster_value_change:
           type: number
+          format: double
           description: points over three seasons
           after the draft against before it: null
         cap_change:

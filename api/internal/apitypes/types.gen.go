@@ -4404,9 +4404,9 @@ type NFLDraftFallback struct {
 
 // NFLDraftGradeParts defines model for NFLDraftGradeParts.
 type NFLDraftGradeParts struct {
-	Cap    float32 `json:"cap"`
-	Picks  float32 `json:"picks"`
-	Trades float32 `json:"trades"`
+	Cap    float64 `json:"cap"`
+	Picks  float64 `json:"picks"`
+	Trades float64 `json:"trades"`
 }
 
 // NFLDraftGrades defines model for NFLDraftGrades.
@@ -4495,7 +4495,7 @@ type NFLDraftPickGrade struct {
 	ProspectId string            `json:"prospect_id"`
 
 	// ValueVsSlot points over the slot's expected value
-	ValueVsSlot float32 `json:"value_vs_slot"`
+	ValueVsSlot float64 `json:"value_vs_slot"`
 }
 
 // NFLDraftPickInput defines model for NFLDraftPickInput.
@@ -4518,7 +4518,7 @@ type NFLDraftProspect struct {
 // NFLDraftReason defines model for NFLDraftReason.
 type NFLDraftReason struct {
 	// Amount points, or dollars for over_cap; null when no amount applies
-	Amount *float32           `json:"amount"`
+	Amount *float64           `json:"amount"`
 	Code   NFLDraftReasonCode `json:"code"`
 
 	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
@@ -4620,11 +4620,11 @@ type NFLDraftTeamGrade struct {
 	CapChange  int64               `json:"cap_change"`
 	Letter     NFLDraftLetter      `json:"letter"`
 	Parts      NFLDraftGradeParts  `json:"parts"`
-	Percentile float32             `json:"percentile"`
+	Percentile float64             `json:"percentile"`
 	Picks      []NFLDraftPickGrade `json:"picks"`
 
 	// RosterValueChange points over three seasons
-	RosterValueChange float32 `json:"roster_value_change"`
+	RosterValueChange float64 `json:"roster_value_change"`
 
 	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
 	Team   NFLDraftTeamCode     `json:"team"`
@@ -4650,11 +4650,11 @@ type NFLDraftTradeAnswer struct {
 // NFLDraftTradeGrade defines model for NFLDraftTradeGrade.
 type NFLDraftTradeGrade struct {
 	// FrameGain points the team gained in its own frame
-	FrameGain float32        `json:"frame_gain"`
+	FrameGain float64        `json:"frame_gain"`
 	Letter    NFLDraftLetter `json:"letter"`
 
 	// NeutralGain points it gained in a neutral frame
-	NeutralGain float32       `json:"neutral_gain"`
+	NeutralGain float64       `json:"neutral_gain"`
 	Offer       NFLDraftOffer `json:"offer"`
 }
 
@@ -4663,7 +4663,7 @@ type NFLDraftTradePreview struct {
 	Legal bool `json:"legal"`
 
 	// NeutralBalance points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more
-	NeutralBalance float32          `json:"neutral_balance"`
+	NeutralBalance float64          `json:"neutral_balance"`
 	Problems       []NFLDraftReason `json:"problems"`
 }
 

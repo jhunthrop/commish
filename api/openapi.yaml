@@ -8255,7 +8255,7 @@ components:
         code: { type: string, enum: [over_cap, not_owned, value_short, roster_limit, pick_used, frame_gain] }
         text: { type: string, description: plain words, no em dashes }
         team: { $ref: "#/components/schemas/NFLDraftTeamCode" }
-        amount: { type: number, nullable: true, description: "points, or dollars for over_cap; null when no amount applies" }
+        amount: { type: number, format: double, nullable: true, description: "points, or dollars for over_cap; null when no amount applies" }
     NFLDraftEvent:
       type: object
       required: [kind, team]
@@ -8379,7 +8379,7 @@ components:
       properties:
         legal: { type: boolean }
         problems: { type: array, items: { $ref: "#/components/schemas/NFLDraftReason" } }
-        neutral_balance: { type: number, description: "points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more" }
+        neutral_balance: { type: number, format: double, description: "points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more" }
     NFLDraftTradeAnswer:
       type: object
       required: [accepted, reasons, counter, session]
@@ -8400,7 +8400,7 @@ components:
       properties:
         overall: { type: integer }
         prospect_id: { type: string }
-        value_vs_slot: { type: number, description: points over the slot's expected value }
+        value_vs_slot: { type: number, format: double, description: points over the slot's expected value }
         need_fit: { $ref: "#/components/schemas/NFLDraftNeedLevel" }
         letter: { $ref: "#/components/schemas/NFLDraftLetter" }
     NFLDraftTradeGrade:
@@ -8408,26 +8408,26 @@ components:
       required: [offer, frame_gain, neutral_gain, letter]
       properties:
         offer: { $ref: "#/components/schemas/NFLDraftOffer" }
-        frame_gain: { type: number, description: points the team gained in its own frame }
-        neutral_gain: { type: number, description: points it gained in a neutral frame }
+        frame_gain: { type: number, format: double, description: points the team gained in its own frame }
+        neutral_gain: { type: number, format: double, description: points it gained in a neutral frame }
         letter: { $ref: "#/components/schemas/NFLDraftLetter" }
     NFLDraftGradeParts:
       type: object
       required: [picks, trades, cap]
       properties:
-        picks: { type: number }
-        trades: { type: number }
-        cap: { type: number }
+        picks: { type: number, format: double }
+        trades: { type: number, format: double }
+        cap: { type: number, format: double }
     NFLDraftTeamGrade:
       type: object
       required: [team, letter, percentile, picks, trades, roster_value_change, cap_change, parts]
       properties:
         team: { $ref: "#/components/schemas/NFLDraftTeamCode" }
         letter: { $ref: "#/components/schemas/NFLDraftLetter" }
-        percentile: { type: number, minimum: 0, maximum: 100 }
+        percentile: { type: number, format: double, minimum: 0, maximum: 100 }
         picks: { type: array, items: { $ref: "#/components/schemas/NFLDraftPickGrade" } }
         trades: { type: array, items: { $ref: "#/components/schemas/NFLDraftTradeGrade" } }
-        roster_value_change: { type: number, description: points over three seasons, after the draft against before it }
+        roster_value_change: { type: number, format: double, description: points over three seasons, after the draft against before it }
         cap_change: { type: integer, format: int64, description: "dollars of league-year cap space, after against before" }
         parts: { $ref: "#/components/schemas/NFLDraftGradeParts" }
     NFLDraftGrades:

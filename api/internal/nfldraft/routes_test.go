@@ -1,8 +1,6 @@
 package nfldraft_test
 
 import (
-	"net/http"
-	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
@@ -11,7 +9,7 @@ import (
 )
 
 // Every route of contracts §3 is mounted, each with a limit, and each is in
-// openapi.yaml under the same method and path.
+// openapi.yaml under the same path.
 func TestRoutesMatchTheContract(t *testing.T) {
 	spec, err := os.ReadFile("../../openapi.yaml")
 	if err != nil {
@@ -27,11 +25,6 @@ func TestRoutesMatchTheContract(t *testing.T) {
 		}
 		if !strings.Contains(string(spec), "\n  "+rt.Path+":\n") {
 			t.Errorf("%s is not in openapi.yaml", rt.Path)
-		}
-		w := httptest.NewRecorder()
-		rt.Handler(w, httptest.NewRequest(rt.Method, "/", nil))
-		if w.Code != http.StatusNotImplemented {
-			t.Errorf("%s answered %d", rt.Pattern(), w.Code)
 		}
 	}
 }
