@@ -11,6 +11,7 @@ import pytest
 
 from research.draftsim import pack as pack_module
 from research.draftsim.pack import LATEST_KEY, PACK_PREFIX, PackError, pack_schema_path, pack_version, validate_pack
+from research.draftsim.value import run as run_module
 from research.draftsim.value.results import REAL_TRADE_LABEL, FallbackPiece, GateRecord
 from research.draftsim.value.trade_gate import DraftGate, Offer, PricedTrade, judge, round_one_split
 
@@ -141,3 +142,10 @@ def test_judge_takes_the_smallest_margin_that_declines_lopsided_offers() -> None
     assert result.real_rate == pytest.approx(0.5)
     assert not result.real_passed
     assert [d["both_accept"] for d in result.per_draft] == [1.0, 0.0]
+
+
+def test_a_class_with_no_board_fails_the_pack(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(run_module, "latest_record", lambda _conn: GateRecord(frozenset(), 0.0, {}))
+    monkeypatch.setattr(run_module, "read_board", lambda _conn, _year, _now: [])
+    with pytest.raises(PackError, match="the 2027 class has no prospect board"):
+        run_module.run_pack(_FakeConn(), _FakeStore(), 2027, BUILT_AT, lambda *_args: None)  # type: ignore[arg-type]

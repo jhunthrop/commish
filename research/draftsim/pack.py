@@ -33,6 +33,7 @@ from research.draftsim.value.load import PackInputs
 from research.draftsim.value.prospects import prospect_worth
 from research.draftsim.value.results import GateRecord
 from research.draftsim.value.teams_codes import NFLVERSE_TEAMS, POSITIONS, TEAM_NAMES, current_team_code, pack_position
+from research.errors import ResearchError
 from research.model.artifacts import publish_artifact
 from research.web_contract import contract_dir
 
@@ -44,7 +45,7 @@ LATEST_KEY: Final = f"{PACK_PREFIX}/latest.json"
 _SCHEMA_PARTS: Final = ("shared", "fixtures", "nfl-draft", "pack.schema.json")
 
 
-class PackError(ValueError):
+class PackError(ResearchError, ValueError):
     """The pack cannot be built or breaks its contract; nothing is written."""
 
 

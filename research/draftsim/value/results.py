@@ -25,7 +25,6 @@ POSITION_WORDS: Final = {
 }  # fmt: skip
 REAL_TRADE_LABEL: Final = "Computer teams may turn down some trades real teams made"
 WIDE_MARGIN_LABEL: Final = "Computer teams weigh trades with a wide margin this week"
-NO_BOARD_LABEL: Final = "The prospect board is not ready yet"
 
 
 @dataclass(frozen=True)

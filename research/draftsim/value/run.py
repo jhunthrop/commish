@@ -12,10 +12,11 @@ from collections.abc import Callable
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Final, Protocol
+from typing import Any, Final
 
 from sqlalchemy import Connection
 
+from research.draftsim.draft_order import DraftOrder
 from research.draftsim.pack import (
     OrderPick,
     PackError,
@@ -35,8 +36,6 @@ from research.draftsim.value.load import draft_selections, load_inputs, trades_b
 from research.draftsim.value.onfield import load_player_seasons, onfield_values
 from research.draftsim.value.projection import TRAIN_TARGETS, pairs, value_gate
 from research.draftsim.value.results import (
-    NO_BOARD_LABEL,
-    FallbackPiece,
     latest_record,
     publish_record,
     record_from,
@@ -57,23 +56,7 @@ LOG: Final = logging.getLogger(__name__)
 LAST_GATE_SEASON: Final = 2025
 
 
-class OrderedPickLike(Protocol):
-    overall: int
-    round: int
-    pick_in_round: int
-    original_team: str
-    owner_team: str
-    tie_broken_by: str | None
-
-
-class DraftOrderLike(Protocol):
-    @property
-    def picks(self) -> Any: ...
-
-    final: bool
-
-
-OrderReader = Callable[[Connection, int, datetime], DraftOrderLike]
+OrderReader = Callable[[Connection, int, datetime], DraftOrder]
 
 
 def run_gates(conn: Connection, now: datetime, results_path: Path | None = None) -> dict[str, Any]:
@@ -119,7 +102,7 @@ def _order(reader: OrderReader, conn: Connection, draft_year: int, now: datetime
             p.pick_in_round,
             p.original_team,
             p.owner_team,
-            bool(getattr(p, "comp", False)),
+            p.comp,
             p.tie_broken_by,
         )
         for p in order.picks
@@ -136,7 +119,10 @@ def run_pack(
         raise PackError("no gates record (draftsim/gates) is published; run `--task gates` first.")
     board = read_board(conn, draft_year, now)
     if not board:
-        record = record.with_fallback(FallbackPiece("prospects", NO_BOARD_LABEL))
+        raise PackError(
+            f"the {draft_year} class has no prospect board on {now.date().isoformat()}, and a pack needs at least "
+            "one prospect: ingest a board (python -m research.draftsim --task boards) before building its pack."
+        )
     order, final = _order(order_reader, conn, draft_year, now)
     sources = PackSources(order, final, read_future_owners(conn, draft_year), board, record)
     pack, fits = build_from(load_inputs(conn, draft_year, now), sources, now)
