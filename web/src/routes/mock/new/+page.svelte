@@ -8,6 +8,8 @@
 	import ChipGroup from '#lib/ui/ChipGroup.svelte';
 	import DisplayTitle from '#lib/ui/DisplayTitle.svelte';
 	import Quiet from '#lib/ui/Quiet.svelte';
+	import { PUBLIC_NFL_DRAFT } from '$app/env/public';
+	import { DRAFT } from '#lib/nfldraft/words.ts';
 	import Shell from '#lib/ui/Shell.svelte';
 	import Verb from '#lib/ui/Verb.svelte';
 	import { startMock } from '#lib/room/actions.ts';
@@ -235,6 +237,10 @@
 </svelte:head>
 
 <Shell title="Mock draft" active="mock">
+	{#snippet tail()}
+		<!-- The NFL mock draft's door, behind the build's NFL_DRAFT flag (lib/nfldraft/flag.ts). -->
+		{#if PUBLIC_NFL_DRAFT}<Quiet href={resolve('/nfl-draft')}>{DRAFT.section}</Quiet>{/if}
+	{/snippet}
 	<RoomLayout>
 		<DisplayTitle size="page">{MOCK.setupTitle}</DisplayTitle>
 		<FactStrip

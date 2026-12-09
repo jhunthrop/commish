@@ -71,6 +71,10 @@ const ALLOWED: Readonly<Record<string, Site>> = {
 		why: "the league switch's phase words, said when the leagues are read"
 	},
 	'src/lib/order/OrderScreen.svelte': { reads: 1, why: "the order's clock, set at each read" },
+	'src/routes/nfl-draft/[id]/+page.svelte': {
+		reads: 2,
+		why: "the NFL draft room's pick clock: started when the member comes on the clock, and its tick (Lane 314); the countdown itself is clockLeft, which takes now"
+	},
 	'src/lib/order/WeekScreen.svelte': { reads: 1, why: "the week order's clock, set at each read" },
 	'src/lib/player/PlayerCompare.svelte': {
 		reads: 1,

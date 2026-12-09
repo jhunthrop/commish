@@ -1,0 +1,88 @@
+/* The NFL mock draft's box-score tables (the board, the draft so far, the trade sheet, the grades,
+   the order): one set of rules every draft table shares, imported by the components that draw one
+   and loaded only on the draft's pages. */
+.nd-table {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.nd-table th {
+	font-size: var(--t-xs);
+	letter-spacing: var(--track-label);
+	text-transform: uppercase;
+	color: var(--ink-3);
+	font-weight: 500;
+	text-align: left;
+	padding: 6px 8px;
+	border-bottom: 1px solid var(--line);
+	white-space: nowrap;
+}
+
+.nd-table td {
+	padding: 0 8px;
+	height: 44px;
+	border-bottom: 1px solid var(--line);
+	white-space: nowrap;
+}
+
+.nd-table tr:last-child td {
+	border-bottom: 0;
+}
+
+.nd-table .n {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.nd-table .num {
+	font-family: var(--font-num);
+	font-weight: 700;
+	font-size: 20px;
+	text-align: right;
+}
+
+.nd-table .who {
+	font-weight: 600;
+}
+
+.nd-table .meta {
+	color: var(--ink-3);
+	font-size: var(--t-sm);
+}
+
+.nd-table .mine td {
+	background: var(--accent-wash);
+}
+
+.nd-table .gain {
+	color: var(--gain-ink);
+}
+
+.nd-table .loss {
+	color: var(--loss-ink);
+}
+
+.nd-table .dim {
+	color: var(--ink-3);
+}
+
+@media (max-width: 760px) {
+	.nd-table td {
+		padding: 4px 5px;
+		white-space: normal;
+		line-height: 1.25;
+	}
+
+	.nd-table th {
+		padding: 6px 5px;
+	}
+
+	.nd-table .num {
+		font-size: 17px;
+	}
+
+	.nd-table .wide,
+	.nd-table .meta {
+		display: none;
+	}
+}

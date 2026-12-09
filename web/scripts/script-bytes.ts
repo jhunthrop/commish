@@ -111,7 +111,12 @@ const pages: [route: string, html: string, budget: keyof ScriptBudgets][] = [
 	['/account', 'account.html', 'tool'],
 	['/league/[id]/[screen]', '', 'tool'],
 	['/league/[id]', '', 'tool'],
-	['/league', '', 'tool']
+	['/league', '', 'tool'],
+	// The NFL mock draft (Lane 314): drawn in the browser, held to the user pages' budget.
+	['/nfl-draft', '', 'tool'],
+	['/nfl-draft/order', '', 'tool'],
+	['/nfl-draft/[id]', '', 'tool'],
+	['/nfl-draft/[id]/results', '', 'tool']
 ];
 
 function line(text: string): void {

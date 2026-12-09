@@ -1,5 +1,6 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 import { parseApiUrl } from '#lib/api/config.ts';
+import { parseNflDraftFlag } from '#lib/nfldraft/flag.ts';
 import { parseBaseUrl, parseRunId } from '#lib/run/config.ts';
 
 /** The build's inputs. The run is chosen at build, so both run variables are static: a deploy is one
@@ -24,5 +25,11 @@ export const variables = defineEnvVars({
 		static: true,
 		schema: parseApiUrl,
 		description: 'The request API the user pages call, like https://api.trycommish.app.'
+	},
+	PUBLIC_NFL_DRAFT: {
+		public: true,
+		static: true,
+		schema: parseNflDraftFlag,
+		description: 'on links the NFL mock draft from the mock setup (repository variable NFL_DRAFT).'
 	}
 });

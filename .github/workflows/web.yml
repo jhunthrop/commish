@@ -165,6 +165,9 @@ jobs:
         # empty one claims no app.
         env:
           PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
+          # "on" links the NFL mock draft from the mock setup (web/src/lib/nfldraft/flag.ts, Lane 314);
+          # unset, the pages build and nothing links them.
+          PUBLIC_NFL_DRAFT: ${{ vars.NFL_DRAFT }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
         run: |
