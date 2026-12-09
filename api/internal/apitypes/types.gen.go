@@ -4,8 +4,10 @@
 package apitypes
 
 import (
+	"encoding/json"
 	"time"
 
+	"github.com/oapi-codegen/runtime"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
@@ -1101,6 +1103,270 @@ func (e MockStatus) Valid() bool {
 	case MockStatusActive:
 		return true
 	case MockStatusComplete:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NFLDraftAdvanceInputUntil.
+const (
+	NFLDraftAdvanceInputUntilMember NFLDraftAdvanceInputUntil = "member"
+	NFLDraftAdvanceInputUntilNext   NFLDraftAdvanceInputUntil = "next"
+)
+
+// Valid indicates whether the value is a known member of the NFLDraftAdvanceInputUntil enum.
+func (e NFLDraftAdvanceInputUntil) Valid() bool {
+	switch e {
+	case NFLDraftAdvanceInputUntilMember:
+		return true
+	case NFLDraftAdvanceInputUntilNext:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NFLDraftAssetKind.
+const (
+	NFLDraftAssetKindPick   NFLDraftAssetKind = "pick"
+	NFLDraftAssetKindPlayer NFLDraftAssetKind = "player"
+)
+
+// Valid indicates whether the value is a known member of the NFLDraftAssetKind enum.
+func (e NFLDraftAssetKind) Valid() bool {
+	switch e {
+	case NFLDraftAssetKindPick:
+		return true
+	case NFLDraftAssetKindPlayer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NFLDraftEventKind.
+const (
+	NFLDraftEventKindOffer NFLDraftEventKind = "offer"
+	NFLDraftEventKindPick  NFLDraftEventKind = "pick"
+	NFLDraftEventKindTrade NFLDraftEventKind = "trade"
+)
+
+// Valid indicates whether the value is a known member of the NFLDraftEventKind enum.
+func (e NFLDraftEventKind) Valid() bool {
+	switch e {
+	case NFLDraftEventKindOffer:
+		return true
+	case NFLDraftEventKindPick:
+		return true
+	case NFLDraftEventKindTrade:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NFLDraftLetter.
+const (
+	NFLDraftLetterA  NFLDraftLetter = "A+"
+	NFLDraftLetterA1 NFLDraftLetter = "A"
+	NFLDraftLetterA2 NFLDraftLetter = "A-"
+	NFLDraftLetterB  NFLDraftLetter = "B+"
+	NFLDraftLetterB1 NFLDraftLetter = "B"
+	NFLDraftLetterB2 NFLDraftLetter = "B-"
+	NFLDraftLetterC  NFLDraftLetter = "C+"
+	NFLDraftLetterC1 NFLDraftLetter = "C"
+	NFLDraftLetterC2 NFLDraftLetter = "C-"
+	NFLDraftLetterD  NFLDraftLetter = "D+"
+	NFLDraftLetterD1 NFLDraftLetter = "D"
+	NFLDraftLetterD2 NFLDraftLetter = "D-"
+	NFLDraftLetterF  NFLDraftLetter = "F"
+)
+
+// Valid indicates whether the value is a known member of the NFLDraftLetter enum.
+func (e NFLDraftLetter) Valid() bool {
+	switch e {
+	case NFLDraftLetterA:
+		return true
+	case NFLDraftLetterA1:
+		return true
+	case NFLDraftLetterA2:
+		return true
+	case NFLDraftLetterB:
+		return true
+	case NFLDraftLetterB1:
+		return true
+	case NFLDraftLetterB2:
+		return true
+	case NFLDraftLetterC:
+		return true
+	case NFLDraftLetterC1:
+		return true
+	case NFLDraftLetterC2:
+		return true
+	case NFLDraftLetterD:
+		return true
+	case NFLDraftLetterD1:
+		return true
+	case NFLDraftLetterD2:
+		return true
+	case NFLDraftLetterF:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NFLDraftNeedLevel.
+const (
+	NFLDraftNeedLevelHigh   NFLDraftNeedLevel = "high"
+	NFLDraftNeedLevelLow    NFLDraftNeedLevel = "low"
+	NFLDraftNeedLevelMedium NFLDraftNeedLevel = "medium"
+)
+
+// Valid indicates whether the value is a known member of the NFLDraftNeedLevel enum.
+func (e NFLDraftNeedLevel) Valid() bool {
+	switch e {
+	case NFLDraftNeedLevelHigh:
+		return true
+	case NFLDraftNeedLevelLow:
+		return true
+	case NFLDraftNeedLevelMedium:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NFLDraftPosition.
+const (
+	NFLDraftPositionCB   NFLDraftPosition = "CB"
+	NFLDraftPositionEDGE NFLDraftPosition = "EDGE"
+	NFLDraftPositionIDL  NFLDraftPosition = "IDL"
+	NFLDraftPositionIOL  NFLDraftPosition = "IOL"
+	NFLDraftPositionK    NFLDraftPosition = "K"
+	NFLDraftPositionLB   NFLDraftPosition = "LB"
+	NFLDraftPositionLS   NFLDraftPosition = "LS"
+	NFLDraftPositionOT   NFLDraftPosition = "OT"
+	NFLDraftPositionP    NFLDraftPosition = "P"
+	NFLDraftPositionQB   NFLDraftPosition = "QB"
+	NFLDraftPositionRB   NFLDraftPosition = "RB"
+	NFLDraftPositionS    NFLDraftPosition = "S"
+	NFLDraftPositionTE   NFLDraftPosition = "TE"
+	NFLDraftPositionWR   NFLDraftPosition = "WR"
+)
+
+// Valid indicates whether the value is a known member of the NFLDraftPosition enum.
+func (e NFLDraftPosition) Valid() bool {
+	switch e {
+	case NFLDraftPositionCB:
+		return true
+	case NFLDraftPositionEDGE:
+		return true
+	case NFLDraftPositionIDL:
+		return true
+	case NFLDraftPositionIOL:
+		return true
+	case NFLDraftPositionK:
+		return true
+	case NFLDraftPositionLB:
+		return true
+	case NFLDraftPositionLS:
+		return true
+	case NFLDraftPositionOT:
+		return true
+	case NFLDraftPositionP:
+		return true
+	case NFLDraftPositionQB:
+		return true
+	case NFLDraftPositionRB:
+		return true
+	case NFLDraftPositionS:
+		return true
+	case NFLDraftPositionTE:
+		return true
+	case NFLDraftPositionWR:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NFLDraftReasonCode.
+const (
+	NFLDraftReasonCodeFrameGain   NFLDraftReasonCode = "frame_gain"
+	NFLDraftReasonCodeNotOwned    NFLDraftReasonCode = "not_owned"
+	NFLDraftReasonCodeOverCap     NFLDraftReasonCode = "over_cap"
+	NFLDraftReasonCodePickUsed    NFLDraftReasonCode = "pick_used"
+	NFLDraftReasonCodeRosterLimit NFLDraftReasonCode = "roster_limit"
+	NFLDraftReasonCodeValueShort  NFLDraftReasonCode = "value_short"
+)
+
+// Valid indicates whether the value is a known member of the NFLDraftReasonCode enum.
+func (e NFLDraftReasonCode) Valid() bool {
+	switch e {
+	case NFLDraftReasonCodeFrameGain:
+		return true
+	case NFLDraftReasonCodeNotOwned:
+		return true
+	case NFLDraftReasonCodeOverCap:
+		return true
+	case NFLDraftReasonCodePickUsed:
+		return true
+	case NFLDraftReasonCodeRosterLimit:
+		return true
+	case NFLDraftReasonCodeValueShort:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NFLDraftSessionCreateSpeed.
+const (
+	NFLDraftSessionCreateSpeedInstant NFLDraftSessionCreateSpeed = "instant"
+	NFLDraftSessionCreateSpeedPaced   NFLDraftSessionCreateSpeed = "paced"
+)
+
+// Valid indicates whether the value is a known member of the NFLDraftSessionCreateSpeed enum.
+func (e NFLDraftSessionCreateSpeed) Valid() bool {
+	switch e {
+	case NFLDraftSessionCreateSpeedInstant:
+		return true
+	case NFLDraftSessionCreateSpeedPaced:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NFLDraftSessionCreateTeams1.
+const (
+	NFLDraftSessionCreateTeams1All NFLDraftSessionCreateTeams1 = "all"
+)
+
+// Valid indicates whether the value is a known member of the NFLDraftSessionCreateTeams1 enum.
+func (e NFLDraftSessionCreateTeams1) Valid() bool {
+	switch e {
+	case NFLDraftSessionCreateTeams1All:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NFLDraftSessionPickVia.
+const (
+	NFLDraftSessionPickViaPick  NFLDraftSessionPickVia = "pick"
+	NFLDraftSessionPickViaTrade NFLDraftSessionPickVia = "trade"
+)
+
+// Valid indicates whether the value is a known member of the NFLDraftSessionPickVia enum.
+func (e NFLDraftSessionPickVia) Valid() bool {
+	switch e {
+	case NFLDraftSessionPickViaPick:
+		return true
+	case NFLDraftSessionPickViaTrade:
 		return true
 	default:
 		return false
@@ -4075,6 +4341,332 @@ type MovePlayer struct {
 	RosterId int `json:"roster_id"`
 }
 
+// NFLDraftAdvanceInput defines model for NFLDraftAdvanceInput.
+type NFLDraftAdvanceInput struct {
+	// Until member: to the member's next turn; next: one pick
+	Until NFLDraftAdvanceInputUntil `json:"until"`
+}
+
+// NFLDraftAdvanceInputUntil member: to the member's next turn; next: one pick
+type NFLDraftAdvanceInputUntil string
+
+// NFLDraftAsset A pick (kind pick: season, round, original_team and comp_seq, 0 for a pick that is not compensatory) or a player (kind player: player_id; a prospect drafted in the session is prospect:<prospect_id>).
+type NFLDraftAsset struct {
+	// CompSeq the compensatory pick's place among the team's in that round, 0 for a regular pick (pick only)
+	CompSeq *int              `json:"comp_seq,omitempty"`
+	Kind    NFLDraftAssetKind `json:"kind"`
+
+	// OriginalTeam an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	OriginalTeam *NFLDraftTeamCode `json:"original_team,omitempty"`
+
+	// PlayerId player only
+	PlayerId *string `json:"player_id,omitempty"`
+
+	// Round pick only
+	Round *int `json:"round,omitempty"`
+
+	// Season the draft the pick is in (pick only)
+	Season *int `json:"season,omitempty"`
+}
+
+// NFLDraftAssetKind defines model for NFLDraftAsset.Kind.
+type NFLDraftAssetKind string
+
+// NFLDraftEvent defines model for NFLDraftEvent.
+type NFLDraftEvent struct {
+	Kind NFLDraftEventKind `json:"kind"`
+
+	// OfferId the computer's offer to the member (offer), pending until answered or the member's pick is made
+	OfferId *string `json:"offer_id,omitempty"`
+
+	// Overall the pick made (pick)
+	Overall *int `json:"overall,omitempty"`
+
+	// ProspectId the prospect taken (pick)
+	ProspectId *string `json:"prospect_id,omitempty"`
+
+	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	Team  NFLDraftTeamCode `json:"team"`
+	Trade *NFLDraftOffer   `json:"trade,omitempty"`
+}
+
+// NFLDraftEventKind defines model for NFLDraftEvent.Kind.
+type NFLDraftEventKind string
+
+// NFLDraftFallback defines model for NFLDraftFallback.
+type NFLDraftFallback struct {
+	// Label the words shown where that value appears
+	Label string `json:"label"`
+
+	// Piece the piece on a fallback, e.g. value:EDGE
+	Piece string `json:"piece"`
+}
+
+// NFLDraftGradeParts defines model for NFLDraftGradeParts.
+type NFLDraftGradeParts struct {
+	Cap    float32 `json:"cap"`
+	Picks  float32 `json:"picks"`
+	Trades float32 `json:"trades"`
+}
+
+// NFLDraftGrades defines model for NFLDraftGrades.
+type NFLDraftGrades struct {
+	Teams []NFLDraftTeamGrade `json:"teams"`
+}
+
+// NFLDraftLetter defines model for NFLDraftLetter.
+type NFLDraftLetter string
+
+// NFLDraftNeedLevel defines model for NFLDraftNeedLevel.
+type NFLDraftNeedLevel string
+
+// NFLDraftOffer defines model for NFLDraftOffer.
+type NFLDraftOffer struct {
+	// FromTeam an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	FromTeam NFLDraftTeamCode `json:"from_team"`
+
+	// Get what from_team receives
+	Get []NFLDraftAsset `json:"get"`
+
+	// Give what from_team sends
+	Give []NFLDraftAsset `json:"give"`
+
+	// WithTeam an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	WithTeam NFLDraftTeamCode `json:"with_team"`
+}
+
+// NFLDraftOfferAnswerInput defines model for NFLDraftOfferAnswerInput.
+type NFLDraftOfferAnswerInput struct {
+	Accept bool `json:"accept"`
+}
+
+// NFLDraftOnClock defines model for NFLDraftOnClock.
+type NFLDraftOnClock struct {
+	IsMember bool `json:"is_member"`
+	Overall  int  `json:"overall"`
+
+	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	Team NFLDraftTeamCode `json:"team"`
+}
+
+// NFLDraftOrder defines model for NFLDraftOrder.
+type NFLDraftOrder struct {
+	DraftYear int                `json:"draft_year"`
+	Fallbacks []NFLDraftFallback `json:"fallbacks"`
+
+	// Final the regular season and playoffs have set every place
+	Final bool                `json:"final"`
+	Picks []NFLDraftOrderPick `json:"picks"`
+
+	// Version the pack's version, <draft_year>-<YYYYMMDDTHHMMZ>
+	Version string `json:"version"`
+}
+
+// NFLDraftOrderPick defines model for NFLDraftOrderPick.
+type NFLDraftOrderPick struct {
+	// Comp a compensatory pick
+	Comp bool `json:"comp"`
+
+	// OriginalTeam an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	OriginalTeam NFLDraftTeamCode `json:"original_team"`
+	Overall      int              `json:"overall"`
+
+	// OwnerTeam an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	OwnerTeam   NFLDraftTeamCode `json:"owner_team"`
+	PickInRound int              `json:"pick_in_round"`
+	Round       int              `json:"round"`
+
+	// TieBrokenBy the tiebreak that set this place
+	TieBrokenBy *string `json:"tie_broken_by"`
+}
+
+// NFLDraftPendingOffer defines model for NFLDraftPendingOffer.
+type NFLDraftPendingOffer struct {
+	Offer   NFLDraftOffer    `json:"offer"`
+	OfferId string           `json:"offer_id"`
+	Reasons []NFLDraftReason `json:"reasons"`
+}
+
+// NFLDraftPickGrade defines model for NFLDraftPickGrade.
+type NFLDraftPickGrade struct {
+	Letter     NFLDraftLetter    `json:"letter"`
+	NeedFit    NFLDraftNeedLevel `json:"need_fit"`
+	Overall    int               `json:"overall"`
+	ProspectId string            `json:"prospect_id"`
+
+	// ValueVsSlot points over the slot's expected value
+	ValueVsSlot float32 `json:"value_vs_slot"`
+}
+
+// NFLDraftPickInput defines model for NFLDraftPickInput.
+type NFLDraftPickInput struct {
+	ProspectId string `json:"prospect_id"`
+}
+
+// NFLDraftPosition defines model for NFLDraftPosition.
+type NFLDraftPosition string
+
+// NFLDraftProspect defines model for NFLDraftProspect.
+type NFLDraftProspect struct {
+	BoardRank  int              `json:"board_rank"`
+	Name       string           `json:"name"`
+	Position   NFLDraftPosition `json:"position"`
+	ProspectId string           `json:"prospect_id"`
+	School     string           `json:"school"`
+}
+
+// NFLDraftReason defines model for NFLDraftReason.
+type NFLDraftReason struct {
+	// Amount points, or dollars for over_cap; null when no amount applies
+	Amount *float32           `json:"amount"`
+	Code   NFLDraftReasonCode `json:"code"`
+
+	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	Team NFLDraftTeamCode `json:"team"`
+
+	// Text plain words
+	Text string `json:"text"`
+}
+
+// NFLDraftReasonCode defines model for NFLDraftReason.Code.
+type NFLDraftReasonCode string
+
+// NFLDraftSession defines model for NFLDraftSession.
+type NFLDraftSession struct {
+	// Board the prospects left, best board rank first, 300 at most
+	Board       []NFLDraftProspect `json:"board"`
+	Done        bool               `json:"done"`
+	DraftYear   int                `json:"draft_year"`
+	Id          openapi_types.UUID `json:"id"`
+	MemberTeams []NFLDraftTeamCode `json:"member_teams"`
+
+	// OnClock the pick on the clock, null once the draft is done
+	OnClock       *NFLDraftOnClock       `json:"on_clock"`
+	PackVersion   string                 `json:"pack_version"`
+	PendingOffers []NFLDraftPendingOffer `json:"pending_offers"`
+	Picks         []NFLDraftSessionPick  `json:"picks"`
+	Rounds        int                    `json:"rounds"`
+	Teams         []NFLDraftSessionTeam  `json:"teams"`
+}
+
+// NFLDraftSessionCreate defines model for NFLDraftSessionCreate.
+type NFLDraftSessionCreate struct {
+	Rounds int                        `json:"rounds"`
+	Speed  NFLDraftSessionCreateSpeed `json:"speed"`
+
+	// Teams the teams the member runs, or all for every team
+	Teams NFLDraftSessionCreate_Teams `json:"teams"`
+}
+
+// NFLDraftSessionCreateSpeed defines model for NFLDraftSessionCreate.Speed.
+type NFLDraftSessionCreateSpeed string
+
+// NFLDraftSessionCreateTeams0 defines model for NFLDraftSessionCreate.Teams.0.
+type NFLDraftSessionCreateTeams0 = []NFLDraftTeamCode
+
+// NFLDraftSessionCreateTeams1 defines model for NFLDraftSessionCreate.Teams.1.
+type NFLDraftSessionCreateTeams1 string
+
+// NFLDraftSessionCreate_Teams the teams the member runs, or all for every team
+type NFLDraftSessionCreate_Teams struct {
+	union json.RawMessage
+}
+
+// NFLDraftSessionPick defines model for NFLDraftSessionPick.
+type NFLDraftSessionPick struct {
+	Overall    int    `json:"overall"`
+	ProspectId string `json:"prospect_id"`
+
+	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	Team NFLDraftTeamCode `json:"team"`
+
+	// Via trade: the pick changed hands in this session
+	Via NFLDraftSessionPickVia `json:"via"`
+}
+
+// NFLDraftSessionPickVia trade: the pick changed hands in this session
+type NFLDraftSessionPickVia string
+
+// NFLDraftSessionResult defines model for NFLDraftSessionResult.
+type NFLDraftSessionResult struct {
+	Session NFLDraftSession `json:"session"`
+}
+
+// NFLDraftSessionTeam defines model for NFLDraftSessionTeam.
+type NFLDraftSessionTeam struct {
+	// CapSpace dollars under the league year's cap, negative when over
+	CapSpace int64              `json:"cap_space"`
+	Needs    []NFLDraftTeamNeed `json:"needs"`
+
+	// Picks the picks the team holds
+	Picks []NFLDraftAsset `json:"picks"`
+
+	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	Team NFLDraftTeamCode `json:"team"`
+}
+
+// NFLDraftStep defines model for NFLDraftStep.
+type NFLDraftStep struct {
+	Events  []NFLDraftEvent `json:"events"`
+	Session NFLDraftSession `json:"session"`
+}
+
+// NFLDraftTeamCode an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+type NFLDraftTeamCode = string
+
+// NFLDraftTeamGrade defines model for NFLDraftTeamGrade.
+type NFLDraftTeamGrade struct {
+	// CapChange dollars of league-year cap space, after against before
+	CapChange  int64               `json:"cap_change"`
+	Letter     NFLDraftLetter      `json:"letter"`
+	Parts      NFLDraftGradeParts  `json:"parts"`
+	Percentile float32             `json:"percentile"`
+	Picks      []NFLDraftPickGrade `json:"picks"`
+
+	// RosterValueChange points over three seasons
+	RosterValueChange float32 `json:"roster_value_change"`
+
+	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	Team   NFLDraftTeamCode     `json:"team"`
+	Trades []NFLDraftTradeGrade `json:"trades"`
+}
+
+// NFLDraftTeamNeed defines model for NFLDraftTeamNeed.
+type NFLDraftTeamNeed struct {
+	Level    NFLDraftNeedLevel `json:"level"`
+	Position NFLDraftPosition  `json:"position"`
+}
+
+// NFLDraftTradeAnswer defines model for NFLDraftTradeAnswer.
+type NFLDraftTradeAnswer struct {
+	Accepted bool `json:"accepted"`
+
+	// Counter the offer the other team would take, null when it has none
+	Counter *NFLDraftOffer   `json:"counter"`
+	Reasons []NFLDraftReason `json:"reasons"`
+	Session NFLDraftSession  `json:"session"`
+}
+
+// NFLDraftTradeGrade defines model for NFLDraftTradeGrade.
+type NFLDraftTradeGrade struct {
+	// FrameGain points the team gained in its own frame
+	FrameGain float32        `json:"frame_gain"`
+	Letter    NFLDraftLetter `json:"letter"`
+
+	// NeutralGain points it gained in a neutral frame
+	NeutralGain float32       `json:"neutral_gain"`
+	Offer       NFLDraftOffer `json:"offer"`
+}
+
+// NFLDraftTradePreview defines model for NFLDraftTradePreview.
+type NFLDraftTradePreview struct {
+	Legal bool `json:"legal"`
+
+	// NeutralBalance points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more
+	NeutralBalance float32          `json:"neutral_balance"`
+	Problems       []NFLDraftReason `json:"problems"`
+}
+
 // NamedPick defines model for NamedPick.
 type NamedPick struct {
 	// BoardName the player as our board names him
@@ -6919,6 +7511,33 @@ type MockRoomResponse struct {
 	RequestId string     `json:"request_id"`
 }
 
+// NFLDraftSessionOnlyResponse defines model for NFLDraftSessionOnlyResponse.
+type NFLDraftSessionOnlyResponse struct {
+	Data      NFLDraftSessionResult `json:"data"`
+	Error     *ErrorBody            `json:"error"`
+	Meta      *PageMeta             `json:"meta,omitempty"`
+	Ok        bool                  `json:"ok"`
+	RequestId string                `json:"request_id"`
+}
+
+// NFLDraftSessionResponse defines model for NFLDraftSessionResponse.
+type NFLDraftSessionResponse struct {
+	Data      NFLDraftSession `json:"data"`
+	Error     *ErrorBody      `json:"error"`
+	Meta      *PageMeta       `json:"meta,omitempty"`
+	Ok        bool            `json:"ok"`
+	RequestId string          `json:"request_id"`
+}
+
+// NFLDraftStepResponse defines model for NFLDraftStepResponse.
+type NFLDraftStepResponse struct {
+	Data      NFLDraftStep `json:"data"`
+	Error     *ErrorBody   `json:"error"`
+	Meta      *PageMeta    `json:"meta,omitempty"`
+	Ok        bool         `json:"ok"`
+	RequestId string       `json:"request_id"`
+}
+
 // OrderAdviceResponse defines model for OrderAdviceResponse.
 type OrderAdviceResponse struct {
 	Data      OrderAdvice `json:"data"`
@@ -7155,6 +7774,12 @@ type AutopickMockParams struct {
 	ToRound int `form:"to_round" json:"to_round"`
 }
 
+// ListNFLDraftSessionsParams defines parameters for ListNFLDraftSessions.
+type ListNFLDraftSessionsParams struct {
+	Page    *Page    `form:"page,omitempty" json:"page,omitempty"`
+	PerPage *PerPage `form:"per_page,omitempty" json:"per_page,omitempty"`
+}
+
 // OrderParams defines parameters for Order.
 type OrderParams struct {
 	// Position only players at this position; without it every position, ranked by points over replacement. Kickers and defenses are not on the order, as the in-season table carries none
@@ -7341,6 +7966,24 @@ type QueueMockJSONRequestBody = MockQueueInput
 // UndoMockJSONRequestBody defines body for UndoMock for application/json ContentType.
 type UndoMockJSONRequestBody = MockUndoInput
 
+// CreateNFLDraftSessionJSONRequestBody defines body for CreateNFLDraftSession for application/json ContentType.
+type CreateNFLDraftSessionJSONRequestBody = NFLDraftSessionCreate
+
+// AdvanceNFLDraftSessionJSONRequestBody defines body for AdvanceNFLDraftSession for application/json ContentType.
+type AdvanceNFLDraftSessionJSONRequestBody = NFLDraftAdvanceInput
+
+// AnswerNFLDraftOfferJSONRequestBody defines body for AnswerNFLDraftOffer for application/json ContentType.
+type AnswerNFLDraftOfferJSONRequestBody = NFLDraftOfferAnswerInput
+
+// PickNFLDraftSessionJSONRequestBody defines body for PickNFLDraftSession for application/json ContentType.
+type PickNFLDraftSessionJSONRequestBody = NFLDraftPickInput
+
+// ProposeNFLDraftTradeJSONRequestBody defines body for ProposeNFLDraftTrade for application/json ContentType.
+type ProposeNFLDraftTradeJSONRequestBody = NFLDraftOffer
+
+// PreviewNFLDraftTradeJSONRequestBody defines body for PreviewNFLDraftTrade for application/json ContentType.
+type PreviewNFLDraftTradeJSONRequestBody = NFLDraftOffer
+
 // CreateSheetJSONRequestBody defines body for CreateSheet for application/json ContentType.
 type CreateSheetJSONRequestBody = SheetCreate
 
@@ -7358,3 +8001,65 @@ type ReplaceSheetRowsJSONRequestBody = SheetRowsReplace
 
 // UpdateSheetRowJSONRequestBody defines body for UpdateSheetRow for application/json ContentType.
 type UpdateSheetRowJSONRequestBody = SheetRowUpdate
+
+// AsNFLDraftSessionCreateTeams0 returns the union data inside the NFLDraftSessionCreate_Teams as a NFLDraftSessionCreateTeams0
+func (t NFLDraftSessionCreate_Teams) AsNFLDraftSessionCreateTeams0() (NFLDraftSessionCreateTeams0, error) {
+	var body NFLDraftSessionCreateTeams0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromNFLDraftSessionCreateTeams0 overwrites any union data inside the NFLDraftSessionCreate_Teams as the provided NFLDraftSessionCreateTeams0
+func (t *NFLDraftSessionCreate_Teams) FromNFLDraftSessionCreateTeams0(v NFLDraftSessionCreateTeams0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeNFLDraftSessionCreateTeams0 performs a merge with any union data inside the NFLDraftSessionCreate_Teams, using the provided NFLDraftSessionCreateTeams0
+func (t *NFLDraftSessionCreate_Teams) MergeNFLDraftSessionCreateTeams0(v NFLDraftSessionCreateTeams0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsNFLDraftSessionCreateTeams1 returns the union data inside the NFLDraftSessionCreate_Teams as a NFLDraftSessionCreateTeams1
+func (t NFLDraftSessionCreate_Teams) AsNFLDraftSessionCreateTeams1() (NFLDraftSessionCreateTeams1, error) {
+	var body NFLDraftSessionCreateTeams1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromNFLDraftSessionCreateTeams1 overwrites any union data inside the NFLDraftSessionCreate_Teams as the provided NFLDraftSessionCreateTeams1
+func (t *NFLDraftSessionCreate_Teams) FromNFLDraftSessionCreateTeams1(v NFLDraftSessionCreateTeams1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeNFLDraftSessionCreateTeams1 performs a merge with any union data inside the NFLDraftSessionCreate_Teams, using the provided NFLDraftSessionCreateTeams1
+func (t *NFLDraftSessionCreate_Teams) MergeNFLDraftSessionCreateTeams1(v NFLDraftSessionCreateTeams1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t NFLDraftSessionCreate_Teams) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *NFLDraftSessionCreate_Teams) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}

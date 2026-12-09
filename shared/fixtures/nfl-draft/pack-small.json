@@ -1,0 +1,3310 @@
+{
+  "schema": 1,
+  "version": "2027-20261209T0500Z",
+  "built_at": "2026-12-09T05:00:00Z",
+  "draft_year": 2027,
+  "league_year": 2027,
+  "seasons": [
+    2027,
+    2028,
+    2029,
+    2030,
+    2031
+  ],
+  "cap": [
+    {
+      "season": 2027,
+      "cap": 300000000,
+      "projected": true
+    },
+    {
+      "season": 2028,
+      "cap": 315000000,
+      "projected": true
+    },
+    {
+      "season": 2029,
+      "cap": 330000000,
+      "projected": true
+    },
+    {
+      "season": 2030,
+      "cap": 345000000,
+      "projected": true
+    },
+    {
+      "season": 2031,
+      "cap": 360000000,
+      "projected": true
+    }
+  ],
+  "fallbacks": [
+    {
+      "piece": "value:LS",
+      "label": "Long snapper values use contracts only this week"
+    }
+  ],
+  "order": {
+    "final": false,
+    "picks": [
+      {
+        "overall": 1,
+        "round": 1,
+        "pick_in_round": 1,
+        "original_team": "TEN",
+        "owner_team": "TEN",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 2,
+        "round": 1,
+        "pick_in_round": 2,
+        "original_team": "CLE",
+        "owner_team": "CLE",
+        "comp": false,
+        "tie_broken_by": "strength of schedule"
+      },
+      {
+        "overall": 3,
+        "round": 1,
+        "pick_in_round": 3,
+        "original_team": "NYG",
+        "owner_team": "NYG",
+        "comp": false,
+        "tie_broken_by": "strength of schedule"
+      },
+      {
+        "overall": 4,
+        "round": 1,
+        "pick_in_round": 4,
+        "original_team": "LV",
+        "owner_team": "LV",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 5,
+        "round": 1,
+        "pick_in_round": 5,
+        "original_team": "NYJ",
+        "owner_team": "NYJ",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 6,
+        "round": 1,
+        "pick_in_round": 6,
+        "original_team": "CHI",
+        "owner_team": "CHI",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 7,
+        "round": 1,
+        "pick_in_round": 7,
+        "original_team": "DAL",
+        "owner_team": "DAL",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 8,
+        "round": 1,
+        "pick_in_round": 8,
+        "original_team": "KC",
+        "owner_team": "KC",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 9,
+        "round": 2,
+        "pick_in_round": 1,
+        "original_team": "TEN",
+        "owner_team": "TEN",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 10,
+        "round": 2,
+        "pick_in_round": 2,
+        "original_team": "CLE",
+        "owner_team": "CLE",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 11,
+        "round": 2,
+        "pick_in_round": 3,
+        "original_team": "NYG",
+        "owner_team": "NYG",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 12,
+        "round": 2,
+        "pick_in_round": 4,
+        "original_team": "LV",
+        "owner_team": "LV",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 13,
+        "round": 2,
+        "pick_in_round": 5,
+        "original_team": "NYJ",
+        "owner_team": "NYJ",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 14,
+        "round": 2,
+        "pick_in_round": 6,
+        "original_team": "CHI",
+        "owner_team": "CHI",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 15,
+        "round": 2,
+        "pick_in_round": 7,
+        "original_team": "DAL",
+        "owner_team": "CHI",
+        "comp": false,
+        "tie_broken_by": null
+      },
+      {
+        "overall": 16,
+        "round": 2,
+        "pick_in_round": 8,
+        "original_team": "KC",
+        "owner_team": "KC",
+        "comp": false,
+        "tie_broken_by": null
+      }
+    ]
+  },
+  "future_picks": [
+    {
+      "season": 2028,
+      "round": 1,
+      "original_team": "TEN",
+      "owner_team": "TEN",
+      "expected_overall": 3.5,
+      "surplus_by_season": [
+        0.0,
+        1.4,
+        5.2,
+        6.2,
+        6.4
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 1,
+      "original_team": "CLE",
+      "owner_team": "CLE",
+      "expected_overall": 3.5,
+      "surplus_by_season": [
+        0.0,
+        1.4,
+        5.2,
+        6.2,
+        6.4
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 1,
+      "original_team": "NYG",
+      "owner_team": "NYG",
+      "expected_overall": 3.5,
+      "surplus_by_season": [
+        0.0,
+        1.4,
+        5.2,
+        6.2,
+        6.4
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 1,
+      "original_team": "LV",
+      "owner_team": "LV",
+      "expected_overall": 5.0,
+      "surplus_by_season": [
+        0.0,
+        1.1,
+        4.3,
+        5.2,
+        5.4
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 1,
+      "original_team": "NYJ",
+      "owner_team": "TEN",
+      "expected_overall": 3.5,
+      "surplus_by_season": [
+        0.0,
+        1.4,
+        5.2,
+        6.2,
+        6.4
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 1,
+      "original_team": "CHI",
+      "owner_team": "CHI",
+      "expected_overall": 5.0,
+      "surplus_by_season": [
+        0.0,
+        1.1,
+        4.3,
+        5.2,
+        5.4
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 1,
+      "original_team": "DAL",
+      "owner_team": "DAL",
+      "expected_overall": 5.0,
+      "surplus_by_season": [
+        0.0,
+        1.1,
+        4.3,
+        5.2,
+        5.4
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 1,
+      "original_team": "KC",
+      "owner_team": "KC",
+      "expected_overall": 7.2,
+      "surplus_by_season": [
+        0.0,
+        0.8,
+        3.4,
+        4.1,
+        4.2
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 2,
+      "original_team": "TEN",
+      "owner_team": "TEN",
+      "expected_overall": 11.5,
+      "surplus_by_season": [
+        0.0,
+        2.5,
+        4.9,
+        5.9,
+        6.4
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 2,
+      "original_team": "CLE",
+      "owner_team": "CLE",
+      "expected_overall": 11.5,
+      "surplus_by_season": [
+        0.0,
+        2.5,
+        4.9,
+        5.9,
+        6.4
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 2,
+      "original_team": "NYG",
+      "owner_team": "NYG",
+      "expected_overall": 11.5,
+      "surplus_by_season": [
+        0.0,
+        2.5,
+        4.9,
+        5.9,
+        6.4
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 2,
+      "original_team": "LV",
+      "owner_team": "LV",
+      "expected_overall": 13.0,
+      "surplus_by_season": [
+        0.0,
+        2.2,
+        4.2,
+        5.1,
+        5.6
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 2,
+      "original_team": "NYJ",
+      "owner_team": "NYJ",
+      "expected_overall": 11.5,
+      "surplus_by_season": [
+        0.0,
+        2.5,
+        4.9,
+        5.9,
+        6.4
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 2,
+      "original_team": "CHI",
+      "owner_team": "CHI",
+      "expected_overall": 13.0,
+      "surplus_by_season": [
+        0.0,
+        2.2,
+        4.2,
+        5.1,
+        5.6
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 2,
+      "original_team": "DAL",
+      "owner_team": "DAL",
+      "expected_overall": 13.0,
+      "surplus_by_season": [
+        0.0,
+        2.2,
+        4.2,
+        5.1,
+        5.6
+      ]
+    },
+    {
+      "season": 2028,
+      "round": 2,
+      "original_team": "KC",
+      "owner_team": "KC",
+      "expected_overall": 15.2,
+      "surplus_by_season": [
+        0.0,
+        1.8,
+        3.5,
+        4.2,
+        4.6
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 1,
+      "original_team": "TEN",
+      "owner_team": "TEN",
+      "expected_overall": 3.9,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        1.2,
+        4.5,
+        5.4
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 1,
+      "original_team": "CLE",
+      "owner_team": "CLE",
+      "expected_overall": 3.9,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        1.2,
+        4.5,
+        5.4
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 1,
+      "original_team": "NYG",
+      "owner_team": "NYG",
+      "expected_overall": 3.9,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        1.2,
+        4.5,
+        5.4
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 1,
+      "original_team": "LV",
+      "owner_team": "LV",
+      "expected_overall": 5.4,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        0.9,
+        3.8,
+        4.6
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 1,
+      "original_team": "NYJ",
+      "owner_team": "NYJ",
+      "expected_overall": 3.9,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        1.2,
+        4.5,
+        5.4
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 1,
+      "original_team": "CHI",
+      "owner_team": "CHI",
+      "expected_overall": 5.4,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        0.9,
+        3.8,
+        4.6
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 1,
+      "original_team": "DAL",
+      "owner_team": "DAL",
+      "expected_overall": 5.4,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        0.9,
+        3.8,
+        4.6
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 1,
+      "original_team": "KC",
+      "owner_team": "KC",
+      "expected_overall": 7.6,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        0.6,
+        3.0,
+        3.6
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 2,
+      "original_team": "TEN",
+      "owner_team": "TEN",
+      "expected_overall": 11.9,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        2.2,
+        4.3,
+        5.1
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 2,
+      "original_team": "CLE",
+      "owner_team": "CLE",
+      "expected_overall": 11.9,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        2.2,
+        4.3,
+        5.1
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 2,
+      "original_team": "NYG",
+      "owner_team": "NYG",
+      "expected_overall": 11.9,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        2.2,
+        4.3,
+        5.1
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 2,
+      "original_team": "LV",
+      "owner_team": "LV",
+      "expected_overall": 13.4,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        1.9,
+        3.7,
+        4.5
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 2,
+      "original_team": "NYJ",
+      "owner_team": "NYJ",
+      "expected_overall": 11.9,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        2.2,
+        4.3,
+        5.1
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 2,
+      "original_team": "CHI",
+      "owner_team": "CHI",
+      "expected_overall": 13.4,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        1.9,
+        3.7,
+        4.5
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 2,
+      "original_team": "DAL",
+      "owner_team": "DAL",
+      "expected_overall": 13.4,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        1.9,
+        3.7,
+        4.5
+      ]
+    },
+    {
+      "season": 2029,
+      "round": 2,
+      "original_team": "KC",
+      "owner_team": "KC",
+      "expected_overall": 15.6,
+      "surplus_by_season": [
+        0.0,
+        0.0,
+        1.5,
+        3.1,
+        3.7
+      ]
+    }
+  ],
+  "slot_value": [
+    {
+      "overall": 1,
+      "surplus_by_season": [
+        2.3,
+        7.7,
+        9.3,
+        9.7,
+        0.0
+      ]
+    },
+    {
+      "overall": 2,
+      "surplus_by_season": [
+        2.0,
+        6.8,
+        8.3,
+        8.6,
+        0.0
+      ]
+    },
+    {
+      "overall": 3,
+      "surplus_by_season": [
+        1.7,
+        6.1,
+        7.3,
+        7.6,
+        0.0
+      ]
+    },
+    {
+      "overall": 4,
+      "surplus_by_season": [
+        1.4,
+        5.4,
+        6.5,
+        6.7,
+        0.0
+      ]
+    },
+    {
+      "overall": 5,
+      "surplus_by_season": [
+        1.2,
+        4.8,
+        5.8,
+        6.0,
+        0.0
+      ]
+    },
+    {
+      "overall": 6,
+      "surplus_by_season": [
+        1.0,
+        4.3,
+        5.2,
+        5.3,
+        0.0
+      ]
+    },
+    {
+      "overall": 7,
+      "surplus_by_season": [
+        0.9,
+        3.9,
+        4.7,
+        4.8,
+        0.0
+      ]
+    },
+    {
+      "overall": 8,
+      "surplus_by_season": [
+        0.7,
+        3.5,
+        4.2,
+        4.3,
+        0.0
+      ]
+    },
+    {
+      "overall": 9,
+      "surplus_by_season": [
+        3.6,
+        6.9,
+        8.3,
+        9.0,
+        0.0
+      ]
+    },
+    {
+      "overall": 10,
+      "surplus_by_season": [
+        3.2,
+        6.2,
+        7.5,
+        8.2,
+        0.0
+      ]
+    },
+    {
+      "overall": 11,
+      "surplus_by_season": [
+        2.9,
+        5.7,
+        6.8,
+        7.4,
+        0.0
+      ]
+    },
+    {
+      "overall": 12,
+      "surplus_by_season": [
+        2.6,
+        5.2,
+        6.2,
+        6.8,
+        0.0
+      ]
+    },
+    {
+      "overall": 13,
+      "surplus_by_season": [
+        2.4,
+        4.7,
+        5.7,
+        6.2,
+        0.0
+      ]
+    },
+    {
+      "overall": 14,
+      "surplus_by_season": [
+        2.2,
+        4.3,
+        5.2,
+        5.7,
+        0.0
+      ]
+    },
+    {
+      "overall": 15,
+      "surplus_by_season": [
+        2.0,
+        4.0,
+        4.8,
+        5.2,
+        0.0
+      ]
+    },
+    {
+      "overall": 16,
+      "surplus_by_season": [
+        1.8,
+        3.7,
+        4.4,
+        4.8,
+        0.0
+      ]
+    }
+  ],
+  "rookie_scale": [
+    {
+      "overall": 1,
+      "cap_by_season": [
+        8900000,
+        11036000,
+        13172000,
+        15308000,
+        0
+      ]
+    },
+    {
+      "overall": 2,
+      "cap_by_season": [
+        8277000,
+        10263000,
+        12250000,
+        14236000,
+        0
+      ]
+    },
+    {
+      "overall": 3,
+      "cap_by_season": [
+        7698000,
+        9545000,
+        11392000,
+        13240000,
+        0
+      ]
+    },
+    {
+      "overall": 4,
+      "cap_by_season": [
+        7159000,
+        8877000,
+        10595000,
+        12313000,
+        0
+      ]
+    },
+    {
+      "overall": 5,
+      "cap_by_season": [
+        6658000,
+        8256000,
+        9853000,
+        11451000,
+        0
+      ]
+    },
+    {
+      "overall": 6,
+      "cap_by_season": [
+        6192000,
+        7678000,
+        9164000,
+        10650000,
+        0
+      ]
+    },
+    {
+      "overall": 7,
+      "cap_by_season": [
+        5758000,
+        7140000,
+        8522000,
+        9904000,
+        0
+      ]
+    },
+    {
+      "overall": 8,
+      "cap_by_season": [
+        5355000,
+        6640000,
+        7926000,
+        9211000,
+        0
+      ]
+    },
+    {
+      "overall": 9,
+      "cap_by_season": [
+        2000000,
+        2480000,
+        2960000,
+        3440000,
+        0
+      ]
+    },
+    {
+      "overall": 10,
+      "cap_by_season": [
+        1940000,
+        2406000,
+        2871000,
+        3337000,
+        0
+      ]
+    },
+    {
+      "overall": 11,
+      "cap_by_season": [
+        1880000,
+        2331000,
+        2782000,
+        3234000,
+        0
+      ]
+    },
+    {
+      "overall": 12,
+      "cap_by_season": [
+        1820000,
+        2257000,
+        2694000,
+        3130000,
+        0
+      ]
+    },
+    {
+      "overall": 13,
+      "cap_by_season": [
+        1760000,
+        2182000,
+        2605000,
+        3027000,
+        0
+      ]
+    },
+    {
+      "overall": 14,
+      "cap_by_season": [
+        1700000,
+        2108000,
+        2516000,
+        2924000,
+        0
+      ]
+    },
+    {
+      "overall": 15,
+      "cap_by_season": [
+        1640000,
+        2034000,
+        2427000,
+        2821000,
+        0
+      ]
+    },
+    {
+      "overall": 16,
+      "cap_by_season": [
+        1580000,
+        1959000,
+        2338000,
+        2718000,
+        0
+      ]
+    }
+  ],
+  "teams": [
+    {
+      "team": "TEN",
+      "name": "Tennessee",
+      "window": "rebuild",
+      "season_weights": [
+        0.7,
+        1.0,
+        1.0,
+        0.95,
+        0.9
+      ],
+      "need": {
+        "QB": 1.6,
+        "OT": 1.3,
+        "CB": 1.2,
+        "WR": 0.8
+      },
+      "cap": [
+        {
+          "season": 2027,
+          "committed_top51": 205000000,
+          "dead": 14000000,
+          "space": 81000000
+        },
+        {
+          "season": 2028,
+          "committed_top51": 170150000,
+          "dead": 7000000,
+          "space": 137850000
+        },
+        {
+          "season": 2029,
+          "committed_top51": 135299999,
+          "dead": 3500000,
+          "space": 191200001
+        },
+        {
+          "season": 2030,
+          "committed_top51": 100450000,
+          "dead": 1750000,
+          "space": 242800000
+        },
+        {
+          "season": 2031,
+          "committed_top51": 65599999,
+          "dead": 875000,
+          "space": 293525001
+        }
+      ],
+      "gm": {
+        "margin": 2.5,
+        "trade_rate": 0.8,
+        "up_bias": -0.2,
+        "pos_pref": {
+          "QB": 1.1
+        }
+      }
+    },
+    {
+      "team": "CLE",
+      "name": "Cleveland",
+      "window": "rebuild",
+      "season_weights": [
+        0.7,
+        1.0,
+        1.0,
+        0.95,
+        0.9
+      ],
+      "need": {
+        "QB": 1.5,
+        "WR": 1.3,
+        "EDGE": 0.7
+      },
+      "cap": [
+        {
+          "season": 2027,
+          "committed_top51": 262000000,
+          "dead": 22000000,
+          "space": 16000000
+        },
+        {
+          "season": 2028,
+          "committed_top51": 217460000,
+          "dead": 11000000,
+          "space": 86540000
+        },
+        {
+          "season": 2029,
+          "committed_top51": 172919999,
+          "dead": 5500000,
+          "space": 151580001
+        },
+        {
+          "season": 2030,
+          "committed_top51": 128380000,
+          "dead": 2750000,
+          "space": 213870000
+        },
+        {
+          "season": 2031,
+          "committed_top51": 83839999,
+          "dead": 1375000,
+          "space": 274785001
+        }
+      ],
+      "gm": {
+        "margin": 3.0,
+        "trade_rate": 0.5,
+        "up_bias": 0.1,
+        "pos_pref": {}
+      }
+    },
+    {
+      "team": "NYG",
+      "name": "New York Giants",
+      "window": "rebuild",
+      "season_weights": [
+        0.7,
+        1.0,
+        1.0,
+        0.95,
+        0.9
+      ],
+      "need": {
+        "OT": 1.4,
+        "IOL": 1.2,
+        "S": 1.1,
+        "QB": 0.8
+      },
+      "cap": [
+        {
+          "season": 2027,
+          "committed_top51": 228000000,
+          "dead": 6000000,
+          "space": 66000000
+        },
+        {
+          "season": 2028,
+          "committed_top51": 189240000,
+          "dead": 3000000,
+          "space": 122760000
+        },
+        {
+          "season": 2029,
+          "committed_top51": 150479999,
+          "dead": 1500000,
+          "space": 178020001
+        },
+        {
+          "season": 2030,
+          "committed_top51": 111720000,
+          "dead": 750000,
+          "space": 232530000
+        },
+        {
+          "season": 2031,
+          "committed_top51": 72959999,
+          "dead": 375000,
+          "space": 286665001
+        }
+      ],
+      "gm": {
+        "margin": 2.0,
+        "trade_rate": 0.6,
+        "up_bias": 0.0,
+        "pos_pref": {
+          "OT": 1.05
+        }
+      }
+    },
+    {
+      "team": "LV",
+      "name": "Las Vegas",
+      "window": "middle",
+      "season_weights": [
+        0.9,
+        1.0,
+        0.95,
+        0.85,
+        0.75
+      ],
+      "need": {
+        "EDGE": 1.3,
+        "CB": 1.4,
+        "RB": 0.7
+      },
+      "cap": [
+        {
+          "season": 2027,
+          "committed_top51": 251000000,
+          "dead": 9000000,
+          "space": 40000000
+        },
+        {
+          "season": 2028,
+          "committed_top51": 208330000,
+          "dead": 4500000,
+          "space": 102170000
+        },
+        {
+          "season": 2029,
+          "committed_top51": 165659999,
+          "dead": 2250000,
+          "space": 162090001
+        },
+        {
+          "season": 2030,
+          "committed_top51": 122990000,
+          "dead": 1125000,
+          "space": 220885000
+        },
+        {
+          "season": 2031,
+          "committed_top51": 80319999,
+          "dead": 562500,
+          "space": 279117501
+        }
+      ],
+      "gm": {
+        "margin": 2.2,
+        "trade_rate": 0.7,
+        "up_bias": 0.2,
+        "pos_pref": {}
+      }
+    },
+    {
+      "team": "NYJ",
+      "name": "New York Jets",
+      "window": "rebuild",
+      "season_weights": [
+        0.7,
+        1.0,
+        1.0,
+        0.95,
+        0.9
+      ],
+      "need": {
+        "WR": 1.2,
+        "TE": 1.3,
+        "IDL": 1.1
+      },
+      "cap": [
+        {
+          "season": 2027,
+          "committed_top51": 240000000,
+          "dead": 18000000,
+          "space": 42000000
+        },
+        {
+          "season": 2028,
+          "committed_top51": 199200000,
+          "dead": 9000000,
+          "space": 106800000
+        },
+        {
+          "season": 2029,
+          "committed_top51": 158399999,
+          "dead": 4500000,
+          "space": 167100001
+        },
+        {
+          "season": 2030,
+          "committed_top51": 117600000,
+          "dead": 2250000,
+          "space": 225150000
+        },
+        {
+          "season": 2031,
+          "committed_top51": 76799999,
+          "dead": 1125000,
+          "space": 282075001
+        }
+      ],
+      "gm": {
+        "margin": 2.8,
+        "trade_rate": 0.4,
+        "up_bias": -0.1,
+        "pos_pref": {}
+      }
+    },
+    {
+      "team": "CHI",
+      "name": "Chicago",
+      "window": "middle",
+      "season_weights": [
+        0.9,
+        1.0,
+        0.95,
+        0.85,
+        0.75
+      ],
+      "need": {
+        "IDL": 1.4,
+        "EDGE": 1.2,
+        "QB": 0.6
+      },
+      "cap": [
+        {
+          "season": 2027,
+          "committed_top51": 247000000,
+          "dead": 4000000,
+          "space": 49000000
+        },
+        {
+          "season": 2028,
+          "committed_top51": 205010000,
+          "dead": 2000000,
+          "space": 107990000
+        },
+        {
+          "season": 2029,
+          "committed_top51": 163019999,
+          "dead": 1000000,
+          "space": 165980001
+        },
+        {
+          "season": 2030,
+          "committed_top51": 121030000,
+          "dead": 500000,
+          "space": 223470000
+        },
+        {
+          "season": 2031,
+          "committed_top51": 79039999,
+          "dead": 250000,
+          "space": 280710001
+        }
+      ],
+      "gm": {
+        "margin": 1.8,
+        "trade_rate": 0.9,
+        "up_bias": 0.3,
+        "pos_pref": {
+          "EDGE": 1.1
+        }
+      }
+    },
+    {
+      "team": "DAL",
+      "name": "Dallas",
+      "window": "middle",
+      "season_weights": [
+        0.9,
+        1.0,
+        0.95,
+        0.85,
+        0.75
+      ],
+      "need": {
+        "S": 1.3,
+        "LB": 1.2,
+        "RB": 1.1
+      },
+      "cap": [
+        {
+          "season": 2027,
+          "committed_top51": 281000000,
+          "dead": 12000000,
+          "space": 7000000
+        },
+        {
+          "season": 2028,
+          "committed_top51": 233230000,
+          "dead": 6000000,
+          "space": 75770000
+        },
+        {
+          "season": 2029,
+          "committed_top51": 185459999,
+          "dead": 3000000,
+          "space": 141540001
+        },
+        {
+          "season": 2030,
+          "committed_top51": 137690000,
+          "dead": 1500000,
+          "space": 205810000
+        },
+        {
+          "season": 2031,
+          "committed_top51": 89919999,
+          "dead": 750000,
+          "space": 269330001
+        }
+      ],
+      "gm": {
+        "margin": 2.4,
+        "trade_rate": 0.6,
+        "up_bias": 0.25,
+        "pos_pref": {}
+      }
+    },
+    {
+      "team": "KC",
+      "name": "Kansas City",
+      "window": "contend",
+      "season_weights": [
+        1.0,
+        0.9,
+        0.75,
+        0.6,
+        0.5
+      ],
+      "need": {
+        "WR": 1.5,
+        "OT": 1.2,
+        "QB": 0.6
+      },
+      "cap": [
+        {
+          "season": 2027,
+          "committed_top51": 294000000,
+          "dead": 9000000,
+          "space": -3000000
+        },
+        {
+          "season": 2028,
+          "committed_top51": 244020000,
+          "dead": 4500000,
+          "space": 66480000
+        },
+        {
+          "season": 2029,
+          "committed_top51": 194039999,
+          "dead": 2250000,
+          "space": 133710001
+        },
+        {
+          "season": 2030,
+          "committed_top51": 144060000,
+          "dead": 1125000,
+          "space": 199815000
+        },
+        {
+          "season": 2031,
+          "committed_top51": 94079999,
+          "dead": 562500,
+          "space": 265357501
+        }
+      ],
+      "gm": {
+        "margin": 1.5,
+        "trade_rate": 0.7,
+        "up_bias": 0.3,
+        "pos_pref": {
+          "WR": 1.1
+        }
+      }
+    }
+  ],
+  "players": [
+    {
+      "player_id": "00-0099001",
+      "name": "Darnell Whitcombe",
+      "team": "TEN",
+      "position": "WR",
+      "age": 26.4,
+      "worth_by_season": [
+        14.0,
+        13.0,
+        12.0,
+        11.0,
+        10.0
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 21000000,
+          "base_salary": 15000000,
+          "prorated_bonus": 6000000,
+          "guaranteed_salary": 15000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 21000000,
+          "base_salary": 15000000,
+          "prorated_bonus": 6000000,
+          "guaranteed_salary": 15000000,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 21000000,
+          "base_salary": 15000000,
+          "prorated_bonus": 6000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2030,
+          "cap_number": 6000000,
+          "base_salary": 0,
+          "prorated_bonus": 6000000,
+          "guaranteed_salary": 0,
+          "void": true
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099002",
+      "name": "Royce Albrecht",
+      "team": "TEN",
+      "position": "EDGE",
+      "age": 28.1,
+      "worth_by_season": [
+        12.0,
+        10.5,
+        9.0,
+        7.5,
+        6.0
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 16000000,
+          "base_salary": 12000000,
+          "prorated_bonus": 4000000,
+          "guaranteed_salary": 12000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 16000000,
+          "base_salary": 12000000,
+          "prorated_bonus": 4000000,
+          "guaranteed_salary": 0,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099003",
+      "name": "Tobias Fenwright",
+      "team": "TEN",
+      "position": "IOL",
+      "age": 30.2,
+      "worth_by_season": [
+        6.5,
+        5.3,
+        4.1,
+        2.9,
+        1.7
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 8000000,
+          "base_salary": 7000000,
+          "prorated_bonus": 1000000,
+          "guaranteed_salary": 7000000,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099004",
+      "name": "Kellan Ostrander",
+      "team": "TEN",
+      "position": "QB",
+      "age": 32.5,
+      "worth_by_season": [
+        8.0,
+        6.0,
+        4.0,
+        2.0,
+        0.5
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 23000000,
+          "base_salary": 18000000,
+          "prorated_bonus": 5000000,
+          "guaranteed_salary": 18000000,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099005",
+      "name": "Marcus Delacroix",
+      "team": "CLE",
+      "position": "EDGE",
+      "age": 29.0,
+      "worth_by_season": [
+        18.0,
+        16.2,
+        14.4,
+        12.6,
+        10.8
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 37000000,
+          "base_salary": 28000000,
+          "prorated_bonus": 9000000,
+          "guaranteed_salary": 28000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 37000000,
+          "base_salary": 28000000,
+          "prorated_bonus": 9000000,
+          "guaranteed_salary": 28000000,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 37000000,
+          "base_salary": 28000000,
+          "prorated_bonus": 9000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2030,
+          "cap_number": 9000000,
+          "base_salary": 0,
+          "prorated_bonus": 9000000,
+          "guaranteed_salary": 0,
+          "void": true
+        },
+        {
+          "season": 2031,
+          "cap_number": 9000000,
+          "base_salary": 0,
+          "prorated_bonus": 9000000,
+          "guaranteed_salary": 0,
+          "void": true
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099006",
+      "name": "Quentin Hollis",
+      "team": "CLE",
+      "position": "CB",
+      "age": 25.3,
+      "worth_by_season": [
+        9.5,
+        9.5,
+        9.5,
+        9.5,
+        9.5
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 8000000,
+          "base_salary": 6000000,
+          "prorated_bonus": 2000000,
+          "guaranteed_salary": 6000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 8000000,
+          "base_salary": 6000000,
+          "prorated_bonus": 2000000,
+          "guaranteed_salary": 0,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099007",
+      "name": "Bram Kettering",
+      "team": "CLE",
+      "position": "RB",
+      "age": 27.8,
+      "worth_by_season": [
+        5.0,
+        4.0,
+        3.0,
+        2.0,
+        1.0
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 7000000,
+          "base_salary": 6000000,
+          "prorated_bonus": 1000000,
+          "guaranteed_salary": 6000000,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099008",
+      "name": "Silas Moorcroft",
+      "team": "NYG",
+      "position": "QB",
+      "age": 24.6,
+      "worth_by_season": [
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 10000000,
+          "base_salary": 6000000,
+          "prorated_bonus": 4000000,
+          "guaranteed_salary": 6000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 10000000,
+          "base_salary": 6000000,
+          "prorated_bonus": 4000000,
+          "guaranteed_salary": 6000000,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 10000000,
+          "base_salary": 6000000,
+          "prorated_bonus": 4000000,
+          "guaranteed_salary": 6000000,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099009",
+      "name": "Damon Vreeland",
+      "team": "NYG",
+      "position": "WR",
+      "age": 23.9,
+      "worth_by_season": [
+        11.0,
+        11.5,
+        12.0,
+        12.5,
+        13.0
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 5000000,
+          "base_salary": 3000000,
+          "prorated_bonus": 2000000,
+          "guaranteed_salary": 3000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 5000000,
+          "base_salary": 3000000,
+          "prorated_bonus": 2000000,
+          "guaranteed_salary": 3000000,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099010",
+      "name": "Arlo Pennington",
+      "team": "NYG",
+      "position": "LB",
+      "age": 31.0,
+      "worth_by_season": [
+        5.5,
+        4.0,
+        2.5,
+        1.0,
+        0.5
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 11000000,
+          "base_salary": 8000000,
+          "prorated_bonus": 3000000,
+          "guaranteed_salary": 8000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 11000000,
+          "base_salary": 8000000,
+          "prorated_bonus": 3000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 3000000,
+          "base_salary": 0,
+          "prorated_bonus": 3000000,
+          "guaranteed_salary": 0,
+          "void": true
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099011",
+      "name": "Jericho Stanwick",
+      "team": "LV",
+      "position": "TE",
+      "age": 25.1,
+      "worth_by_season": [
+        10.5,
+        10.5,
+        10.5,
+        10.5,
+        10.5
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 14000000,
+          "base_salary": 10000000,
+          "prorated_bonus": 4000000,
+          "guaranteed_salary": 10000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 14000000,
+          "base_salary": 10000000,
+          "prorated_bonus": 4000000,
+          "guaranteed_salary": 10000000,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 14000000,
+          "base_salary": 10000000,
+          "prorated_bonus": 4000000,
+          "guaranteed_salary": 0,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099012",
+      "name": "Emory Castellan",
+      "team": "LV",
+      "position": "IDL",
+      "age": 28.7,
+      "worth_by_season": [
+        9.0,
+        8.0,
+        7.0,
+        6.0,
+        5.0
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 20000000,
+          "base_salary": 14000000,
+          "prorated_bonus": 6000000,
+          "guaranteed_salary": 14000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 20000000,
+          "base_salary": 14000000,
+          "prorated_bonus": 6000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 6000000,
+          "base_salary": 0,
+          "prorated_bonus": 6000000,
+          "guaranteed_salary": 0,
+          "void": true
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099013",
+      "name": "Fitz Harrowgate",
+      "team": "LV",
+      "position": "S",
+      "age": 27.2,
+      "worth_by_season": [
+        6.0,
+        5.5,
+        5.0,
+        4.5,
+        4.0
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 6000000,
+          "base_salary": 5000000,
+          "prorated_bonus": 1000000,
+          "guaranteed_salary": 5000000,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099014",
+      "name": "Cassius Brindle",
+      "team": "NYJ",
+      "position": "CB",
+      "age": 26.8,
+      "worth_by_season": [
+        13.0,
+        12.2,
+        11.4,
+        10.6,
+        9.8
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 25000000,
+          "base_salary": 18000000,
+          "prorated_bonus": 7000000,
+          "guaranteed_salary": 18000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 25000000,
+          "base_salary": 18000000,
+          "prorated_bonus": 7000000,
+          "guaranteed_salary": 18000000,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 25000000,
+          "base_salary": 18000000,
+          "prorated_bonus": 7000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2030,
+          "cap_number": 25000000,
+          "base_salary": 18000000,
+          "prorated_bonus": 7000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2031,
+          "cap_number": 7000000,
+          "base_salary": 0,
+          "prorated_bonus": 7000000,
+          "guaranteed_salary": 0,
+          "void": true
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099015",
+      "name": "Lorne Whitaker",
+      "team": "NYJ",
+      "position": "OT",
+      "age": 29.9,
+      "worth_by_season": [
+        7.5,
+        6.3,
+        5.1,
+        3.9,
+        2.7
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 21000000,
+          "base_salary": 16000000,
+          "prorated_bonus": 5000000,
+          "guaranteed_salary": 16000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 21000000,
+          "base_salary": 16000000,
+          "prorated_bonus": 5000000,
+          "guaranteed_salary": 0,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099016",
+      "name": "Odell Prentiss",
+      "team": "NYJ",
+      "position": "QB",
+      "age": 34.0,
+      "worth_by_season": [
+        6.0,
+        3.0,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 40000000,
+          "base_salary": 30000000,
+          "prorated_bonus": 10000000,
+          "guaranteed_salary": 30000000,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099017",
+      "name": "Rafael Ashdown",
+      "team": "CHI",
+      "position": "QB",
+      "age": 25.0,
+      "worth_by_season": [
+        16.0,
+        16.5,
+        17.0,
+        17.5,
+        18.0
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 15000000,
+          "base_salary": 9000000,
+          "prorated_bonus": 6000000,
+          "guaranteed_salary": 9000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 15000000,
+          "base_salary": 9000000,
+          "prorated_bonus": 6000000,
+          "guaranteed_salary": 9000000,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 15000000,
+          "base_salary": 9000000,
+          "prorated_bonus": 6000000,
+          "guaranteed_salary": 9000000,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099018",
+      "name": "Nolan Grisby",
+      "team": "CHI",
+      "position": "WR",
+      "age": 24.2,
+      "worth_by_season": [
+        12.5,
+        13.0,
+        13.5,
+        14.0,
+        14.5
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 6000000,
+          "base_salary": 4000000,
+          "prorated_bonus": 2000000,
+          "guaranteed_salary": 4000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 6000000,
+          "base_salary": 4000000,
+          "prorated_bonus": 2000000,
+          "guaranteed_salary": 4000000,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099019",
+      "name": "Terrance Oakhurst",
+      "team": "CHI",
+      "position": "EDGE",
+      "age": 30.6,
+      "worth_by_season": [
+        8.0,
+        6.0,
+        4.0,
+        2.0,
+        0.5
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 25000000,
+          "base_salary": 17000000,
+          "prorated_bonus": 8000000,
+          "guaranteed_salary": 17000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 25000000,
+          "base_salary": 17000000,
+          "prorated_bonus": 8000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 8000000,
+          "base_salary": 0,
+          "prorated_bonus": 8000000,
+          "guaranteed_salary": 0,
+          "void": true
+        },
+        {
+          "season": 2030,
+          "cap_number": 8000000,
+          "base_salary": 0,
+          "prorated_bonus": 8000000,
+          "guaranteed_salary": 0,
+          "void": true
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099020",
+      "name": "Beaumont Grail",
+      "team": "DAL",
+      "position": "QB",
+      "age": 31.1,
+      "worth_by_season": [
+        15.0,
+        13.5,
+        12.0,
+        10.5,
+        9.0
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 55000000,
+          "base_salary": 40000000,
+          "prorated_bonus": 15000000,
+          "guaranteed_salary": 40000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 55000000,
+          "base_salary": 40000000,
+          "prorated_bonus": 15000000,
+          "guaranteed_salary": 40000000,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 55000000,
+          "base_salary": 40000000,
+          "prorated_bonus": 15000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2030,
+          "cap_number": 55000000,
+          "base_salary": 40000000,
+          "prorated_bonus": 15000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2031,
+          "cap_number": 15000000,
+          "base_salary": 0,
+          "prorated_bonus": 15000000,
+          "guaranteed_salary": 0,
+          "void": true
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099021",
+      "name": "Isaiah Thornbury",
+      "team": "DAL",
+      "position": "WR",
+      "age": 27.5,
+      "worth_by_season": [
+        16.0,
+        15.2,
+        14.4,
+        13.6,
+        12.8
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 36000000,
+          "base_salary": 26000000,
+          "prorated_bonus": 10000000,
+          "guaranteed_salary": 26000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 36000000,
+          "base_salary": 26000000,
+          "prorated_bonus": 10000000,
+          "guaranteed_salary": 26000000,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 36000000,
+          "base_salary": 26000000,
+          "prorated_bonus": 10000000,
+          "guaranteed_salary": 0,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099022",
+      "name": "Wendell Cray",
+      "team": "DAL",
+      "position": "IDL",
+      "age": 29.3,
+      "worth_by_season": [
+        11.0,
+        9.8,
+        8.6,
+        7.4,
+        6.2
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 25000000,
+          "base_salary": 18000000,
+          "prorated_bonus": 7000000,
+          "guaranteed_salary": 18000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 25000000,
+          "base_salary": 18000000,
+          "prorated_bonus": 7000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 7000000,
+          "base_salary": 0,
+          "prorated_bonus": 7000000,
+          "guaranteed_salary": 0,
+          "void": true
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099023",
+      "name": "Augustin Rhee",
+      "team": "KC",
+      "position": "QB",
+      "age": 31.4,
+      "worth_by_season": [
+        24.0,
+        23.0,
+        22.0,
+        21.0,
+        20.0
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 65000000,
+          "base_salary": 45000000,
+          "prorated_bonus": 20000000,
+          "guaranteed_salary": 45000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 65000000,
+          "base_salary": 45000000,
+          "prorated_bonus": 20000000,
+          "guaranteed_salary": 45000000,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 65000000,
+          "base_salary": 45000000,
+          "prorated_bonus": 20000000,
+          "guaranteed_salary": 45000000,
+          "void": false
+        },
+        {
+          "season": 2030,
+          "cap_number": 65000000,
+          "base_salary": 45000000,
+          "prorated_bonus": 20000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2031,
+          "cap_number": 20000000,
+          "base_salary": 0,
+          "prorated_bonus": 20000000,
+          "guaranteed_salary": 0,
+          "void": true
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099024",
+      "name": "Desmond Falkner",
+      "team": "KC",
+      "position": "TE",
+      "age": 37.0,
+      "worth_by_season": [
+        5.0,
+        2.0,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 20000000,
+          "base_salary": 14000000,
+          "prorated_bonus": 6000000,
+          "guaranteed_salary": 14000000,
+          "void": false
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099025",
+      "name": "Harlan Mercer",
+      "team": "KC",
+      "position": "IDL",
+      "age": 33.0,
+      "worth_by_season": [
+        9.0,
+        6.5,
+        4.0,
+        1.5,
+        0.5
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 31000000,
+          "base_salary": 22000000,
+          "prorated_bonus": 9000000,
+          "guaranteed_salary": 22000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 31000000,
+          "base_salary": 22000000,
+          "prorated_bonus": 9000000,
+          "guaranteed_salary": 0,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 9000000,
+          "base_salary": 0,
+          "prorated_bonus": 9000000,
+          "guaranteed_salary": 0,
+          "void": true
+        }
+      ]
+    },
+    {
+      "player_id": "00-0099026",
+      "name": "Ty Gorman",
+      "team": "KC",
+      "position": "OT",
+      "age": 27.0,
+      "worth_by_season": [
+        8.5,
+        8.5,
+        8.5,
+        8.5,
+        8.5
+      ],
+      "contract": [
+        {
+          "season": 2027,
+          "cap_number": 19000000,
+          "base_salary": 14000000,
+          "prorated_bonus": 5000000,
+          "guaranteed_salary": 14000000,
+          "void": false
+        },
+        {
+          "season": 2028,
+          "cap_number": 19000000,
+          "base_salary": 14000000,
+          "prorated_bonus": 5000000,
+          "guaranteed_salary": 14000000,
+          "void": false
+        },
+        {
+          "season": 2029,
+          "cap_number": 19000000,
+          "base_salary": 14000000,
+          "prorated_bonus": 5000000,
+          "guaranteed_salary": 0,
+          "void": false
+        }
+      ]
+    }
+  ],
+  "prospects": [
+    {
+      "prospect_id": "cfbd:9900001",
+      "name": "Trent Abernathy",
+      "position": "S",
+      "school": "Michigan",
+      "board_rank": 1,
+      "position_rank": 1,
+      "worth_by_season": [
+        8.8,
+        14.7,
+        17.6,
+        19.6,
+        19.6
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900002",
+      "name": "Devin Blackwood",
+      "position": "OT",
+      "school": "Oregon",
+      "board_rank": 2,
+      "position_rank": 1,
+      "worth_by_season": [
+        10.4,
+        17.4,
+        20.8,
+        23.2,
+        23.2
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900003",
+      "name": "Landry Calloway",
+      "position": "RB",
+      "school": "Clemson",
+      "board_rank": 3,
+      "position_rank": 1,
+      "worth_by_season": [
+        7.1,
+        11.9,
+        14.3,
+        15.9,
+        15.9
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900004",
+      "name": "Elijah Draycott",
+      "position": "CB",
+      "school": "Miami",
+      "board_rank": 4,
+      "position_rank": 1,
+      "worth_by_season": [
+        9.1,
+        15.2,
+        18.3,
+        20.3,
+        20.3
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900005",
+      "name": "Cole Easterly",
+      "position": "IDL",
+      "school": "Iowa",
+      "board_rank": 5,
+      "position_rank": 1,
+      "worth_by_season": [
+        8.3,
+        13.9,
+        16.6,
+        18.5,
+        18.5
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900006",
+      "name": "Keon Fairbanks",
+      "position": "EDGE",
+      "school": "Georgia",
+      "board_rank": 6,
+      "position_rank": 1,
+      "worth_by_season": [
+        9.2,
+        15.4,
+        18.5,
+        20.5,
+        20.5
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900007",
+      "name": "Dorian Gladwell",
+      "position": "CB",
+      "school": "LSU",
+      "board_rank": 7,
+      "position_rank": 2,
+      "worth_by_season": [
+        8.1,
+        13.4,
+        16.1,
+        17.9,
+        17.9
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900008",
+      "name": "Xavier Hightower",
+      "position": "WR",
+      "school": "Notre Dame",
+      "board_rank": 8,
+      "position_rank": 1,
+      "worth_by_season": [
+        7.7,
+        12.9,
+        15.5,
+        17.2,
+        17.2
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900009",
+      "name": "Jonah Ingraham",
+      "position": "OT",
+      "school": "Florida State",
+      "board_rank": 9,
+      "position_rank": 2,
+      "worth_by_season": [
+        7.8,
+        13.0,
+        15.6,
+        17.4,
+        17.4
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900010",
+      "name": "Marquis Jessup",
+      "position": "IOL",
+      "school": "Utah",
+      "board_rank": 10,
+      "position_rank": 1,
+      "worth_by_season": [
+        6.1,
+        10.1,
+        12.1,
+        13.5,
+        13.5
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900011",
+      "name": "Bryce Kingsley",
+      "position": "WR",
+      "school": "Ohio State",
+      "board_rank": 11,
+      "position_rank": 2,
+      "worth_by_season": [
+        6.9,
+        11.4,
+        13.7,
+        15.3,
+        15.3
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900012",
+      "name": "Isaac Lockridge",
+      "position": "LB",
+      "school": "Texas",
+      "board_rank": 12,
+      "position_rank": 1,
+      "worth_by_season": [
+        5.3,
+        8.8,
+        10.6,
+        11.7,
+        11.7
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900013",
+      "name": "Caleb Merriweather",
+      "position": "EDGE",
+      "school": "Penn State",
+      "board_rank": 13,
+      "position_rank": 2,
+      "worth_by_season": [
+        7.0,
+        11.6,
+        13.9,
+        15.5,
+        15.5
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900014",
+      "name": "Malik Northcutt",
+      "position": "TE",
+      "school": "USC",
+      "board_rank": 14,
+      "position_rank": 1,
+      "worth_by_season": [
+        5.2,
+        8.6,
+        10.4,
+        11.5,
+        11.5
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900015",
+      "name": "Garrett Okonkwo-Hale",
+      "position": "QB",
+      "school": "Tennessee",
+      "board_rank": 15,
+      "position_rank": 1,
+      "worth_by_season": [
+        7.3,
+        12.2,
+        14.6,
+        16.3,
+        16.3
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900016",
+      "name": "Jalen Pemberton",
+      "position": "S",
+      "school": "Alabama",
+      "board_rank": 16,
+      "position_rank": 2,
+      "worth_by_season": [
+        4.8,
+        8.0,
+        9.6,
+        10.6,
+        10.6
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900017",
+      "name": "Trent Quarles",
+      "position": "OT",
+      "school": "Michigan",
+      "board_rank": 17,
+      "position_rank": 3,
+      "worth_by_season": [
+        5.7,
+        9.5,
+        11.4,
+        12.7,
+        12.7
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900018",
+      "name": "Devin Rutherford",
+      "position": "RB",
+      "school": "Oregon",
+      "board_rank": 18,
+      "position_rank": 2,
+      "worth_by_season": [
+        3.9,
+        6.5,
+        7.8,
+        8.7,
+        8.7
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900019",
+      "name": "Landry Stallworth",
+      "position": "CB",
+      "school": "Clemson",
+      "board_rank": 19,
+      "position_rank": 3,
+      "worth_by_season": [
+        5.0,
+        8.4,
+        10.1,
+        11.2,
+        11.2
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900020",
+      "name": "Elijah Treadway",
+      "position": "IDL",
+      "school": "Miami",
+      "board_rank": 20,
+      "position_rank": 2,
+      "worth_by_season": [
+        4.6,
+        7.7,
+        9.2,
+        10.2,
+        10.2
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900021",
+      "name": "Cole Underhill",
+      "position": "EDGE",
+      "school": "Iowa",
+      "board_rank": 21,
+      "position_rank": 3,
+      "worth_by_season": [
+        5.1,
+        8.5,
+        10.3,
+        11.4,
+        11.4
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900022",
+      "name": "Keon Vanterpool",
+      "position": "CB",
+      "school": "Georgia",
+      "board_rank": 22,
+      "position_rank": 4,
+      "worth_by_season": [
+        4.5,
+        7.5,
+        9.0,
+        10.0,
+        10.0
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900023",
+      "name": "Dorian Wexford",
+      "position": "WR",
+      "school": "LSU",
+      "board_rank": 23,
+      "position_rank": 3,
+      "worth_by_season": [
+        4.3,
+        7.2,
+        8.7,
+        9.6,
+        9.6
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900024",
+      "name": "Xavier Yardley",
+      "position": "OT",
+      "school": "Notre Dame",
+      "board_rank": 24,
+      "position_rank": 4,
+      "worth_by_season": [
+        4.4,
+        7.3,
+        8.8,
+        9.7,
+        9.7
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900025",
+      "name": "Jonah Zeller",
+      "position": "IOL",
+      "school": "Florida State",
+      "board_rank": 25,
+      "position_rank": 2,
+      "worth_by_season": [
+        3.4,
+        5.7,
+        6.9,
+        7.6,
+        7.6
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900026",
+      "name": "Marquis Ashby",
+      "position": "WR",
+      "school": "Utah",
+      "board_rank": 26,
+      "position_rank": 4,
+      "worth_by_season": [
+        3.9,
+        6.5,
+        7.8,
+        8.6,
+        8.6
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900027",
+      "name": "Bryce Brightwater",
+      "position": "LB",
+      "school": "Ohio State",
+      "board_rank": 27,
+      "position_rank": 2,
+      "worth_by_season": [
+        3.0,
+        5.0,
+        6.0,
+        6.7,
+        6.7
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900028",
+      "name": "Isaac Cordell",
+      "position": "EDGE",
+      "school": "Texas",
+      "board_rank": 28,
+      "position_rank": 4,
+      "worth_by_season": [
+        4.0,
+        6.6,
+        8.0,
+        8.9,
+        8.9
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900029",
+      "name": "Caleb Dunmore",
+      "position": "TE",
+      "school": "Penn State",
+      "board_rank": 29,
+      "position_rank": 2,
+      "worth_by_season": [
+        3.0,
+        5.0,
+        6.0,
+        6.6,
+        6.6
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900030",
+      "name": "Malik Ellery",
+      "position": "QB",
+      "school": "USC",
+      "board_rank": 30,
+      "position_rank": 2,
+      "worth_by_season": [
+        4.2,
+        7.1,
+        8.5,
+        9.4,
+        9.4
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900031",
+      "name": "Garrett Fontaine",
+      "position": "S",
+      "school": "Tennessee",
+      "board_rank": 31,
+      "position_rank": 3,
+      "worth_by_season": [
+        2.8,
+        4.6,
+        5.6,
+        6.2,
+        6.2
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900032",
+      "name": "Jalen Greaves",
+      "position": "OT",
+      "school": "Alabama",
+      "board_rank": 32,
+      "position_rank": 5,
+      "worth_by_season": [
+        3.3,
+        5.5,
+        6.7,
+        7.4,
+        7.4
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900033",
+      "name": "Trent Hollister",
+      "position": "RB",
+      "school": "Michigan",
+      "board_rank": 33,
+      "position_rank": 3,
+      "worth_by_season": [
+        2.3,
+        3.8,
+        4.6,
+        5.1,
+        5.1
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900034",
+      "name": "Devin Ivers",
+      "position": "CB",
+      "school": "Oregon",
+      "board_rank": 34,
+      "position_rank": 5,
+      "worth_by_season": [
+        3.0,
+        4.9,
+        5.9,
+        6.6,
+        6.6
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900035",
+      "name": "Landry Jardine",
+      "position": "IDL",
+      "school": "Clemson",
+      "board_rank": 35,
+      "position_rank": 3,
+      "worth_by_season": [
+        2.7,
+        4.6,
+        5.5,
+        6.1,
+        6.1
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900036",
+      "name": "Elijah Kesler",
+      "position": "EDGE",
+      "school": "Miami",
+      "board_rank": 36,
+      "position_rank": 5,
+      "worth_by_season": [
+        3.1,
+        5.1,
+        6.1,
+        6.8,
+        6.8
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900037",
+      "name": "Cole Langstaff",
+      "position": "CB",
+      "school": "Iowa",
+      "board_rank": 37,
+      "position_rank": 6,
+      "worth_by_season": [
+        2.7,
+        4.5,
+        5.4,
+        6.0,
+        6.0
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900038",
+      "name": "Keon Mayhew",
+      "position": "WR",
+      "school": "Georgia",
+      "board_rank": 38,
+      "position_rank": 5,
+      "worth_by_season": [
+        2.6,
+        4.4,
+        5.2,
+        5.8,
+        5.8
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900039",
+      "name": "Dorian Nettles",
+      "position": "OT",
+      "school": "LSU",
+      "board_rank": 39,
+      "position_rank": 6,
+      "worth_by_season": [
+        2.7,
+        4.4,
+        5.3,
+        5.9,
+        5.9
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900040",
+      "name": "Xavier Orchard",
+      "position": "IOL",
+      "school": "Notre Dame",
+      "board_rank": 40,
+      "position_rank": 3,
+      "worth_by_season": [
+        2.1,
+        3.5,
+        4.2,
+        4.7,
+        4.7
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900041",
+      "name": "Jonah Pruitt",
+      "position": "WR",
+      "school": "Florida State",
+      "board_rank": 41,
+      "position_rank": 6,
+      "worth_by_season": [
+        2.4,
+        4.0,
+        4.8,
+        5.3,
+        5.3
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900042",
+      "name": "Marquis Ravenel",
+      "position": "LB",
+      "school": "Utah",
+      "board_rank": 42,
+      "position_rank": 3,
+      "worth_by_season": [
+        1.9,
+        3.1,
+        3.7,
+        4.1,
+        4.1
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900043",
+      "name": "Bryce Sayers",
+      "position": "EDGE",
+      "school": "Ohio State",
+      "board_rank": 43,
+      "position_rank": 6,
+      "worth_by_season": [
+        2.5,
+        4.2,
+        5.0,
+        5.5,
+        5.5
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900044",
+      "name": "Isaac Tolliver",
+      "position": "TE",
+      "school": "Texas",
+      "board_rank": 44,
+      "position_rank": 3,
+      "worth_by_season": [
+        1.9,
+        3.1,
+        3.7,
+        4.2,
+        4.2
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900045",
+      "name": "Caleb Upshaw",
+      "position": "QB",
+      "school": "Penn State",
+      "board_rank": 45,
+      "position_rank": 3,
+      "worth_by_season": [
+        2.7,
+        4.5,
+        5.4,
+        6.0,
+        6.0
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900046",
+      "name": "Malik Verhoeven",
+      "position": "S",
+      "school": "USC",
+      "board_rank": 46,
+      "position_rank": 4,
+      "worth_by_season": [
+        1.8,
+        3.0,
+        3.6,
+        3.9,
+        3.9
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900047",
+      "name": "Garrett Winslow",
+      "position": "OT",
+      "school": "Tennessee",
+      "board_rank": 47,
+      "position_rank": 7,
+      "worth_by_season": [
+        2.1,
+        3.6,
+        4.3,
+        4.8,
+        4.8
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900048",
+      "name": "Jalen Youngblood",
+      "position": "RB",
+      "school": "Alabama",
+      "board_rank": 48,
+      "position_rank": 4,
+      "worth_by_season": [
+        1.5,
+        2.5,
+        3.0,
+        3.3,
+        3.3
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900049",
+      "name": "Trent Zimmer",
+      "position": "CB",
+      "school": "Michigan",
+      "board_rank": 49,
+      "position_rank": 7,
+      "worth_by_season": [
+        1.9,
+        3.2,
+        3.9,
+        4.3,
+        4.3
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900050",
+      "name": "Devin Alcott",
+      "position": "IDL",
+      "school": "Oregon",
+      "board_rank": 50,
+      "position_rank": 4,
+      "worth_by_season": [
+        1.8,
+        3.0,
+        3.6,
+        4.0,
+        4.0
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900051",
+      "name": "Landry Bascombe",
+      "position": "EDGE",
+      "school": "Clemson",
+      "board_rank": 51,
+      "position_rank": 7,
+      "worth_by_season": [
+        2.0,
+        3.4,
+        4.1,
+        4.5,
+        4.5
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900052",
+      "name": "Elijah Crandall",
+      "position": "CB",
+      "school": "Miami",
+      "board_rank": 52,
+      "position_rank": 8,
+      "worth_by_season": [
+        1.8,
+        3.0,
+        3.6,
+        4.0,
+        4.0
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900053",
+      "name": "Cole Delmonico",
+      "position": "WR",
+      "school": "Iowa",
+      "board_rank": 53,
+      "position_rank": 7,
+      "worth_by_season": [
+        1.8,
+        2.9,
+        3.5,
+        3.9,
+        3.9
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900054",
+      "name": "Keon Eversole",
+      "position": "OT",
+      "school": "Georgia",
+      "board_rank": 54,
+      "position_rank": 8,
+      "worth_by_season": [
+        1.8,
+        3.0,
+        3.6,
+        4.0,
+        4.0
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900055",
+      "name": "Dorian Fitzhugh",
+      "position": "IOL",
+      "school": "LSU",
+      "board_rank": 55,
+      "position_rank": 4,
+      "worth_by_season": [
+        1.4,
+        2.4,
+        2.9,
+        3.2,
+        3.2
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900056",
+      "name": "Xavier Gantt",
+      "position": "WR",
+      "school": "Notre Dame",
+      "board_rank": 56,
+      "position_rank": 8,
+      "worth_by_season": [
+        1.7,
+        2.8,
+        3.3,
+        3.7,
+        3.7
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900057",
+      "name": "Jonah Huxley",
+      "position": "LB",
+      "school": "Florida State",
+      "board_rank": 57,
+      "position_rank": 4,
+      "worth_by_season": [
+        1.3,
+        2.2,
+        2.6,
+        2.9,
+        2.9
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900058",
+      "name": "Marquis Isley",
+      "position": "EDGE",
+      "school": "Utah",
+      "board_rank": 58,
+      "position_rank": 8,
+      "worth_by_season": [
+        1.7,
+        2.9,
+        3.5,
+        3.9,
+        3.9
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900059",
+      "name": "Bryce Jaworski",
+      "position": "TE",
+      "school": "Ohio State",
+      "board_rank": 59,
+      "position_rank": 4,
+      "worth_by_season": [
+        1.3,
+        2.2,
+        2.6,
+        2.9,
+        2.9
+      ]
+    },
+    {
+      "prospect_id": "cfbd:9900060",
+      "name": "Isaac Kilgore",
+      "position": "QB",
+      "school": "Texas",
+      "board_rank": 60,
+      "position_rank": 4,
+      "worth_by_season": [
+        1.9,
+        3.2,
+        3.8,
+        4.2,
+        4.2
+      ]
+    }
+  ]
+}

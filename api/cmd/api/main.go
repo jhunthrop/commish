@@ -35,6 +35,7 @@ import (
 	"github.com/jhunthrop/commish/api/internal/metrics"
 	"github.com/jhunthrop/commish/api/internal/mocks"
 	"github.com/jhunthrop/commish/api/internal/names"
+	"github.com/jhunthrop/commish/api/internal/nfldraft"
 	"github.com/jhunthrop/commish/api/internal/notify"
 	"github.com/jhunthrop/commish/api/internal/runs"
 	"github.com/jhunthrop/commish/api/internal/season"
@@ -270,6 +271,7 @@ func build(ctx context.Context, cfg config.API, pool *pgxpool.Pool, obs httpx.Ob
 		leagueSync.Routes(),
 		inSeason.Routes(),
 		moves.Routes(),
+		(&nfldraft.Handler{}).Routes(),
 		hostList(ff, yh, es, mf, moves, log),
 		ff.routes(log),
 		yh.routes(cfg, pool, ff, log),

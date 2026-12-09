@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trycommish.app/schemas/nfl-draft/pack.schema.json",
+  "title": "NFL mock draft pack",
+  "description": "The draft pack research writes and the API reads (docs/superpowers/specs/2026-12-09-nfl-mock-draft-contracts.md section 1). Points: 1 point = $1M of on-field value in the pack's league year. Money in whole dollars. Every *_by_season array has one entry per seasons entry, aligned to it; JSON Schema cannot say so, the API's loader checks it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "built_at", "draft_year", "league_year", "seasons", "cap", "fallbacks", "order", "future_picks", "slot_value", "rookie_scale", "teams", "players", "prospects"],
+  "properties": {
+    "schema": { "const": 1 },
+    "version": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{8}T[0-9]{4}Z$" },
+    "built_at": { "type": "string", "format": "date-time" },
+    "draft_year": { "type": "integer", "minimum": 2026 },
+    "league_year": { "type": "integer", "minimum": 2026 },
+    "seasons": { "type": "array", "minItems": 1, "items": { "type": "integer" } },
+    "cap": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["season", "cap", "projected"],
+        "properties": {
+          "season": { "type": "integer" },
+          "cap": { "type": "integer", "minimum": 1 },
+          "projected": { "type": "boolean" }
+        }
+      }
+    },
+    "fallbacks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["piece", "label"],
+        "properties": {
+          "piece": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["final", "picks"],
+      "properties": {
+        "final": { "type": "boolean" },
+        "picks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["overall", "round", "pick_in_round", "original_team", "owner_team", "comp", "tie_broken_by"],
+            "properties": {
+              "overall": { "type": "integer", "minimum": 1 },
+              "round": { "$ref": "#/$defs/round" },
+              "pick_in_round": { "type": "integer", "minimum": 1 },
+              "original_team": { "$ref": "#/$defs/team" },
+              "owner_team": { "$ref": "#/$defs/team" },
+              "comp": { "type": "boolean" },
+              "tie_broken_by": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "future_picks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["season", "round", "original_team", "owner_team", "expected_overall", "surplus_by_season"],
+        "properties": {
+          "season": { "type": "integer" },
+          "round": { "$ref": "#/$defs/round" },
+          "original_team": { "$ref": "#/$defs/team" },
+          "owner_team": { "$ref": "#/$defs/team" },
+          "expected_overall": { "type": "number", "minimum": 1 },
+          "surplus_by_season": { "$ref": "#/$defs/points" }
+        }
+      }
+    },
+    "slot_value": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["overall", "surplus_by_season"],
+        "properties": {
+          "overall": { "type": "integer", "minimum": 1 },
+          "surplus_by_season": { "$ref": "#/$defs/points" }
+        }
+      }
+    },
+    "rookie_scale": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["overall", "cap_by_season"],
+        "properties": {
+          "overall": { "type": "integer", "minimum": 1 },
+          "cap_by_season": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }
+        }
+      }
+    },
+    "teams": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["team", "name", "window", "season_weights", "need", "cap", "gm"],
+        "properties": {
+          "team": { "$ref": "#/$defs/team" },
+          "name": { "type": "string", "minLength": 1 },
+          "window": { "enum": ["contend", "middle", "rebuild"] },
+          "season_weights": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0 } },
+          "need": {
+            "type": "object",
+            "propertyNames": { "$ref": "#/$defs/position" },
+            "additionalProperties": { "type": "number", "minimum": 0.6, "maximum": 1.6 }
+          },
+          "cap": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["season", "committed_top51", "dead", "space"],
+              "properties": {
+                "season": { "type": "integer" },
+                "committed_top51": { "type": "integer", "minimum": 0 },
+                "dead": { "type": "integer", "minimum": 0 },
+                "space": { "type": "integer" }
+              }
+            }
+          },
+          "gm": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["margin", "trade_rate", "up_bias", "pos_pref"],
+            "properties": {
+              "margin": { "type": "number", "minimum": 0 },
+              "trade_rate": { "type": "number", "minimum": 0 },
+              "up_bias": { "type": "number", "minimum": -1, "maximum": 1 },
+              "pos_pref": {
+                "type": "object",
+                "propertyNames": { "$ref": "#/$defs/position" },
+                "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "players": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["player_id", "name", "team", "position", "age", "worth_by_season", "contract"],
+        "properties": {
+          "player_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "name": { "type": "string", "minLength": 1 },
+          "team": { "$ref": "#/$defs/team" },
+          "position": { "$ref": "#/$defs/position" },
+          "age": { "type": "number", "minimum": 18 },
+          "worth_by_season": { "$ref": "#/$defs/points" },
+          "contract": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["season", "cap_number", "base_salary", "prorated_bonus", "guaranteed_salary", "void"],
+              "properties": {
+                "season": { "type": "integer" },
+                "cap_number": { "type": "integer", "minimum": 0 },
+                "base_salary": { "type": "integer", "minimum": 0 },
+                "prorated_bonus": { "type": "integer", "minimum": 0 },
+                "guaranteed_salary": { "type": "integer", "minimum": 0 },
+                "void": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "prospects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["prospect_id", "name", "position", "school", "board_rank", "position_rank", "worth_by_season"],
+        "properties": {
+          "prospect_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "name": { "type": "string", "minLength": 1 },
+          "position": { "$ref": "#/$defs/position" },
+          "school": { "type": "string" },
+          "board_rank": { "type": "integer", "minimum": 1 },
+          "position_rank": { "type": "integer", "minimum": 1 },
+          "worth_by_season": { "$ref": "#/$defs/points" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "team": { "type": "string", "pattern": "^[A-Z]{2,3}$" },
+    "position": { "enum": ["QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "IDL", "LB", "CB", "S", "K", "P", "LS"] },
+    "round": { "type": "integer", "minimum": 1, "maximum": 7 },
+    "points": { "type": "array", "minItems": 1, "items": { "type": "number" } }
+  }
+}
