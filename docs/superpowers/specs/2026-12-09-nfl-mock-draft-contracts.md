@@ -1,0 +1,99 @@
+# NFL mock draft: the contracts between phases
+
+Date 2026-12-09. Binding on every mock draft lane. Spec: `2026-12-09-nfl-mock-draft-design.md`. A lane that needs a change here stops and asks the coordinator; nobody edits this file alone.
+
+Units everywhere: **points**, 1 point = $1M of on-field value in the league year the pack is built for. Money on the cap is in whole dollars. Seasons are NFL league years (2027 = the league year the April 2027 draft is in). Team codes are nflverse's current 32 (`ARI` ... `WAS`, `LA`, `LAC`, `LV`).
+
+Positions (one list, everywhere): `QB RB WR TE OT IOL EDGE IDL LB CB S K P LS`.
+
+## 1. The draft pack (research writes, the API reads)
+
+One JSON document, gzip, at R2 `commish-runs/draftsim/packs/<version>.json.gz` and in `research.model_artifacts` (kind `draftsim_pack`), plus a pointer `draftsim/packs/latest.json` = `{"version": "...", "built_at": "..."}`. `version` = `<draft_year>-<YYYYMMDDTHHMMZ>`. The API loads the latest at start and every 15 minutes, and keeps a session on the pack it started with (a session stores its `pack_version`).
+
+```jsonc
+{
+  "schema": 1,
+  "version": "2027-20261209T0500Z",
+  "built_at": "2026-12-09T05:00:00Z",
+  "draft_year": 2027,
+  "league_year": 2027,
+  "seasons": [2027, 2028, 2029, 2030, 2031],          // the horizon every by-season array follows
+  "cap": [{"season": 2027, "cap": 300000000, "projected": true}, ...],
+  "fallbacks": [{"piece": "value:EDGE", "label": "Edge rusher values use contracts only this week"}],
+  "order": {
+    "final": false,
+    "picks": [{"overall": 1, "round": 1, "pick_in_round": 1, "original_team": "TEN",
+               "owner_team": "TEN", "comp": false, "tie_broken_by": null}]
+  },
+  "future_picks": [ // the two drafts after draft_year, rounds 1 to 7
+    {"season": 2028, "round": 1, "original_team": "TEN", "owner_team": "TEN",
+     "expected_overall": 6.4, "surplus_by_season": [0, 9.1, 11.0, 12.2, 10.4]}
+  ],
+  "slot_value": [ // one entry per overall slot 1..(last pick): expected surplus of a pick there, by season
+    {"overall": 1, "surplus_by_season": [18.2, 20.5, 22.1, 21.0, 0]}
+  ],
+  "rookie_scale": [{"overall": 1, "cap_by_season": [8900000, 11100000, 13400000, 15600000, 0]}],
+  "teams": [{
+    "team": "TEN", "name": "Tennessee",
+    "window": "rebuild",                             // contend | middle | rebuild
+    "season_weights": [0.7, 1.0, 1.0, 0.95, 0.9],    // multiplies each season's value in this team's frame
+    "need": {"QB": 1.6, "OT": 1.3, "CB": 0.8},       // position multiplier, bounded [0.6, 1.6]; absent = 1.0
+    "cap": [{"season": 2027, "committed_top51": 221000000, "dead": 14000000, "space": 79000000}],
+    "gm": {"margin": 2.5, "trade_rate": 0.8, "up_bias": -0.2, "pos_pref": {"QB": 1.1}}
+  }],
+  "players": [{
+    "player_id": "00-0036355", "name": "Jalen Example", "team": "TEN", "position": "WR",
+    "age": 26.4,
+    "worth_by_season": [14.0, 13.5, 12.6, 11.0, 9.2],  // on-field value in points
+    "contract": [{"season": 2027, "cap_number": 21000000, "base_salary": 15000000,
+                  "prorated_bonus": 5000000, "guaranteed_salary": 15000000, "void": false}]
+  }],
+  "prospects": [{
+    "prospect_id": "cfbd:4430000", "name": "...", "position": "EDGE", "school": "...",
+    "board_rank": 3, "position_rank": 1,
+    "worth_by_season": [6.0, 10.5, 13.0, 14.2, 14.0]   // expected on-field value, independent of slot
+  }]
+}
+```
+
+Rules the API relies on:
+- Every `*_by_season` array has `len(seasons)` entries, aligned to `seasons`.
+- A player's surplus in a season = `worth - cap_number / 1e6` (0 past his contract: he leaves or re-signs at worth).
+- A drafted prospect's cost = `rookie_scale[overall].cap_by_season`, shifted so index 0 is `draft_year`.
+- `future_picks.surplus_by_season` is aligned to `seasons` (0 before the pick's draft year) and already reflects the uncertainty of the slot; the API applies only `season_weights`, need does not apply to picks.
+- `fallbacks` lists every piece running on a fallback after a failed gate; the UI shows each `label` where that value appears.
+
+## 2. Trade rules the engine enforces (API)
+
+- Trades are between two teams, any number of assets each side. Assets: picks this draft and the next two, players.
+- The draft is before June 1: a traded player's remaining prorated bonus in every later season (void years included) accelerates onto the **sending** team's `league_year` cap as dead money; the receiving team takes each season's `cap_number - prorated_bonus`.
+- Legal when each team's `league_year` cap after the trade (committed top 51 + new dead + rookie pool for the picks it will hold, per `rookie_scale`) is at or under the cap; a team already over may make a trade that lowers its total. Roster at most 90.
+- Team frame value of an asset set = Σ_s season_weights[s] × (surplus_s × need[pos] for players and prospects; surplus_s for picks); dead money created counts as negative surplus in `league_year`.
+- Accept when frame gain > `gm.margin` (points). Decision deterministic for (session seed, team, canonical offer).
+
+## 3. The API (Go, `api/internal/nfldraft`, in `api/openapi.yaml`)
+
+Sessions belong to the signed-in account; anonymous visitors may run a draft (a device-held session id) but only signed-in drafts are saved and listed. All bodies JSON. Asset reference: `{"kind": "pick", "season": 2027, "round": 1, "original_team": "TEN", "comp_seq": 0}` or `{"kind": "player", "player_id": "..."}`; a drafted prospect becomes `{"kind": "player", "player_id": "prospect:<prospect_id>"}`.
+
+| Method and path | Body | Answer |
+|---|---|---|
+| `GET /nfl-draft/order` | | the current pack's order, `final`, `version`, `fallbacks` |
+| `POST /nfl-draft/sessions` | `{"teams": ["TEN"] or "all", "rounds": 1..7, "speed": "instant"|"paced"}` | `Session` |
+| `GET /nfl-draft/sessions` | | the account's saved sessions, newest first |
+| `GET /nfl-draft/sessions/{id}` | | `Session` |
+| `POST /nfl-draft/sessions/{id}/advance` | `{"until": "member" | "next"}` | `{"events": [Event], "session": Session}` |
+| `POST /nfl-draft/sessions/{id}/pick` | `{"prospect_id": "..."}` | `{"events": [...], "session": ...}` (409 when not the member's turn or taken) |
+| `POST /nfl-draft/sessions/{id}/trades/preview` | `Offer` | `{"legal": bool, "problems": [Reason], "neutral_balance": number}` (never the other team's verdict) |
+| `POST /nfl-draft/sessions/{id}/trades` | `Offer` | `{"accepted": bool, "reasons": [Reason], "counter": Offer | null, "session": Session}` |
+| `POST /nfl-draft/sessions/{id}/offers/{offer_id}` | `{"accept": bool}` | `{"session": Session}` |
+| `GET /nfl-draft/sessions/{id}/grades` | | `Grades` (available once the last member pick is made) |
+
+- `Offer` = `{"with_team": "CHI", "from_team": "TEN", "give": [Asset], "get": [Asset]}`.
+- `Reason` = `{"code": "over_cap" | "not_owned" | "value_short" | "roster_limit" | "pick_used" | "frame_gain", "text": "plain words, no em dashes", "team": "CHI", "amount": number | null}`.
+- `Event` = `{"kind": "pick" | "trade" | "offer", "overall": int?, "team": str, "prospect_id": str?, "trade": Offer?, "offer_id": str?}`; `offer` events are computer offers to the member, pending until answered or the member's pick is made.
+- `Session` = `{"id", "pack_version", "draft_year", "member_teams": [], "rounds", "on_clock": {"overall", "team", "is_member": bool} | null, "picks": [{"overall", "team", "prospect_id", "via": "pick" | "trade"}], "pending_offers": [{"offer_id", "offer": Offer, "reasons": [Reason]}], "teams": [{"team", "cap_space": int, "needs": [{"position", "level": "high"|"medium"|"low"}], "picks": [Asset]}], "board": [{"prospect_id", "name", "position", "school", "board_rank"}], "done": bool}`. `board` lists the remaining prospects, 300 at most.
+- `Grades` = `{"teams": [{"team", "letter": "A+".."F", "percentile": 0..100, "picks": [{"overall", "prospect_id", "value_vs_slot": number, "need_fit": "high"|"medium"|"low", "letter"}], "trades": [{"offer": Offer, "frame_gain": number, "neutral_gain": number, "letter"}], "roster_value_change": number, "cap_change": int, "parts": {"picks": number, "trades": number, "cap": number}}]}`. Letters from the team's percentile among 200 computer drafts of that team from the same pack (computed lazily, cached per pack and team).
+
+## 4. Shared fixtures
+
+`shared/fixtures/nfl-draft/pack-small.json` (8 teams, 2 rounds, 60 prospects, real 2026 team codes and made-up player and prospect names per store-names rules) and recorded API answers for each route under `shared/fixtures/nfl-draft/api/`. Lane 313 writes them; web and app lanes test against them.
