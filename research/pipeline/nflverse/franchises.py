@@ -70,6 +70,20 @@ def team_code_for_name(name: str) -> str:
 _ESPN_IDS: Final = MappingProxyType({espn: source_team_code(code) for code, espn in ESPN_PRO_TEAM_IDS.items()})
 
 
+# The eight divisions as aligned since 2002, today's codes; a club's conference is its division's first word.
+DIVISIONS: Final = MappingProxyType({
+    "AFC East": ("BUF", "MIA", "NE", "NYJ"), "AFC North": ("BAL", "CIN", "CLE", "PIT"),
+    "AFC South": ("HOU", "IND", "JAX", "TEN"), "AFC West": ("DEN", "KC", "LAC", "LV"),
+    "NFC East": ("DAL", "NYG", "PHI", "WAS"), "NFC North": ("CHI", "DET", "GB", "MIN"),
+    "NFC South": ("ATL", "CAR", "NO", "TB"), "NFC West": ("ARI", "LA", "SEA", "SF"),
+})  # fmt: skip
+DIVISION_OF: Final = MappingProxyType({team: name for name, teams in DIVISIONS.items() for team in teams})
+
+
+def conference_of(team: str) -> str:
+    return DIVISION_OF[team].split(" ", 1)[0]
+
+
 def team_code_for_espn_id(espn_id: int) -> str:
     """ESPN's club id (College Football Data's `nflTeamId`), as today's nflverse code."""
     code = _ESPN_IDS.get(espn_id)
