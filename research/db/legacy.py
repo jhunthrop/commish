@@ -406,6 +406,17 @@ NEW_IN_RESEARCH: Final[Mapping[str, str]] = MappingProxyType(
         "register_weekly_rows": "the weekly number frozen per game before its kickoff (revision 0011), append-only",
         "player_week_reads": "the week-ahead read per player and week (revision 0012), rewritten on the read's cadence",
         "player_week_read_runs": "each week-read pass's spend (revision 0012), append-only",
+        "nfl_contracts": "the mock draft's contracts (revision 0028), current state",
+        "nfl_contract_years": "the mock draft's per-season cap lines of each contract (revision 0028), current state",
+        "nfl_cap_league": "the league cap per season derived from the cap lines (revision 0028)",
+        "nfl_rookie_scale": "the rookie scale per draft slot fitted from rookie contracts (revision 0028)",
+        "nfl_draft_outcomes": "every draft pick with its career outcome (revision 0028), current state",
+        "nfl_combine": "the combine's measurements (revision 0028), current state",
+        "nfl_trades": "every trade since 2002 (revision 0028), current state",
+        "nfl_pick_rulings": "forfeited and compensatory picks from cited rulings (revision 0028), seeded by migration",
+        "nfl_pick_ownership": "who owns each pick of the next three drafts (revision 0028), recomputed",
+        "prospects": "draft prospects (revision 0028), current state",
+        "prospect_board_ranks": "board ranks per source, prospect and day (revision 0028), append-only",
     }
 )
 
