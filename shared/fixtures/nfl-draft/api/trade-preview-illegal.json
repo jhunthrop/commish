@@ -1,0 +1,17 @@
+{
+  "data": {
+    "legal": false,
+    "neutral_balance": -18.3,
+    "problems": [
+      {
+        "amount": null,
+        "code": "pick_used",
+        "team": "CHI",
+        "text": "Pick 1 has already been made"
+      }
+    ]
+  },
+  "error": null,
+  "ok": true,
+  "request_id": ""
+}
