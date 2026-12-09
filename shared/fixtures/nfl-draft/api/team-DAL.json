@@ -1,0 +1,149 @@
+{
+  "data": {
+    "cap": [
+      {
+        "committed_top51": 281000000,
+        "dead": 12000000,
+        "season": 2027,
+        "space": 3399000
+      },
+      {
+        "committed_top51": 233230000,
+        "dead": 6000000,
+        "season": 2028,
+        "space": 75770000
+      },
+      {
+        "committed_top51": 185459999,
+        "dead": 3000000,
+        "season": 2029,
+        "space": 141540001
+      },
+      {
+        "committed_top51": 137690000,
+        "dead": 1500000,
+        "season": 2030,
+        "space": 205810000
+      },
+      {
+        "committed_top51": 89919999,
+        "dead": 750000,
+        "season": 2031,
+        "space": 269330001
+      }
+    ],
+    "needs": [
+      {
+        "level": "high",
+        "position": "S"
+      },
+      {
+        "level": "medium",
+        "position": "LB"
+      },
+      {
+        "level": "medium",
+        "position": "RB"
+      }
+    ],
+    "picks": [
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "DAL",
+        "overall": 7,
+        "round": 1,
+        "season": 2027
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "CHI",
+        "round": 2,
+        "season": 2028
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "DAL",
+        "round": 2,
+        "season": 2028
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "DAL",
+        "round": 1,
+        "season": 2029
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "CHI",
+        "round": 2,
+        "season": 2029
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "DAL",
+        "round": 2,
+        "season": 2029
+      }
+    ],
+    "roster": [
+      {
+        "age": 27.5,
+        "cap_by_season": [
+          36000000,
+          36000000,
+          36000000,
+          0,
+          0
+        ],
+        "drafted_in_session": false,
+        "name": "Isaiah Thornbury",
+        "player_id": "00-0099021",
+        "position": "WR",
+        "prorated_bonus_remaining": 30000000,
+        "worth_now": 16
+      },
+      {
+        "age": 31.1,
+        "cap_by_season": [
+          55000000,
+          55000000,
+          55000000,
+          55000000,
+          15000000
+        ],
+        "drafted_in_session": false,
+        "name": "Beaumont Grail",
+        "player_id": "00-0099020",
+        "position": "QB",
+        "prorated_bonus_remaining": 75000000,
+        "worth_now": 15
+      },
+      {
+        "age": 29.3,
+        "cap_by_season": [
+          25000000,
+          25000000,
+          7000000,
+          0,
+          0
+        ],
+        "drafted_in_session": false,
+        "name": "Wendell Cray",
+        "player_id": "00-0099022",
+        "position": "IDL",
+        "prorated_bonus_remaining": 21000000,
+        "worth_now": 11
+      }
+    ],
+    "team": "DAL"
+  },
+  "error": null,
+  "ok": true,
+  "request_id": ""
+}

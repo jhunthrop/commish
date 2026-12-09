@@ -1,0 +1,173 @@
+{
+  "diagnostics_not_a_gate": {
+    "constant_margin_sweep": [
+      {
+        "lopsided_declined": 1.0,
+        "margin": 0,
+        "real_both_accept": 0.0
+      },
+      {
+        "lopsided_declined": 0.969,
+        "margin": -1,
+        "real_both_accept": 0.0
+      },
+      {
+        "lopsided_declined": 0.901,
+        "margin": -2,
+        "real_both_accept": 0.0
+      },
+      {
+        "lopsided_declined": 0.84,
+        "margin": -3,
+        "real_both_accept": 0.005917159763313609
+      },
+      {
+        "lopsided_declined": 0.788,
+        "margin": -4,
+        "real_both_accept": 0.005917159763313609
+      },
+      {
+        "lopsided_declined": 0.763,
+        "margin": -5,
+        "real_both_accept": 0.005917159763313609
+      },
+      {
+        "lopsided_declined": 0.756,
+        "margin": -6,
+        "real_both_accept": 0.005917159763313609
+      },
+      {
+        "lopsided_declined": 0.752,
+        "margin": -8,
+        "real_both_accept": 0.005917159763313609
+      },
+      {
+        "lopsided_declined": 0.752,
+        "margin": -10,
+        "real_both_accept": 0.005917159763313609
+      }
+    ],
+    "positive_sum_share": 0.0
+  },
+  "first_fit_draft_note": null,
+  "fit_drafts": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020
+  ],
+  "gates_version": null,
+  "passed": false,
+  "premiums": {
+    "median_premium_points": -3399264.0616847742,
+    "received_current_picks": 1013,
+    "share_above_slot_value": 0.0
+  },
+  "test_drafts": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "trade": {
+    "lopsided_passed": true,
+    "lopsided_rate": 1.0,
+    "m0": 0.0,
+    "m0_found": true,
+    "per_draft": [
+      {
+        "both_accept": 0.0,
+        "draft": 2015,
+        "dropped": 0,
+        "lopsided_declined": 1.0,
+        "offers": 200,
+        "trades": 24
+      },
+      {
+        "both_accept": 0.0,
+        "draft": 2016,
+        "dropped": 0,
+        "lopsided_declined": 1.0,
+        "offers": 200,
+        "trades": 26
+      },
+      {
+        "both_accept": 0.0,
+        "draft": 2017,
+        "dropped": 0,
+        "lopsided_declined": 1.0,
+        "offers": 200,
+        "trades": 38
+      },
+      {
+        "both_accept": 0.0,
+        "draft": 2018,
+        "dropped": 0,
+        "lopsided_declined": 1.0,
+        "offers": 200,
+        "trades": 38
+      },
+      {
+        "both_accept": 0.0,
+        "draft": 2019,
+        "dropped": 0,
+        "lopsided_declined": 1.0,
+        "offers": 200,
+        "trades": 41
+      },
+      {
+        "both_accept": 0.0,
+        "draft": 2020,
+        "dropped": 1,
+        "lopsided_declined": 1.0,
+        "offers": 200,
+        "trades": 29
+      },
+      {
+        "both_accept": 0.0,
+        "draft": 2021,
+        "dropped": 1,
+        "lopsided_declined": 1.0,
+        "offers": 200,
+        "trades": 30
+      },
+      {
+        "both_accept": 0.0,
+        "draft": 2022,
+        "dropped": 0,
+        "lopsided_declined": 1.0,
+        "offers": 200,
+        "trades": 30
+      },
+      {
+        "both_accept": 0.0,
+        "draft": 2023,
+        "dropped": 0,
+        "lopsided_declined": 1.0,
+        "offers": 200,
+        "trades": 45
+      },
+      {
+        "both_accept": 0.0,
+        "draft": 2024,
+        "dropped": 0,
+        "lopsided_declined": 1.0,
+        "offers": 200,
+        "trades": 29
+      },
+      {
+        "both_accept": 0.0,
+        "draft": 2025,
+        "dropped": 0,
+        "lopsided_declined": 1.0,
+        "offers": 200,
+        "trades": 35
+      }
+    ],
+    "real_passed": false,
+    "real_rate": 0.0
+  }
+}

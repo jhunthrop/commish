@@ -29,6 +29,8 @@ from research.db.url import sqlalchemy_url
 from research.parity import databases
 
 _DATABASE: Final = "parity_test_lane311_schema"
+# The revision before 0028 (the draftsim tables); later revisions sit on top, so the downgrade names it.
+BEFORE_DRAFTSIM: Final = "0026"
 _AT: Final = datetime(2026, 12, 9, 5, 0, tzinfo=UTC)
 
 _ROWS: Final[list[tuple[Table, dict[str, object]]]] = [
@@ -218,7 +220,7 @@ def test_draftsim_tables_round_trip() -> None:
                 assert dict(read) == row, table.name
         config = Config(str(databases.RESEARCH_ROOT / "alembic.ini"))
         config.attributes["url"] = sqlalchemy_url(url)
-        command.downgrade(config, "-1")
+        command.downgrade(config, BEFORE_DRAFTSIM)
         with engine.connect() as conn:
             remaining = set(inspect(conn).get_table_names(schema="research"))
         assert remaining.isdisjoint({table.name for table, _ in _ROWS})

@@ -4,9 +4,14 @@ Each cap line carries its share of its CLUB's adjusted cap that season (`cap_per
 places; the adjusted cap includes the club's rollover), so `cap_number / cap_percent` is that club's cap as
 the line saw it. A club's implied cap is the median over its lines of at least `MIN_CAP_SHARE` (where the
 rounding is a few percent at most). Rollover only raises a club's cap, so the clubs with the least of it sit
-at the league cap: the season's cap is the `LEAGUE_QUANTILE` quantile of the clubs' implied caps. Checked on
-2026-12-09 against the published caps 2016 to 2025: within 1.7%, mostly under 1%. A season with fewer than
-`MIN_CLUBS` clubs implied is not derived. Seasons OverTheCap projects (the next two) come out the same way.
+at the league cap: the season's cap is the `LEAGUE_QUANTILE` quantile of the clubs' implied caps.
+
+The line floor and the quantile were chosen by Lane 312 on 2026-12-09 from a grid (floors 1, 3 and 5%,
+quantiles 0 to 0.5, and the all-lines median) against the league's announced caps 2013 to 2025: 5% and 0.15
+match best (mean absolute error 0.50%, at most 1.23%, against 0.60% and 1.65% for 3% and 0.1). Per-season
+errors are in docs/research/2026-12-09-nfl-draft-value-round2-results.md. The announced figures are used
+only in that check and never here. A season with fewer than `MIN_CLUBS` clubs implied is not derived.
+Seasons OverTheCap projects (the next two) come out the same way.
 """
 
 import statistics
@@ -20,9 +25,9 @@ from sqlalchemy import Connection, select
 from research.db.schema import NFL_CAP_LEAGUE, NFL_CONTRACT_YEARS
 from research.pipeline.table_writes import replace_rows
 
-MIN_CAP_SHARE: Final = 0.03
+MIN_CAP_SHARE: Final = 0.05
 MIN_CLUBS: Final = 8
-LEAGUE_QUANTILE: Final = Decimal("0.1")
+LEAGUE_QUANTILE: Final = Decimal("0.15")
 CAP_SOURCE: Final = "nflverse_contracts_cap_percent"
 _CENT: Final = Decimal("0.01")
 

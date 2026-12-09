@@ -20,7 +20,7 @@ def test_all_runs_in_order() -> None:
     assert cli.run_tasks(cli.TASKS, run, lines.append) == 0
     assert ran == list(cli.TASKS)
     assert lines[0] == "draftsim: contracts: ok"
-    assert set(cli.RUNNERS) == set(cli.TASKS)
+    assert set(cli.RUNNERS) == {*cli.TASKS, cli.PACK}
 
 
 def test_a_failed_task_stops_the_run() -> None:
@@ -48,3 +48,8 @@ def test_the_coming_draft_year() -> None:
     assert cli.coming_draft_year(datetime(2026, 12, 9, tzinfo=UTC)) == 2027  # noqa: PLR2004
     assert cli.coming_draft_year(datetime(2027, 3, 1, tzinfo=UTC)) == 2027  # noqa: PLR2004
     assert cli.coming_draft_year(datetime(2027, 5, 1, tzinfo=UTC)) == 2028  # noqa: PLR2004
+
+
+def test_out_and_as_of_belong_to_the_pack() -> None:
+    with pytest.raises(ResearchError, match="--task pack only"):
+        cli.main(["--task", "cap", "--as-of", "2026-04-22T12:00:00+00:00"])

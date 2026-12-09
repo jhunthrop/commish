@@ -4359,6 +4359,9 @@ type NFLDraftAsset struct {
 	// OriginalTeam an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
 	OriginalTeam *NFLDraftTeamCode `json:"original_team,omitempty"`
 
+	// Overall a pick in this draft: its overall, in answers only (an offer's is ignored)
+	Overall *int `json:"overall,omitempty"`
+
 	// PlayerId player only
 	PlayerId *string `json:"player_id,omitempty"`
 
@@ -4404,9 +4407,9 @@ type NFLDraftFallback struct {
 
 // NFLDraftGradeParts defines model for NFLDraftGradeParts.
 type NFLDraftGradeParts struct {
-	Cap    float32 `json:"cap"`
-	Picks  float32 `json:"picks"`
-	Trades float32 `json:"trades"`
+	Cap    float64 `json:"cap"`
+	Picks  float64 `json:"picks"`
+	Trades float64 `json:"trades"`
 }
 
 // NFLDraftGrades defines model for NFLDraftGrades.
@@ -4495,7 +4498,7 @@ type NFLDraftPickGrade struct {
 	ProspectId string            `json:"prospect_id"`
 
 	// ValueVsSlot points over the slot's expected value
-	ValueVsSlot float32 `json:"value_vs_slot"`
+	ValueVsSlot float64 `json:"value_vs_slot"`
 }
 
 // NFLDraftPickInput defines model for NFLDraftPickInput.
@@ -4518,7 +4521,7 @@ type NFLDraftProspect struct {
 // NFLDraftReason defines model for NFLDraftReason.
 type NFLDraftReason struct {
 	// Amount points, or dollars for over_cap; null when no amount applies
-	Amount *float32           `json:"amount"`
+	Amount *float64           `json:"amount"`
 	Code   NFLDraftReasonCode `json:"code"`
 
 	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
@@ -4531,6 +4534,40 @@ type NFLDraftReason struct {
 // NFLDraftReasonCode defines model for NFLDraftReason.Code.
 type NFLDraftReasonCode string
 
+// NFLDraftRosterPlayer defines model for NFLDraftRosterPlayer.
+type NFLDraftRosterPlayer struct {
+	// Age null for a prospect drafted in the session
+	Age *float64 `json:"age"`
+
+	// CapBySeason dollars, one per season of the session's seasons, 0 where no contract year
+	CapBySeason      []int64 `json:"cap_by_season"`
+	DraftedInSession bool    `json:"drafted_in_session"`
+	Name             string  `json:"name"`
+
+	// PlayerId the id an offer names him by (prospect:<prospect_id> for one drafted in the session)
+	PlayerId string           `json:"player_id"`
+	Position NFLDraftPosition `json:"position"`
+
+	// ProratedBonusRemaining dollars of prorated bonus left, void years included: what accelerates onto this team's league year if it trades him
+	ProratedBonusRemaining int64 `json:"prorated_bonus_remaining"`
+
+	// WorthNow points in the league year
+	WorthNow float64 `json:"worth_now"`
+}
+
+// NFLDraftSeasonCap defines model for NFLDraftSeasonCap.
+type NFLDraftSeasonCap struct {
+	// CommittedTop51 dollars committed, players moved and drafted in the session included
+	CommittedTop51 int64 `json:"committed_top51"`
+
+	// Dead dollars of dead money, a traded player's accelerated bonus landing in the league year
+	Dead   int64 `json:"dead"`
+	Season int   `json:"season"`
+
+	// Space dollars under the season's cap, negative when over; the league year's also holds back the rookie pool for the picks still held, so it equals the session's cap_space
+	Space int64 `json:"space"`
+}
+
 // NFLDraftSession defines model for NFLDraftSession.
 type NFLDraftSession struct {
 	// Board the prospects left, best board rank first, 300 at most
@@ -4541,12 +4578,18 @@ type NFLDraftSession struct {
 	MemberTeams []NFLDraftTeamCode `json:"member_teams"`
 
 	// OnClock the pick on the clock, null once the draft is done
-	OnClock       *NFLDraftOnClock       `json:"on_clock"`
-	PackVersion   string                 `json:"pack_version"`
-	PendingOffers []NFLDraftPendingOffer `json:"pending_offers"`
-	Picks         []NFLDraftSessionPick  `json:"picks"`
-	Rounds        int                    `json:"rounds"`
-	Teams         []NFLDraftSessionTeam  `json:"teams"`
+	OnClock *NFLDraftOnClock `json:"on_clock"`
+
+	// Order the session's own order, from the pack it is pinned to, through its last round, each pick with its holder after the session's trades; number picks from this, never from GET /nfl-draft/order, which may be a newer pack
+	Order         []NFLDraftSessionOrderPick `json:"order"`
+	PackVersion   string                     `json:"pack_version"`
+	PendingOffers []NFLDraftPendingOffer     `json:"pending_offers"`
+	Picks         []NFLDraftSessionPick      `json:"picks"`
+	Rounds        int                        `json:"rounds"`
+
+	// Seasons the pack's horizon, the league year first: the seasons a team sheet's cap_by_season and cap lines run over
+	Seasons []int                 `json:"seasons"`
+	Teams   []NFLDraftSessionTeam `json:"teams"`
 }
 
 // NFLDraftSessionCreate defines model for NFLDraftSessionCreate.
@@ -4572,10 +4615,25 @@ type NFLDraftSessionCreate_Teams struct {
 	union json.RawMessage
 }
 
+// NFLDraftSessionOrderPick defines model for NFLDraftSessionOrderPick.
+type NFLDraftSessionOrderPick struct {
+	// OriginalTeam an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	OriginalTeam NFLDraftTeamCode `json:"original_team"`
+	Overall      int              `json:"overall"`
+
+	// OwnerTeam an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	OwnerTeam   NFLDraftTeamCode `json:"owner_team"`
+	PickInRound int              `json:"pick_in_round"`
+	Round       int              `json:"round"`
+}
+
 // NFLDraftSessionPick defines model for NFLDraftSessionPick.
 type NFLDraftSessionPick struct {
-	Overall    int    `json:"overall"`
-	ProspectId string `json:"prospect_id"`
+	// Name the drafted prospect's name
+	Name       string           `json:"name"`
+	Overall    int              `json:"overall"`
+	Position   NFLDraftPosition `json:"position"`
+	ProspectId string           `json:"prospect_id"`
 
 	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
 	Team NFLDraftTeamCode `json:"team"`
@@ -4620,11 +4678,11 @@ type NFLDraftTeamGrade struct {
 	CapChange  int64               `json:"cap_change"`
 	Letter     NFLDraftLetter      `json:"letter"`
 	Parts      NFLDraftGradeParts  `json:"parts"`
-	Percentile float32             `json:"percentile"`
+	Percentile float64             `json:"percentile"`
 	Picks      []NFLDraftPickGrade `json:"picks"`
 
 	// RosterValueChange points over three seasons
-	RosterValueChange float32 `json:"roster_value_change"`
+	RosterValueChange float64 `json:"roster_value_change"`
 
 	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
 	Team   NFLDraftTeamCode     `json:"team"`
@@ -4635,6 +4693,22 @@ type NFLDraftTeamGrade struct {
 type NFLDraftTeamNeed struct {
 	Level    NFLDraftNeedLevel `json:"level"`
 	Position NFLDraftPosition  `json:"position"`
+}
+
+// NFLDraftTeamSheet defines model for NFLDraftTeamSheet.
+type NFLDraftTeamSheet struct {
+	// Cap one per season of the session's seasons
+	Cap   []NFLDraftSeasonCap `json:"cap"`
+	Needs []NFLDraftTeamNeed  `json:"needs"`
+
+	// Picks the picks the team holds and has not used, this draft (with overall) and the next two
+	Picks []NFLDraftAsset `json:"picks"`
+
+	// Roster the players the team holds now, by worth_now, best first
+	Roster []NFLDraftRosterPlayer `json:"roster"`
+
+	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	Team NFLDraftTeamCode `json:"team"`
 }
 
 // NFLDraftTradeAnswer defines model for NFLDraftTradeAnswer.
@@ -4650,11 +4724,11 @@ type NFLDraftTradeAnswer struct {
 // NFLDraftTradeGrade defines model for NFLDraftTradeGrade.
 type NFLDraftTradeGrade struct {
 	// FrameGain points the team gained in its own frame
-	FrameGain float32        `json:"frame_gain"`
+	FrameGain float64        `json:"frame_gain"`
 	Letter    NFLDraftLetter `json:"letter"`
 
 	// NeutralGain points it gained in a neutral frame
-	NeutralGain float32       `json:"neutral_gain"`
+	NeutralGain float64       `json:"neutral_gain"`
 	Offer       NFLDraftOffer `json:"offer"`
 }
 
@@ -4663,7 +4737,7 @@ type NFLDraftTradePreview struct {
 	Legal bool `json:"legal"`
 
 	// NeutralBalance points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more
-	NeutralBalance float32          `json:"neutral_balance"`
+	NeutralBalance float64          `json:"neutral_balance"`
 	Problems       []NFLDraftReason `json:"problems"`
 }
 
