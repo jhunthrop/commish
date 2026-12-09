@@ -1,16 +1,11 @@
 package app.trycommish.feature.nfldraft
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,16 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.trycommish.api.models.NFLDraftAsset
 import app.trycommish.core.nfldraft.NflAnswerLines
-import app.trycommish.core.nfldraft.NflAssetLine
 import app.trycommish.core.nfldraft.NflDraftClubs
 import app.trycommish.core.nfldraft.NflDraftWords
 import app.trycommish.core.nfldraft.NflTradeSheetModel
+import app.trycommish.core.nfldraft.NflTradeSide
 import app.trycommish.design.CommishTheme
 import app.trycommish.design.Faces
 import app.trycommish.design.Tokens
@@ -48,8 +40,8 @@ class NflTradeActions(
 )
 
 /**
- * The trade sheet (design §10): the club to trade with, two columns of assets (picks this year and the next two,
- * the prospects each side has drafted), the live read of legality and the neutral balance, the one verb, and once
+ * The trade sheet (design §10): the club to trade with, each side's table (its picks this year and the next two,
+ * then its roster best first, each with its cap hits by season and a veteran's bonus left behind), the live read of legality and the neutral balance, the one verb, and once
  * sent their answer with its reasons and any counter as a one-tap take. Their own verdict is never read before
  * the send. `still` lays it out with no scroll (a snapshot's).
  */
@@ -76,14 +68,8 @@ fun NflTradeSheet(
                     model.status.forEach { NoteText(it, ink = if (model.legal == false) c.lossInk else c.ink2) }
                 }
             }
-            Row(Modifier.padding(horizontal = Tokens.Space.s3.dp), horizontalArrangement = Arrangement.spacedBy(Tokens.Space.s3.dp)) {
-                AssetColumn("${NflDraftWords.youGive}, ${NflDraftClubs.nickname(model.from)}", model.give, Modifier.weight(1f)) {
-                    actions.toggle(it, true)
-                }
-                AssetColumn("${NflDraftWords.youGet}, ${NflDraftClubs.nickname(model.with)}", model.get, Modifier.weight(1f)) {
-                    actions.toggle(it, false)
-                }
-            }
+            SideTable(model.give, model.seasons) { actions.toggle(it, true) }
+            SideTable(model.get, model.seasons) { actions.toggle(it, false) }
         }
         Column(
             Modifier
@@ -94,7 +80,7 @@ fun NflTradeSheet(
             if (model.answer?.hasCounter == true) {
                 Verb(NflDraftWords.acceptCounter, enabled = !model.busy, onClick = actions.counter)
             } else {
-                Verb(NflDraftWords.send, enabled = model.canSend, onClick = actions.send)
+                Verb(model.send, enabled = model.canSend, onClick = actions.send)
             }
         }
     }
@@ -140,44 +126,34 @@ private fun ClubChips(
     }
 }
 
-/** One side's assets, each a tile that is in the offer when lit. */
+/** One club's side as a table: its head and cap space, then its picks and players, each with its cap hit in the
+ * seasons shown and, for a veteran, the bonus a trade leaves behind; a tap puts it in the offer or takes it out. */
 @Composable
-private fun AssetColumn(
-    head: String,
-    assets: List<NflAssetLine>,
-    modifier: Modifier,
+private fun SideTable(
+    side: NflTradeSide,
+    seasons: List<String>,
     toggle: (NFLDraftAsset) -> Unit,
 ) {
     val c = CommishTheme.colors
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(Tokens.Space.s1.dp)) {
-        Text(head.uppercase(), style = Faces.label, color = c.ink3, maxLines = 1)
-        assets.forEach { line ->
-            val shape = RoundedCornerShape(Tokens.Radius.sm.dp)
-            val ground =
-                if (line.chosen) {
-                    Modifier
-                        .background(
-                            c.accentWash,
-                            shape,
-                        ).border(1.dp, c.accent, shape)
-                } else {
-                    Modifier.border(1.dp, c.line, shape)
-                }
-            Text(
-                line.label,
-                style = Faces.small,
-                color = if (line.chosen) c.ink else c.ink2,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .then(ground)
-                        .semantics { selected = line.chosen }
-                        .clickable(role = Role.Checkbox) { toggle(line.asset) }
-                        .heightIn(min = TILE_HEIGHT)
-                        .padding(horizontal = Tokens.Space.s2.dp, vertical = Tokens.Space.s2.dp),
+    val cols = listOf(Col(CHECK_WIDTH)) + Col(null) + seasons.map { Col(CAP_WIDTH, number = true) }
+    Column {
+        Spread(
+            start = { Text(side.head, style = Faces.section, color = c.ink) },
+            end = { side.capSpace?.let { Text(it, style = Faces.small, color = c.ink3) } },
+        )
+        TableRow(cols, listOf("", NflDraftWords.asset) + seasons, head = true)
+        side.lines.forEach { line ->
+            TableRow(
+                cols,
+                listOf(if (line.chosen) CHECK else "", line.label) + line.caps,
+                lit = line.chosen,
+                note = line.note,
+                onClick = { toggle(line.asset) },
             )
         }
     }
 }
 
-private val TILE_HEIGHT = 36.dp
+private const val CHECK = "\u2713"
+private val CHECK_WIDTH = 24.dp
+private val CAP_WIDTH = 64.dp

@@ -103,9 +103,10 @@ android {
         versionName = marketingVersion
         buildConfigField("String", "SITE_URL", "\"$siteUrl\"")
         buildConfigField("String", "RETURN_TO", "\"$returnTo\"")
-        // The NFL mock draft behind the web's flag (Lane 316): the repository variable NFL_DRAFT, "on" to show it,
-        // passed to the build's environment by android.yml. Off unless said, so nothing shows before the API serves it.
-        buildConfigField("boolean", "NFL_DRAFT", (System.getenv("NFL_DRAFT") == "on").toString())
+        // The NFL mock draft's build-time kill switch (Lane 316): on unless the build's environment says NFL_DRAFT=off
+        // (android.yml passes the repository variable). The way in shows only once the API answers the order, the
+        // same door iOS opens, so the server's flag decides and this only takes the draft out of a build.
+        buildConfigField("boolean", "NFL_DRAFT", (System.getenv("NFL_DRAFT") != "off").toString())
     }
 
     signingConfigs {

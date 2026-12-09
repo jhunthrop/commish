@@ -79,8 +79,8 @@ concurrency:
 permissions:
   contents: read
 
-# The NFL mock draft's flag, the repository variable the web reads too (Lane 316): "on" builds the app with
-# its way in (app/build.gradle.kts NFL_DRAFT), anything else without.
+# The NFL mock draft's build-time kill switch, the repository variable the web reads too (Lane 316): "off"
+# builds the app without the draft (app/build.gradle.kts NFL_DRAFT); otherwise the API's answer opens the door.
 env:
   NFL_DRAFT: ${{ vars.NFL_DRAFT }}
 

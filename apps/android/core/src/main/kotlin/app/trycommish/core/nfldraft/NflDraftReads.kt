@@ -14,16 +14,17 @@ import app.trycommish.api.models.NFLDraftSession
 import app.trycommish.api.models.NFLDraftSessionCreate
 import app.trycommish.api.models.NFLDraftSessionResult
 import app.trycommish.api.models.NFLDraftStep
+import app.trycommish.api.models.NFLDraftTeamSheet
 import app.trycommish.api.models.NFLDraftTradeAnswer
 import app.trycommish.api.models.NFLDraftTradePreview
 import java.util.UUID
 
 /**
  * The NFL mock draft's calls (contracts §3), every route once: the order, a draft started, the saved drafts, a
- * draft read, advanced and picked in, a trade previewed and sent, a computer club's offer answered, and the
- * grades. Every write answers the draft as it stands after it, so the screen is rebuilt from the answer. A 401
- * throws [app.trycommish.api.Unauthorized], any other refusal [ApiFailure] with the API's sentence. The seam the
- * view models' tests replace with a stub.
+ * draft read, advanced and picked in, a trade previewed and sent, a computer club's offer answered, the grades,
+ * and a club's sheet. Every write answers the draft as it stands after it, so the screen is rebuilt from the
+ * answer. A 401 throws [app.trycommish.api.Unauthorized], any other refusal [ApiFailure] with the API's sentence.
+ * The seam the view models' tests replace with a stub.
  */
 interface NflDraftReads {
     /** GET /nfl-draft/order. */
@@ -75,6 +76,12 @@ interface NflDraftReads {
 
     /** GET /nfl-draft/sessions/{id}/grades. */
     suspend fun grades(id: String): NFLDraftGrades
+
+    /** GET /nfl-draft/sessions/{id}/teams/{team}: a club as the session has it now, its roster with cap hits. */
+    suspend fun teamSheet(
+        id: String,
+        team: String,
+    ): NFLDraftTeamSheet
 }
 
 /** The calls through the generated client (the start through [app.trycommish.api.NflDraftClient.create]). */
@@ -122,6 +129,11 @@ class ApiNflDraftReads(
     ): NFLDraftSession = api.answerNFLDraftOffer(uuid(id), offer, NFLDraftOfferAnswerInput(accept)).data<NFLDraftSessionResult>().session
 
     override suspend fun grades(id: String): NFLDraftGrades = api.nflDraftGrades(uuid(id)).data()
+
+    override suspend fun teamSheet(
+        id: String,
+        team: String,
+    ): NFLDraftTeamSheet = api.nflDraftTeamSheet(uuid(id), team).data()
 
     /** A draft's id; one that is no uuid is a draft the API does not hold. */
     private fun uuid(id: String): UUID =

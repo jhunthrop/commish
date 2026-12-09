@@ -54,6 +54,7 @@ import app.trycommish.core.mock.MockSetupSeed
 import app.trycommish.core.mock.MockSetupViewModel
 import app.trycommish.core.mock.SharedMockViewModel
 import app.trycommish.core.nfldraft.ApiNflDraftReads
+import app.trycommish.core.nfldraft.NflDraftGate
 import app.trycommish.core.nfldraft.NflDraftOrderViewModel
 import app.trycommish.core.nfldraft.NflDraftReads
 import app.trycommish.core.nfldraft.NflDraftRoomViewModel
@@ -340,8 +341,11 @@ class AppGraph(
     /** A shared mock by its link's code. */
     fun sharedMockViewModel(code: String): SharedMockViewModel = SharedMockViewModel(code, mocks, sessionEnd)
 
-    /** Whether the NFL mock draft is reachable: the same NFL_DRAFT flag the web reads, set at build. */
+    /** The NFL mock draft's build-time kill switch (on unless built with NFL_DRAFT=off); the API's answer to the
+     * order opens its door ([nflDraftGate]). */
     val nflDraftOn: Boolean = BuildConfig.NFL_DRAFT
+
+    fun nflDraftGate(): NflDraftGate = NflDraftGate(nflDrafts)
 
     fun nflDraftSetupViewModel(): NflDraftSetupViewModel = NflDraftSetupViewModel(nflDrafts, signedIn.value, sessionEnd)
 

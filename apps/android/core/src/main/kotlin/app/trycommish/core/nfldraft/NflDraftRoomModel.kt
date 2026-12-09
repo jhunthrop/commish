@@ -6,7 +6,7 @@ import app.trycommish.api.models.NFLDraftSession
 import app.trycommish.api.models.NFLDraftSessionPick
 import app.trycommish.api.models.NFLDraftSessionTeam
 
-/** The pick on the clock: "1.06", the club, and whether it is one the member runs. */
+/** The pick on the clock: "Pick 6", the club, and whether it is one the member runs. */
 data class NflClock(
     val slot: String,
     val team: String,
@@ -34,7 +34,7 @@ data class NflBoardLine(
     val selected: Boolean,
 )
 
-/** A pick made: its slot, the club, the prospect, whether it came by trade, whether it is the member's. */
+/** A pick made: its overall, the club, the prospect, whether it came by trade, whether it is the member's. */
 data class NflPickLine(
     val slot: String,
     val nickname: String,
@@ -97,15 +97,15 @@ data class NflDraftRoomModel(
                     .associate { it.position.value to it.level }
             val members = session.memberTeams.toSet()
             return NflDraftRoomModel(
-                clock = clock?.let { NflClock(names.slot(it.overall), it.team, NflDraftClubs.nickname(it.team), it.isMember) },
-                round = roundOf(session, names),
+                clock = clock?.let { NflClock(names.pickNumber(it.overall), it.team, NflDraftClubs.nickname(it.team), it.isMember) },
+                round = names.roundOf(clock?.overall),
                 teams = panels(session, focus),
-                offers = session.pendingOffers.map { offer(it, names) },
+                offers = session.pendingOffers.map { offer(it, names, members) },
                 recent =
                     session.picks
                         .sortedByDescending { it.overall }
                         .take(RECENT)
-                        .map { pickLine(it, names, members) },
+                        .map { pickLine(it, members) },
                 board =
                     session.board.sortedBy { it.boardRank }.take(BOARD_ROWS).map { p ->
                         val level = focusNeeds[p.position.value]
@@ -123,21 +123,11 @@ data class NflDraftRoomModel(
                 verb =
                     when {
                         session.done || clock == null -> NflRoomVerb.Results
-                        clock.isMember -> NflRoomVerb.Draft(selected?.let(names::prospectName))
+                        clock.isMember -> NflRoomVerb.Draft(selected?.let { names.prospect(it).name })
                         else -> NflRoomVerb.Sim
                     },
                 canTrade = !session.done && session.memberTeams.isNotEmpty(),
             )
-        }
-
-        /** "Round 1 of 2", or "Done" once the last pick is in. */
-        private fun roundOf(
-            session: NFLDraftSession,
-            names: NflDraftNames,
-        ): String {
-            val overall = session.onClock?.overall ?: return NflDraftWords.drafted
-            val round = names.slots[overall]?.first ?: return "${NflDraftWords.rounds} ${session.rounds}"
-            return "${NflDraftWords.roundOf} $round ${NflDraftWords.of} ${session.rounds}"
         }
 
         /** The member's clubs, the one in focus first. */
@@ -161,27 +151,27 @@ data class NflDraftRoomModel(
         private fun offer(
             pending: NFLDraftPendingOffer,
             names: NflDraftNames,
+            members: Set<String>,
         ): NflOfferCard {
-            val offer = pending.offer
+            val mine = pending.offer.memberSides(members)
             return NflOfferCard(
                 pending.offerId,
-                NflDraftClubs.nickname(offer.fromTeam),
-                offer.give.map { names.asset(it, offer.fromTeam) },
-                offer.get.map { names.asset(it, offer.withTeam) },
+                NflDraftClubs.nickname(mine.other),
+                mine.receives.map { names.asset(it, mine.other) },
+                mine.sends.map { names.asset(it, mine.team) },
                 pending.reasons.map { it.text },
             )
         }
 
         private fun pickLine(
             pick: NFLDraftSessionPick,
-            names: NflDraftNames,
             members: Set<String>,
         ): NflPickLine =
             NflPickLine(
-                names.slot(pick.overall),
+                pick.overall.toString(),
                 NflDraftClubs.nickname(pick.team),
-                names.prospectName(pick.prospectId),
-                names.prospectPosition(pick.prospectId),
+                pick.name,
+                pick.position.value,
                 pick.via == NFLDraftSessionPick.Via.trade,
                 pick.team in members,
             )

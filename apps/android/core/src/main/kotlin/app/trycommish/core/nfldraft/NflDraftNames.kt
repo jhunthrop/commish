@@ -1,73 +1,94 @@
 package app.trycommish.core.nfldraft
 
 import app.trycommish.api.models.NFLDraftAsset
-import app.trycommish.api.models.NFLDraftOrder
-import app.trycommish.api.models.NFLDraftProspect
 import app.trycommish.api.models.NFLDraftSession
+import app.trycommish.api.models.NFLDraftSessionOrderPick
+import app.trycommish.api.models.NFLDraftTeamSheet
 
 /** The prefix a drafted prospect's player id carries (contracts §3). */
 const val PROSPECT_PREFIX = "prospect:"
 
+/** A name and position, as a row says them. */
+data class NflNamed(
+    val name: String,
+    val position: String,
+)
+
 /**
- * What the screens name things by, gathered from every answer the draft has had: each prospect ever on the board
- * (the board lists only those left, so a drafted prospect is named from an earlier answer), and the round and pick
- * of each overall pick from the order of the same pack. Immutable: [with] answers a new one.
+ * What the screens name things by, all from the draft's own answers (contracts §3): picks numbered from the
+ * session's pinned order, never GET /nfl-draft/order, which may be a newer pack; prospects named from the board
+ * and the session's picks; veterans from the team sheets read. Immutable: [with] answers a new one.
  */
 data class NflDraftNames(
-    val prospects: Map<String, NFLDraftProspect> = emptyMap(),
-    /** Overall pick to its round and pick in the round, from the order. */
-    val slots: Map<Int, Pair<Int, Int>> = emptyMap(),
-    /** The order's picks of the draft year by (round, original club) to their overall. */
-    val overallOf: Map<Pair<Int, String>, Int> = emptyMap(),
     val draftYear: Int? = null,
+    val rounds: Int = 0,
+    /** The session's order by overall. */
+    val order: Map<Int, NFLDraftSessionOrderPick> = emptyMap(),
+    /** Prospects by prospect id, those left and those drafted. */
+    val prospects: Map<String, NflNamed> = emptyMap(),
+    /** Players by the id an offer names them by, from the team sheets. */
+    val players: Map<String, NflNamed> = emptyMap(),
 ) {
-    /** These names and the board of a new answer. */
-    fun with(session: NFLDraftSession): NflDraftNames =
-        copy(prospects = prospects + session.board.associateBy { it.prospectId }, draftYear = session.draftYear)
+    /** These names with a team sheet's roster. */
+    fun with(sheet: NFLDraftTeamSheet): NflDraftNames =
+        copy(players = players + sheet.roster.associate { it.playerId to NflNamed(it.name, it.position.value) })
 
-    /** These names and the order's slots, when the order is of the draft's year. */
-    fun with(order: NFLDraftOrder): NflDraftNames {
-        if (draftYear != null && order.draftYear != draftYear) return this
-        return copy(
-            slots = order.picks.associate { it.overall to (it.round to it.pickInRound) },
-            overallOf = order.picks.associate { (it.round to it.originalTeam) to it.overall },
-        )
+    /** "Pick 6". */
+    fun pickNumber(overall: Int): String = "${NflDraftWords.pick} $overall"
+
+    /** "Round 1 of 2", from the session's order; "Done" for none. */
+    fun roundOf(overall: Int?): String {
+        val round = overall?.let { order[it]?.round } ?: return NflDraftWords.drafted
+        return "${NflDraftWords.roundOf} $round ${NflDraftWords.of} $rounds"
     }
 
-    /** "1.06", or "Pick 6" before the order is read. */
-    fun slot(overall: Int): String =
-        slots[overall]?.let { (round, pick) -> NflDraftWords.slot(round, pick) } ?: "${NflDraftWords.pick} $overall"
+    /** A prospect's name and position, or his id when no answer has named him. */
+    fun prospect(id: String): NflNamed = prospects[id] ?: NflNamed(id, "")
 
-    /** A prospect's name, or his id when no answer has named him. */
-    fun prospectName(id: String): String = prospects[id]?.name ?: id
-
-    /** A prospect's position, or blank. */
-    fun prospectPosition(id: String): String = prospects[id]?.position?.value.orEmpty()
-
-    /** An asset as the trade screens list it: "2027 1st (6)", "2028 2nd, Jets'", "Trent Abernathy, S". */
+    /** An asset as the trade screens list it: "Pick 6", "2028 round 2, Jets'", "Trent Abernathy, S". */
     fun asset(
         asset: NFLDraftAsset,
         holder: String,
     ): String =
         when (asset.kind) {
-            NFLDraftAsset.Kind.pick -> pick(asset, holder)
-            else -> player(asset.playerId.orEmpty())
+            NFLDraftAsset.Kind.pick -> overall(asset)?.let(::pickNumber) ?: NflDraftWords.pickAsset(asset, holder)
+            else -> player(asset.playerId.orEmpty()).let { if (it.position.isEmpty()) it.name else "${it.name}, ${it.position}" }
         }
 
-    private fun pick(
-        asset: NFLDraftAsset,
-        holder: String,
-    ): String {
-        val words = NflDraftWords.pickAsset(asset, holder)
-        val round = asset.round
-        val original = asset.originalTeam
-        val overall = if (asset.season == draftYear && round != null && original != null) overallOf[round to original] else null
-        return overall?.let { "$words ($it)" } ?: words
+    /** The overall of a pick in this draft: the answer's own, else the session's order by round, original club
+     * and the compensatory pick's place among that club's in the round. */
+    fun overall(asset: NFLDraftAsset): Int? {
+        asset.overall?.let { return it }
+        if (asset.season != draftYear) return null
+        val round = asset.round ?: return null
+        val original = asset.originalTeam ?: return null
+        return order.values
+            .filter { it.round == round && it.originalTeam == original }
+            .sortedBy { it.overall }
+            .getOrNull(asset.compSeq ?: 0)
+            ?.overall
     }
 
-    private fun player(id: String): String {
-        val prospect = id.removePrefix(PROSPECT_PREFIX).takeIf { it != id } ?: return id
-        val position = prospectPosition(prospect)
-        return if (position.isEmpty()) prospectName(prospect) else "${prospectName(prospect)}, $position"
+    /** A player by an offer's id: a prospect drafted in the session, else a veteran from a sheet. */
+    fun player(id: String): NflNamed {
+        val prospect = id.removePrefix(PROSPECT_PREFIX)
+        return if (prospect != id) prospect(prospect) else players[id] ?: NflNamed(id, "")
+    }
+
+    companion object {
+        /** The names of one answer, the sheets' players kept from [before]. */
+        fun of(
+            session: NFLDraftSession,
+            before: NflDraftNames = NflDraftNames(),
+        ): NflDraftNames =
+            NflDraftNames(
+                draftYear = session.draftYear,
+                rounds = session.rounds,
+                order = session.order.associateBy { it.overall },
+                prospects =
+                    session.board.associate { it.prospectId to NflNamed(it.name, it.position.value) } +
+                        session.picks.associate { it.prospectId to NflNamed(it.name, it.position.value) },
+                players = before.players,
+            )
     }
 }

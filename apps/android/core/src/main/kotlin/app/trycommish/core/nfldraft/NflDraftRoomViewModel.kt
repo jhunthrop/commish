@@ -6,6 +6,7 @@ import app.trycommish.api.models.NFLDraftAdvanceInput
 import app.trycommish.api.models.NFLDraftAsset
 import app.trycommish.api.models.NFLDraftGrades
 import app.trycommish.api.models.NFLDraftSession
+import app.trycommish.api.models.NFLDraftTeamSheet
 import app.trycommish.core.SessionEnd
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,8 +15,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** The room's state: the draft as the last answer said it, the names gathered, the prospect chosen, a call on its
- * way, the problem, the trade being drafted, and the grades once read. */
+/** The room's state: the draft as the last answer said it, its names, the prospect chosen, a call on its way, the
+ * problem, the trade being drafted with the sheets of its two clubs, and the grades once read. */
 data class NflDraftRoomState(
     val session: NFLDraftSession? = null,
     val names: NflDraftNames = NflDraftNames(),
@@ -23,19 +24,22 @@ data class NflDraftRoomState(
     val busy: Boolean = false,
     val problem: String? = null,
     val trade: NflTradeDraft? = null,
+    /** Team sheets by club, read for the trade sheet and let go whenever the draft moves. */
+    val sheets: Map<String, NFLDraftTeamSheet> = emptyMap(),
     val grades: NFLDraftGrades? = null,
 ) {
     val room: NflDraftRoomModel? get() = session?.let { NflDraftRoomModel.of(it, names, selected) }
 
-    val tradeSheet: NflTradeSheetModel? get() = session?.let { s -> trade?.let { NflTradeSheetModel.of(it, s, names) } }
+    val tradeSheet: NflTradeSheetModel? get() = session?.let { s -> trade?.let { NflTradeSheetModel.of(it, s, names, sheets) } }
 
     val results: NflDraftResultsModel? get() = grades?.let { NflDraftResultsModel.of(it, names) }
 }
 
 /**
- * The room (design §10): the draft read and its order's slots, the computer's picks run to the member's turn or
- * one at a time, the member's pick, computer offers answered, the trade sheet (a live read of legality and the
- * neutral balance as assets change, their answer only on send, a counter taken in one tap), and the grades.
+ * The room (design §10): the draft read, the computer's picks run to the member's turn or
+ * one at a time, the member's pick, computer offers answered, the trade sheet (both clubs' sheets, picks and veterans with
+ * their cap hits; a live read of legality and the neutral balance as assets change; their answer only on send; a
+ * counter taken in one tap), and the grades.
  */
 class NflDraftRoomViewModel(
     private val reads: NflDraftReads,
@@ -46,11 +50,10 @@ class NflDraftRoomViewModel(
     val state: StateFlow<NflDraftRoomState> = mutableState.asStateFlow()
     private var previewJob: Job? = null
 
-    /** The draft, then the order for its slots, then the grades when it is done. */
+    /** The draft, then the grades when it is done. */
     fun load(): Job =
         viewModelScope.launch {
             call { reads.session(id) }?.let(::show)
-            call { reads.order() }?.let { order -> mutableState.update { it.copy(names = it.names.with(order)) } }
             if (mutableState.value.session?.done == true) loadGrades()
         }
 
@@ -86,15 +89,22 @@ class NflDraftRoomViewModel(
         val from = session.onClock?.takeIf { it.isMember }?.team ?: session.memberTeams.firstOrNull() ?: return
         val partner = with ?: session.teams.map { it.team }.firstOrNull { it !in session.memberTeams } ?: return
         mutableState.update { it.copy(trade = NflTradeDraft(from, partner)) }
+        loadSheets()
     }
 
     fun closeTrade() = mutableState.update { it.copy(trade = null) }
 
     /** The sheet's club to trade with changed: the offer starts again. */
-    fun tradeWith(team: String) = mutableState.update { s -> s.copy(trade = s.trade?.let { NflTradeDraft(it.from, team) }) }
+    fun tradeWith(team: String) {
+        mutableState.update { s -> s.copy(trade = s.trade?.let { NflTradeDraft(it.from, team) }) }
+        loadSheets()
+    }
 
     /** The member's club sending the offer changed: the offer starts again. */
-    fun tradeFrom(team: String) = mutableState.update { s -> s.copy(trade = s.trade?.let { NflTradeDraft(team, it.with) }) }
+    fun tradeFrom(team: String) {
+        mutableState.update { s -> s.copy(trade = s.trade?.let { NflTradeDraft(team, it.with) }) }
+        loadSheets()
+    }
 
     /** An asset added to or taken from a side, then the live read. */
     fun toggle(
@@ -111,13 +121,8 @@ class NflDraftRoomViewModel(
         mutableState.update { it.copy(trade = trade.copy(busy = true)) }
         return viewModelScope.launch {
             val answer = call { reads.propose(id, trade.offer) }
-            mutableState.update { s ->
-                s.copy(
-                    trade = s.trade?.copy(busy = false, answer = answer ?: s.trade.answer),
-                    session = answer?.session ?: s.session,
-                    names = answer?.session?.let(s.names::with) ?: s.names,
-                )
-            }
+            mutableState.update { s -> s.copy(trade = s.trade?.copy(busy = false, answer = answer ?: s.trade.answer)) }
+            answer?.session?.let(::show)
         }
     }
 
@@ -149,15 +154,36 @@ class NflDraftRoomViewModel(
             }
     }
 
-    private fun show(session: NFLDraftSession) =
+    /** A new answer: its names, the choice kept while he is still on the board, the sheets read again when the
+     * draft moved under an open trade. */
+    private fun show(session: NFLDraftSession) {
+        val moved = mutableState.value.session != session
         mutableState.update { s ->
             s.copy(
                 session = session,
-                names = s.names.with(session),
+                names = NflDraftNames.of(session, s.names),
                 selected = s.selected?.takeIf { sel -> session.board.any { it.prospectId == sel } },
                 problem = null,
+                sheets = if (moved) emptyMap() else s.sheets,
             )
         }
+        if (moved) loadSheets()
+    }
+
+    /** The open trade's two clubs' sheets, each read once for the draft as it stands. */
+    private fun loadSheets() {
+        val state = mutableState.value
+        val trade = state.trade ?: return
+        listOf(trade.from, trade.with).filter { it !in state.sheets }.forEach { team ->
+            viewModelScope.launch {
+                val sheet = call { reads.teamSheet(id, team) } ?: return@launch
+                mutableState.update { s ->
+                    // A sheet read before the draft moved again is let go.
+                    if (s.session != state.session) s else s.copy(sheets = s.sheets + (team to sheet), names = s.names.with(sheet))
+                }
+            }
+        }
+    }
 
     /** A write: one at a time, the busy flag held while it runs. */
     private fun write(block: suspend () -> Unit): Job? {

@@ -48,7 +48,20 @@ data class NflSavedLine(
     val id: String,
     val clubs: String,
     val state: String,
-)
+) {
+    companion object {
+        fun of(session: NFLDraftSession): NflSavedLine =
+            NflSavedLine(
+                session.id.toString(),
+                session.memberTeams.joinToString(", ") { NflDraftClubs.nickname(it) },
+                if (session.done) {
+                    NflDraftWords.done
+                } else {
+                    "${session.draftYear}, ${session.picks.size} ${NflDraftWords.picksMade}"
+                },
+            )
+    }
+}
 
 /** The setup's form (design §10 Entry): the clubs chosen or all 32, the rounds, the computer's speed, the
  * order it starts from, the saved drafts, a start on its way and the draft it opened. */
@@ -112,7 +125,7 @@ class NflDraftSetupViewModel(
             }
             if (!mutableForm.value.signedIn) return@launch
             nflDraftCall(sessionEnd, ::problem) { reads.sessions() }?.let { sessions ->
-                mutableForm.update { it.copy(saved = sessions.map(::savedLine)) }
+                mutableForm.update { it.copy(saved = sessions.map(NflSavedLine::of)) }
             }
         }
 
@@ -146,15 +159,4 @@ class NflDraftSetupViewModel(
     }
 
     private fun problem(sentence: String) = mutableForm.update { it.copy(problem = sentence) }
-
-    private fun savedLine(session: NFLDraftSession): NflSavedLine =
-        NflSavedLine(
-            session.id.toString(),
-            session.memberTeams.joinToString(", ") { NflDraftClubs.nickname(it) },
-            if (session.done) {
-                NflDraftWords.done
-            } else {
-                "${session.draftYear}, ${session.picks.size} ${NflDraftWords.picksMade}"
-            },
-        )
 }

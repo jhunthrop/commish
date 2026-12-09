@@ -573,9 +573,8 @@ private fun NavGraphBuilder.mock(
     lobby: LobbyEntry,
     openNflDraft: () -> Unit,
 ) {
-    // The NFL mock draft's way in, only with its flag on.
-    val nflDraft = openNflDraft.takeIf { graph.nflDraftOn }
-    composable(MOCK_PAGE) { MockSetupTab(graph, ShellRoute.MockSetup(), state, openRoom, lobby, nflDraft) }
+    // The NFL mock draft's way in, once the API serves it (nflDraftDoor).
+    composable(MOCK_PAGE) { MockSetupTab(graph, ShellRoute.MockSetup(), state, openRoom, lobby, nflDraftDoor(graph, openNflDraft)) }
     val optional = { name: String ->
         navArgument(name) {
             type = NavType.StringType
@@ -588,15 +587,15 @@ private fun NavGraphBuilder.mock(
                 entry.arguments?.getString("league")?.takeIf { it.isNotEmpty() },
                 settingsOf(entry.arguments?.getString("from")),
             )
-        MockSetupTab(graph, route, state, openRoom, lobby, nflDraft)
+        MockSetupTab(graph, route, state, openRoom, lobby, nflDraftDoor(graph, openNflDraft))
     }
     composable(Routes.SHARED_MOCK, listOf(navArgument("code") { type = NavType.StringType })) { entry ->
         entry.arguments?.getString("code")?.let { SharedMockTab(graph, it, openRoom) }
     }
 }
 
-/** The NFL mock draft's routes behind the NFL_DRAFT flag: the setup and the order, each pushed; a draft opens full
- * screen. With the flag off neither route exists. */
+/** The NFL mock draft's routes: the setup and the order, each pushed; a draft opens full screen. A build with the
+ * NFL_DRAFT kill switch off has neither route. */
 private fun NavGraphBuilder.nflDraft(
     graph: AppGraph,
     verbs: PageVerbs,

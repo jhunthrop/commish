@@ -68,7 +68,7 @@ fun settingsOf(arg: String?): LeagueSettings? =
 
 /** The setup in the bar's tab or pushed: its own view model per route; starting opens the room full screen. Under
  * its form the open house drafts (the web's /lobby is this page), read on appear and on a pull; a join opens the
- * lobby full screen. With the NFL_DRAFT flag on, `nflDraft` opens the NFL mock draft from under the title. */
+ * lobby full screen. Once the API serves it, `nflDraft` opens the NFL mock draft from under the title. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MockSetupTab(

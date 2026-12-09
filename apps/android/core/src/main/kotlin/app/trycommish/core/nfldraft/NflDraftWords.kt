@@ -73,7 +73,9 @@ object NflDraftWords {
     val tradeWith = "Trade with"
     val youGive = "You give"
     val youGet = "You get"
-    val send = "Send the offer"
+    val sendTo = "Send to"
+    val sends = "send"
+    val asset = "Asset"
     val legal = "Legal under both caps and rosters."
     val even = "Even in a neutral count"
     val forYou = "for you in a neutral count"
@@ -107,9 +109,6 @@ object NflDraftWords {
     val low = "Low"
 
     private const val MILLION = 1_000_000.0
-    private const val ROUND_FIRST = 1
-    private const val ROUND_SECOND = 2
-    private const val ROUND_THIRD = 3
 
     /** A need level as its cell: High, Med, Low. */
     fun level(level: NFLDraftNeedLevel): String =
@@ -129,15 +128,18 @@ object NflDraftWords {
     /** A change in dollars, signed: "+$4.1M", "-$2.0M", "$0.0M". */
     fun moneyChange(dollars: Long): String = (if (dollars > 0) "+" else "") + money(dollars)
 
+    /** A traded player's bonus that stays behind: "$6.0M dead money if traded". */
+    fun deadIfTraded(dollars: Long): String = "${money(dollars)} dead money if traded"
+
     /** Value points, one decimal, signed: "+3.2", "-1.0", "0.0". */
-    fun points(value: BigDecimal): String {
-        val rounded = value.setScale(1, RoundingMode.HALF_UP)
+    fun points(value: Double): String {
+        val rounded = tenths(value)
         return (if (rounded.signum() > 0) "+" else "") + rounded.toPlainString()
     }
 
     /** The neutral read of an offer being drafted: even, or who it leans to by how much. */
-    fun balance(value: BigDecimal): String {
-        val rounded = value.setScale(1, RoundingMode.HALF_UP)
+    fun balance(value: Double): String {
+        val rounded = tenths(value)
         return when (rounded.signum()) {
             0 -> even
             1 -> "${rounded.toPlainString()} $forYou"
@@ -145,14 +147,11 @@ object NflDraftWords {
         }
     }
 
-    /** A round said as the draft says it: 1st, 2nd, 3rd, 4th. */
-    fun round(round: Int): String =
-        when (round) {
-            ROUND_FIRST -> "1st"
-            ROUND_SECOND -> "2nd"
-            ROUND_THIRD -> "3rd"
-            else -> "${round}th"
-        }
+    /** A whole number, half up: "78". */
+    fun whole(value: Double): String = BigDecimal.valueOf(value).setScale(0, RoundingMode.HALF_UP).toPlainString()
+
+    /** One decimal, half up on the decimal the API wrote rather than its binary double. */
+    private fun tenths(value: Double): BigDecimal = BigDecimal.valueOf(value).setScale(1, RoundingMode.HALF_UP)
 
     /** A pick in the draft: "1.06", the round and the pick in it. */
     fun slot(
@@ -160,12 +159,13 @@ object NflDraftWords {
         pickInRound: Int,
     ): String = "$round." + pickInRound.toString().padStart(2, '0')
 
-    /** A pick asset: "2027 1st", "2028 2nd, Jets'" when it came from another club than its holder. */
+    /** A pick by its season and round: "2028 round 1", "2028 round 2, Jets'" when it came from another club than
+     * its holder. */
     fun pickAsset(
         asset: NFLDraftAsset,
         holder: String,
     ): String {
-        val base = "${asset.season ?: ""} ${round(asset.round ?: 0)}".trim()
+        val base = "${asset.season ?: ""} ${roundOf.lowercase()} ${asset.round ?: ""}".trim()
         val original = asset.originalTeam
         return if (original == null || original == holder) base else "$base, ${NflDraftClubs.nickname(original)}'"
     }

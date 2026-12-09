@@ -3,9 +3,8 @@ package app.trycommish.core.nfldraft
 import app.trycommish.api.models.NFLDraftGrades
 import app.trycommish.api.models.NFLDraftTeamGrade
 import app.trycommish.api.models.NFLDraftTradeGrade
-import java.math.RoundingMode
 
-/** A pick's grade row: slot, prospect, position, value against the slot, need fit, letter. */
+/** A pick's grade row: overall, prospect, position, value against the slot, need fit, letter. */
 data class NflPickGradeLine(
     val slot: String,
     val name: String,
@@ -53,10 +52,7 @@ data class NflDraftResultsModel(
                 team = grade.team,
                 nickname = NflDraftClubs.nickname(grade.team),
                 letter = grade.letter.value,
-                percentile = "${NflDraftWords.percentile} ${grade.percentile.setScale(
-                    0,
-                    RoundingMode.HALF_UP,
-                ).toPlainString()}% ${NflDraftWords.ofDrafts}",
+                percentile = "${NflDraftWords.percentile} ${NflDraftWords.whole(grade.percentile)}% ${NflDraftWords.ofDrafts}",
                 parts =
                     listOf(
                         NflDraftWords.partsPicks to NflDraftWords.points(grade.parts.picks),
@@ -67,10 +63,11 @@ data class NflDraftResultsModel(
                     ),
                 picks =
                     grade.picks.sortedBy { it.overall }.map {
+                        val prospect = names.prospect(it.prospectId)
                         NflPickGradeLine(
-                            names.slot(it.overall),
-                            names.prospectName(it.prospectId),
-                            names.prospectPosition(it.prospectId),
+                            it.overall.toString(),
+                            prospect.name,
+                            prospect.position,
                             NflDraftWords.points(it.valueVsSlot),
                             NflDraftWords.level(it.needFit),
                             it.letter.value,
@@ -84,15 +81,12 @@ data class NflDraftResultsModel(
             team: String,
             names: NflDraftNames,
         ): NflTradeGradeLine {
-            val offer = trade.offer
-            // The offer is the member's when his club sent it, a computer club's when he took theirs.
-            val ours = offer.fromTeam == team
-            val gave = if (ours) offer.give else offer.get
-            val got = if (ours) offer.get else offer.give
-            val other = if (ours) offer.withTeam else offer.fromTeam
+            val sides = trade.offer.sidesOf(team)
             return NflTradeGradeLine(
-                gave = gave.joinToString(", ") { names.asset(it, team) },
-                got = "${NflDraftWords.fromClub} ${NflDraftClubs.nickname(other)}: " + got.joinToString(", ") { names.asset(it, other) },
+                gave = sides.sends.joinToString(", ") { names.asset(it, team) },
+                got =
+                    "${NflDraftWords.fromClub} ${NflDraftClubs.nickname(sides.other)}: " +
+                        sides.receives.joinToString(", ") { names.asset(it, sides.other) },
                 frameGain = NflDraftWords.points(trade.frameGain),
                 neutralGain = NflDraftWords.points(trade.neutralGain),
                 letter = trade.letter.value,
