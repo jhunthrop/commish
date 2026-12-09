@@ -24,6 +24,7 @@ tags:
   - name: devices
   - name: hosts
   - name: run
+  - name: nfl-draft
 paths:
   /healthz:
     get:
@@ -3556,6 +3557,282 @@ paths:
           $ref: "#/components/responses/ErrorResponse"
         "404":
           $ref: "#/components/responses/ErrorResponse"
+  /nfl-draft/order:
+    get:
+      tags:
+        - nfl-draft
+      operationId: nflDraftOrder
+      summary: The NFL draft order of the current draft pack, whether it is final, the pack's version and every piece running on a fallback this week. Anyone may read it. 503 when no pack has loaded yet.
+      security:
+        - {}
+      responses:
+        "200":
+          description: the order
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/NFLDraftOrder"
+        "503":
+          $ref: "#/components/responses/ErrorResponse"
+  /nfl-draft/sessions:
+    get:
+      tags:
+        - nfl-draft
+      operationId: listNFLDraftSessions
+      summary: The account's saved NFL mock drafts, newest first. Only signed-in drafts are saved and listed.
+      security:
+        - session: []
+        - device: []
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: the account's drafts, newest first
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/NFLDraftSession"
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+    post:
+      tags:
+        - nfl-draft
+      operationId: createNFLDraftSession
+      summary: "Starts an NFL mock draft on the current pack for the teams the member runs (or all 32), the session kept on that pack to the end. Signed in, the draft belongs to the account and is saved. Signed out, the answer's id is the only key to it: the device keeps it and sends it in the path, and the draft is never listed."
+      security:
+        - session: []
+        - device: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NFLDraftSessionCreate"
+      responses:
+        "201":
+          $ref: "#/components/responses/NFLDraftSessionResponse"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "415":
+          $ref: "#/components/responses/ErrorResponse"
+        "429":
+          $ref: "#/components/responses/ErrorResponse"
+        "503":
+          $ref: "#/components/responses/ErrorResponse"
+  /nfl-draft/sessions/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    get:
+      tags:
+        - nfl-draft
+      operationId: getNFLDraftSession
+      summary: The draft as it stands, with the board of prospects left.
+      security:
+        - session: []
+        - device: []
+        - {}
+      responses:
+        "200":
+          $ref: "#/components/responses/NFLDraftSessionResponse"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+  /nfl-draft/sessions/{id}/advance:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    post:
+      tags:
+        - nfl-draft
+      operationId: advanceNFLDraftSession
+      summary: Runs the computer's picks and trades, to the member's next turn (until member) or one pick (until next). The events say what happened in order, computer offers to the member among them.
+      security:
+        - session: []
+        - device: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NFLDraftAdvanceInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/NFLDraftStepResponse"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+  /nfl-draft/sessions/{id}/pick:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    post:
+      tags:
+        - nfl-draft
+      operationId: pickNFLDraftSession
+      summary: The member's pick for the team on the clock. 409 when it is not a member team's turn or the prospect is taken. Pending computer offers lapse with the pick.
+      security:
+        - session: []
+        - device: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NFLDraftPickInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/NFLDraftStepResponse"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+  /nfl-draft/sessions/{id}/trades/preview:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    post:
+      tags:
+        - nfl-draft
+      operationId: previewNFLDraftTrade
+      summary: Whether an offer is legal (cap, ownership, roster) and its balance in a neutral frame. Never the other team's answer, so previews cannot be used to search for what it accepts.
+      security:
+        - session: []
+        - device: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NFLDraftOffer"
+      responses:
+        "200":
+          description: the offer's legality and neutral balance
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/NFLDraftTradePreview"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+  /nfl-draft/sessions/{id}/trades:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    post:
+      tags:
+        - nfl-draft
+      operationId: proposeNFLDraftTrade
+      summary: "Proposes a trade to a computer team. The answer is the same every time for the same offer in the same session. A decline carries its reasons in plain words and may carry a counter: the smallest addition from the member's assets that would clear the other team's bar."
+      security:
+        - session: []
+        - device: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NFLDraftOffer"
+      responses:
+        "200":
+          description: the other team's answer
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/NFLDraftTradeAnswer"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+  /nfl-draft/sessions/{id}/offers/{offer_id}:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+      - name: offer_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+    post:
+      tags:
+        - nfl-draft
+      operationId: answerNFLDraftOffer
+      summary: Accepts or declines a computer team's pending offer. 404 when the offer has lapsed or was answered.
+      security:
+        - session: []
+        - device: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NFLDraftOfferAnswerInput"
+      responses:
+        "200":
+          $ref: "#/components/responses/NFLDraftSessionOnlyResponse"
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+  /nfl-draft/sessions/{id}/grades:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    get:
+      tags:
+        - nfl-draft
+      operationId: nflDraftGrades
+      summary: "Grades for each team the member ran: per pick, per trade and overall, with their parts. Letters are the team's percentile among 200 computer drafts of that team from the same pack. 409 until the last member pick is made."
+      security:
+        - session: []
+        - device: []
+        - {}
+      responses:
+        "200":
+          description: the grades
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/NFLDraftGrades"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
 components:
   securitySchemes:
     device:
@@ -3670,6 +3947,36 @@ components:
         maximum: 100
         default: 25
   responses:
+    NFLDraftSessionResponse:
+      description: an NFL mock draft as it stands
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Envelope"
+              - properties:
+                  data:
+                    $ref: "#/components/schemas/NFLDraftSession"
+    NFLDraftSessionOnlyResponse:
+      description: the draft after the answer
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Envelope"
+              - properties:
+                  data:
+                    $ref: "#/components/schemas/NFLDraftSessionResult"
+    NFLDraftStepResponse:
+      description: what happened, in order, and the draft after it
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Envelope"
+              - properties:
+                  data:
+                    $ref: "#/components/schemas/NFLDraftStep"
     RunNotModified:
       description: the run and the file are the ones the If-None-Match names; no body
       headers:
@@ -12356,3 +12663,613 @@ components:
         note:
           type: string
           description: "one sentence for a connection kept but not yet proven (ESPN): how many leagues ESPN lists and that the session is kept for the day a private league or a move needs it"
+    NFLDraftTeamCode:
+      type: string
+      description: an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+      pattern: ^[A-Z]{2,3}$
+    NFLDraftPositionKnown:
+      type: string
+      enum:
+        - QB
+        - RB
+        - WR
+        - TE
+        - OT
+        - IOL
+        - EDGE
+        - IDL
+        - LB
+        - CB
+        - S
+        - K
+        - P
+        - LS
+    NFLDraftPosition:
+      anyOf:
+        - $ref: "#/components/schemas/NFLDraftPositionKnown"
+        - type: string
+    NFLDraftFallback:
+      type: object
+      required:
+        - piece
+        - label
+      properties:
+        piece:
+          type: string
+          description: the piece on a fallback, e.g. value:EDGE
+        label:
+          type: string
+          description: the words shown where that value appears
+    NFLDraftOrderPick:
+      type: object
+      required:
+        - overall
+        - round
+        - pick_in_round
+        - original_team
+        - owner_team
+        - comp
+        - tie_broken_by
+      properties:
+        overall:
+          type: integer
+          minimum: 1
+        round:
+          type: integer
+          minimum: 1
+          maximum: 7
+        pick_in_round:
+          type: integer
+          minimum: 1
+        original_team:
+          $ref: "#/components/schemas/NFLDraftTeamCode"
+        owner_team:
+          $ref: "#/components/schemas/NFLDraftTeamCode"
+        comp:
+          type: boolean
+          description: a compensatory pick
+        tie_broken_by:
+          type: string
+          nullable: true
+          description: the tiebreak that set this place
+          null when none was needed: null
+    NFLDraftOrder:
+      type: object
+      required:
+        - version
+        - draft_year
+        - final
+        - fallbacks
+        - picks
+      properties:
+        version:
+          type: string
+          description: the pack's version, <draft_year>-<YYYYMMDDTHHMMZ>
+        draft_year:
+          type: integer
+        final:
+          type: boolean
+          description: the regular season and playoffs have set every place
+        fallbacks:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftFallback"
+        picks:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftOrderPick"
+    NFLDraftAsset:
+      type: object
+      description: "A pick (kind pick: season, round, original_team and comp_seq, 0 for a pick that is not compensatory) or a player (kind player: player_id; a prospect drafted in the session is prospect:<prospect_id>)."
+      required:
+        - kind
+      properties:
+        kind:
+          anyOf:
+            - type: string
+              enum:
+                - pick
+                - player
+            - type: string
+        season:
+          type: integer
+          description: the draft the pick is in (pick only)
+        round:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: pick only
+        original_team:
+          $ref: "#/components/schemas/NFLDraftTeamCode"
+        comp_seq:
+          type: integer
+          minimum: 0
+          description: the compensatory pick's place among the team's in that round, 0 for a regular pick (pick only)
+        player_id:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: player only
+    NFLDraftOffer:
+      type: object
+      required:
+        - with_team
+        - from_team
+        - give
+        - get
+      properties:
+        with_team:
+          $ref: "#/components/schemas/NFLDraftTeamCode"
+        from_team:
+          $ref: "#/components/schemas/NFLDraftTeamCode"
+        give:
+          type: array
+          maxItems: 12
+          items:
+            $ref: "#/components/schemas/NFLDraftAsset"
+          description: what from_team sends
+        get:
+          type: array
+          maxItems: 12
+          items:
+            $ref: "#/components/schemas/NFLDraftAsset"
+          description: what from_team receives
+    NFLDraftReason:
+      type: object
+      required:
+        - code
+        - text
+        - team
+        - amount
+      properties:
+        code:
+          anyOf:
+            - type: string
+              enum:
+                - over_cap
+                - not_owned
+                - value_short
+                - roster_limit
+                - pick_used
+                - frame_gain
+            - type: string
+        text:
+          type: string
+          description: plain words
+          no em dashes: null
+        team:
+          $ref: "#/components/schemas/NFLDraftTeamCode"
+        amount:
+          type: number
+          nullable: true
+          description: points, or dollars for over_cap; null when no amount applies
+    NFLDraftEvent:
+      type: object
+      required:
+        - kind
+        - team
+      properties:
+        kind:
+          anyOf:
+            - type: string
+              enum:
+                - pick
+                - trade
+                - offer
+            - type: string
+        overall:
+          type: integer
+          description: the pick made (pick)
+        team:
+          $ref: "#/components/schemas/NFLDraftTeamCode"
+        prospect_id:
+          type: string
+          description: the prospect taken (pick)
+        trade:
+          $ref: "#/components/schemas/NFLDraftOffer"
+        offer_id:
+          type: string
+          description: the computer's offer to the member (offer), pending until answered or the member's pick is made
+    NFLDraftSessionCreate:
+      type: object
+      required:
+        - teams
+        - rounds
+        - speed
+      properties:
+        teams:
+          description: the teams the member runs, or all for every team
+          oneOf:
+            - type: array
+              minItems: 1
+              maxItems: 32
+              items:
+                $ref: "#/components/schemas/NFLDraftTeamCode"
+            - anyOf:
+                - type: string
+                  enum:
+                    - all
+                - type: string
+        rounds:
+          type: integer
+          minimum: 1
+          maximum: 7
+        speed:
+          anyOf:
+            - type: string
+              enum:
+                - instant
+                - paced
+            - type: string
+    NFLDraftAdvanceInput:
+      type: object
+      required:
+        - until
+      properties:
+        until:
+          description: "member: to the member's next turn; next: one pick"
+          anyOf:
+            - type: string
+              enum:
+                - member
+                - next
+            - type: string
+    NFLDraftPickInput:
+      type: object
+      required:
+        - prospect_id
+      properties:
+        prospect_id:
+          type: string
+          minLength: 1
+          maxLength: 64
+    NFLDraftOfferAnswerInput:
+      type: object
+      required:
+        - accept
+      properties:
+        accept:
+          type: boolean
+    NFLDraftOnClock:
+      type: object
+      required:
+        - overall
+        - team
+        - is_member
+      properties:
+        overall:
+          type: integer
+        team:
+          $ref: "#/components/schemas/NFLDraftTeamCode"
+        is_member:
+          type: boolean
+    NFLDraftSessionPick:
+      type: object
+      required:
+        - overall
+        - team
+        - prospect_id
+        - via
+      properties:
+        overall:
+          type: integer
+        team:
+          $ref: "#/components/schemas/NFLDraftTeamCode"
+        prospect_id:
+          type: string
+        via:
+          description: "trade: the pick changed hands in this session"
+          anyOf:
+            - type: string
+              enum:
+                - pick
+                - trade
+            - type: string
+    NFLDraftPendingOffer:
+      type: object
+      required:
+        - offer_id
+        - offer
+        - reasons
+      properties:
+        offer_id:
+          type: string
+        offer:
+          $ref: "#/components/schemas/NFLDraftOffer"
+        reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftReason"
+    NFLDraftNeedLevelKnown:
+      type: string
+      enum:
+        - high
+        - medium
+        - low
+    NFLDraftNeedLevel:
+      anyOf:
+        - $ref: "#/components/schemas/NFLDraftNeedLevelKnown"
+        - type: string
+    NFLDraftTeamNeed:
+      type: object
+      required:
+        - position
+        - level
+      properties:
+        position:
+          $ref: "#/components/schemas/NFLDraftPosition"
+        level:
+          $ref: "#/components/schemas/NFLDraftNeedLevel"
+    NFLDraftSessionTeam:
+      type: object
+      required:
+        - team
+        - cap_space
+        - needs
+        - picks
+      properties:
+        team:
+          $ref: "#/components/schemas/NFLDraftTeamCode"
+        cap_space:
+          type: integer
+          format: int64
+          description: dollars under the league year's cap, negative when over
+        needs:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftTeamNeed"
+        picks:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftAsset"
+          description: the picks the team holds
+          this draft and the next two: null
+    NFLDraftProspect:
+      type: object
+      required:
+        - prospect_id
+        - name
+        - position
+        - school
+        - board_rank
+      properties:
+        prospect_id:
+          type: string
+        name:
+          type: string
+        position:
+          $ref: "#/components/schemas/NFLDraftPosition"
+        school:
+          type: string
+        board_rank:
+          type: integer
+          minimum: 1
+    NFLDraftSession:
+      type: object
+      required:
+        - id
+        - pack_version
+        - draft_year
+        - member_teams
+        - rounds
+        - on_clock
+        - picks
+        - pending_offers
+        - teams
+        - board
+        - done
+      properties:
+        id:
+          type: string
+          format: uuid
+        pack_version:
+          type: string
+        draft_year:
+          type: integer
+        member_teams:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftTeamCode"
+        rounds:
+          type: integer
+          minimum: 1
+          maximum: 7
+        on_clock:
+          nullable: true
+          description: the pick on the clock, null once the draft is done
+          allOf:
+            - $ref: "#/components/schemas/NFLDraftOnClock"
+        picks:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftSessionPick"
+        pending_offers:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftPendingOffer"
+        teams:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftSessionTeam"
+        board:
+          type: array
+          maxItems: 300
+          items:
+            $ref: "#/components/schemas/NFLDraftProspect"
+          description: the prospects left, best board rank first, 300 at most
+        done:
+          type: boolean
+    NFLDraftStep:
+      type: object
+      required:
+        - events
+        - session
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftEvent"
+        session:
+          $ref: "#/components/schemas/NFLDraftSession"
+    NFLDraftSessionResult:
+      type: object
+      required:
+        - session
+      properties:
+        session:
+          $ref: "#/components/schemas/NFLDraftSession"
+    NFLDraftTradePreview:
+      type: object
+      required:
+        - legal
+        - problems
+        - neutral_balance
+      properties:
+        legal:
+          type: boolean
+        problems:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftReason"
+        neutral_balance:
+          type: number
+          description: points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more
+    NFLDraftTradeAnswer:
+      type: object
+      required:
+        - accepted
+        - reasons
+        - counter
+        - session
+      properties:
+        accepted:
+          type: boolean
+        reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftReason"
+        counter:
+          nullable: true
+          description: the offer the other team would take, null when it has none
+          allOf:
+            - $ref: "#/components/schemas/NFLDraftOffer"
+        session:
+          $ref: "#/components/schemas/NFLDraftSession"
+    NFLDraftLetterKnown:
+      type: string
+      enum:
+        - A+
+        - A
+        - A-
+        - B+
+        - B
+        - B-
+        - C+
+        - C
+        - C-
+        - D+
+        - D
+        - D-
+        - F
+    NFLDraftLetter:
+      anyOf:
+        - $ref: "#/components/schemas/NFLDraftLetterKnown"
+        - type: string
+    NFLDraftPickGrade:
+      type: object
+      required:
+        - overall
+        - prospect_id
+        - value_vs_slot
+        - need_fit
+        - letter
+      properties:
+        overall:
+          type: integer
+        prospect_id:
+          type: string
+        value_vs_slot:
+          type: number
+          description: points over the slot's expected value
+        need_fit:
+          $ref: "#/components/schemas/NFLDraftNeedLevel"
+        letter:
+          $ref: "#/components/schemas/NFLDraftLetter"
+    NFLDraftTradeGrade:
+      type: object
+      required:
+        - offer
+        - frame_gain
+        - neutral_gain
+        - letter
+      properties:
+        offer:
+          $ref: "#/components/schemas/NFLDraftOffer"
+        frame_gain:
+          type: number
+          description: points the team gained in its own frame
+        neutral_gain:
+          type: number
+          description: points it gained in a neutral frame
+        letter:
+          $ref: "#/components/schemas/NFLDraftLetter"
+    NFLDraftGradeParts:
+      type: object
+      required:
+        - picks
+        - trades
+        - cap
+      properties:
+        picks:
+          type: number
+        trades:
+          type: number
+        cap:
+          type: number
+    NFLDraftTeamGrade:
+      type: object
+      required:
+        - team
+        - letter
+        - percentile
+        - picks
+        - trades
+        - roster_value_change
+        - cap_change
+        - parts
+      properties:
+        team:
+          $ref: "#/components/schemas/NFLDraftTeamCode"
+        letter:
+          $ref: "#/components/schemas/NFLDraftLetter"
+        percentile:
+          type: number
+          minimum: 0
+          maximum: 100
+        picks:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftPickGrade"
+        trades:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftTradeGrade"
+        roster_value_change:
+          type: number
+          description: points over three seasons
+          after the draft against before it: null
+        cap_change:
+          type: integer
+          format: int64
+          description: dollars of league-year cap space, after against before
+        parts:
+          $ref: "#/components/schemas/NFLDraftGradeParts"
+    NFLDraftGrades:
+      type: object
+      required:
+        - teams
+      properties:
+        teams:
+          type: array
+          items:
+            $ref: "#/components/schemas/NFLDraftTeamGrade"
