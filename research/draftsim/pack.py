@@ -13,13 +13,17 @@ board he is absent from counts as `max(depth + 1, mean of his listed ranks)`, de
 count: a short board he would have made counts against him, one he was too deep to make says nothing. Ranked
 again by that mean; ties go to the best single rank, then the name. A past class read only from College
 Football Data's pre-draft ranks is one board, so its order is that board's.
+
+Lane 318 adds who each team re-signs: a player whose deal ends inside the horizon carries `resign`, the pending
+free agents (deals ending the season before the draft) are listed beside the players, and each cap line carries
+the expected cost of the re-signings (contracts §1 amendment).
 """
 
 import gzip
 import json
 import os
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final, Protocol
@@ -35,6 +39,7 @@ from research.draftsim.value.build import (
     fit_values,
     future_picks,
 )
+from research.draftsim.value.expiring import Resign
 from research.draftsim.value.gm import GmProfile, profiles
 from research.draftsim.value.load import PackInputs
 from research.draftsim.value.prospects import prospect_worth
@@ -105,7 +110,7 @@ def _money(value: float) -> int:
     return max(0, round(value))
 
 
-def _player_json(player: PackPlayer, seasons: Sequence[int]) -> dict[str, Any]:
+def _player_json(player: PackPlayer, seasons: Sequence[int], resign: Resign | None) -> dict[str, Any]:
     contract = [
         {"season": season, "cap_number": _money(line.cap_number), "base_salary": _money(line.base_salary),
          "prorated_bonus": _money(line.prorated_bonus), "guaranteed_salary": _money(line.guaranteed_salary),
@@ -113,8 +118,15 @@ def _player_json(player: PackPlayer, seasons: Sequence[int]) -> dict[str, Any]:
         for season, line in zip(seasons, player.lines, strict=True)
         if line is not None
     ]  # fmt: skip
-    return {"player_id": player.player_id, "name": player.name, "team": player.team, "position": player.position,
-            "age": player.age, "worth_by_season": list(player.worth_by_season), "contract": contract}  # fmt: skip
+    out = {"player_id": player.player_id, "name": player.name, "team": player.team, "position": player.position,
+           "age": player.age, "worth_by_season": list(player.worth_by_season), "contract": contract}  # fmt: skip
+    return out if resign is None else {**out, "resign": resign.payload()}
+
+
+def _pending_json(player: PackPlayer, resign: Resign | None) -> dict[str, Any]:
+    out = {"player_id": player.player_id, "name": player.name, "team": player.team, "position": player.position,
+           "age": player.age, "worth_by_season": list(player.worth_by_season)}  # fmt: skip
+    return out if resign is None else {**out, "resign": resign.payload()}
 
 
 def _team_json(core: Core, team: str, gm: GmProfile) -> dict[str, Any]:
@@ -154,7 +166,10 @@ def assemble(
         "slot_value": [{"overall": n, "surplus_by_season": list(v)} for n, v in sorted(core.slot_value.items())],
         "rookie_scale": [{"overall": n, "cap_by_season": [round(x) for x in v]} for n, v in sorted(core.rookie_caps.items())],
         "teams": [_team_json(core, team, gm[team]) for team in NFLVERSE_TEAMS],
-        "players": [_player_json(p, seasons) for p in sorted(core.players.values(), key=lambda p: p.player_id)],
+        "players": [_player_json(p, seasons, core.resigns.get(p.player_id))
+                    for p in sorted(core.players.values(), key=lambda p: p.player_id)],
+        "pending_free_agents": [_pending_json(p, core.resigns.get(p.player_id))
+                                for p in sorted(core.pending.values(), key=lambda p: p.player_id)],
         "prospects": _prospects_json(core, sources.prospects),
     }  # fmt: skip
 
@@ -163,8 +178,8 @@ def _check_alignment(pack: Mapping[str, Any]) -> None:
     width = len(pack["seasons"])
     for section, field in (("future_picks", "surplus_by_season"), ("slot_value", "surplus_by_season"),
                            ("rookie_scale", "cap_by_season"), ("players", "worth_by_season"),
-                           ("prospects", "worth_by_season")):  # fmt: skip
-        for entry in pack[section]:
+                           ("prospects", "worth_by_season"), ("pending_free_agents", "worth_by_season")):  # fmt: skip
+        for entry in pack.get(section, []):
             if len(entry[field]) != width:
                 raise PackError(f"{section}.{field} has {len(entry[field])} entries; seasons has {width}.")
     for team in pack["teams"]:
@@ -220,7 +235,9 @@ def build_from(inputs: PackInputs, sources: PackSources, built_at: datetime) -> 
     """The pack from loaded inputs, pure apart from the schema file read."""
     if not sources.order:
         raise PackError(f"the {inputs.draft_year} draft order is empty; the pack needs every slot.")
-    fits = fit_values(inputs, sources.gate.failed_positions)
+    gate = sources.gate.for_pack()
+    sources = replace(sources, gate=gate)
+    fits = fit_values(inputs, gate.failed_positions, resign_model=gate.resign_model)
     core = build_core(inputs, fits, max(p.overall for p in sources.order), live=True)
     gm = profiles(sources.gate.m0, inputs.trades, inputs.draft_picks, sources.gate.overpayments, NFLVERSE_TEAMS)
     return assemble(core, sources, gm, built_at, inputs.caps_known), fits

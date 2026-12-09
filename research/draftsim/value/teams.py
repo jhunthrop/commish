@@ -1,4 +1,9 @@
-"""NEEDS, WINDOWS, SEASON WEIGHTS AND THE CAP LEDGER per team (preregistration 1.7, contracts §1 `teams`)."""
+"""NEEDS, WINDOWS, SEASON WEIGHTS AND THE CAP LEDGER per team (preregistration 1.7, contracts §1 `teams`).
+
+Lane 318: a club holds a player's worth in full under contract and in part (his re-sign probability) in the
+three seasons after it ends; a position's value weights its starters and three backups by their slot's snap
+share (`depth.fit_depth`); the ledger carries the expected cost of re-signing beside the space.
+"""
 
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
@@ -7,12 +12,11 @@ from statistics import median
 from types import MappingProxyType
 from typing import Final, Literal
 
-from research.draftsim.value.teams_codes import POSITIONS, STARTERS
+from research.draftsim.value.teams_codes import POSITIONS
 
 Window = Literal["contend", "middle", "rebuild"]
 
 NEED_SEASON_WEIGHTS: Final = (0.5, 0.3, 0.2)
-DEPTH_WEIGHT: Final = 0.25
 NEED_EXPONENT: Final = 0.5
 NEED_FLOOR: Final = 0.6
 NEED_CEILING: Final = 1.6
@@ -27,35 +31,38 @@ WINDOW_WEIGHTS: Final[Mapping[Window, tuple[float, ...]]] = MappingProxyType({
 
 @dataclass(frozen=True)
 class RosterPlayer:
-    """A rostered player as the team pieces read him: worth only in seasons his contract covers."""
+    """A player as the team pieces read him: `held` is the share of each season's worth his club holds (1 under
+    contract, his re-sign probability in the seasons after it, 0 otherwise)."""
 
     player_id: str
     team: str
     position: str
     worth_by_season: tuple[float, ...]
-    covered: tuple[bool, ...]
+    held: tuple[float, ...]
 
     def held_worth(self, index: int) -> float:
-        return self.worth_by_season[index] if self.covered[index] else 0.0
+        return self.worth_by_season[index] * self.held[index]
 
 
-def position_values(players: Sequence[RosterPlayer], team: str) -> dict[str, float]:
-    """Each position's starters plus a quarter of the next man, over three seasons weighted."""
+def position_values(
+    players: Sequence[RosterPlayer], team: str, depth: Mapping[str, Sequence[float]]
+) -> dict[str, float]:
+    """Each position's held worth, best first, weighted by its depth slots, over three seasons weighted."""
     out: dict[str, float] = {}
     for pos in POSITIONS:
         group = [p for p in players if p.team == team and p.position == pos]
         total = 0.0
         for index, weight in enumerate(NEED_SEASON_WEIGHTS):
             held = sorted((p.held_worth(index) for p in group), reverse=True)
-            starters = STARTERS[pos]
-            depth = held[starters] if len(held) > starters else 0.0
-            total += weight * (sum(held[:starters]) + DEPTH_WEIGHT * depth)
+            total += weight * sum(slot * worth for slot, worth in zip(depth[pos], held, strict=False))
         out[pos] = total
     return out
 
 
-def needs(players: Sequence[RosterPlayer], teams: Sequence[str]) -> dict[str, dict[str, float]]:
-    values = {team: position_values(players, team) for team in teams}
+def needs(
+    players: Sequence[RosterPlayer], teams: Sequence[str], depth: Mapping[str, Sequence[float]]
+) -> dict[str, dict[str, float]]:
+    values = {team: position_values(players, team, depth) for team in teams}
     out: dict[str, dict[str, float]] = {}
     for team in teams:
         out[team] = {}
@@ -103,9 +110,14 @@ class CapLine:
 
 
 def cap_ledger(
-    lines: Sequence[CapLine], teams: Sequence[str], seasons: Sequence[int], caps: Sequence[float]
+    lines: Sequence[CapLine],
+    teams: Sequence[str],
+    seasons: Sequence[int],
+    caps: Sequence[float],
+    resigns: Mapping[tuple[str, int], float],
 ) -> dict[str, list[dict[str, int]]]:
-    """Per team and season: the top 51 cap numbers of live contracts, dead money, and the space left."""
+    """Per team and season: the top 51 cap numbers of live contracts, dead money, the space left, and the
+    expected cost of the re-signings (`resigns`, by team and season), which the space does not take off."""
     live: dict[tuple[str, int], list[float]] = defaultdict(list)
     dead: dict[tuple[str, int], float] = defaultdict(float)
     for line in lines:
@@ -120,5 +132,6 @@ def cap_ledger(
             committed = sum(sorted(live[team, season], reverse=True)[:TOP_51])
             dead_money = dead[team, season]
             out[team].append({"season": season, "committed_top51": round(committed), "dead": round(dead_money),
-                              "space": round(cap - committed - dead_money)})  # fmt: skip
+                              "space": round(cap - committed - dead_money),
+                              "expected_resigns": round(resigns.get((team, season), 0.0))})  # fmt: skip
     return out

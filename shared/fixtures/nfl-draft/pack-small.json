@@ -990,31 +990,36 @@
           "season": 2027,
           "committed_top51": 205000000,
           "dead": 14000000,
-          "space": 81000000
+          "space": 81000000,
+          "expected_resigns": 5510000
         },
         {
           "season": 2028,
           "committed_top51": 170150000,
           "dead": 7000000,
-          "space": 137850000
+          "space": 137850000,
+          "expected_resigns": 9973000
         },
         {
           "season": 2029,
           "committed_top51": 135299999,
           "dead": 3500000,
-          "space": 191200001
+          "space": 191200001,
+          "expected_resigns": 13753000
         },
         {
           "season": 2030,
           "committed_top51": 100450000,
           "dead": 1750000,
-          "space": 242800000
+          "space": 242800000,
+          "expected_resigns": 18575000
         },
         {
           "season": 2031,
           "committed_top51": 65599999,
           "dead": 875000,
-          "space": 293525001
+          "space": 293525001,
+          "expected_resigns": 14112000
         }
       ],
       "gm": {
@@ -1047,31 +1052,36 @@
           "season": 2027,
           "committed_top51": 262000000,
           "dead": 22000000,
-          "space": 16000000
+          "space": 16000000,
+          "expected_resigns": 0
         },
         {
           "season": 2028,
           "committed_top51": 217460000,
           "dead": 11000000,
-          "space": 86540000
+          "space": 86540000,
+          "expected_resigns": 1215000
         },
         {
           "season": 2029,
           "committed_top51": 172919999,
           "dead": 5500000,
-          "space": 151580001
+          "space": 151580001,
+          "expected_resigns": 5343000
         },
         {
           "season": 2030,
           "committed_top51": 128380000,
           "dead": 2750000,
-          "space": 213870000
+          "space": 213870000,
+          "expected_resigns": 17331000
         },
         {
           "season": 2031,
           "committed_top51": 83839999,
           "dead": 1375000,
-          "space": 274785001
+          "space": 274785001,
+          "expected_resigns": 16116000
         }
       ],
       "gm": {
@@ -1103,31 +1113,36 @@
           "season": 2027,
           "committed_top51": 228000000,
           "dead": 6000000,
-          "space": 66000000
+          "space": 66000000,
+          "expected_resigns": 0
         },
         {
           "season": 2028,
           "committed_top51": 189240000,
           "dead": 3000000,
-          "space": 122760000
+          "space": 122760000,
+          "expected_resigns": 0
         },
         {
           "season": 2029,
           "committed_top51": 150479999,
           "dead": 1500000,
-          "space": 178020001
+          "space": 178020001,
+          "expected_resigns": 7445000
         },
         {
           "season": 2030,
           "committed_top51": 111720000,
           "dead": 750000,
-          "space": 232530000
+          "space": 232530000,
+          "expected_resigns": 15545000
         },
         {
           "season": 2031,
           "committed_top51": 72959999,
           "dead": 375000,
-          "space": 286665001
+          "space": 286665001,
+          "expected_resigns": 15545000
         }
       ],
       "gm": {
@@ -1160,31 +1175,36 @@
           "season": 2027,
           "committed_top51": 251000000,
           "dead": 9000000,
-          "space": 40000000
+          "space": 40000000,
+          "expected_resigns": 0
         },
         {
           "season": 2028,
           "committed_top51": 208330000,
           "dead": 4500000,
-          "space": 102170000
+          "space": 102170000,
+          "expected_resigns": 3294000
         },
         {
           "season": 2029,
           "committed_top51": 165659999,
           "dead": 2250000,
-          "space": 162090001
+          "space": 162090001,
+          "expected_resigns": 6129000
         },
         {
           "season": 2030,
           "committed_top51": 122990000,
           "dead": 1125000,
-          "space": 220885000
+          "space": 220885000,
+          "expected_resigns": 13919000
         },
         {
           "season": 2031,
           "committed_top51": 80319999,
           "dead": 562500,
-          "space": 279117501
+          "space": 279117501,
+          "expected_resigns": 10625000
         }
       ],
       "gm": {
@@ -1215,31 +1235,36 @@
           "season": 2027,
           "committed_top51": 240000000,
           "dead": 18000000,
-          "space": 42000000
+          "space": 42000000,
+          "expected_resigns": 0
         },
         {
           "season": 2028,
           "committed_top51": 199200000,
           "dead": 9000000,
-          "space": 106800000
+          "space": 106800000,
+          "expected_resigns": 2592000
         },
         {
           "season": 2029,
           "committed_top51": 158399999,
           "dead": 4500000,
-          "space": 167100001
+          "space": 167100001,
+          "expected_resigns": 7624000
         },
         {
           "season": 2030,
           "committed_top51": 117600000,
           "dead": 2250000,
-          "space": 225150000
+          "space": 225150000,
+          "expected_resigns": 7624000
         },
         {
           "season": 2031,
           "committed_top51": 76799999,
           "dead": 1125000,
-          "space": 282075001
+          "space": 282075001,
+          "expected_resigns": 6436000
         }
       ],
       "gm": {
@@ -1270,31 +1295,36 @@
           "season": 2027,
           "committed_top51": 247000000,
           "dead": 4000000,
-          "space": 49000000
+          "space": 49000000,
+          "expected_resigns": 462000
         },
         {
           "season": 2028,
           "committed_top51": 205010000,
           "dead": 2000000,
-          "space": 107990000
+          "space": 107990000,
+          "expected_resigns": 462000
         },
         {
           "season": 2029,
           "committed_top51": 163019999,
           "dead": 1000000,
-          "space": 165980001
+          "space": 165980001,
+          "expected_resigns": 14502000
         },
         {
           "season": 2030,
           "committed_top51": 121030000,
           "dead": 500000,
-          "space": 223470000
+          "space": 223470000,
+          "expected_resigns": 17928000
         },
         {
           "season": 2031,
           "committed_top51": 79039999,
           "dead": 250000,
-          "space": 280710001
+          "space": 280710001,
+          "expected_resigns": 17928000
         }
       ],
       "gm": {
@@ -1327,31 +1357,36 @@
           "season": 2027,
           "committed_top51": 281000000,
           "dead": 12000000,
-          "space": 7000000
+          "space": 7000000,
+          "expected_resigns": 0
         },
         {
           "season": 2028,
           "committed_top51": 233230000,
           "dead": 6000000,
-          "space": 75770000
+          "space": 75770000,
+          "expected_resigns": 0
         },
         {
           "season": 2029,
           "committed_top51": 185459999,
           "dead": 3000000,
-          "space": 141540001
+          "space": 141540001,
+          "expected_resigns": 3465000
         },
         {
           "season": 2030,
           "committed_top51": 137690000,
           "dead": 1500000,
-          "space": 205810000
+          "space": 205810000,
+          "expected_resigns": 15273000
         },
         {
           "season": 2031,
           "committed_top51": 89919999,
           "dead": 750000,
-          "space": 269330001
+          "space": 269330001,
+          "expected_resigns": 20673000
         }
       ],
       "gm": {
@@ -1382,31 +1417,36 @@
           "season": 2027,
           "committed_top51": 294000000,
           "dead": 9000000,
-          "space": -3000000
+          "space": -3000000,
+          "expected_resigns": 10082000
         },
         {
           "season": 2028,
           "committed_top51": 244020000,
           "dead": 4500000,
-          "space": 66480000
+          "space": 66480000,
+          "expected_resigns": 10622000
         },
         {
           "season": 2029,
           "committed_top51": 194039999,
           "dead": 2250000,
-          "space": 133710001
+          "space": 133710001,
+          "expected_resigns": 16616000
         },
         {
           "season": 2030,
           "committed_top51": 144060000,
           "dead": 1125000,
-          "space": 199815000
+          "space": 199815000,
+          "expected_resigns": 10182000
         },
         {
           "season": 2031,
           "committed_top51": 94079999,
           "dead": 562500,
-          "space": 265357501
+          "space": 265357501,
+          "expected_resigns": 22818000
         }
       ],
       "gm": {
@@ -1466,7 +1506,15 @@
           "guaranteed_salary": 0,
           "void": true
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.82,
+        "expected_apy": 12600000,
+        "seasons": [
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099002",
@@ -1498,7 +1546,16 @@
           "guaranteed_salary": 0,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.35,
+        "expected_apy": 10800000,
+        "seasons": [
+          2029,
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099003",
@@ -1522,7 +1579,16 @@
           "guaranteed_salary": 7000000,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.61,
+        "expected_apy": 5900000,
+        "seasons": [
+          2028,
+          2029,
+          2030
+        ]
+      }
     },
     {
       "player_id": "00-0099004",
@@ -1546,7 +1612,16 @@
           "guaranteed_salary": 18000000,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.12,
+        "expected_apy": 7200000,
+        "seasons": [
+          2028,
+          2029,
+          2030
+        ]
+      }
     },
     {
       "player_id": "00-0099005",
@@ -1602,7 +1677,15 @@
           "guaranteed_salary": 0,
           "void": true
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.74,
+        "expected_apy": 16200000,
+        "seasons": [
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099006",
@@ -1634,7 +1717,16 @@
           "guaranteed_salary": 0,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.48,
+        "expected_apy": 8600000,
+        "seasons": [
+          2029,
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099007",
@@ -1658,7 +1750,16 @@
           "guaranteed_salary": 6000000,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.27,
+        "expected_apy": 4500000,
+        "seasons": [
+          2028,
+          2029,
+          2030
+        ]
+      }
     },
     {
       "player_id": "00-0099008",
@@ -1698,7 +1799,15 @@
           "guaranteed_salary": 6000000,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.9,
+        "expected_apy": 9000000,
+        "seasons": [
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099009",
@@ -1730,7 +1839,16 @@
           "guaranteed_salary": 3000000,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.55,
+        "expected_apy": 9900000,
+        "seasons": [
+          2029,
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099010",
@@ -1770,7 +1888,16 @@
           "guaranteed_salary": 0,
           "void": true
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.4,
+        "expected_apy": 5000000,
+        "seasons": [
+          2029,
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099011",
@@ -1810,7 +1937,15 @@
           "guaranteed_salary": 0,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.82,
+        "expected_apy": 9500000,
+        "seasons": [
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099012",
@@ -1850,7 +1985,16 @@
           "guaranteed_salary": 0,
           "void": true
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.35,
+        "expected_apy": 8100000,
+        "seasons": [
+          2029,
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099013",
@@ -1874,7 +2018,16 @@
           "guaranteed_salary": 5000000,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.61,
+        "expected_apy": 5400000,
+        "seasons": [
+          2028,
+          2029,
+          2030
+        ]
+      }
     },
     {
       "player_id": "00-0099014",
@@ -1930,7 +2083,14 @@
           "guaranteed_salary": 0,
           "void": true
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.12,
+        "expected_apy": 11700000,
+        "seasons": [
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099015",
@@ -1962,7 +2122,16 @@
           "guaranteed_salary": 0,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.74,
+        "expected_apy": 6800000,
+        "seasons": [
+          2029,
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099016",
@@ -1986,7 +2155,16 @@
           "guaranteed_salary": 30000000,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.48,
+        "expected_apy": 5400000,
+        "seasons": [
+          2028,
+          2029,
+          2030
+        ]
+      }
     },
     {
       "player_id": "00-0099017",
@@ -2026,7 +2204,15 @@
           "guaranteed_salary": 9000000,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.27,
+        "expected_apy": 14400000,
+        "seasons": [
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099018",
@@ -2058,7 +2244,16 @@
           "guaranteed_salary": 4000000,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.9,
+        "expected_apy": 11200000,
+        "seasons": [
+          2029,
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099019",
@@ -2106,7 +2301,16 @@
           "guaranteed_salary": 0,
           "void": true
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.55,
+        "expected_apy": 7200000,
+        "seasons": [
+          2029,
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099020",
@@ -2162,7 +2366,14 @@
           "guaranteed_salary": 0,
           "void": true
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.4,
+        "expected_apy": 13500000,
+        "seasons": [
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099021",
@@ -2202,7 +2413,15 @@
           "guaranteed_salary": 0,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.82,
+        "expected_apy": 14400000,
+        "seasons": [
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099022",
@@ -2242,7 +2461,16 @@
           "guaranteed_salary": 0,
           "void": true
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.35,
+        "expected_apy": 9900000,
+        "seasons": [
+          2029,
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099023",
@@ -2298,7 +2526,14 @@
           "guaranteed_salary": 0,
           "void": true
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.61,
+        "expected_apy": 21600000,
+        "seasons": [
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099024",
@@ -2322,7 +2557,16 @@
           "guaranteed_salary": 14000000,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.12,
+        "expected_apy": 4500000,
+        "seasons": [
+          2028,
+          2029,
+          2030
+        ]
+      }
     },
     {
       "player_id": "00-0099025",
@@ -2362,7 +2606,16 @@
           "guaranteed_salary": 0,
           "void": true
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.74,
+        "expected_apy": 8100000,
+        "seasons": [
+          2029,
+          2030,
+          2031
+        ]
+      }
     },
     {
       "player_id": "00-0099026",
@@ -2402,7 +2655,86 @@
           "guaranteed_salary": 0,
           "void": false
         }
-      ]
+      ],
+      "resign": {
+        "probability": 0.48,
+        "expected_apy": 7600000,
+        "seasons": [
+          2030,
+          2031
+        ]
+      }
+    }
+  ],
+  "pending_free_agents": [
+    {
+      "player_id": "00-0099101",
+      "name": "Corwin Halvorsen",
+      "team": "TEN",
+      "position": "CB",
+      "age": 28.1,
+      "worth_by_season": [
+        8.0,
+        7.4,
+        6.6,
+        5.7,
+        4.8
+      ],
+      "resign": {
+        "probability": 0.58,
+        "expected_apy": 9500000,
+        "seasons": [
+          2027,
+          2028,
+          2029
+        ]
+      }
+    },
+    {
+      "player_id": "00-0099102",
+      "name": "Ambrose Kettering",
+      "team": "KC",
+      "position": "WR",
+      "age": 25.3,
+      "worth_by_season": [
+        11.0,
+        11.2,
+        10.9,
+        10.1,
+        9.0
+      ],
+      "resign": {
+        "probability": 0.71,
+        "expected_apy": 14200000,
+        "seasons": [
+          2027,
+          2028,
+          2029
+        ]
+      }
+    },
+    {
+      "player_id": "00-0099103",
+      "name": "Lucius Brandvold",
+      "team": "CHI",
+      "position": "S",
+      "age": 31.6,
+      "worth_by_season": [
+        3.1,
+        2.4,
+        1.7,
+        1.1,
+        0.6
+      ],
+      "resign": {
+        "probability": 0.22,
+        "expected_apy": 2100000,
+        "seasons": [
+          2027,
+          2028,
+          2029
+        ]
+      }
     }
   ],
   "prospects": [

@@ -38,7 +38,8 @@ One JSON document, gzip, at R2 `commish-runs/draftsim/packs/<version>.json.gz` a
     "window": "rebuild",                             // contend | middle | rebuild
     "season_weights": [0.7, 1.0, 1.0, 0.95, 0.9],    // multiplies each season's value in this team's frame
     "need": {"QB": 1.6, "OT": 1.3, "CB": 0.8},       // position multiplier, bounded [0.6, 1.6]; absent = 1.0
-    "cap": [{"season": 2027, "committed_top51": 221000000, "dead": 14000000, "space": 79000000}],
+    "cap": [{"season": 2027, "committed_top51": 221000000, "dead": 14000000, "space": 79000000,
+             "expected_resigns": 31000000}],          // optional (Lane 318), see below
     "gm": {"margin": 2.5, "trade_rate": 0.8, "up_bias": -0.2, "pos_pref": {"QB": 1.1}}
   }],
   "players": [{
@@ -46,7 +47,13 @@ One JSON document, gzip, at R2 `commish-runs/draftsim/packs/<version>.json.gz` a
     "age": 26.4,
     "worth_by_season": [14.0, 13.5, 12.6, 11.0, 9.2],  // on-field value in points
     "contract": [{"season": 2027, "cap_number": 21000000, "base_salary": 15000000,
-                  "prorated_bonus": 5000000, "guaranteed_salary": 15000000, "void": false}]
+                  "prorated_bonus": 5000000, "guaranteed_salary": 15000000, "void": false}],
+    "resign": {"probability": 0.62, "expected_apy": 24000000, "seasons": [2028, 2029, 2030]}  // optional (Lane 318)
+  }],
+  "pending_free_agents": [{                             // optional (Lane 318)
+    "player_id": "00-0037000", "name": "...", "team": "TEN", "position": "CB", "age": 28.1,
+    "worth_by_season": [8.0, 7.4, 6.6, 5.7, 4.8],
+    "resign": {"probability": 0.58, "expected_apy": 9500000, "seasons": [2027, 2028, 2029]}
   }],
   "prospects": [{
     "prospect_id": "cfbd:4430000", "name": "...", "position": "EDGE", "school": "...",
@@ -62,6 +69,12 @@ Rules the API relies on:
 - A drafted prospect's cost = `rookie_scale[overall].cap_by_season`, shifted so index 0 is `draft_year`.
 - `future_picks.surplus_by_season` is aligned to `seasons` (0 before the pick's draft year) and already reflects the uncertainty of the slot; the API applies only `season_weights`, need does not apply to picks.
 - `fallbacks` lists every piece running on a fallback after a failed gate; the UI shows each `label` where that value appears.
+
+Amendment, Lane 318 (2026-12-09), who each team re-signs. Every field below is optional: an engine that ignores them reads the pack as before, and a pack without them still meets the schema.
+- `players[].resign` is present when his deal ends after a season from `draft_year` through the horizon's next to last season. `probability` is the chance his club re-signs him by the next league year's free agency (`docs/research/2026-12-09-nfl-draft-resign-preregistration.md`; while the gate's `resign` fallback is listed it comes from past rates by position, age and play). `expected_apy` is the new deal's APY if he is re-signed, whole dollars at the projected cap of the league year after his deal ends. `seasons` are the horizon seasons the re-signing counts in, at most three after the deal ends.
+- `pending_free_agents` lists players whose deal ended the season before the draft (`draft_year - 1`) and who hold no deal in the league year, each with `resign`. They are not under contract: not tradeable, on no cap, not on the 90.
+- `teams[].cap[].expected_resigns` is the sum, over the club's players and pending free agents whose `resign.seasons` include that season, of `probability x expected_apy`. `space` stays `cap - committed_top51 - dead`; a reader that wants the honest room subtracts `expected_resigns` itself.
+- `need` already counts each player's worth times his `probability` in his `resign.seasons`, and weights a position's starters and three backups by their slot's snap share (2021 to 2025 for the 2027 pack). Nothing in §2 changes: a player's surplus past his contract is still 0 in a trade frame.
 
 ## 2. Trade rules the engine enforces (API)
 

@@ -6,11 +6,13 @@
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Final
 
 import pandas as pd
 
+from research.draftsim.value.depth import DepthTable, depth_seasons, fit_depth
+from research.draftsim.value.expiring import Resign, ResignFits, fit_resign, pending_contracts, read_resigns
 from research.draftsim.value.future_picks import (
     Persistence,
     fit_persistence,
@@ -30,6 +32,7 @@ from research.draftsim.value.prospects import (
     rookie_cap_by_season,
     slot_surplus,
 )
+from research.draftsim.value.resign_events import ClubBooks, Expiry, club_at, contract_end, held_after
 from research.draftsim.value.teams import (
     CapLine,
     RosterPlayer,
@@ -79,6 +82,9 @@ class ValueFits:
     caps: Mapping[int, float]
     cap_growth: float
     projections: Mapping[str, Projected]
+    depth: DepthTable
+    observed_v: Mapping[str, float]  # V in the season before the draft, by player
+    resign: ResignFits | None  # None: a club holds a player only in the seasons his deal covers
     failed_positions: frozenset[str] = field(default_factory=frozenset)
 
     @property
@@ -103,6 +109,8 @@ class ValueFits:
             "caps": {str(s): c for s, c in sorted(self.caps.items())},
             "cap_growth": self.cap_growth,
             "failed_positions": sorted(self.failed_positions),
+            "depth": self.depth.payload(),
+            "resign": self.resign.payload() if self.resign is not None else None,
         }
 
 
@@ -178,9 +186,13 @@ def fit_values(
     failed_positions: frozenset[str] = frozenset(),
     curve: Curve | None = None,
     persistence: Persistence | None = None,
+    *,
+    resign_model: bool | None = None,
 ) -> ValueFits:
     """Every fit a pack for `inputs.draft_year` reads; `curve` and `persistence` given replace their own
-    fits (the trade gate's past packs, amendment A3)."""
+    fits (the trade gate's past packs, amendment A3). `resign_model` chooses the re-sign piece (Lane 318): the
+    model when true, the labeled rates when false, none when None (the trade gate's past packs, judged
+    without it)."""
     year = inputs.draft_year
     values = onfield_values(inputs.seasons)
     targets = range(FIRST_TRAIN_TARGET, min(LAST_TRAIN_TARGET, year - 1) + 1)
@@ -192,9 +204,17 @@ def fit_values(
     fallback = fit_dollar_lines(_priced(inputs.contracts, values, ridge, caps, window, by_share=True))
     curve = curve or fit_curve_from(inputs.draft_picks, values, year)
     persistence = persistence or fit_persistence_from(inputs.games)
+    depth = fit_depth(inputs.seasons, depth_seasons(year))
+    last = values[values["season"] == year - 1]
+    observed = {str(p): float(v) for p, v in zip(last["player_id"], last["V"], strict=True)}
+    resign = (
+        None
+        if resign_model is None
+        else fit_resign(inputs.contracts, values, {**inputs.caps_known, **caps}, year, model=resign_model)
+    )
     return ValueFits(
         year, ridge, lines, fallback, curve, persistence, caps, growth,
-        project_all(values, ridge, year, HORIZON), failed_positions,
+        project_all(values, ridge, year, HORIZON), depth, observed, resign, failed_positions,
     )  # fmt: skip
 
 
@@ -208,6 +228,11 @@ class PackPlayer:
     worth_by_season: tuple[float, ...]
     lines: tuple[ContractLine | None, ...]
     bonus_after_horizon: float
+
+    @property
+    def covered(self) -> tuple[bool, ...]:
+        """The seasons his deal holds him: a line that is not a void year."""
+        return tuple(line is not None and not line.void for line in self.lines)
 
 
 @dataclass(frozen=True)
@@ -227,6 +252,8 @@ class Core:
     rookie_caps: Mapping[int, tuple[float, ...]]
     strength: Mapping[str, float]
     neutral_weights: tuple[float, ...]
+    resigns: Mapping[str, Resign] = field(default_factory=dict)
+    pending: Mapping[str, PackPlayer] = field(default_factory=dict)
 
 
 def _synthetic_lines(contract: ContractView) -> dict[int, ContractLine]:
@@ -298,16 +325,76 @@ def _rookie_caps(inputs: PackInputs, fits: ValueFits, last_slot: int) -> dict[in
     return out
 
 
+def _expiry(player: PackPlayer, contract: ContractView, fits: ValueFits) -> Expiry:
+    end = contract_end(contract)
+    k = end - fits.draft_year
+    projected = fits.projections.get(player.player_id)
+    if k < 0:
+        v = fits.observed_v.get(player.player_id, 0.0)
+    else:
+        v = projected.v_hat[k] if projected is not None and k < len(projected.v_hat) else 0.0
+    return Expiry(contract, player.position, end, v, player.age + k)
+
+
+def _roster(
+    core_players: Mapping[str, PackPlayer], resigns: Mapping[str, Resign], fits: ValueFits
+) -> list[RosterPlayer]:
+    roster = []
+    for p in core_players.values():
+        resign = resigns.get(p.player_id)
+        held = (
+            held_after(fits.seasons, p.covered, resign.end, resign.probability)
+            if resign is not None
+            else tuple(float(c) for c in p.covered)
+        )
+        roster.append(RosterPlayer(p.player_id, p.team, p.position, p.worth_by_season, held))
+    return roster
+
+
+def _resign_costs(resigns: Mapping[str, Resign], teams_of: Mapping[str, str]) -> dict[tuple[str, int], float]:
+    out: dict[tuple[str, int], float] = {}
+    for key, resign in resigns.items():
+        for season in resign.seasons:
+            out[teams_of[key], season] = (
+                out.get((teams_of[key], season), 0.0) + resign.probability * resign.expected_apy
+            )
+    return out
+
+
+def _with_resigns(
+    inputs: PackInputs,
+    fits: ValueFits,
+    contracts: Mapping[str, ContractView],
+    players: Mapping[str, PackPlayer],
+    *,
+    live: bool,
+) -> tuple[dict[str, Resign], dict[str, PackPlayer]]:
+    """The re-sign reads of rostered players and pending free agents, and the pending free agents themselves."""
+    if fits.resign is None:
+        return {}, {}
+    caps = fits.cap_list()
+    free = pending_contracts(inputs.contracts, fits.draft_year, contracts, live=live)
+    pending: dict[str, PackPlayer] = {}
+    for key, contract in free.items():
+        player = _player(contract, fits, caps)
+        if player is not None:
+            pending[key] = replace(player, team=club_at(contract, fits.draft_year - 1))
+    every = {**contracts, **free}
+    expiries = [_expiry(p, every[key], fits) for key, p in {**players, **pending}.items()]
+    resigns = read_resigns(
+        fits.resign, expiries, ClubBooks(inputs.contracts), {**inputs.caps_known, **fits.caps}, fits.seasons
+    )
+    return resigns, pending
+
+
 def build_core(inputs: PackInputs, fits: ValueFits, last_slot: int, *, live: bool) -> Core:
     caps = fits.cap_list()
     contracts = rostered(inputs.contracts, fits.draft_year, live=live)
     players = {key: p for key, c in contracts.items() if (p := _player(c, fits, caps)) is not None}
-    roster = [
-        RosterPlayer(p.player_id, p.team, p.position, p.worth_by_season, tuple(line is not None for line in p.lines))
-        for p in players.values()
-    ]
+    resigns, pending = _with_resigns(inputs, fits, contracts, players, live=live)
+    roster = _roster({**players, **pending}, resigns, fits)
     teams = list(NFLVERSE_TEAMS)
-    team_needs = needs(roster, teams)
+    team_needs = needs(roster, teams, fits.depth.weights)
     worth = roster_worth(roster, teams)
     team_windows = windows(worth)
     cap_lines = [
@@ -316,7 +403,8 @@ def build_core(inputs: PackInputs, fits: ValueFits, last_slot: int, *, live: boo
         for s, line in zip(fits.seasons, p.lines, strict=True)
         if line is not None
     ]
-    ledger = cap_ledger(cap_lines, teams, fits.seasons, caps)
+    teams_of = {key: p.team for key, p in {**players, **pending}.items()}
+    ledger = cap_ledger(cap_lines, teams, fits.seasons, caps, _resign_costs(resigns, teams_of))
     pieces = {
         team: TeamPieces(
             team_windows[team], tuple(season_weights(team_windows[team], caps)), team_needs[team], ledger[team]
@@ -329,7 +417,10 @@ def build_core(inputs: PackInputs, fits: ValueFits, last_slot: int, *, live: boo
         slot: tuple(slot_surplus(slot, fits.curve, lines_for(fits), mix[slot], rookie[slot], caps))
         for slot in range(1, last_slot + 1)
     }
-    return Core(fits, players, pieces, slots, rookie, strength_slots(worth), tuple(season_weights("middle", caps)))
+    return Core(
+        fits, players, pieces, slots, rookie, strength_slots(worth), tuple(season_weights("middle", caps)),
+        resigns, pending,
+    )  # fmt: skip
 
 
 def lines_for(fits: ValueFits) -> dict[str, DollarLine]:

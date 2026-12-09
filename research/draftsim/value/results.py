@@ -7,7 +7,7 @@ overpayments for its margin, and the labeled fallbacks the product shows.
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Final
 
@@ -25,6 +25,8 @@ POSITION_WORDS: Final = {
 }  # fmt: skip
 REAL_TRADE_LABEL: Final = "Computer teams may turn down some trades real teams made"
 WIDE_MARGIN_LABEL: Final = "Computer teams weigh trades with a wide margin this week"
+RESIGN_PIECE: Final = "resign"
+RESIGN_LABEL: Final = "Re-signing odds use past rates by position, age and play"
 
 
 @dataclass(frozen=True)
@@ -40,12 +42,13 @@ class GateRecord:
     overpayments: Mapping[str, Sequence[float]]
     fallbacks: tuple[FallbackPiece, ...] = field(default_factory=tuple)
     pick_rule: bool = False  # round 3 passed: current picks are worth what the team's pick rule takes there
+    resign_model: bool = False  # Lane 318's gate passed: re-signing odds come from the model, not the rates
 
     def payload(self) -> dict[str, Any]:
         return {"failed_positions": sorted(self.failed_positions), "m0": self.m0,
                 "overpayments": {t: [round(x, 4) for x in v] for t, v in sorted(self.overpayments.items())},
                 "fallbacks": [{"piece": f.piece, "label": f.label} for f in self.fallbacks],
-                "pick_rule": self.pick_rule}  # fmt: skip
+                "pick_rule": self.pick_rule, "resign_model": self.resign_model}  # fmt: skip
 
     @staticmethod
     def from_payload(payload: Mapping[str, Any]) -> "GateRecord":
@@ -53,11 +56,23 @@ class GateRecord:
             frozenset(payload["failed_positions"]), float(payload["m0"]),
             {str(t): [float(x) for x in v] for t, v in payload["overpayments"].items()},
             tuple(FallbackPiece(str(f["piece"]), str(f["label"])) for f in payload["fallbacks"]),
-            bool(payload.get("pick_rule", False)),
+            bool(payload.get("pick_rule", False)), bool(payload.get("resign_model", False)),
         )  # fmt: skip
 
     def with_fallback(self, piece: FallbackPiece) -> "GateRecord":
-        return GateRecord(self.failed_positions, self.m0, self.overpayments, (*self.fallbacks, piece), self.pick_rule)
+        return replace(self, fallbacks=(*self.fallbacks, piece))
+
+    def with_resign(self, *, passed: bool) -> "GateRecord":
+        """The record after the re-sign gate: the model on a pass, the labeled rates on a failure."""
+        kept = tuple(f for f in self.fallbacks if f.piece != RESIGN_PIECE)
+        fallbacks = kept if passed else (*kept, FallbackPiece(RESIGN_PIECE, RESIGN_LABEL))
+        return replace(self, fallbacks=fallbacks, resign_model=passed)
+
+    def for_pack(self) -> "GateRecord":
+        """The record a pack reads: off the model, the `resign` fallback is always named (older records lack it)."""
+        if self.resign_model or any(f.piece == RESIGN_PIECE for f in self.fallbacks):
+            return self
+        return self.with_fallback(FallbackPiece(RESIGN_PIECE, RESIGN_LABEL))
 
 
 def record_from(values: Mapping[str, PositionGate], trades: TradeGateResult) -> GateRecord:

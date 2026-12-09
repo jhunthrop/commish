@@ -18,8 +18,20 @@ from research.draftsim.value.future_picks import (
 from research.draftsim.value.gm import TradeAsset, margins, up_biases
 from research.draftsim.value.money import MIN_CONTRACTS, PricedContract, fit_dollar_lines, project_caps
 from research.draftsim.value.prospects import rookie_cap_by_season
-from research.draftsim.value.teams import NEED_CEILING, NEED_FLOOR, RosterPlayer, needs, season_weights, windows
-from research.draftsim.value.teams_codes import NFLVERSE_TEAMS, POSITIONS, current_team_code
+from research.draftsim.value.teams import (
+    NEED_CEILING,
+    NEED_FLOOR,
+    NEED_SEASON_WEIGHTS,
+    CapLine,
+    RosterPlayer,
+    cap_ledger,
+    needs,
+    position_values,
+    roster_worth,
+    season_weights,
+    windows,
+)
+from research.draftsim.value.teams_codes import NFLVERSE_TEAMS, POSITIONS, STARTERS, current_team_code
 
 _HORIZON = 5
 _TEAMS = 32
@@ -97,16 +109,40 @@ def test_future_pick_regresses_to_the_middle_and_shifts() -> None:
 
 
 def _player(team: str, pos: str, worth: float) -> RosterPlayer:
-    return RosterPlayer(f"{team}-{pos}-{worth}", team, pos, (worth,) * _HORIZON, (True,) * _HORIZON)
+    return RosterPlayer(f"{team}-{pos}-{worth}", team, pos, (worth,) * _HORIZON, (1.0,) * _HORIZON)
+
+
+_DEPTH = {pos: (1.0,) * STARTERS[pos] + (0.5, 0.25, 0.0) for pos in POSITIONS}
 
 
 def test_needs_are_bounded_and_point_the_right_way() -> None:
     players = [_player(t, "QB", 20.0) for t in NFLVERSE_TEAMS[1:]] + [_player(NFLVERSE_TEAMS[0], "QB", 2.0)]
     players += [_player(NFLVERSE_TEAMS[1], "QB", 30.0)]
-    table = needs(players, NFLVERSE_TEAMS)
+    table = needs(players, NFLVERSE_TEAMS, _DEPTH)
     assert table[NFLVERSE_TEAMS[0]]["QB"] > 1.0
     assert all(NEED_FLOOR <= v <= NEED_CEILING for row in table.values() for v in row.values())
     assert table[NFLVERSE_TEAMS[2]]["LS"] == NEED_CEILING  # nobody holds one: every team at zero
+
+
+def test_depth_weights_count_backups_by_their_slot() -> None:
+    team = NFLVERSE_TEAMS[0]
+    players = [_player(team, "QB", 10.0), _player(team, "QB", 4.0), _player(team, "QB", 2.0)]
+    weighted = 10.0 + 0.5 * 4.0 + 0.25 * 2.0
+    assert position_values(players, team, _DEPTH)["QB"] == pytest.approx(weighted * sum(NEED_SEASON_WEIGHTS))
+
+
+def test_a_club_holds_part_of_an_expiring_players_worth() -> None:
+    team = NFLVERSE_TEAMS[0]
+    expiring = RosterPlayer("x", team, "QB", (10.0,) * _HORIZON, (1.0, 0.4, 0.4, 0.4, 0.0))
+    assert expiring.held_worth(1) == pytest.approx(4.0)
+    assert roster_worth([expiring], [team], 1)[team] == pytest.approx(4.0)
+
+
+def test_the_ledger_carries_expected_resigns_beside_the_space() -> None:
+    lines = [CapLine("ARI", 2027, 100.0, dead=False), CapLine("ARI", 2027, 10.0, dead=True)]
+    ledger = cap_ledger(lines, ["ARI"], [2027], [300.0], {("ARI", 2027): 25.4})
+    assert ledger["ARI"][0] == {"season": 2027, "committed_top51": 100, "dead": 10, "space": 190,
+                                "expected_resigns": 25}  # fmt: skip
 
 
 def test_windows_and_deflated_weights() -> None:
