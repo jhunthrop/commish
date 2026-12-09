@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL mock draft, the trade sheet (Lane 314 mock)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="draft.css">
+</head>
+<body>
+<div class="app">
+<nav class="rail"><span class="mark">C</span><a href="#">Board</a><a href="#">Players</a><a href="#">Mock draft</a><a class="on" href="#">NFL draft</a><a href="#">Our record</a></nav>
+<div>
+<header class="top"><h1>Trade</h1><span class="sub hide-phone">Pick 1, Tennessee on the clock</span><div class="end"><button class="btn">Back to the board</button></div></header>
+<main>
+<div class="head">
+  <h2 class="title">Tennessee and</h2>
+  <div class="filters"><button class="chip">Cleveland</button><button class="chip">New York Giants</button><button class="chip">Las Vegas</button><button class="chip">New York Jets</button><button class="chip on">Chicago</button><button class="chip">Dallas</button><button class="chip">Kansas City</button></div>
+</div>
+
+<div class="sheet">
+  <div class="panel">
+    <h2>Tennessee sends <small>Cap space $81.0M</small></h2>
+    <table class="asset">
+      <thead><tr><th></th><th>Asset</th><th class="n">2027</th><th class="n">2028</th><th class="n hide-phone">2029</th></tr></thead>
+      <tbody>
+        <tr class="mine"><td><input type="checkbox" checked aria-label="Pick 1"></td><td><span class="who">Pick 1</span> <span class="meta">2027 round 1</span></td><td class="n dim">$8.9M</td><td class="n dim">$11.0M</td><td class="n dim hide-phone">$13.2M</td></tr>
+        <tr><td><input type="checkbox" aria-label="Pick 9"></td><td><span class="who">Pick 9</span> <span class="meta">2027 round 2</span></td><td class="n dim">$2.1M</td><td class="n dim">$2.6M</td><td class="n dim hide-phone">$3.1M</td></tr>
+        <tr><td><input type="checkbox" aria-label="2028 round 1"></td><td><span class="who">2028 round 1</span> <span class="meta">own</span></td><td class="n dim"></td><td class="n dim"></td><td class="n dim hide-phone"></td></tr>
+        <tr><td><input type="checkbox" aria-label="2028 round 2"></td><td><span class="who">2028 round 2</span> <span class="meta">own</span></td><td class="n dim"></td><td class="n dim"></td><td class="n dim hide-phone"></td></tr>
+        <tr><td><input type="checkbox" aria-label="Darnell Whitcombe"></td><td><span class="who">Darnell Whitcombe</span> <span class="meta">WR, 26</span></td><td class="n">$21.0M</td><td class="n">$21.0M</td><td class="n hide-phone">$21.0M</td></tr>
+        <tr><td><input type="checkbox" aria-label="Royce Albrecht"></td><td><span class="who">Royce Albrecht</span> <span class="meta">EDGE, 28</span></td><td class="n">$16.0M</td><td class="n">$16.0M</td><td class="n hide-phone"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Chicago sends <small>Cap space $49.0M</small></h2>
+    <table class="asset">
+      <thead><tr><th></th><th>Asset</th><th class="n">2027</th><th class="n">2028</th><th class="n hide-phone">2029</th></tr></thead>
+      <tbody>
+        <tr class="mine"><td><input type="checkbox" checked aria-label="Pick 6"></td><td><span class="who">Pick 6</span> <span class="meta">2027 round 1</span></td><td class="n dim">$5.6M</td><td class="n dim">$7.0M</td><td class="n dim hide-phone">$8.4M</td></tr>
+        <tr><td><input type="checkbox" aria-label="Pick 14"></td><td><span class="who">Pick 14</span> <span class="meta">2027 round 2</span></td><td class="n dim">$1.8M</td><td class="n dim">$2.2M</td><td class="n dim hide-phone">$2.6M</td></tr>
+        <tr class="mine"><td><input type="checkbox" checked aria-label="Pick 15"></td><td><span class="who">Pick 15</span> <span class="meta">2027 round 2, from Dallas</span></td><td class="n dim">$1.7M</td><td class="n dim">$2.1M</td><td class="n dim hide-phone">$2.5M</td></tr>
+        <tr><td><input type="checkbox" aria-label="2028 round 1"></td><td><span class="who">2028 round 1</span> <span class="meta">own</span></td><td class="n dim"></td><td class="n dim"></td><td class="n dim hide-phone"></td></tr>
+        <tr><td><input type="checkbox" aria-label="Rafael Ashdown"></td><td><span class="who">Rafael Ashdown</span> <span class="meta">QB, 25</span></td><td class="n">$15.0M</td><td class="n">$15.0M</td><td class="n hide-phone">$15.0M</td></tr>
+        <tr><td><input type="checkbox" aria-label="Terrance Oakhurst"></td><td><span class="who">Terrance Oakhurst</span> <span class="meta">EDGE, 30</span></td><td class="n">$25.0M</td><td class="n">$25.0M</td><td class="n hide-phone">$8.0M</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel read">
+  <div class="fact"><div class="k">Legal</div><div class="v text gain">Yes</div></div>
+  <div class="fact"><div class="k">Even read, to Tennessee</div><div class="v gain">+0.6</div></div>
+  <div class="bar" aria-hidden="true"><i style="left:50%;width:4%"></i></div>
+  <button class="btn verb">Send to Chicago</button>
+</div>
+<p class="basis"><b>Basis.</b> The even read is the points Tennessee gains with no team's needs or timeline, 1 point for $1M of on-field value. Chicago answers in its own read only when you send. Cells are cap hits by season, a pick's at its rookie scale.</p>
+
+<div class="panel answer">
+  <h2>Chicago says no <small>The answer to the last offer</small></h2>
+  <div class="body">
+    <ul class="lines">
+      <li><span>Chicago values pick 15 more than this package in its own read.</span><span class="r loss">-2.1</span></li>
+      <li><span>Chicago's window leans on 2027, and pick 1 pays off later.</span><span class="r"></span></li>
+    </ul>
+    <div class="row" style="display:flex;gap:var(--s-3);align-items:center;flex-wrap:wrap"><span>Chicago would take it if you add <b>2028 round 2</b>.</span><button class="btn small">Send with 2028 round 2</button></div>
+  </div>
+</div>
+
+<div class="note">Lane 314 mock. Legality and the neutral balance update with every box ticked (POST trades/preview). The other team's verdict comes only on Send, with its reasons and any counter as one tap. Players: the session answer today carries each team's picks only, not its roster with cap hits by year; the players rows are drawn as the spec intends and wait on the API (see the lane report).</div>
+</main>
+</div>
+</div>
+</body>
+</html>

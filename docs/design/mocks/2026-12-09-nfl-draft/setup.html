@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL mock draft, setup (Lane 314 mock)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="draft.css">
+</head>
+<body>
+<div class="app">
+<nav class="rail"><span class="mark">C</span><a href="#">Board</a><a href="#">Players</a><a href="#">Mock draft</a><a class="on" href="#">NFL draft</a><a href="#">Our record</a></nav>
+<div>
+<header class="top"><h1>NFL mock draft</h1><span class="sub hide-phone">2027 draft</span><div class="end"><a class="btn" href="#">The order</a></div></header>
+<main>
+  <div class="head">
+    <h2 class="title">Pick your teams</h2>
+    <div class="facts">
+      <div class="fact"><div class="k">Order as of</div><div class="v">Dec 9</div></div>
+      <div class="fact"><div class="k">Order</div><div class="v text">Not final</div></div>
+      <div class="fact"><div class="k">Teams</div><div class="v">1</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <table>
+      <thead><tr><th></th><th>Team</th><th class="n">First pick</th><th class="n hide-phone">Picks</th><th>Top needs</th><th class="n">Cap space</th><th class="hide-phone">Window</th></tr></thead>
+      <tbody>
+        <tr class="mine"><td><input type="checkbox" checked aria-label="Tennessee"></td><td><span class="who">Tennessee</span></td><td class="num">1</td><td class="n hide-phone">1, 9</td><td><span class="pos">QB</span> <span class="pos">OT</span> <span class="pos hide-phone">CB</span></td><td class="n">$81.0M</td><td class="hide-phone">Rebuild</td></tr>
+        <tr><td><input type="checkbox" aria-label="Cleveland"></td><td><span class="who">Cleveland</span></td><td class="num">2</td><td class="n hide-phone">2, 10</td><td><span class="pos">QB</span> <span class="pos">WR</span></td><td class="n">$16.0M</td><td class="hide-phone">Rebuild</td></tr>
+        <tr><td><input type="checkbox" aria-label="New York Giants"></td><td><span class="who">New York Giants</span></td><td class="num">3</td><td class="n hide-phone">3, 11</td><td><span class="pos">OT</span> <span class="pos">IOL</span> <span class="pos hide-phone">S</span></td><td class="n">$66.0M</td><td class="hide-phone">Rebuild</td></tr>
+        <tr><td><input type="checkbox" aria-label="Las Vegas"></td><td><span class="who">Las Vegas</span></td><td class="num">4</td><td class="n hide-phone">4, 12</td><td><span class="pos">CB</span> <span class="pos">EDGE</span></td><td class="n">$40.0M</td><td class="hide-phone">Middle</td></tr>
+        <tr><td><input type="checkbox" aria-label="New York Jets"></td><td><span class="who">New York Jets</span></td><td class="num">5</td><td class="n hide-phone">5, 13</td><td><span class="pos">TE</span> <span class="pos">WR</span> <span class="pos hide-phone">IDL</span></td><td class="n">$42.0M</td><td class="hide-phone">Rebuild</td></tr>
+        <tr><td><input type="checkbox" aria-label="Chicago"></td><td><span class="who">Chicago</span></td><td class="num">6</td><td class="n hide-phone">6, 14, 15</td><td><span class="pos">IDL</span> <span class="pos">EDGE</span></td><td class="n">$49.0M</td><td class="hide-phone">Middle</td></tr>
+        <tr><td><input type="checkbox" aria-label="Dallas"></td><td><span class="who">Dallas</span></td><td class="num">7</td><td class="n hide-phone">7</td><td><span class="pos">S</span> <span class="pos">LB</span> <span class="pos hide-phone">RB</span></td><td class="n">$7.0M</td><td class="hide-phone">Middle</td></tr>
+        <tr><td><input type="checkbox" aria-label="Kansas City"></td><td><span class="who">Kansas City</span></td><td class="num">8</td><td class="n hide-phone">8, 16</td><td><span class="pos">WR</span> <span class="pos">OT</span></td><td class="n loss">-$3.0M</td><td class="hide-phone">Contend</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="head" style="margin-top: var(--s-5); align-items: center;">
+    <div class="fact"><div class="k">Rounds</div><div class="filters"><button class="chip">1</button><button class="chip on">2</button><button class="chip">3</button><button class="chip">4</button><button class="chip">5</button><button class="chip">6</button><button class="chip">7</button></div></div>
+    <div class="fact"><div class="k">The other teams pick</div><div class="filters"><button class="chip on">At once</button><button class="chip">One at a time</button></div></div>
+    <div class="fact"><div class="k">Run every team</div><div class="filters"><button class="chip">All 8</button></div></div>
+    <button class="btn verb" style="margin-left:auto">Start the draft</button>
+  </div>
+  <p class="basis"><b>Basis.</b> The order is this season's standings with the league's tiebreaks, and every traded pick. Needs are where the roster is thin for the next three seasons. Cap space is the 2027 cap after the top 51 contracts and dead money.</p>
+
+  <div class="note">Lane 314 mock. Data: shared/fixtures/nfl-draft/pack-small.json (8 teams, 2 rounds, made-up player and prospect names, real team codes). Team names are text only, no marks.</div>
+</main>
+</div>
+</div>
+</body>
+</html>
