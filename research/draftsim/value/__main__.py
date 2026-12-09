@@ -2,7 +2,8 @@
 `--task gates [--results PATH]`: every preregistered gate, recorded as the `draftsim/gates` artifact;
 `--task gates-round3 [--results PATH]`: round 3's trade gate (current picks valued by each team's pick
 rule), run once; a pass records
-the next `draftsim/gates` version.
+the next `draftsim/gates` version; `--task resign-gate [--results PATH]`: Lane 318's re-sign gate, run once, its
+verdict recorded in the next `draftsim/gates` version.
 
 Writes RESEARCH_DATABASE_URL. The pack runs through `python -m research.draftsim --task pack`.
 """
@@ -16,6 +17,7 @@ from pathlib import Path
 
 from research.db.engine import make_engine
 from research.db.url import database_url_from_env
+from research.draftsim.value.resign_gate import run_resign_gate
 from research.draftsim.value.round3 import run_round3
 from research.draftsim.value.run import run_gates
 from research.draftsim.value.season_inputs import FIRST_SNAP_SEASON, ingest_player_seasons
@@ -25,13 +27,26 @@ from research.pipeline.nflverse.client import NflverseClient
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m research.draftsim.value")
-    parser.add_argument("--task", choices=("season-inputs", "gates", "gates-round3"), required=True)
+    parser.add_argument("--task", choices=("season-inputs", "gates", "gates-round3", "resign-gate"), required=True)
     parser.add_argument("--first", type=int, default=FIRST_SNAP_SEASON)
     parser.add_argument("--last", type=int)
     parser.add_argument("--results", type=Path)
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     engine = make_engine(database_url_from_env())
+    if args.task == "resign-gate":
+        try:
+            with engine.begin() as conn:
+                summary = run_resign_gate(conn, datetime.now(UTC), args.results)
+        finally:
+            engine.dispose()
+        gate = summary["gate"]
+        verdict = "PASS" if summary["passed"] else "FAIL"
+        sys.stdout.write(
+            f"re-sign gate: skill {gate['skill']:.3f}, slope {gate['slope']:.3f} on {gate['n_holdout']} holdout "
+            f"events, {verdict}, gates v{summary['gates_version']}" + chr(10)
+        )
+        return 0
     if args.task == "gates-round3":
         try:
             with engine.begin() as conn:

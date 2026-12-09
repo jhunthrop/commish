@@ -149,3 +149,31 @@ def test_a_class_with_no_board_fails_the_pack(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(run_module, "read_board", lambda _conn, _year, _now: [])
     with pytest.raises(PackError, match="the 2027 class has no prospect board"):
         run_module.run_pack(_FakeConn(), _FakeStore(), 2027, BUILT_AT, lambda *_args: None)  # type: ignore[arg-type]
+
+
+def _small_pack() -> dict[str, Any]:
+    return json.loads(pack_schema_path().with_name("pack-small.json").read_text())  # type: ignore[no-any-return]
+
+
+def test_the_small_pack_carries_the_resign_fields() -> None:
+    small = _small_pack()
+    assert any("resign" in p for p in small["players"])
+    assert all("resign" in p for p in small["pending_free_agents"])
+    assert all("expected_resigns" in c for t in small["teams"] for c in t["cap"])
+
+
+def test_a_pending_free_agent_must_align_too(tmp_path: Path) -> None:
+    pack = _pack() | {"pending_free_agents": [{"worth_by_season": [1]}]}
+    with pytest.raises(PackError, match="pending_free_agents"):
+        validate_pack(pack, _version_only_schema(tmp_path))
+
+
+def test_an_older_pack_without_the_resign_fields_still_passes() -> None:
+    small = _small_pack()
+    small.pop("pending_free_agents")
+    for player in small["players"]:
+        player.pop("resign", None)
+    for team in small["teams"]:
+        for line in team["cap"]:
+            line.pop("expected_resigns")
+    validate_pack(small, pack_schema_path())

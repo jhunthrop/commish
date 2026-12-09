@@ -47,6 +47,9 @@ class ContractView:
     draft_year: int | None
     active: bool
     lines: Mapping[int, ContractLine]
+    contract_type: str | None = None
+    status: str | None = None
+    draft_overall: int | None = None
 
     @property
     def key(self) -> str:
@@ -95,7 +98,8 @@ def _contracts(conn: Connection, draft_year: int) -> tuple[ContractView, ...]:
     for row in conn.execute(
         text(
             "select contract_id, player_id, otc_id, player_name, position, team, year_signed, years, apy, "
-            "draft_year, is_active from research.nfl_contracts where year_signed is not null and year_signed <= :y"
+            "draft_year, is_active, contract_type, status, draft_overall from research.nfl_contracts "
+            "where year_signed is not null and year_signed <= :y"
         ),
         {"y": draft_year},
     ).mappings():
@@ -113,6 +117,9 @@ def _contracts(conn: Connection, draft_year: int) -> tuple[ContractView, ...]:
                 row["draft_year"],
                 bool(row["is_active"]),
                 lines.get(row["contract_id"], {}),
+                row["contract_type"],
+                row["status"],
+                row["draft_overall"],
             )
         )
     return tuple(out)
