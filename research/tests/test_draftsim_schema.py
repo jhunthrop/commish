@@ -73,7 +73,7 @@ _ROWS: Final[list[tuple[Table, dict[str, object]]]] = [
             "as_of": _AT,
         },
     ),
-    (NFL_CAP_LEAGUE, {"season": 2026, "cap": Decimal("301200000.00"), "derived": True, "source": "x", "lines": 9}),
+    (NFL_CAP_LEAGUE, {"season": 2026, "cap": Decimal("301200000.00"), "derived": True, "source": "x", "clubs": 9}),
     (
         NFL_ROOKIE_SCALE,
         {

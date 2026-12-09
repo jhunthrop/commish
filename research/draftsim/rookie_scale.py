@@ -3,8 +3,11 @@
 A slot's observation is its pick's first contract (signed in his draft year) with all four of its first cap
 lines. The scale falls with the slot, so each year's cap and the four-year total are made non-increasing by
 isotonic regression (pool adjacent violators), and a slot with no observation is interpolated between its
-neighbours (`fitted`). A slot the regression moved by more than a dollar is `fitted` too. The last slot is
-the draft's last pick when its outcomes are stored, else the last signed slot.
+neighbours (`fitted`). A late pick cut before his fourth season has no complete lines, so most late slots are
+fitted. The last slot is the draft's last pick when its outcomes are stored, else the last signed slot.
+
+The source carries no cap lines yet for the newest class (2026 on 2026-12-09), so its scale is not fitted;
+the coming draft's scale is a projection for phase 3.
 """
 
 from collections.abc import Mapping, Sequence
@@ -20,7 +23,6 @@ from research.pipeline.table_writes import insert_rows
 ROOKIE_YEARS: Final = 4
 DRAFTED_TYPE: Final = "Drafted"
 _CENT: Final = Decimal("0.01")
-_TOLERANCE: Final = Decimal(1)
 
 
 @dataclass(frozen=True)
@@ -69,30 +71,27 @@ def _interpolate(known: Mapping[int, Decimal], last_overall: int) -> dict[int, D
     return filled
 
 
-def _fit_column(observed: Mapping[int, Decimal], last_overall: int) -> tuple[dict[int, Decimal], set[int]]:
+def _fit_column(observed: Mapping[int, Decimal], last_overall: int) -> dict[int, Decimal]:
     slots = sorted(observed)
     smoothed = dict(zip(slots, non_increasing([observed[s] for s in slots]), strict=True))
-    moved = {s for s in slots if abs(smoothed[s] - observed[s]) > _TOLERANCE}
-    return {s: v.quantize(_CENT) for s, v in _interpolate(smoothed, last_overall).items()}, moved
+    return {s: v.quantize(_CENT) for s, v in _interpolate(smoothed, last_overall).items()}
 
 
 def fit_slots(draft_year: int, observed: Mapping[int, SlotObservation], last_overall: int) -> list[RookieSlot]:
     """Every slot 1..last_overall, from the slots with a signed contract."""
     if not observed:
         return []
-    totals, moved = _fit_column({s: o.four_year_total for s, o in observed.items()}, last_overall)
-    columns = []
-    for year in range(ROOKIE_YEARS):
-        column, column_moved = _fit_column({s: o.caps[year] for s, o in observed.items()}, last_overall)
-        columns.append(column)
-        moved |= column_moved
+    totals = _fit_column({s: o.four_year_total for s, o in observed.items()}, last_overall)
+    columns = [
+        _fit_column({s: o.caps[year] for s, o in observed.items()}, last_overall) for year in range(ROOKIE_YEARS)
+    ]
     return [
         RookieSlot(
             draft_year=draft_year,
             overall=overall,
             four_year_total=totals[overall],
             caps=(columns[0][overall], columns[1][overall], columns[2][overall], columns[3][overall]),
-            fitted=overall not in observed or overall in moved,
+            fitted=overall not in observed,
         )
         for overall in range(1, last_overall + 1)
     ]

@@ -29,7 +29,7 @@ def upgrade() -> None:
         sa.Column("cap", sa.Numeric(precision=14, scale=2), nullable=False),
         sa.Column("derived", sa.Boolean(), nullable=False),
         sa.Column("source", sa.Text(), nullable=False),
-        sa.Column("lines", sa.Integer(), nullable=False),
+        sa.Column("clubs", sa.Integer(), nullable=False),
         sa.Column("computed_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
         sa.PrimaryKeyConstraint("season"),
         schema="research",

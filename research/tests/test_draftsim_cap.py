@@ -15,7 +15,7 @@ from sqlalchemy import Engine, insert, select
 from research.db.engine import make_engine
 from research.db.schema import NFL_CAP_LEAGUE, NFL_CONTRACT_YEARS, NFL_CONTRACTS, NFL_ROOKIE_SCALE
 from research.db.url import sqlalchemy_url
-from research.draftsim.cap_league import MIN_LINES, derive_league_cap, league_cap_from_lines
+from research.draftsim.cap_league import MIN_CLUBS, derive_league_cap, league_cap_from_lines
 from research.draftsim.rookie_scale import SlotObservation, fit_rookie_scale, fit_slots, non_increasing
 
 _CAP: Final = Decimal("255400000")
@@ -28,20 +28,30 @@ _GAP: Final = 17
 _SLOTS: Final = 20
 
 
-def _lines(season: int) -> list[tuple[int, Decimal, float]]:
-    shares = [0.10, 0.05, 0.10, 0.05, 0.10, 0.05, 0.004]  # the last is under the floor and ignored
-    return [(season, (_CAP * Decimal(str(share))).quantize(Decimal(1)), share) for share in shares]
+_CLUBS: Final = ("ARI", "ATL", "BAL", "BUF", "CAR", "CHI", "CIN", "CLE", "DAL", "DEN")
+_ROLLOVER: Final = Decimal("20000000")
+
+
+def _lines(season: int, clubs: tuple[str, ...] = _CLUBS) -> list[tuple[int, str, Decimal, float]]:
+    """Each club's lines at 10% and 5% of its cap (and one under the floor, ignored); the last three clubs
+    carry rollover, so their adjusted caps sit above the league's."""
+    lines = []
+    for index, club in enumerate(clubs):
+        club_cap = _CAP + (_ROLLOVER if index >= len(clubs) - 3 else 0)
+        for share in (0.10, 0.05, 0.01):
+            lines.append((season, club, (club_cap * Decimal(str(share))).quantize(Decimal(1)), share))
+    return lines
 
 
 def test_league_cap_from_lines() -> None:
     caps = league_cap_from_lines(_lines(_SEASON))
-    cap, used = caps[_SEASON]
+    cap, clubs = caps[_SEASON]
     assert abs(cap - _CAP) <= _WITHIN
-    assert used == MIN_LINES + 1
+    assert clubs == len(_CLUBS)
 
 
-def test_a_season_with_too_few_lines_is_not_derived() -> None:
-    assert league_cap_from_lines(_lines(_SEASON)[:2]) == {}
+def test_a_season_with_too_few_clubs_is_not_derived() -> None:
+    assert league_cap_from_lines(_lines(_SEASON, _CLUBS[: MIN_CLUBS - 1])) == {}
 
 
 def _observation(overall: int) -> SlotObservation:
@@ -56,8 +66,7 @@ def test_rookie_scale_monotone() -> None:
     slots = fit_slots(_DRAFT, observed, _SLOTS)
     year_one = [slot.caps[0] for slot in slots]
     assert all(later <= earlier for earlier, later in itertools.pairwise(year_one))
-    assert next(slot for slot in slots if slot.overall == 11).fitted  # noqa: PLR2004 - the bumped slot
-    assert not next(slot for slot in slots if slot.overall == 1).fitted
+    assert not any(slot.fitted for slot in slots)
 
 
 def test_rookie_scale_gap_filled() -> None:
@@ -121,7 +130,7 @@ def _years(overall: int) -> list[dict[str, object]]:
         {
             "contract_id": f"{overall}:{_DRAFT}:TEN:1",
             "season": _DRAFT + year,
-            "team": "TEN",
+            "team": _CLUBS[overall % len(_CLUBS)],
             "cap_number": caps[year],
             "cap_percent": float(caps[year] / _CAP),
             "is_void_year": False,
@@ -144,6 +153,7 @@ def test_the_passes_write_both_tables(engine: Engine) -> None:
                 NFL_ROOKIE_SCALE.c.draft_year == _DRAFT, NFL_ROOKIE_SCALE.c.overall == _GAP
             )
         ).scalar_one()
+    assert caps
     assert set(stored_caps) == set(caps)
     assert all(abs(cap - _CAP) <= _WITHIN for cap in caps.values())
     assert len(fitted) == _SLOTS

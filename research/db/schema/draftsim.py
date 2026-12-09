@@ -103,10 +103,10 @@ NFL_CAP_LEAGUE: Final = Table(
     METADATA,
     Column("season", Integer, primary_key=True),
     Column("cap", LEAGUE_DOLLARS, nullable=False),
-    # True when derived from the contract lines (the median of cap_number / cap_percent).
+    # True when derived from the contract lines; `clubs` is how many clubs implied a cap that season.
     Column("derived", Boolean, nullable=False),
     Column("source", Text, nullable=False),
-    Column("lines", Integer, nullable=False),
+    Column("clubs", Integer, nullable=False),
     recorded_at("computed_at"),
 )
 
