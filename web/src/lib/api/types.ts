@@ -1998,6 +1998,175 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/nfl-draft/order': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** The NFL draft order of the current draft pack, whether it is final, the pack's version and every piece running on a fallback this week. Anyone may read it. 503 when no pack has loaded yet. */
+		get: operations['nflDraftOrder'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/nfl-draft/sessions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** The account's saved NFL mock drafts, newest first. Only signed-in drafts are saved and listed. */
+		get: operations['listNFLDraftSessions'];
+		put?: never;
+		/** Starts an NFL mock draft on the current pack for the teams the member runs (or all 32), the session kept on that pack to the end. Signed in, the draft belongs to the account and is saved. Signed out, the answer's id is the only key to it: the device keeps it and sends it in the path, and the draft is never listed. */
+		post: operations['createNFLDraftSession'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/nfl-draft/sessions/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		/** The draft as it stands, with the board of prospects left. */
+		get: operations['getNFLDraftSession'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/nfl-draft/sessions/{id}/advance': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Runs the computer's picks and trades, to the member's next turn (until member) or one pick (until next). The events say what happened in order, computer offers to the member among them. */
+		post: operations['advanceNFLDraftSession'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/nfl-draft/sessions/{id}/pick': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** The member's pick for the team on the clock. 409 when it is not a member team's turn or the prospect is taken. Pending computer offers lapse with the pick. */
+		post: operations['pickNFLDraftSession'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/nfl-draft/sessions/{id}/trades/preview': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Whether an offer is legal (cap, ownership, roster) and its balance in a neutral frame. Never the other team's answer, so previews cannot be used to search for what it accepts. */
+		post: operations['previewNFLDraftTrade'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/nfl-draft/sessions/{id}/trades': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Proposes a trade to a computer team. The answer is the same every time for the same offer in the same session. A decline carries its reasons in plain words and may carry a counter: the smallest addition from the member's assets that would clear the other team's bar. */
+		post: operations['proposeNFLDraftTrade'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/nfl-draft/sessions/{id}/offers/{offer_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+				offer_id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Accepts or declines a computer team's pending offer. 404 when the offer has lapsed or was answered. */
+		post: operations['answerNFLDraftOffer'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/nfl-draft/sessions/{id}/grades': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		/** Grades for each team the member ran: per pick, per trade and overall, with their parts. Letters are the team's percentile among 200 computer drafts of that team from the same pack. 409 until the last member pick is made. */
+		get: operations['nflDraftGrades'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5679,8 +5848,264 @@ export interface components {
 			/** @description one sentence for a connection kept but not yet proven (ESPN): how many leagues ESPN lists and that the session is kept for the day a private league or a move needs it */
 			note?: string;
 		};
+		/** @description an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV) */
+		NFLDraftTeamCode: string;
+		/** @enum {string} */
+		NFLDraftPosition:
+			| 'QB'
+			| 'RB'
+			| 'WR'
+			| 'TE'
+			| 'OT'
+			| 'IOL'
+			| 'EDGE'
+			| 'IDL'
+			| 'LB'
+			| 'CB'
+			| 'S'
+			| 'K'
+			| 'P'
+			| 'LS';
+		NFLDraftFallback: {
+			/** @description the piece on a fallback, e.g. value:EDGE */
+			piece: string;
+			/** @description the words shown where that value appears */
+			label: string;
+		};
+		NFLDraftOrderPick: {
+			overall: number;
+			round: number;
+			pick_in_round: number;
+			original_team: components['schemas']['NFLDraftTeamCode'];
+			owner_team: components['schemas']['NFLDraftTeamCode'];
+			/** @description a compensatory pick */
+			comp: boolean;
+			/** @description the tiebreak that set this place */
+			tie_broken_by: string | null;
+		};
+		NFLDraftOrder: {
+			/** @description the pack's version, <draft_year>-<YYYYMMDDTHHMMZ> */
+			version: string;
+			draft_year: number;
+			/** @description the regular season and playoffs have set every place */
+			final: boolean;
+			fallbacks: components['schemas']['NFLDraftFallback'][];
+			picks: components['schemas']['NFLDraftOrderPick'][];
+		};
+		/** @description A pick (kind pick: season, round, original_team and comp_seq, 0 for a pick that is not compensatory) or a player (kind player: player_id; a prospect drafted in the session is prospect:<prospect_id>). */
+		NFLDraftAsset: {
+			/** @enum {string} */
+			kind: 'pick' | 'player';
+			/** @description the draft the pick is in (pick only) */
+			season?: number;
+			/** @description pick only */
+			round?: number;
+			original_team?: components['schemas']['NFLDraftTeamCode'];
+			/** @description the compensatory pick's place among the team's in that round, 0 for a regular pick (pick only) */
+			comp_seq?: number;
+			/** @description player only */
+			player_id?: string;
+		};
+		NFLDraftOffer: {
+			with_team: components['schemas']['NFLDraftTeamCode'];
+			from_team: components['schemas']['NFLDraftTeamCode'];
+			/** @description what from_team sends */
+			give: components['schemas']['NFLDraftAsset'][];
+			/** @description what from_team receives */
+			get: components['schemas']['NFLDraftAsset'][];
+		};
+		NFLDraftReason: {
+			/** @enum {string} */
+			code: 'over_cap' | 'not_owned' | 'value_short' | 'roster_limit' | 'pick_used' | 'frame_gain';
+			/** @description plain words */
+			text: string;
+			team: components['schemas']['NFLDraftTeamCode'];
+			/** @description points, or dollars for over_cap; null when no amount applies */
+			amount: number | null;
+		};
+		NFLDraftEvent: {
+			/** @enum {string} */
+			kind: 'pick' | 'trade' | 'offer';
+			/** @description the pick made (pick) */
+			overall?: number;
+			team: components['schemas']['NFLDraftTeamCode'];
+			/** @description the prospect taken (pick) */
+			prospect_id?: string;
+			trade?: components['schemas']['NFLDraftOffer'];
+			/** @description the computer's offer to the member (offer), pending until answered or the member's pick is made */
+			offer_id?: string;
+		};
+		NFLDraftSessionCreate: {
+			/** @description the teams the member runs, or all for every team */
+			teams: components['schemas']['NFLDraftTeamCode'][] | 'all';
+			rounds: number;
+			/** @enum {string} */
+			speed: 'instant' | 'paced';
+		};
+		NFLDraftAdvanceInput: {
+			/**
+			 * @description member: to the member's next turn; next: one pick
+			 * @enum {string}
+			 */
+			until: 'member' | 'next';
+		};
+		NFLDraftPickInput: {
+			prospect_id: string;
+		};
+		NFLDraftOfferAnswerInput: {
+			accept: boolean;
+		};
+		NFLDraftOnClock: {
+			overall: number;
+			team: components['schemas']['NFLDraftTeamCode'];
+			is_member: boolean;
+		};
+		NFLDraftSessionPick: {
+			overall: number;
+			team: components['schemas']['NFLDraftTeamCode'];
+			prospect_id: string;
+			/**
+			 * @description trade: the pick changed hands in this session
+			 * @enum {string}
+			 */
+			via: 'pick' | 'trade';
+		};
+		NFLDraftPendingOffer: {
+			offer_id: string;
+			offer: components['schemas']['NFLDraftOffer'];
+			reasons: components['schemas']['NFLDraftReason'][];
+		};
+		/** @enum {string} */
+		NFLDraftNeedLevel: 'high' | 'medium' | 'low';
+		NFLDraftTeamNeed: {
+			position: components['schemas']['NFLDraftPosition'];
+			level: components['schemas']['NFLDraftNeedLevel'];
+		};
+		NFLDraftSessionTeam: {
+			team: components['schemas']['NFLDraftTeamCode'];
+			/**
+			 * Format: int64
+			 * @description dollars under the league year's cap, negative when over
+			 */
+			cap_space: number;
+			needs: components['schemas']['NFLDraftTeamNeed'][];
+			/** @description the picks the team holds */
+			picks: components['schemas']['NFLDraftAsset'][];
+		};
+		NFLDraftProspect: {
+			prospect_id: string;
+			name: string;
+			position: components['schemas']['NFLDraftPosition'];
+			school: string;
+			board_rank: number;
+		};
+		NFLDraftSession: {
+			/** Format: uuid */
+			id: string;
+			pack_version: string;
+			draft_year: number;
+			member_teams: components['schemas']['NFLDraftTeamCode'][];
+			rounds: number;
+			/** @description the pick on the clock, null once the draft is done */
+			on_clock: components['schemas']['NFLDraftOnClock'] | null;
+			picks: components['schemas']['NFLDraftSessionPick'][];
+			pending_offers: components['schemas']['NFLDraftPendingOffer'][];
+			teams: components['schemas']['NFLDraftSessionTeam'][];
+			/** @description the prospects left, best board rank first, 300 at most */
+			board: components['schemas']['NFLDraftProspect'][];
+			done: boolean;
+		};
+		NFLDraftStep: {
+			events: components['schemas']['NFLDraftEvent'][];
+			session: components['schemas']['NFLDraftSession'];
+		};
+		NFLDraftSessionResult: {
+			session: components['schemas']['NFLDraftSession'];
+		};
+		NFLDraftTradePreview: {
+			legal: boolean;
+			problems: components['schemas']['NFLDraftReason'][];
+			/** @description points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more */
+			neutral_balance: number;
+		};
+		NFLDraftTradeAnswer: {
+			accepted: boolean;
+			reasons: components['schemas']['NFLDraftReason'][];
+			/** @description the offer the other team would take, null when it has none */
+			counter: components['schemas']['NFLDraftOffer'] | null;
+			session: components['schemas']['NFLDraftSession'];
+		};
+		/** @enum {string} */
+		NFLDraftLetter:
+			'A+' | 'A' | 'A-' | 'B+' | 'B' | 'B-' | 'C+' | 'C' | 'C-' | 'D+' | 'D' | 'D-' | 'F';
+		NFLDraftPickGrade: {
+			overall: number;
+			prospect_id: string;
+			/** @description points over the slot's expected value */
+			value_vs_slot: number;
+			need_fit: components['schemas']['NFLDraftNeedLevel'];
+			letter: components['schemas']['NFLDraftLetter'];
+		};
+		NFLDraftTradeGrade: {
+			offer: components['schemas']['NFLDraftOffer'];
+			/** @description points the team gained in its own frame */
+			frame_gain: number;
+			/** @description points it gained in a neutral frame */
+			neutral_gain: number;
+			letter: components['schemas']['NFLDraftLetter'];
+		};
+		NFLDraftGradeParts: {
+			picks: number;
+			trades: number;
+			cap: number;
+		};
+		NFLDraftTeamGrade: {
+			team: components['schemas']['NFLDraftTeamCode'];
+			letter: components['schemas']['NFLDraftLetter'];
+			percentile: number;
+			picks: components['schemas']['NFLDraftPickGrade'][];
+			trades: components['schemas']['NFLDraftTradeGrade'][];
+			/** @description points over three seasons */
+			roster_value_change: number;
+			/**
+			 * Format: int64
+			 * @description dollars of league-year cap space, after against before
+			 */
+			cap_change: number;
+			parts: components['schemas']['NFLDraftGradeParts'];
+		};
+		NFLDraftGrades: {
+			teams: components['schemas']['NFLDraftTeamGrade'][];
+		};
 	};
 	responses: {
+		/** @description an NFL mock draft as it stands */
+		NFLDraftSessionResponse: {
+			headers: Record<string, unknown>;
+			content: {
+				'application/json': components['schemas']['Envelope'] & {
+					data?: components['schemas']['NFLDraftSession'];
+				};
+			};
+		};
+		/** @description the draft after the answer */
+		NFLDraftSessionOnlyResponse: {
+			headers: Record<string, unknown>;
+			content: {
+				'application/json': components['schemas']['Envelope'] & {
+					data?: components['schemas']['NFLDraftSessionResult'];
+				};
+			};
+		};
+		/** @description what happened, in order, and the draft after it */
+		NFLDraftStepResponse: {
+			headers: Record<string, unknown>;
+			content: {
+				'application/json': components['schemas']['Envelope'] & {
+					data?: components['schemas']['NFLDraftStep'];
+				};
+			};
+		};
 		/** @description the run and the file are the ones the If-None-Match names; no body */
 		RunNotModified: {
 			headers: {
@@ -9184,6 +9609,232 @@ export interface operations {
 			401: components['responses']['ErrorResponse'];
 			403: components['responses']['ErrorResponse'];
 			404: components['responses']['ErrorResponse'];
+		};
+	};
+	nflDraftOrder: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description the order */
+			200: {
+				headers: Record<string, unknown>;
+				content: {
+					'application/json': components['schemas']['Envelope'] & {
+						data?: components['schemas']['NFLDraftOrder'];
+					};
+				};
+			};
+			503: components['responses']['ErrorResponse'];
+		};
+	};
+	listNFLDraftSessions: {
+		parameters: {
+			query?: {
+				page?: components['parameters']['Page'];
+				per_page?: components['parameters']['PerPage'];
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description the account's drafts, newest first */
+			200: {
+				headers: Record<string, unknown>;
+				content: {
+					'application/json': components['schemas']['Envelope'] & {
+						data?: components['schemas']['NFLDraftSession'][];
+					};
+				};
+			};
+			401: components['responses']['ErrorResponse'];
+		};
+	};
+	createNFLDraftSession: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['NFLDraftSessionCreate'];
+			};
+		};
+		responses: {
+			201: components['responses']['NFLDraftSessionResponse'];
+			400: components['responses']['ErrorResponse'];
+			415: components['responses']['ErrorResponse'];
+			429: components['responses']['ErrorResponse'];
+			503: components['responses']['ErrorResponse'];
+		};
+	};
+	getNFLDraftSession: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			200: components['responses']['NFLDraftSessionResponse'];
+			404: components['responses']['ErrorResponse'];
+		};
+	};
+	advanceNFLDraftSession: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['NFLDraftAdvanceInput'];
+			};
+		};
+		responses: {
+			200: components['responses']['NFLDraftStepResponse'];
+			400: components['responses']['ErrorResponse'];
+			404: components['responses']['ErrorResponse'];
+			409: components['responses']['ErrorResponse'];
+		};
+	};
+	pickNFLDraftSession: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['NFLDraftPickInput'];
+			};
+		};
+		responses: {
+			200: components['responses']['NFLDraftStepResponse'];
+			400: components['responses']['ErrorResponse'];
+			404: components['responses']['ErrorResponse'];
+			409: components['responses']['ErrorResponse'];
+		};
+	};
+	previewNFLDraftTrade: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['NFLDraftOffer'];
+			};
+		};
+		responses: {
+			/** @description the offer's legality and neutral balance */
+			200: {
+				headers: Record<string, unknown>;
+				content: {
+					'application/json': components['schemas']['Envelope'] & {
+						data?: components['schemas']['NFLDraftTradePreview'];
+					};
+				};
+			};
+			400: components['responses']['ErrorResponse'];
+			404: components['responses']['ErrorResponse'];
+			409: components['responses']['ErrorResponse'];
+		};
+	};
+	proposeNFLDraftTrade: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['NFLDraftOffer'];
+			};
+		};
+		responses: {
+			/** @description the other team's answer */
+			200: {
+				headers: Record<string, unknown>;
+				content: {
+					'application/json': components['schemas']['Envelope'] & {
+						data?: components['schemas']['NFLDraftTradeAnswer'];
+					};
+				};
+			};
+			400: components['responses']['ErrorResponse'];
+			404: components['responses']['ErrorResponse'];
+			409: components['responses']['ErrorResponse'];
+		};
+	};
+	answerNFLDraftOffer: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+				offer_id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['NFLDraftOfferAnswerInput'];
+			};
+		};
+		responses: {
+			200: components['responses']['NFLDraftSessionOnlyResponse'];
+			400: components['responses']['ErrorResponse'];
+			404: components['responses']['ErrorResponse'];
+			409: components['responses']['ErrorResponse'];
+		};
+	};
+	nflDraftGrades: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description the grades */
+			200: {
+				headers: Record<string, unknown>;
+				content: {
+					'application/json': components['schemas']['Envelope'] & {
+						data?: components['schemas']['NFLDraftGrades'];
+					};
+				};
+			};
+			404: components['responses']['ErrorResponse'];
+			409: components['responses']['ErrorResponse'];
 		};
 	};
 }
