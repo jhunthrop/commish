@@ -62,6 +62,13 @@ guarantee share, first round, option exercised, scaled worth rank) and one colum
 and deal kind. Monotone constraints: increasing in `V`, share in E and share in E-1; decreasing in the scaled
 worth rank (a smaller rank is more worth); none on the rest.
 
+**Amendment A1, before any fit on the store.** The unit tests' synthetic check (3,000 training rows whose truth
+is a logistic in worth and age) gave the settings above a calibration slope of 0.77: 300 rounds of 15-leaf trees
+overfit at this sample size, and the real training set (4,636 events, a weaker signal) would overfit more. The
+trees become `max_iter = 100`, `max_leaf_nodes = 8`, `min_samples_leaf = 80`, everything else unchanged; on the
+same synthetic check they give a slope of 0.99. One alternative was tried, on synthetic data only. No model had
+seen the store's events, training or holdout, when this was decided.
+
 **Descriptive: round 1's logistic** (L2, `C = 1.0`, `lbfgs`, standardized numeric, one-hot group and kind with
 the first level dropped) on the same round 2 features. Reported, never gated.
 
@@ -108,8 +115,13 @@ after season E, with `o = min(E, draft year - 1)` the last season observed:
 ## 8. Also in this lane, not gated: specialists' needs
 
 A ruling, not a model. A kicker's, punter's or long snapper's need in `teams.needs` is bounded to
-`[0.85, 1.15]` instead of `[0.6, 1.6]`: the median ratio swings on their small worths and put specialists in
-many teams' top three, while clubs rarely draft them.
+`[0.7, 1.0]` instead of `[0.6, 1.6]`: the median ratio swings on their small worths and put specialists in
+many teams' top three, while clubs rarely draft them. The bounds were first briefed as `[0.85, 1.15]`; the founder
+changed them before any fit (clubs usually find K, P and LS outside the draft unless the player is an
+all-world talent), so a specialist need never lifts above neutral and a club with an established specialist sits
+below it. On dev's draft history (2012 to 2026) clubs drafted about 2.1 kickers, 2.1 punters and 1.1 long
+snappers a draft, on average in rounds 5.6 to 6.2, and only 3 specialists in rounds 1 to 3 in 15 drafts (the
+earliest at pick 59).
 
 ## 9. Results
 
