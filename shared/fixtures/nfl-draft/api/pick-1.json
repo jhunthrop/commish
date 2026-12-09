@@ -4,7 +4,7 @@
       {
         "kind": "pick",
         "overall": 6,
-        "prospect_id": "cfbd:9900003",
+        "prospect_id": "cfbd:9900006",
         "team": "CHI"
       }
     ],
@@ -527,26 +527,26 @@
           "via": "pick"
         },
         {
-          "name": "Devin Blackwood",
+          "name": "Elijah Draycott",
           "overall": 2,
-          "position": "OT",
-          "prospect_id": "cfbd:9900002",
+          "position": "CB",
+          "prospect_id": "cfbd:9900004",
           "team": "CLE",
           "via": "pick"
         },
         {
-          "name": "Elijah Draycott",
+          "name": "Devin Blackwood",
           "overall": 3,
-          "position": "CB",
-          "prospect_id": "cfbd:9900004",
+          "position": "OT",
+          "prospect_id": "cfbd:9900002",
           "team": "NYG",
           "via": "pick"
         },
         {
-          "name": "Keon Fairbanks",
+          "name": "Landry Calloway",
           "overall": 4,
-          "position": "EDGE",
-          "prospect_id": "cfbd:9900006",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "LV",
           "via": "pick"
         },
@@ -559,10 +559,10 @@
           "via": "pick"
         },
         {
-          "name": "Landry Calloway",
+          "name": "Keon Fairbanks",
           "overall": 6,
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900006",
           "team": "CHI",
           "via": "pick"
         }

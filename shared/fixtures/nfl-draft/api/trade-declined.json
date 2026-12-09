@@ -47,11 +47,11 @@
     "session": {
       "board": [
         {
-          "board_rank": 3,
-          "name": "Landry Calloway",
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
-          "school": "Clemson"
+          "board_rank": 6,
+          "name": "Keon Fairbanks",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900006",
+          "school": "Georgia"
         },
         {
           "board_rank": 7,
@@ -570,26 +570,26 @@
           "via": "pick"
         },
         {
-          "name": "Devin Blackwood",
+          "name": "Elijah Draycott",
           "overall": 2,
-          "position": "OT",
-          "prospect_id": "cfbd:9900002",
+          "position": "CB",
+          "prospect_id": "cfbd:9900004",
           "team": "CLE",
           "via": "pick"
         },
         {
-          "name": "Elijah Draycott",
+          "name": "Devin Blackwood",
           "overall": 3,
-          "position": "CB",
-          "prospect_id": "cfbd:9900004",
+          "position": "OT",
+          "prospect_id": "cfbd:9900002",
           "team": "NYG",
           "via": "pick"
         },
         {
-          "name": "Keon Fairbanks",
+          "name": "Landry Calloway",
           "overall": 4,
-          "position": "EDGE",
-          "prospect_id": "cfbd:9900006",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "LV",
           "via": "pick"
         },

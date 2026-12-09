@@ -3,16 +3,19 @@ package nfldraft
 import (
 	"math"
 	"math/rand/v2"
+	"slices"
 )
 
 // The computer's pick rule (design §8.1).
 const (
 	// pickCandidates is how deep down the remaining board a team looks.
 	pickCandidates = 40
-	// pickNoise is the spread of the noise on each prospect's score: close
-	// scores swap often, far ones rarely, so the noise scales with how
-	// close the top few are.
-	pickNoise = 0.06
+	// pickNoise is the noise on each prospect's score as a share of the
+	// spread across the top pickSpreadDepth scores at the slot.
+	pickNoise       = 1.0
+	pickSpreadDepth = 4
+	// pickChoiceDepth is how many of the best scores the noise picks among.
+	pickChoiceDepth = 6
 	// reachSlack and reachScale shape the board's availability prior: a
 	// prospect ranked well past the slot is seldom taken there.
 	reachSlack     = 8.0
@@ -35,25 +38,50 @@ func (d draft) pickScore(team string, pr *Prospect, overall int) float64 {
 	return f.needOf(pr.Position) * pref * rookieWorth(f, pr) * prior
 }
 
-// choose is the prospect a computer team takes at overall: the best score
-// among the top of the remaining board, with noise when r is not nil.
-func (d draft) choose(team string, overall int, r *rand.Rand) *Prospect {
+// candidate is a prospect on the remaining board with his score at a slot.
+type candidate struct {
+	pr    *Prospect
+	score float64
+}
+
+// candidates are the top of the remaining board scored, best score first,
+// ties in board order.
+func (d draft) candidates(team string, overall int) []candidate {
 	taken := d.taken()
-	var best *Prospect
-	bestScore, seen := math.Inf(-1), 0
+	out := make([]candidate, 0, pickCandidates)
 	for _, pr := range d.p.idx.byRank {
 		if taken[pr.ProspectID] {
 			continue
 		}
-		score := d.pickScore(team, pr, overall)
-		if r != nil {
-			score *= math.Exp(pickNoise * r.NormFloat64())
-		}
-		if score > bestScore {
-			best, bestScore = pr, score
-		}
-		if seen++; seen >= pickCandidates {
+		out = append(out, candidate{pr: pr, score: d.pickScore(team, pr, overall)})
+		if len(out) == pickCandidates {
 			break
+		}
+	}
+	slices.SortStableFunc(out, func(a, b candidate) int { return cmpDesc(a.score, b.score) })
+	return out
+}
+
+// choose is the prospect a computer team takes at overall: the best score
+// among the top of the remaining board, or with r the best after noise
+// among the top pickChoiceDepth. The noise is pickNoise times the spread of
+// the top pickSpreadDepth scores (design §8.1: noise scaled to how close the
+// top few are), so close candidates trade places as front offices disagree
+// and a clear standout usually goes first.
+func (d draft) choose(team string, overall int, r *rand.Rand) *Prospect {
+	cs := d.candidates(team, overall)
+	if len(cs) == 0 {
+		return nil
+	}
+	if r == nil {
+		return cs[0].pr
+	}
+	top := cs[:min(pickChoiceDepth, len(cs))]
+	sd := pickNoise * (cs[0].score - cs[min(pickSpreadDepth, len(cs))-1].score)
+	best, bestScore := top[0].pr, math.Inf(-1)
+	for _, c := range top {
+		if score := c.score + sd*r.NormFloat64(); score > bestScore {
+			best, bestScore = c.pr, score
 		}
 	}
 	return best

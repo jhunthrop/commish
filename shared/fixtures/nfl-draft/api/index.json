@@ -346,7 +346,7 @@
     "method": "POST",
     "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/pick",
     "body": {
-      "prospect_id": "cfbd:9900003"
+      "prospect_id": "cfbd:9900006"
     },
     "signed_in": true,
     "status": 200
@@ -386,7 +386,7 @@
     "method": "POST",
     "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/pick",
     "body": {
-      "prospect_id": "cfbd:9900012"
+      "prospect_id": "cfbd:9900014"
     },
     "signed_in": true,
     "status": 200
@@ -396,7 +396,7 @@
     "method": "POST",
     "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/pick",
     "body": {
-      "prospect_id": "cfbd:9900014"
+      "prospect_id": "cfbd:9900015"
     },
     "signed_in": true,
     "status": 200
