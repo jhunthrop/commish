@@ -66,6 +66,8 @@ development the `research` schema sits beside the legacy `public` tables in the 
 | `pipeline/commands.py`, `pipeline/__main__.py` | the command line: every ingest, its transaction, its exit status |
 | `parity/` | the harness: scratch databases, replay, recording, the passes, the row diff, the cases, the TypeScript driver in `parity/ts/` |
 | `headshots/` | our headshot copies (Lane 241): the `headshots` job's sync, the curation command, the run's faces |
+| `draftsim/value/` | the mock draft's values (Lane 312): on-field value per player and season, its projection, value to dollars, the prospect curve and slot values, future picks, needs, windows, GM profiles, the team frame, the gates (`python -m research.draftsim.value --task season-inputs | gates`), preregistered in `docs/research/2026-12-09-nfl-draft-value-preregistration.md` |
+| `draftsim/pack.py` | the draft pack: assembled per the contracts' section 1, validated against `shared/fixtures/nfl-draft/pack.schema.json`, written to `model_artifacts` (`draftsim_pack`, `draftsim/value-fits`) and to R2 at `draftsim/packs/<version>.json.gz` and `draftsim/packs/latest.json` |
 | `JOBS.md` | every job and operator ingest, its schedule today, its transaction, its Python destination |
 
 ## The research schema
@@ -101,6 +103,7 @@ need; every `player_id` means a row of `players`.
 | boards | `register_freeze_rows` | `season, week, frozen_at, board_source, player_id` | same name |
 | boards | `register_grade_rows` | `season, week, frozen_at, graded_at, board_source, player_id` | same name |
 | boards | `player_capsules` | `player_id` (gsis) | same name |
+| draftsim | `nfl_player_seasons` | `season, player_id` | none (new, Lane 312: nflverse snap counts and weekly stats summed per player and season, the mock draft's on-field value input) |
 
 What changed from the legacy tables, and why:
 
