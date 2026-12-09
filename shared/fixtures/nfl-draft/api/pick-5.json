@@ -4,18 +4,18 @@
       {
         "kind": "pick",
         "overall": 14,
-        "prospect_id": "cfbd:9900012",
+        "prospect_id": "cfbd:9900014",
         "team": "CHI"
       }
     ],
     "session": {
       "board": [
         {
-          "board_rank": 14,
-          "name": "Malik Northcutt",
-          "position": "TE",
-          "prospect_id": "cfbd:9900014",
-          "school": "USC"
+          "board_rank": 15,
+          "name": "Garrett Okonkwo-Hale",
+          "position": "QB",
+          "prospect_id": "cfbd:9900015",
+          "school": "Tennessee"
         },
         {
           "board_rank": 16,
@@ -471,26 +471,26 @@
           "via": "pick"
         },
         {
-          "name": "Devin Blackwood",
+          "name": "Elijah Draycott",
           "overall": 2,
-          "position": "OT",
-          "prospect_id": "cfbd:9900002",
+          "position": "CB",
+          "prospect_id": "cfbd:9900004",
           "team": "CLE",
           "via": "pick"
         },
         {
-          "name": "Elijah Draycott",
+          "name": "Devin Blackwood",
           "overall": 3,
-          "position": "CB",
-          "prospect_id": "cfbd:9900004",
+          "position": "OT",
+          "prospect_id": "cfbd:9900002",
           "team": "NYG",
           "via": "pick"
         },
         {
-          "name": "Keon Fairbanks",
+          "name": "Landry Calloway",
           "overall": 4,
-          "position": "EDGE",
-          "prospect_id": "cfbd:9900006",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "LV",
           "via": "pick"
         },
@@ -503,26 +503,26 @@
           "via": "pick"
         },
         {
-          "name": "Landry Calloway",
+          "name": "Keon Fairbanks",
           "overall": 6,
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900006",
           "team": "CHI",
           "via": "pick"
         },
         {
-          "name": "Dorian Gladwell",
+          "name": "Xavier Hightower",
           "overall": 7,
-          "position": "CB",
-          "prospect_id": "cfbd:9900007",
+          "position": "WR",
+          "prospect_id": "cfbd:9900008",
           "team": "DAL",
           "via": "pick"
         },
         {
-          "name": "Xavier Hightower",
+          "name": "Dorian Gladwell",
           "overall": 8,
-          "position": "WR",
-          "prospect_id": "cfbd:9900008",
+          "position": "CB",
+          "prospect_id": "cfbd:9900007",
           "team": "KC",
           "via": "pick"
         },
@@ -535,10 +535,10 @@
           "via": "pick"
         },
         {
-          "name": "Garrett Okonkwo-Hale",
+          "name": "Bryce Kingsley",
           "overall": 10,
-          "position": "QB",
-          "prospect_id": "cfbd:9900015",
+          "position": "WR",
+          "prospect_id": "cfbd:9900011",
           "team": "CLE",
           "via": "pick"
         },
@@ -559,18 +559,18 @@
           "via": "pick"
         },
         {
-          "name": "Bryce Kingsley",
+          "name": "Isaac Lockridge",
           "overall": 13,
-          "position": "WR",
-          "prospect_id": "cfbd:9900011",
+          "position": "LB",
+          "prospect_id": "cfbd:9900012",
           "team": "NYJ",
           "via": "pick"
         },
         {
-          "name": "Isaac Lockridge",
+          "name": "Malik Northcutt",
           "overall": 14,
-          "position": "LB",
-          "prospect_id": "cfbd:9900012",
+          "position": "TE",
+          "prospect_id": "cfbd:9900014",
           "team": "CHI",
           "via": "pick"
         }

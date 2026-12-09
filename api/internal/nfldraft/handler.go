@@ -275,7 +275,12 @@ func (h *Handler) grades(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, r, http.StatusConflict, httpx.CodeConflict, "Grades come once your last pick is made", nil)
 		return
 	}
-	httpx.WriteOK(w, r, http.StatusOK, h.Grader.grades(d))
+	grades, err := h.Grader.grades(r.Context(), d)
+	if err != nil {
+		httpx.WriteInternal(w, r, h.Log, "nfldraft: grades", err)
+		return
+	}
+	httpx.WriteOK(w, r, http.StatusOK, grades)
 }
 
 // teamSheet answers any team in the pack, not only the member's: the trade

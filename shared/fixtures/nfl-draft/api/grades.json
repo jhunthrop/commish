@@ -3,13 +3,13 @@
     "teams": [
       {
         "cap_change": 0,
-        "letter": "F",
+        "letter": "B-",
         "parts": {
           "cap": 0,
           "picks": 86,
           "trades": 0
         },
-        "percentile": 0,
+        "percentile": 55.8,
         "picks": [
           {
             "letter": "F",
@@ -32,37 +32,37 @@
       },
       {
         "cap_change": 0,
-        "letter": "F",
+        "letter": "C+",
         "parts": {
           "cap": 0,
-          "picks": 87.5,
+          "picks": 101.4,
           "trades": -4
         },
-        "percentile": 0.5,
+        "percentile": 42,
         "picks": [
           {
-            "letter": "D",
+            "letter": "A+",
             "need_fit": "medium",
             "overall": 6,
-            "prospect_id": "cfbd:9900003",
-            "value_vs_slot": -3.5
+            "prospect_id": "cfbd:9900006",
+            "value_vs_slot": 6.2
           },
           {
-            "letter": "D+",
+            "letter": "D-",
             "need_fit": "medium",
             "overall": 14,
-            "prospect_id": "cfbd:9900012",
-            "value_vs_slot": -2.8
+            "prospect_id": "cfbd:9900014",
+            "value_vs_slot": -5.3
           },
           {
-            "letter": "D+",
-            "need_fit": "medium",
+            "letter": "A+",
+            "need_fit": "low",
             "overall": 15,
-            "prospect_id": "cfbd:9900014",
-            "value_vs_slot": -3
+            "prospect_id": "cfbd:9900015",
+            "value_vs_slot": 8.1
           }
         ],
-        "roster_value_change": 62.1,
+        "roster_value_change": 71.9,
         "team": "CHI",
         "trades": [
           {
