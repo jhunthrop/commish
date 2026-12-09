@@ -14,8 +14,10 @@ Every table lives in the `research` Postgres schema and is defined once here, by
     published     published_boards, the published run's board rows (revision 0006)
     venues        stadiums and nws_grid_points, the game's place and its forecast grid (revision 0010)
     game_history  nflverse_pbp_plays, nflverse_depth_chart_weeks, game_weather (revision 0009)
-    draftsim_inputs nfl_player_seasons, the mock draft's on-field inputs per player and season (revision 0027)
+    draftsim_inputs nfl_player_seasons, the mock draft's on-field inputs per player and season (revision 0029)
     images        headshot_copies, our headshot copies per player and season (revision 0022)
+    draftsim      the mock draft's contracts, cap lines, cap, rookie scale, draft outcomes, combine, trades, pick
+                  rulings and ownership, prospects and board ranks (revision 0028, Lane 311)
     views         club_week_finals, the one "final held" rule (revision 0014, Lane 80)
 
 `alembic/versions/0001_research_schema.py` creates exactly this, and the schema gate checks the
@@ -36,6 +38,19 @@ from research.db.schema.boards import (
     REGISTER_WEEKLY_ROWS,
 )
 from research.db.schema.custom import CUSTOM_BOARDS, PRESEASON_CANDIDATES
+from research.db.schema.draftsim import (
+    NFL_CAP_LEAGUE,
+    NFL_COMBINE,
+    NFL_CONTRACT_YEARS,
+    NFL_CONTRACTS,
+    NFL_DRAFT_OUTCOMES,
+    NFL_PICK_OWNERSHIP,
+    NFL_PICK_RULINGS,
+    NFL_ROOKIE_SCALE,
+    NFL_TRADES,
+    PROSPECT_BOARD_RANKS,
+    PROSPECTS,
+)
 from research.db.schema.draftsim_inputs import NFL_PLAYER_SEASONS
 from research.db.schema.game_history import GAME_WEATHER, NFLVERSE_DEPTH_CHART_WEEKS, NFLVERSE_PBP_PLAYS
 from research.db.schema.identity import PLAYER_CROSSWALK, PLAYERS, PROPS_PLAYER_MAP, PROVIDER_PLAYERS
@@ -91,7 +106,16 @@ __all__ = [
     "NFLVERSE_PBP_PLAYS",
     "NFLVERSE_ROSTER_WEEKS",
     "NFLVERSE_TEAM_DEFENSE_WEEKS",
+    "NFL_CAP_LEAGUE",
+    "NFL_COMBINE",
+    "NFL_CONTRACTS",
+    "NFL_CONTRACT_YEARS",
+    "NFL_DRAFT_OUTCOMES",
     "NFL_DRAFT_PICKS",
+    "NFL_PICK_OWNERSHIP",
+    "NFL_PICK_RULINGS",
+    "NFL_ROOKIE_SCALE",
+    "NFL_TRADES",
     "NFL_PLAYER_SEASONS",
     "NWS_GRID_POINTS",
     "PLAYERS",
@@ -109,6 +133,8 @@ __all__ = [
     "PRESEASON_RANKINGS",
     "PRESEASON_ROSTERS",
     "PROPS_PLAYER_MAP",
+    "PROSPECTS",
+    "PROSPECT_BOARD_RANKS",
     "PROVIDER_GAMES",
     "PROVIDER_PLAYERS",
     "PROVIDER_STAT_LINES",

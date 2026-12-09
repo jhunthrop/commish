@@ -1,4 +1,4 @@
-"""THE MOCK DRAFT'S ON-FIELD INPUTS (revision 0027, Lane 312).
+"""THE MOCK DRAFT'S ON-FIELD INPUTS (revision 0029, Lane 312).
 
 `nfl_player_seasons`: one row per player and regular season, every position, from nflverse's
 `snap_counts_<season>.csv` (offense, defense and special teams snaps, 2013 on) and

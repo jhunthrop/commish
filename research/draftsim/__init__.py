@@ -1,1 +1,1 @@
-"""The NFL mock draft: data, values and the draft pack (spec docs/superpowers/specs/2026-12-09-nfl-mock-draft-design.md)."""
+"""The NFL mock draft research package: its data foundation, the draft order and (later) the value models."""
