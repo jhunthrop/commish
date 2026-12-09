@@ -23,7 +23,8 @@ created paused until cutover). Every invocation is one pass; the scheduler owns 
 
 Pending, no scheduler job yet (Lane 312): `draftsim-pack`, `research.draftsim --task pack`, the mock
 draft's pack built from the store's contracts, picks, order and board, validated, written to
-`model_artifacts` and R2. Intended schedule: daily 06:30 UTC from the league year's start in March
+`model_artifacts` and R2. It fails, and writes nothing, while the coming class has no prospect board
+(none for 2027 on 2026-12-09), so the job stays off until a board source is in use. Intended schedule: daily 06:30 UTC from the league year's start in March
 through the draft, then once after each roster move window the data lane ingests, after the nightly.
 It reads the gates record (`draftsim/gates`), which `research.draftsim.value --task gates` writes by
 hand once a year after the season. The season inputs (`research.draftsim.value --task season-inputs
