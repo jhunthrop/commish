@@ -1,0 +1,78 @@
+<script lang="ts">
+	import Panel from '#lib/ui/Panel.svelte';
+	import PanelHead from '#lib/ui/PanelHead.svelte';
+	import NeedBadge from './NeedBadge.svelte';
+	import { teamName } from './teams.ts';
+	import { DRAFT, assetWords, money } from './words.ts';
+	import type { DraftOrder, SessionTeam } from './types.ts';
+
+	interface Props {
+		team: SessionTeam;
+		order: DraftOrder;
+	}
+
+	let { team, order }: Props = $props();
+
+	const picks = $derived(
+		team.picks.map((asset) => assetWords(asset, order, team.team, (id) => id)).join(', ')
+	);
+	const needs = $derived(team.needs.filter((need) => need.level !== 'low'));
+</script>
+
+<Panel padding="sm" as="section" label={teamName(team.team)}>
+	<PanelHead title={teamName(team.team)} />
+	<dl class="lines">
+		<div>
+			<dt>{DRAFT.capSpace(order.draft_year)}</dt>
+			<dd class:loss={team.cap_space < 0}>{money(team.cap_space)}</dd>
+		</div>
+		<div>
+			<dt>{DRAFT.picks}</dt>
+			<dd>{picks}</dd>
+		</div>
+		{#if needs.length > 0}
+			<div>
+				<dt>{DRAFT.needs}</dt>
+				<dd class="needs">
+					{#each needs as need (need.position)}<NeedBadge
+							level={need.level}
+							text={need.position}
+						/>{/each}
+				</dd>
+			</div>
+		{/if}
+	</dl>
+</Panel>
+
+<style>
+	.lines {
+		margin: 0;
+	}
+
+	.lines div {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--s-3);
+		padding: 8px 0;
+		border-top: 1px solid var(--line);
+		font-size: var(--t-sm);
+	}
+
+	dd {
+		margin: 0;
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+		color: var(--ink-2);
+	}
+
+	.needs {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 4px;
+	}
+
+	.loss {
+		color: var(--loss-ink);
+	}
+</style>

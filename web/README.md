@@ -172,3 +172,15 @@ addition to `tokens.css`: the print view's colors in both themes, and the page g
 media.
 
 Lighthouse is off as a gate until there is a product to tune (founder, 2026-10-16): the deploy skips it unless the repository variable `LIGHTHOUSE` is `on`, and a merge does not run it locally. The configs and budgets stay as they are for when it returns.
+
+## The NFL mock draft
+
+`/nfl-draft` (setup), `/nfl-draft/order`, `/nfl-draft/[id]` (the room and its trade sheet) and
+`/nfl-draft/[id]/results` are user pages drawn in the browser against the API's `/nfl-draft` routes
+(contracts in `docs/superpowers/specs/2026-12-09-nfl-mock-draft-contracts.md`). Their code is
+`src/lib/nfldraft/`, kept off the shared chunk (`vite.config.ts`). Nothing links them unless the
+build's `PUBLIC_NFL_DRAFT` is `on` (`src/lib/nfldraft/flag.ts`, read in `src/env.ts`), which
+`web.yml` fills from the repository variable `NFL_DRAFT`; the mock setup's top bar then carries the
+door. `node scripts/nfl-draft-room.ts` plays the room end to end against the fixture pack through the
+test stand-in `src/lib/testing/nfl-draft-fake.ts`, no live API; its header has the build and serve
+lines. The approved mock is `docs/design/mocks/2026-12-09-nfl-draft/`.
