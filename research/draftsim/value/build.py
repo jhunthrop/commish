@@ -156,7 +156,31 @@ def _priced(  # noqa: PLR0913 - the window's contracts and the reads that price 
     return out
 
 
-def fit_values(inputs: PackInputs, failed_positions: frozenset[str] = frozenset()) -> ValueFits:
+def fit_curve_from(draft_picks: pd.DataFrame, values: pd.DataFrame, draft_year: int) -> Curve:
+    """The realised value curve from the drafts with five seasons observed before `draft_year`."""
+    last = min(CURVE_LAST_DRAFT, draft_year - 1 - CURVE_OBSERVED_SEASONS)
+    return fit_curve(drafted_outcomes(draft_picks, values, range(CURVE_FIRST_DRAFT, last + 1)))
+
+
+def fit_persistence_from(games: pd.DataFrame) -> Persistence:
+    """Persistence from the complete regular seasons in `games`."""
+    counts = (
+        pd.concat([games["home_team"], games["away_team"]])
+        .groupby(pd.concat([games["season"], games["season"]]))
+        .value_counts()
+    )
+    complete = sorted({int(s) for (s, _t), n in counts.items() if n >= FULL_SEASON_GAMES})
+    return fit_persistence(win_percentages(games[games["season"].isin(complete)]))
+
+
+def fit_values(
+    inputs: PackInputs,
+    failed_positions: frozenset[str] = frozenset(),
+    curve: Curve | None = None,
+    persistence: Persistence | None = None,
+) -> ValueFits:
+    """Every fit a pack for `inputs.draft_year` reads; `curve` and `persistence` given replace their own
+    fits (the trade gate's past packs, amendment A3)."""
     year = inputs.draft_year
     values = onfield_values(inputs.seasons)
     targets = range(FIRST_TRAIN_TARGET, min(LAST_TRAIN_TARGET, year - 1) + 1)
@@ -166,16 +190,8 @@ def fit_values(inputs: PackInputs, failed_positions: frozenset[str] = frozenset(
     window = [y for y in range(year - DOLLAR_WINDOW, year) if y in inputs.caps_known]
     lines = fit_dollar_lines(_priced(inputs.contracts, values, ridge, caps, window, by_share=False))
     fallback = fit_dollar_lines(_priced(inputs.contracts, values, ridge, caps, window, by_share=True))
-    last_curve_draft = min(CURVE_LAST_DRAFT, year - 1 - CURVE_OBSERVED_SEASONS)
-    curve = fit_curve(drafted_outcomes(inputs.draft_picks, values, range(CURVE_FIRST_DRAFT, last_curve_draft + 1)))
-    games = inputs.games
-    counts = (
-        pd.concat([games["home_team"], games["away_team"]])
-        .groupby(pd.concat([games["season"], games["season"]]))
-        .value_counts()
-    )
-    complete = sorted({int(s) for (s, _t), n in counts.items() if n >= FULL_SEASON_GAMES})
-    persistence = fit_persistence(win_percentages(games[games["season"].isin(complete)]))
+    curve = curve or fit_curve_from(inputs.draft_picks, values, year)
+    persistence = persistence or fit_persistence_from(inputs.games)
     return ValueFits(
         year, ridge, lines, fallback, curve, persistence, caps, growth,
         project_all(values, ridge, year, HORIZON), failed_positions,

@@ -8,8 +8,8 @@ gate's rebuilt packs of past drafts (preregistration 2.3).
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date, datetime
-from typing import Any
+from datetime import UTC, date, datetime, time, timedelta
+from typing import Any, Final
 
 import pandas as pd
 from sqlalchemy import Connection, text
@@ -17,6 +17,9 @@ from sqlalchemy import Connection, text
 from research.draftsim.value.gm import TradeAsset
 from research.draftsim.value.onfield import load_player_seasons
 from research.draftsim.value.teams_codes import current_team_code, pack_position
+
+# The first draft the pieces read (the curve, the mix, the position preferences: preregistration 1.6, 1.8).
+FIRST_DRAFT: Final = 2013
 
 
 @dataclass(frozen=True)
@@ -135,14 +138,14 @@ def _rookie_scale(conn: Connection, draft_year: int) -> tuple[dict[int, tuple[fl
     return scale, int(year)
 
 
-def _trades(conn: Connection, now: datetime) -> tuple[TradeAsset, ...]:
+def _trades(conn: Connection, now: datetime, since: date = date.min) -> tuple[TradeAsset, ...]:
     rows = conn.execute(
         text(
             "select trade_id, trade_date, season, gave, received, asset_kind, asset_key, pfr_id, pick_season, "
-            "pick_round, pick_number from research.nfl_trades where trade_date < :d and not conditional "
-            "order by trade_date, trade_id"
+            "pick_round, pick_number from research.nfl_trades where trade_date >= :s and trade_date < :d "
+            "and not conditional order by trade_date, trade_id"
         ),
-        {"d": now.date()},
+        {"s": since, "d": now.date()},
     ).mappings()
     return tuple(
         TradeAsset(
@@ -173,7 +176,9 @@ def _original_team(asset_key: str) -> str | None:
 def _draft_picks(conn: Connection, before: int) -> pd.DataFrame:
     picks = _frame(
         conn,
-        "select season, pick, round, player_id, position, team from research.nfl_draft_picks where season < :y",
+        "select season, pick, round, player_id, position, team from research.nfl_draft_picks "
+        "where season >= :first and season < :y",
+        first=FIRST_DRAFT,
         y=before,
     )
     return picks.assign(team=picks["team"].map(current_team_code))
@@ -211,6 +216,6 @@ def load_inputs(conn: Connection, draft_year: int, now: datetime) -> PackInputs:
     )
 
 
-def draft_day(year: int) -> date:
-    """The gate's draft window opens April 15 (preregistration 2.3)."""
-    return date(year, 4, 15)
+def trades_between(conn: Connection, first: date, last: date) -> tuple[TradeAsset, ...]:
+    """Every unconditional trade asset dated `first` through `last` (the gate's draft window)."""
+    return _trades(conn, datetime.combine(last + timedelta(days=1), time(), tzinfo=UTC), first)

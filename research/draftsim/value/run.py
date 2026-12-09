@@ -30,8 +30,8 @@ from research.draftsim.pack import (
     summarize,
     validate_pack,
 )
-from research.draftsim.value.build import fit_values
-from research.draftsim.value.load import draft_selections, load_inputs
+from research.draftsim.value.build import fit_curve_from, fit_persistence_from, fit_values
+from research.draftsim.value.load import draft_selections, load_inputs, trades_between
 from research.draftsim.value.onfield import load_player_seasons, onfield_values
 from research.draftsim.value.projection import TRAIN_TARGETS, pairs, value_gate
 from research.draftsim.value.results import (
@@ -41,7 +41,15 @@ from research.draftsim.value.results import (
     publish_record,
     record_from,
 )
-from research.draftsim.value.trade_gate import GATE_DRAFTS, LOPSIDED_SEED, DraftGate, gate_draft, judge, pack_day
+from research.draftsim.value.trade_gate import (
+    GATE_DRAFTS,
+    LOPSIDED_SEED,
+    DraftGate,
+    gate_draft,
+    judge,
+    pack_day,
+    window,
+)
 
 LOG: Final = logging.getLogger(__name__)
 LAST_GATE_SEASON: Final = 2025
@@ -72,15 +80,20 @@ def run_gates(conn: Connection, now: datetime, results_path: Path | None = None)
     value_gates = value_gate(pairs(values, TRAIN_TARGETS))
     for gate in value_gates.values():
         LOG.info("value gate %s: %s", gate.position, "pass" if gate.passed else "FAIL")
+    live = load_inputs(conn, LAST_GATE_SEASON + 1, now)
+    curve = fit_curve_from(live.draft_picks, onfield_values(live.seasons), live.draft_year)
+    persistence = fit_persistence_from(live.games)
     rng = random.Random(LOPSIDED_SEED)
     drafts: list[DraftGate] = []
     for draft in GATE_DRAFTS:
-        drafts.append(gate_draft(load_inputs(conn, draft, pack_day(draft)), draft_selections(conn, draft), rng))
+        inputs = load_inputs(conn, draft, pack_day(draft))
+        trades_in_window = trades_between(conn, *window(draft))
+        drafts.append(gate_draft(inputs, trades_in_window, draft_selections(conn, draft), (curve, persistence), rng))
         LOG.info("trade gate %s: %s trades priced, %s dropped", draft, len(drafts[-1].trades), drafts[-1].dropped)
     trades = judge(drafts)
     record = record_from(value_gates, trades)
     version = publish_record(conn, record, now, "lane 312 gates, preregistration 2026-12-09")
-    latest_fits = fit_values(load_inputs(conn, LAST_GATE_SEASON + 1, now))
+    latest_fits = fit_values(live, curve=curve, persistence=persistence)
     summary = {
         "gates_version": version,
         "value": {pos: asdict(g) for pos, g in value_gates.items()},

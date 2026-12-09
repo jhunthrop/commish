@@ -15,8 +15,10 @@ from typing import Any, Final
 
 from research.draftsim.value.build import Core, PackPlayer, build_core, fit_values, future_pick
 from research.draftsim.value.frame import Asset, Frame, PickAsset, PlayerAsset, frame_gain
+from research.draftsim.value.future_picks import Persistence
 from research.draftsim.value.gm import TradeAsset, margins
 from research.draftsim.value.load import PackInputs
+from research.draftsim.value.prospects import Curve
 from research.draftsim.value.teams_codes import NFLVERSE_TEAMS
 
 GATE_DRAFTS: Final = tuple(range(2016, 2026))
@@ -101,7 +103,8 @@ def neutral_frame(core: Core) -> Frame:
 
 
 def in_window(day: date, draft: int) -> bool:
-    return date(draft, *WINDOW_OPENS) <= day <= date(draft, *WINDOW_CLOSES)
+    first, last = window(draft)
+    return first <= day <= last
 
 
 def price_trades(
@@ -235,11 +238,21 @@ def judge(gates: Sequence[DraftGate]) -> TradeGateResult:
     )  # fmt: skip
 
 
-def gate_draft(inputs: PackInputs, current: Mapping[int, str], rng: random.Random) -> DraftGate:
+def window(draft: int) -> tuple[date, date]:
+    return date(draft, *WINDOW_OPENS), date(draft, *WINDOW_CLOSES)
+
+
+def gate_draft(
+    inputs: PackInputs,
+    window_trades: Sequence[TradeAsset],
+    current: Mapping[int, str],
+    live: tuple[Curve, Persistence],
+    rng: random.Random,
+) -> DraftGate:
     """One past draft: its pack as of April 1, its window's trades, its lopsided offers (`current`: that
     draft's picks as made, overall to club)."""
-    core = build_core(inputs, fit_values(inputs), LAST_SLOT, live=False)
-    priced, dropped = price_trades(core, inputs.trades, inputs.pfr_to_gsis)
+    core = build_core(inputs, fit_values(inputs, curve=live[0], persistence=live[1]), LAST_SLOT, live=False)
+    priced, dropped = price_trades(core, window_trades, inputs.pfr_to_gsis)
     offers = lopsided_offers(core, current, rng, LOPSIDED_PER_DRAFT)
     return DraftGate(inputs.draft_year, priced, dropped, offers)
 
