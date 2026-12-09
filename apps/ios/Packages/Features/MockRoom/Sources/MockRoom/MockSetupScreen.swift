@@ -13,19 +13,22 @@ public struct MockSetupScreen: View {
     private let started: (String) -> Void
     private let lobbies: LobbyLandingViewModel?
     private let joined: (String) -> Void
+    private let door: AnyView?
     var live = true
 
     /// `lobbies` draws the open house drafts under the form and the quiet "Join a lobby with people"
-    /// beside the verb, as the web's setup does; `joined` opens a lobby room by its id.
+    /// beside the verb, as the web's setup does; `joined` opens a lobby room by its id. `door` is drawn
+    /// under the title: another draft's way in (the NFL mock draft's, while it is open).
     public init(
         viewModel: MockSetupViewModel, started: @escaping (String) -> Void, live: Bool = true,
-        lobbies: LobbyLandingViewModel? = nil, joined: @escaping (String) -> Void = { _ in }
+        lobbies: LobbyLandingViewModel? = nil, joined: @escaping (String) -> Void = { _ in }, door: AnyView? = nil
     ) {
         self.viewModel = viewModel
         self.started = started
         self.live = live
         self.lobbies = lobbies
         self.joined = joined
+        self.door = door
     }
 
     public var body: some View {
@@ -70,6 +73,9 @@ public struct MockSetupScreen: View {
                 .foregroundStyle(theme.color(Tokens.Color.ink))
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, Tokens.Space.s3)
+            if let door {
+                door
+            }
             Cells(cells: viewModel.cells).padding(.horizontal, Tokens.Space.s3)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(Words.MockClocks.label)

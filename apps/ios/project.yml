@@ -64,6 +64,8 @@ packages:
     path: Packages/Features/MockRoom
   Sheet:
     path: Packages/Features/Sheet
+  NFLDraft:
+    path: Packages/Features/NFLDraft
 targets:
   Commish:
     type: application
@@ -90,6 +92,7 @@ targets:
       - package: Companion
       - package: MockRoom
       - package: Sheet
+      - package: NFLDraft
     entitlements:
       path: Commish/Commish.entitlements
       properties:

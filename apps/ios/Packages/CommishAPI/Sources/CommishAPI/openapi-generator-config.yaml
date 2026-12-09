@@ -3,6 +3,17 @@ generate:
   - client
 accessModifier: public
 namingStrategy: idiomatic
+# The NFL draft's letters (NFLDraftLetter): the idiomatic names drop the sign, so A+, A and A- would all be
+# `a`. The plus and minus letters are named here; the bare letters keep their idiomatic names.
+nameOverrides:
+  "A+": aPlus
+  "A-": aMinus
+  "B+": bPlus
+  "B-": bMinus
+  "C+": cPlus
+  "C-": cMinus
+  "D+": dPlus
+  "D-": dMinus
 # The operations the app calls today. A screen lane adds its own here; the whole spec generates a
 # client the app does not need and slows every build.
 filter:
@@ -74,3 +85,13 @@ filter:
     - replaceSheetRows
     - importSheet
     - exportSheet
+    - nflDraftOrder
+    - listNFLDraftSessions
+    - createNFLDraftSession
+    - getNFLDraftSession
+    - advanceNFLDraftSession
+    - pickNFLDraftSession
+    - previewNFLDraftTrade
+    - proposeNFLDraftTrade
+    - answerNFLDraftOffer
+    - nflDraftGrades

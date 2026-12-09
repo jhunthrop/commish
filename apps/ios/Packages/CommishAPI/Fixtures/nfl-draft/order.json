@@ -1,0 +1,162 @@
+{
+	"data": {
+		"draft_year": 2027,
+		"fallbacks": [
+			{
+				"label": "Long snapper values use contracts only this week",
+				"piece": "value:LS"
+			}
+		],
+		"final": false,
+		"picks": [
+			{
+				"comp": false,
+				"original_team": "TEN",
+				"overall": 1,
+				"owner_team": "TEN",
+				"pick_in_round": 1,
+				"round": 1,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "CLE",
+				"overall": 2,
+				"owner_team": "CLE",
+				"pick_in_round": 2,
+				"round": 1,
+				"tie_broken_by": "strength of schedule"
+			},
+			{
+				"comp": false,
+				"original_team": "NYG",
+				"overall": 3,
+				"owner_team": "NYG",
+				"pick_in_round": 3,
+				"round": 1,
+				"tie_broken_by": "strength of schedule"
+			},
+			{
+				"comp": false,
+				"original_team": "LV",
+				"overall": 4,
+				"owner_team": "LV",
+				"pick_in_round": 4,
+				"round": 1,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "NYJ",
+				"overall": 5,
+				"owner_team": "NYJ",
+				"pick_in_round": 5,
+				"round": 1,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "CHI",
+				"overall": 6,
+				"owner_team": "CHI",
+				"pick_in_round": 6,
+				"round": 1,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "DAL",
+				"overall": 7,
+				"owner_team": "DAL",
+				"pick_in_round": 7,
+				"round": 1,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "KC",
+				"overall": 8,
+				"owner_team": "KC",
+				"pick_in_round": 8,
+				"round": 1,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "TEN",
+				"overall": 9,
+				"owner_team": "TEN",
+				"pick_in_round": 1,
+				"round": 2,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "CLE",
+				"overall": 10,
+				"owner_team": "CLE",
+				"pick_in_round": 2,
+				"round": 2,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "NYG",
+				"overall": 11,
+				"owner_team": "NYG",
+				"pick_in_round": 3,
+				"round": 2,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "LV",
+				"overall": 12,
+				"owner_team": "LV",
+				"pick_in_round": 4,
+				"round": 2,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "NYJ",
+				"overall": 13,
+				"owner_team": "NYJ",
+				"pick_in_round": 5,
+				"round": 2,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "CHI",
+				"overall": 14,
+				"owner_team": "CHI",
+				"pick_in_round": 6,
+				"round": 2,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "DAL",
+				"overall": 15,
+				"owner_team": "CHI",
+				"pick_in_round": 7,
+				"round": 2,
+				"tie_broken_by": null
+			},
+			{
+				"comp": false,
+				"original_team": "KC",
+				"overall": 16,
+				"owner_team": "KC",
+				"pick_in_round": 8,
+				"round": 2,
+				"tie_broken_by": null
+			}
+		],
+		"version": "2027-20261209T0500Z"
+	},
+	"error": null,
+	"ok": true,
+	"request_id": "fixture-nfl-draft"
+}

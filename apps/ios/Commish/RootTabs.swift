@@ -270,9 +270,8 @@ struct RootTabs: View {
         case let .sharedMock(code):
             SharedMockTab(environment: environment, code: code) { mockRoom = OpenMock(id: $0) }
                 .id(code)
-        case .adp, .compare, .clubs, .club, .schedule:
-            ReferenceScreen(route: route, environment: environment, league: selectedLeague, expired: expired)
-                .id(route)
+        case .adp, .compare, .clubs, .club, .schedule, .nflDraft, .nflDraftOrder:
+            page(route, league: selectedLeague)
         }
     }
 

@@ -1,0 +1,9 @@
+{
+	"data": null,
+	"error": {
+		"code": "conflict",
+		"message": "It is not your turn."
+	},
+	"ok": false,
+	"request_id": "fixture-nfl-draft"
+}

@@ -73,6 +73,10 @@ public enum ShellRoute: Hashable, Sendable {
     case mockSetup(from: RoomSettings?, league: String? = nil)
     /// A shared mock draft by its link's code (/mock/share/<code>).
     case sharedMock(code: String)
+    /// The NFL mock draft's setup (/nfl-draft), its door on the mock's setup while the draft is open.
+    case nflDraft
+    /// The NFL draft's current order (/nfl-draft/order).
+    case nflDraftOrder
 
     public enum Destination: Equatable, Sendable {
         case tab(String)
@@ -99,11 +103,12 @@ public enum ShellRoute: Hashable, Sendable {
     }
 
     /// Whether the screen opens signed out, as the web serves it to anyone: the players, a player's
-    /// page, the reference pages, a mock's setup and a shared mock. The account, a league's screens and
+    /// page, the reference pages, a mock's setup, a shared mock and the NFL draft. The account, a league's screens and
     /// the companion wait for the sign-in.
     public var isPublic: Bool {
         switch self {
-        case .players, .player, .adp, .compare, .clubs, .club, .schedule, .mockSetup, .sharedMock:
+        case .players, .player, .adp, .compare, .clubs, .club, .schedule, .mockSetup, .sharedMock, .nflDraft,
+             .nflDraftOrder:
             true
         case .account, .leagueHome, .game, .companionNew, .companion:
             false

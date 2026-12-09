@@ -1,6 +1,7 @@
 import CommishAPI
 import CommishCore
 import MockRoom
+import NFLDraft
 import SwiftUI
 
 /// A mock room the app opens full screen, by its id.
@@ -16,10 +17,12 @@ struct OpenLobby: Identifiable, Hashable {
 
 /// The setup in a tab or pushed: owns its view model and the open house drafts under it (the web's
 /// /lobby is this page); starting opens the mock room full screen, a lobby's Join opens the lobby room
-/// full screen over it.
+/// full screen over it. While the NFL mock draft is open (its gate, the web's NFL_DRAFT) its door sits
+/// under the title and pushes its setup.
 struct MockSetupTab: View {
     @State private var viewModel: MockSetupViewModel
     @State private var lobbies: LobbyLandingViewModel
+    @State private var nflDraft: NFLDraftGate
     @State private var lobby: OpenLobby?
     /// A mock started from a lobby's report, opened once the lobby's cover has gone.
     @State private var startAfter: String?
@@ -41,6 +44,7 @@ struct MockSetupTab: View {
             api: environment.api, memory: DefaultsLobbySeats(),
             owner: { [session = environment.session] in await session.deviceID() }, onSignedOut: expired
         ))
+        _nflDraft = State(initialValue: NFLDraftGate(api: environment.api))
         self.environment = environment
         self.expired = expired
         self.start = start
@@ -48,9 +52,11 @@ struct MockSetupTab: View {
 
     var body: some View {
         MockSetupScreen(
-            viewModel: viewModel, started: start, lobbies: lobbies, joined: { lobby = OpenLobby(id: $0) }
+            viewModel: viewModel, started: start, lobbies: lobbies, joined: { lobby = OpenLobby(id: $0) },
+            door: nflDraft.open ? AnyView(NavigationLink(value: ShellRoute.nflDraft) { NFLDraftDoor() }) : nil
         )
         .task { await viewModel.load() }
+        .task { await nflDraft.load() }
         .task { await lobbies.load() }
         .refreshable { await lobbies.load() }
         .fullScreenCover(item: $lobby, onDismiss: dismissed) { open in

@@ -1,0 +1,10 @@
+{
+	"data": {
+		"legal": true,
+		"neutral_balance": 4.6,
+		"problems": []
+	},
+	"error": null,
+	"ok": true,
+	"request_id": "fixture-nfl-draft"
+}

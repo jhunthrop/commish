@@ -1,0 +1,17 @@
+{
+	"data": {
+		"legal": false,
+		"neutral_balance": 4.6,
+		"problems": [
+			{
+				"amount": 4100000,
+				"code": "over_cap",
+				"team": "KC",
+				"text": "Kansas City would be over the 2027 cap by $4.1M."
+			}
+		]
+	},
+	"error": null,
+	"ok": true,
+	"request_id": "fixture-nfl-draft"
+}
