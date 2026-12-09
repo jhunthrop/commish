@@ -1,0 +1,130 @@
+"""THE TWO TASKS OF PHASES 2 AND 3: the gates (a research round) and the pack (the nightly job).
+
+`run_gates` runs every gate of the preregistration and records the outcome as the `draftsim/gates`
+artifact; `run_pack` builds the pack from the store and that record, validates it, publishes it to the
+run store and `model_artifacts`, and returns its summary.
+"""
+
+import json
+import logging
+import random
+from collections.abc import Callable
+from dataclasses import asdict
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Final, Protocol
+
+from sqlalchemy import Connection
+
+from research.draftsim.pack import (
+    OrderPick,
+    PackError,
+    PackSources,
+    PackStore,
+    PackSummary,
+    build_from,
+    pack_schema_path,
+    publish_pack,
+    read_board,
+    read_future_owners,
+    summarize,
+    validate_pack,
+)
+from research.draftsim.value.build import fit_values
+from research.draftsim.value.load import draft_selections, load_inputs
+from research.draftsim.value.onfield import load_player_seasons, onfield_values
+from research.draftsim.value.projection import TRAIN_TARGETS, pairs, value_gate
+from research.draftsim.value.results import (
+    NO_BOARD_LABEL,
+    FallbackPiece,
+    latest_record,
+    publish_record,
+    record_from,
+)
+from research.draftsim.value.trade_gate import GATE_DRAFTS, LOPSIDED_SEED, DraftGate, gate_draft, judge, pack_day
+
+LOG: Final = logging.getLogger(__name__)
+LAST_GATE_SEASON: Final = 2025
+
+
+class OrderedPickLike(Protocol):
+    overall: int
+    round: int
+    pick_in_round: int
+    original_team: str
+    owner_team: str
+    tie_broken_by: str | None
+
+
+class DraftOrderLike(Protocol):
+    @property
+    def picks(self) -> Any: ...
+
+    final: bool
+
+
+OrderReader = Callable[[Connection, int, datetime], DraftOrderLike]
+
+
+def run_gates(conn: Connection, now: datetime, results_path: Path | None = None) -> dict[str, Any]:
+    """Every preregistered gate; the record is published as the next `draftsim/gates` version."""
+    values = onfield_values(load_player_seasons(conn, LAST_GATE_SEASON))
+    value_gates = value_gate(pairs(values, TRAIN_TARGETS))
+    for gate in value_gates.values():
+        LOG.info("value gate %s: %s", gate.position, "pass" if gate.passed else "FAIL")
+    rng = random.Random(LOPSIDED_SEED)
+    drafts: list[DraftGate] = []
+    for draft in GATE_DRAFTS:
+        drafts.append(gate_draft(load_inputs(conn, draft, pack_day(draft)), draft_selections(conn, draft), rng))
+        LOG.info("trade gate %s: %s trades priced, %s dropped", draft, len(drafts[-1].trades), drafts[-1].dropped)
+    trades = judge(drafts)
+    record = record_from(value_gates, trades)
+    version = publish_record(conn, record, now, "lane 312 gates, preregistration 2026-12-09")
+    latest_fits = fit_values(load_inputs(conn, LAST_GATE_SEASON + 1, now))
+    summary = {
+        "gates_version": version,
+        "value": {pos: asdict(g) for pos, g in value_gates.items()},
+        "trade": {k: v for k, v in asdict(trades).items() if k != "overpayments"},
+        "record": record.payload(),
+        "fits": latest_fits.payload(),
+    }
+    if results_path is not None:
+        results_path.write_text(json.dumps(summary, indent=2, sort_keys=True, default=float) + "\n")
+    return summary
+
+
+def _order(reader: OrderReader, conn: Connection, draft_year: int, now: datetime) -> tuple[list[OrderPick], bool]:
+    order = reader(conn, draft_year, now)
+    picks = [
+        OrderPick(
+            p.overall,
+            p.round,
+            p.pick_in_round,
+            p.original_team,
+            p.owner_team,
+            bool(getattr(p, "comp", False)),
+            p.tie_broken_by,
+        )
+        for p in order.picks
+    ]
+    return picks, bool(order.final)
+
+
+def run_pack(
+    conn: Connection, store: PackStore, draft_year: int, now: datetime, order_reader: OrderReader
+) -> PackSummary:
+    """Build, validate and publish one pack; nothing is written when any check fails."""
+    record = latest_record(conn)
+    if record is None:
+        raise PackError("no gates record (draftsim/gates) is published; run `--task gates` first.")
+    board = read_board(conn, draft_year, now)
+    if not board:
+        record = record.with_fallback(FallbackPiece("prospects", NO_BOARD_LABEL))
+    order, final = _order(order_reader, conn, draft_year, now)
+    sources = PackSources(order, final, read_future_owners(conn, draft_year), board, record)
+    pack, fits = build_from(load_inputs(conn, draft_year, now), sources, now)
+    validate_pack(pack, pack_schema_path())
+    publish_pack(conn, store, pack, fits)
+    summary = summarize(pack)
+    LOG.info("%s", summary.line())
+    return summary
