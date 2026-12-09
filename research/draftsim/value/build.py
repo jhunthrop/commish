@@ -1,0 +1,341 @@
+"""THE VALUE PIECES OF ONE PACK: fits as of a day, then players, slots, picks and teams (spec 6).
+
+`fit_values` fits everything a pack for `draft_year` reads from data that could be known then;
+`build_core` turns the fits and the rostered contracts into the pack's value sections. The live pack
+(`research.draftsim.pack`) and the trade gate's past packs (`trade_gate`) both come through here.
+"""
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Final
+
+import pandas as pd
+
+from research.draftsim.value.future_picks import (
+    Persistence,
+    fit_persistence,
+    future_pick_surplus,
+    strength_slots,
+    win_percentages,
+)
+from research.draftsim.value.load import ContractLine, ContractView, PackInputs
+from research.draftsim.value.money import POINT, DollarLine, PricedContract, fit_dollar_lines, project_caps
+from research.draftsim.value.onfield import onfield_values
+from research.draftsim.value.projection import RidgeFit, fit_positions, pairs, project_forward
+from research.draftsim.value.prospects import (
+    Curve,
+    drafted_outcomes,
+    fit_curve,
+    position_mix,
+    rookie_cap_by_season,
+    slot_surplus,
+)
+from research.draftsim.value.teams import (
+    CapLine,
+    RosterPlayer,
+    Window,
+    cap_ledger,
+    needs,
+    roster_worth,
+    season_weights,
+    windows,
+)
+from research.draftsim.value.teams_codes import NFLVERSE_TEAMS, POSITIONS, pack_position
+
+HORIZON: Final = 5
+FIRST_TRAIN_TARGET: Final = 2014
+LAST_TRAIN_TARGET: Final = 2025
+CURVE_FIRST_DRAFT: Final = 2013
+CURVE_LAST_DRAFT: Final = 2021
+CURVE_OBSERVED_SEASONS: Final = 4
+DOLLAR_WINDOW: Final = 3
+HISTORY: Final = 3
+ROUNDS: Final = 7
+FUTURE_DRAFTS: Final = 2
+UNKNOWN_ROOKIE_AGE: Final = 22.5
+# A complete regular season: every club played at least this many games (16 through 2020, 17 since).
+FULL_SEASON_GAMES: Final = 16
+
+
+@dataclass(frozen=True)
+class Projected:
+    """A player's projected `V` over the horizon, his last snap position, last share and age at the first season."""
+
+    v_hat: tuple[float, ...]
+    snap_position: str | None
+    last_share: float
+    age: float | None
+    name: str
+
+
+@dataclass(frozen=True)
+class ValueFits:
+    draft_year: int
+    ridge: Mapping[str, RidgeFit]
+    lines: Mapping[str, DollarLine]
+    fallback_lines: Mapping[str, DollarLine]
+    curve: Curve
+    persistence: Persistence
+    caps: Mapping[int, float]
+    cap_growth: float
+    projections: Mapping[str, Projected]
+    failed_positions: frozenset[str] = field(default_factory=frozenset)
+
+    @property
+    def seasons(self) -> tuple[int, ...]:
+        return tuple(range(self.draft_year, self.draft_year + HORIZON))
+
+    def cap_list(self) -> list[float]:
+        return [self.caps[s] for s in self.seasons]
+
+    def payload(self) -> dict[str, Any]:
+        return {
+            "draft_year": self.draft_year,
+            "ridge": {pos: fit.payload() for pos, fit in self.ridge.items()},
+            "lines": {pos: line.payload() for pos, line in self.lines.items()},
+            "fallback_lines": {pos: line.payload() for pos, line in self.fallback_lines.items()},
+            "curve": self.curve.payload(),
+            "persistence": {
+                "rho": self.persistence.rho,
+                "residual_slots": self.persistence.residual_slots,
+                "seasons": list(self.persistence.seasons),
+            },
+            "caps": {str(s): c for s, c in sorted(self.caps.items())},
+            "cap_growth": self.cap_growth,
+            "failed_positions": sorted(self.failed_positions),
+        }
+
+
+def project_all(values: pd.DataFrame, ridge: Mapping[str, RidgeFit], start: int, horizon: int) -> dict[str, Projected]:
+    """Every player with a season in the three before `start`, projected from `start` on."""
+    recent = values[values["season"].between(start - HISTORY, start - 1)]
+    by_key = recent.set_index(["player_id", "season"])["V"].to_dict()
+    out: dict[str, Projected] = {}
+    for record in recent.sort_values("season").groupby("player_id").tail(1).to_dict("records"):
+        player = str(record["player_id"])
+        fit = ridge.get(str(record["pos"]))
+        if fit is None:
+            continue
+        history = [float(by_key.get((player, start - k), 0.0)) for k in range(1, HISTORY + 1)]
+        age = float(record["age"]) + (start - int(record["season"]))
+        v_hat = project_forward(fit, history, age, horizon)
+        last_share = float(record["share"]) if int(record["season"]) == start - 1 else 0.0
+        out[player] = Projected(tuple(v_hat), str(record["pos"]), last_share, age, str(record["name"]))
+    return out
+
+
+def _is_veteran(contract: ContractView, first_season: Mapping[str, int]) -> bool:
+    if contract.draft_year is not None:
+        return contract.year_signed > contract.draft_year
+    first = first_season.get(contract.key)
+    return first is not None and contract.year_signed > first
+
+
+def _priced(  # noqa: PLR0913 - the window's contracts and the reads that price them
+    contracts: Sequence[ContractView],
+    values: pd.DataFrame,
+    ridge: Mapping[str, RidgeFit],
+    caps: Mapping[int, float],
+    years: Sequence[int],
+    *,
+    by_share: bool,
+) -> list[PricedContract]:
+    first_season = {str(k): int(v) for k, v in values.groupby("player_id")["season"].min().items()}
+    projections = {year: project_all(values[values["season"] < year], ridge, year, 1) for year in years}
+    out: list[PricedContract] = []
+    for contract in contracts:
+        if contract.year_signed not in projections or contract.apy <= 0 or contract.position is None:
+            continue
+        if not _is_veteran(contract, first_season) or contract.year_signed not in caps:
+            continue
+        projected = projections[contract.year_signed].get(contract.key)
+        if projected is None:
+            continue
+        x = projected.last_share if by_share else projected.v_hat[0]
+        out.append(PricedContract(contract.position, x, contract.apy / caps[contract.year_signed]))
+    return out
+
+
+def fit_values(inputs: PackInputs, failed_positions: frozenset[str] = frozenset()) -> ValueFits:
+    year = inputs.draft_year
+    values = onfield_values(inputs.seasons)
+    targets = range(FIRST_TRAIN_TARGET, min(LAST_TRAIN_TARGET, year - 1) + 1)
+    ridge = fit_positions(pairs(values, targets))
+    seasons = range(year - DOLLAR_WINDOW - 1, year + HORIZON)
+    caps, growth = project_caps(inputs.caps_known, list(seasons))
+    window = [y for y in range(year - DOLLAR_WINDOW, year) if y in inputs.caps_known]
+    lines = fit_dollar_lines(_priced(inputs.contracts, values, ridge, caps, window, by_share=False))
+    fallback = fit_dollar_lines(_priced(inputs.contracts, values, ridge, caps, window, by_share=True))
+    last_curve_draft = min(CURVE_LAST_DRAFT, year - 1 - CURVE_OBSERVED_SEASONS)
+    curve = fit_curve(drafted_outcomes(inputs.draft_picks, values, range(CURVE_FIRST_DRAFT, last_curve_draft + 1)))
+    games = inputs.games
+    counts = (
+        pd.concat([games["home_team"], games["away_team"]])
+        .groupby(pd.concat([games["season"], games["season"]]))
+        .value_counts()
+    )
+    complete = sorted({int(s) for (s, _t), n in counts.items() if n >= FULL_SEASON_GAMES})
+    persistence = fit_persistence(win_percentages(games[games["season"].isin(complete)]))
+    return ValueFits(
+        year, ridge, lines, fallback, curve, persistence, caps, growth,
+        project_all(values, ridge, year, HORIZON), failed_positions,
+    )  # fmt: skip
+
+
+@dataclass(frozen=True)
+class PackPlayer:
+    player_id: str
+    name: str
+    team: str
+    position: str
+    age: float
+    worth_by_season: tuple[float, ...]
+    lines: tuple[ContractLine | None, ...]
+    bonus_after_horizon: float
+
+
+@dataclass(frozen=True)
+class TeamPieces:
+    window: Window
+    weights: tuple[float, ...]
+    need: Mapping[str, float]
+    cap: Sequence[Mapping[str, int]]
+
+
+@dataclass(frozen=True)
+class Core:
+    fits: ValueFits
+    players: Mapping[str, PackPlayer]
+    teams: Mapping[str, TeamPieces]
+    slot_value: Mapping[int, tuple[float, ...]]
+    rookie_caps: Mapping[int, tuple[float, ...]]
+    strength: Mapping[str, float]
+    neutral_weights: tuple[float, ...]
+
+
+def _synthetic_lines(contract: ContractView) -> dict[int, ContractLine]:
+    """A contract the source gives no year lines for: its average per year in each season it runs."""
+    return {
+        season: ContractLine(season, contract.team, contract.apy, contract.apy, 0.0, 0.0, False)
+        for season in range(contract.year_signed, contract.year_signed + contract.years)
+    }
+
+
+def _lines_of(contract: ContractView) -> Mapping[int, ContractLine]:
+    return contract.lines or _synthetic_lines(contract)
+
+
+def rostered(contracts: Sequence[ContractView], season: int, *, live: bool) -> dict[str, ContractView]:
+    """Each player's contract in force in `season`: the latest signed with a line that season (the
+    live pack also requires the source to call it active)."""
+    best: dict[str, ContractView] = {}
+    for contract in contracts:
+        if live and not contract.active:
+            continue
+        if season not in _lines_of(contract):
+            continue
+        held = best.get(contract.key)
+        if held is None or (contract.year_signed, contract.apy) > (held.year_signed, held.apy):
+            best[contract.key] = contract
+    return best
+
+
+def _player(contract: ContractView, fits: ValueFits, caps: Sequence[float]) -> PackPlayer | None:
+    projected = fits.projections.get(contract.key)
+    position = contract.position or (pack_position(projected.snap_position) if projected else None)
+    if position is None:
+        return None
+    lines_by_season = _lines_of(contract)
+    seasons = fits.seasons
+    line_tuple = tuple(lines_by_season.get(s) for s in seasons)
+    team = lines_by_season[seasons[0]].team if seasons[0] in lines_by_season else contract.team
+    if position in fits.failed_positions:
+        share = projected.last_share if projected else 0.0
+        shares = [fits.fallback_lines[position].share(share)] * HORIZON
+    else:
+        v_hat = projected.v_hat if projected else (0.0,) * HORIZON
+        shares = [fits.lines[position].share(v) for v in v_hat]
+    worth = tuple(round(share * cap / POINT, 3) for share, cap in zip(shares, caps, strict=True))
+    after = sum(line.prorated_bonus for s, line in lines_by_season.items() if s > seasons[-1])
+    age = (
+        projected.age if projected and projected.age else UNKNOWN_ROOKIE_AGE + (fits.draft_year - contract.year_signed)
+    )
+    name = contract.name or (projected.name if projected else contract.key)
+    return PackPlayer(contract.key, name, team, position, round(age, 1), worth, line_tuple, after)
+
+
+def _rookie_caps(inputs: PackInputs, fits: ValueFits, last_slot: int) -> dict[int, tuple[float, ...]]:
+    if not inputs.rookie_scale or inputs.rookie_scale_year is None:
+        raise ValueError("the rookie scale (nfl_rookie_scale) holds no draft year at or before the pack's.")
+    grow = (
+        fits.caps[fits.draft_year] / fits.caps[inputs.rookie_scale_year]
+        if inputs.rookie_scale_year in fits.caps
+        else 1.0
+    )
+    largest = max(inputs.rookie_scale)
+    out: dict[int, tuple[float, ...]] = {}
+    for slot in range(1, last_slot + 1):
+        years = inputs.rookie_scale[min(slot, largest)]
+        total = sum(years) * grow
+        raw = rookie_cap_by_season(total, years[0] * grow, HORIZON)
+        out[slot] = tuple(float(x) for x in raw)
+    return out
+
+
+def build_core(inputs: PackInputs, fits: ValueFits, last_slot: int, *, live: bool) -> Core:
+    caps = fits.cap_list()
+    contracts = rostered(inputs.contracts, fits.draft_year, live=live)
+    players = {key: p for key, c in contracts.items() if (p := _player(c, fits, caps)) is not None}
+    roster = [
+        RosterPlayer(p.player_id, p.team, p.position, p.worth_by_season, tuple(line is not None for line in p.lines))
+        for p in players.values()
+    ]
+    teams = list(NFLVERSE_TEAMS)
+    team_needs = needs(roster, teams)
+    worth = roster_worth(roster, teams)
+    team_windows = windows(worth)
+    cap_lines = [
+        CapLine(p.team, s, line.cap_number, dead=False)
+        for p in players.values()
+        for s, line in zip(fits.seasons, p.lines, strict=True)
+        if line is not None
+    ]
+    ledger = cap_ledger(cap_lines, teams, fits.seasons, caps)
+    pieces = {
+        team: TeamPieces(
+            team_windows[team], tuple(season_weights(team_windows[team], caps)), team_needs[team], ledger[team]
+        )
+        for team in teams
+    }
+    rookie = _rookie_caps(inputs, fits, last_slot)
+    mix = position_mix(inputs.draft_picks[inputs.draft_picks["season"] >= CURVE_FIRST_DRAFT], last_slot)
+    slots = {
+        slot: tuple(slot_surplus(slot, fits.curve, _lines_for(fits), mix[slot], rookie[slot], caps))
+        for slot in range(1, last_slot + 1)
+    }
+    return Core(fits, players, pieces, slots, rookie, strength_slots(worth), tuple(season_weights("middle", caps)))
+
+
+def _lines_for(fits: ValueFits) -> dict[str, DollarLine]:
+    return {pos: fits.fallback_lines[pos] if pos in fits.failed_positions else fits.lines[pos] for pos in POSITIONS}
+
+
+def future_pick(core: Core, season: int, round_number: int, original_team: str | None) -> tuple[float, list[float]]:
+    k = season - core.fits.draft_year
+    strength = core.strength.get(original_team or "", (len(NFLVERSE_TEAMS) + 1) / 2)
+    return future_pick_surplus(round_number, k, strength, core.fits.persistence, core.slot_value, HORIZON)
+
+
+def future_picks(core: Core, owners: Mapping[tuple[int, int, str], str]) -> list[dict[str, Any]]:
+    """Rounds 1 to 7 of the two drafts after the pack's, each with its owner (its original team when the
+    ownership table holds no row for it)."""
+    out: list[dict[str, Any]] = []
+    for k in range(1, FUTURE_DRAFTS + 1):
+        season = core.fits.draft_year + k
+        for round_number in range(1, ROUNDS + 1):
+            for team in NFLVERSE_TEAMS:
+                expected, surplus = future_pick(core, season, round_number, team)
+                out.append({"season": season, "round": round_number, "original_team": team,
+                            "owner_team": owners.get((season, round_number, team), team),
+                            "expected_overall": expected, "surplus_by_season": surplus})  # fmt: skip
+    return out

@@ -47,9 +47,17 @@ STARTERS: Final = MappingProxyType({
 })  # fmt: skip
 
 
+# Pro Football Reference's spellings, which nflverse's draft picks carry.
+_PFR_CODES: Final = MappingProxyType({
+    "GNB": "GB", "KAN": "KC", "LVR": "LV", "NOR": "NO", "NWE": "NE", "SDG": "LAC", "SFO": "SF", "TAM": "TB",
+    "LAR": "LA", "STL": "LA", "OAK": "LV", "SD": "LAC",
+})  # fmt: skip
+
+
 def current_team_code(code: str) -> str:
-    """Any nflverse spelling (STL, SD, OAK included) as today's nflverse code."""
-    return source_team_code(product_team_code(code))
+    """Any nflverse or PFR spelling (STL, SD, OAK, GNB included) as today's nflverse code."""
+    mapped = _PFR_CODES.get(code.strip().upper(), code.strip().upper())
+    return source_team_code(product_team_code(mapped))
 
 
 def pack_position(raw: str | None) -> str | None:

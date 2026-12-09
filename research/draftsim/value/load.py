@@ -1,0 +1,216 @@
+"""THE PACK'S INPUTS AS OF ONE DAY, read from the store (Lane 311's tables and the season inputs).
+
+`load_inputs(conn, draft_year, now)` reads everything a pack for `draft_year` needs as it could be
+known at `now`: seasons through `draft_year - 1`, contracts signed through `draft_year`, trades dated
+before `now`, games, drafts before `draft_year`. The same reader serves the live pack and the trade
+gate's rebuilt packs of past drafts (preregistration 2.3).
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Any
+
+import pandas as pd
+from sqlalchemy import Connection, text
+
+from research.draftsim.value.gm import TradeAsset
+from research.draftsim.value.onfield import load_player_seasons
+from research.draftsim.value.teams_codes import current_team_code, pack_position
+
+
+@dataclass(frozen=True)
+class ContractLine:
+    season: int
+    team: str
+    cap_number: float
+    base_salary: float
+    prorated_bonus: float
+    guaranteed_salary: float
+    void: bool
+
+
+@dataclass(frozen=True)
+class ContractView:
+    contract_id: str
+    player_id: str | None
+    otc_id: int
+    name: str
+    position: str | None
+    team: str
+    year_signed: int
+    years: int
+    apy: float
+    draft_year: int | None
+    active: bool
+    lines: Mapping[int, ContractLine]
+
+    @property
+    def key(self) -> str:
+        return self.player_id or f"otc:{self.otc_id}"
+
+
+@dataclass(frozen=True)
+class PackInputs:
+    draft_year: int
+    now: datetime
+    seasons: pd.DataFrame
+    draft_picks: pd.DataFrame
+    games: pd.DataFrame
+    caps_known: Mapping[int, float]
+    contracts: tuple[ContractView, ...]
+    rookie_scale: Mapping[int, tuple[float, float, float, float]]
+    rookie_scale_year: int | None
+    trades: tuple[TradeAsset, ...]
+    pfr_to_gsis: Mapping[str, str]
+
+
+def _frame(conn: Connection, sql: str, **params: Any) -> pd.DataFrame:
+    result = conn.execute(text(sql), params)
+    return pd.DataFrame(result.mappings().all(), columns=list(result.keys()))
+
+
+def _f(value: object) -> float:
+    return float(value) if value is not None else 0.0  # type: ignore[arg-type]
+
+
+def _contracts(conn: Connection, draft_year: int) -> tuple[ContractView, ...]:
+    lines: dict[str, dict[int, ContractLine]] = {}
+    for row in conn.execute(
+        text(
+            "select y.contract_id, y.season, y.team, y.cap_number, y.base_salary, y.prorated_bonus, "
+            "y.guaranteed_salary, y.is_void_year from research.nfl_contract_years y "
+            "join research.nfl_contracts c using (contract_id) where c.year_signed <= :y"
+        ),
+        {"y": draft_year},
+    ).mappings():
+        lines.setdefault(row["contract_id"], {})[int(row["season"])] = ContractLine(
+            int(row["season"]), current_team_code(row["team"]), _f(row["cap_number"]), _f(row["base_salary"]),
+            _f(row["prorated_bonus"]), _f(row["guaranteed_salary"]), bool(row["is_void_year"]),
+        )  # fmt: skip
+    out: list[ContractView] = []
+    for row in conn.execute(
+        text(
+            "select contract_id, player_id, otc_id, player_name, position, team, year_signed, years, apy, "
+            "draft_year, is_active from research.nfl_contracts where year_signed is not null and year_signed <= :y"
+        ),
+        {"y": draft_year},
+    ).mappings():
+        out.append(
+            ContractView(
+                row["contract_id"],
+                row["player_id"],
+                int(row["otc_id"]),
+                row["player_name"],
+                pack_position(row["position"]),
+                current_team_code(row["team"]),
+                int(row["year_signed"]),
+                int(row["years"]),
+                _f(row["apy"]),
+                row["draft_year"],
+                bool(row["is_active"]),
+                lines.get(row["contract_id"], {}),
+            )
+        )
+    return tuple(out)
+
+
+def _rookie_scale(conn: Connection, draft_year: int) -> tuple[dict[int, tuple[float, float, float, float]], int | None]:
+    year = conn.execute(
+        text("select max(draft_year) from research.nfl_rookie_scale where draft_year <= :y"), {"y": draft_year}
+    ).scalar()
+    if year is None:
+        return {}, None
+    scale = {
+        int(row["overall"]): (
+            _f(row["year_one_cap"]),
+            _f(row["year_two_cap"]),
+            _f(row["year_three_cap"]),
+            _f(row["year_four_cap"]),
+        )
+        for row in conn.execute(
+            text("select * from research.nfl_rookie_scale where draft_year = :y"), {"y": year}
+        ).mappings()
+    }
+    return scale, int(year)
+
+
+def _trades(conn: Connection, now: datetime) -> tuple[TradeAsset, ...]:
+    rows = conn.execute(
+        text(
+            "select trade_id, trade_date, season, gave, received, asset_kind, asset_key, pfr_id, pick_season, "
+            "pick_round, pick_number from research.nfl_trades where trade_date < :d and not conditional "
+            "order by trade_date, trade_id"
+        ),
+        {"d": now.date()},
+    ).mappings()
+    return tuple(
+        TradeAsset(
+            str(row["trade_id"]),
+            row["trade_date"],
+            int(row["season"]),
+            current_team_code(row["gave"]),
+            current_team_code(row["received"]),
+            row["asset_kind"],
+            row["pfr_id"],
+            row["pick_season"],
+            row["pick_round"],
+            row["pick_number"],
+            _original_team(row["asset_key"]),
+        )
+        for row in rows
+    )
+
+
+def _original_team(asset_key: str) -> str | None:
+    """`pick:<season>:<round>:<number or original team>`: the original team when the key names one."""
+    parts = asset_key.split(":")
+    if len(parts) == 4 and parts[0] == "pick" and not parts[3].isdigit():  # noqa: PLR2004 - the key's four parts
+        return current_team_code(parts[3])
+    return None
+
+
+def _draft_picks(conn: Connection, before: int) -> pd.DataFrame:
+    picks = _frame(
+        conn,
+        "select season, pick, round, player_id, position, team from research.nfl_draft_picks where season < :y",
+        y=before,
+    )
+    return picks.assign(team=picks["team"].map(current_team_code))
+
+
+def draft_selections(conn: Connection, draft_year: int) -> dict[int, str]:
+    """A past draft's picks as made: overall to the club that made it (the gate's current-year picks)."""
+    rows = conn.execute(
+        text("select pick, team from research.nfl_draft_picks where season = :y"), {"y": draft_year}
+    ).all()
+    return {int(pick): current_team_code(team) for pick, team in rows}
+
+
+def load_inputs(conn: Connection, draft_year: int, now: datetime) -> PackInputs:
+    caps = {int(s): float(c) for s, c in conn.execute(text("select season, cap from research.nfl_cap_league"))}
+    scale, scale_year = _rookie_scale(conn, draft_year)
+    return PackInputs(
+        draft_year=draft_year,
+        now=now,
+        seasons=load_player_seasons(conn, draft_year - 1),
+        draft_picks=_draft_picks(conn, draft_year),
+        games=_frame(
+            conn,
+            "select season, home_team, away_team, home_score, away_score from research.nflverse_games "
+            "where game_type = 'REG' and season < :y and gameday < :d",
+            y=draft_year,
+            d=now.date(),
+        ),
+        caps_known={s: c for s, c in caps.items() if s <= draft_year},
+        contracts=_contracts(conn, draft_year),
+        rookie_scale=scale,
+        rookie_scale_year=scale_year,
+        trades=_trades(conn, now),
+        pfr_to_gsis={pfr: gsis for gsis, pfr in conn.execute(text("select id, pfr_id from research.players")) if pfr},
+    )
+
+
+def draft_day(year: int) -> date:
+    """The gate's draft window opens April 15 (preregistration 2.3)."""
+    return date(year, 4, 15)
