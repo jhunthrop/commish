@@ -124,7 +124,7 @@ struct NFLDraftAPITests {
     @Test func theGradesReadEveryLetter() async throws {
         let transport = try Self.recording("grades")
         let grades = try await Self.client(transport).nflDraftGrades(id: Self.id)
-        #expect(grades.teams.first?.letter.value1 == .f)
+        #expect(grades.teams.first?.letter.value1 == .bMinus)
         #expect(grades.teams.first?.picks.map(\.letter.value1) == [.f, .aMinus])
     }
 

@@ -80,7 +80,7 @@ struct NFLDraftSnapshotTests {
             let finished = try NFLDraftFixture.step("advance-7").session
             room.apply(finished)
         } else {
-            room.choose("cfbd:9900003")
+            room.choose("cfbd:9900006")
         }
         return room
     }

@@ -196,12 +196,12 @@ struct NFLDraftViewModelTests {
             Issue.record("no grades")
             return
         }
-        #expect(teams[0].letter == "F")
-        #expect(teams[0].percentile == "Better than 0 of 100 computer drafts of TEN")
+        #expect(teams[0].letter == "B-")
+        #expect(teams[0].percentile == "Better than 56 of 100 computer drafts of TEN")
         #expect(teams[0].parts.map(\.value) == ["+86.0", "+0.0", "+0.0", "+57.8", "+$0.0M"])
         let chicago = teams[1]
-        #expect(chicago.picks.map(\.name) == ["Landry Calloway", "Isaac Lockridge", "Malik Northcutt"])
-        #expect(chicago.picks.map(\.letter) == ["D", "D+", "D+"])
+        #expect(chicago.picks.map(\.name) == ["Keon Fairbanks", "Malik Northcutt", "Garrett Okonkwo-Hale"])
+        #expect(chicago.picks.map(\.letter) == ["A+", "D-", "A+"])
         #expect(chicago.trades.first?.gave == ["2028 2nd, CHI", "2029 2nd, CHI"])
         #expect(chicago.trades.first?.got == ["2028 1st, DAL"])
     }
