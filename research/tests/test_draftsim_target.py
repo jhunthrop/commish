@@ -9,6 +9,7 @@ import pytest
 
 from research.draftsim.value import target
 from research.draftsim.value.frame import Frame, PickAsset, frame_gain
+from research.draftsim.value.money import POINT
 from research.draftsim.value.target import BoardPlace, target_values
 
 WEIGHTS = (1.0, 0.5)
@@ -17,7 +18,7 @@ TARGET = 10.0
 SLOT_WEIGHTED = 3.0
 QB_WORTH = 6.0
 WR_WORTH = 4.0
-ROOKIE = 1.0
+ROOKIE = 1.0  # points; the rookie scale is stored in dollars
 QB_NEED = 0.6
 WR_NEED = 1.6
 EMPTY_SLOT = 3
@@ -37,7 +38,7 @@ def test_a_sent_pick_and_a_future_pick_keep_their_slot_value() -> None:
 
 def _core() -> Any:
     fits = SimpleNamespace(cap_list=lambda: [1.0, 1.0], curve=None)
-    return SimpleNamespace(fits=fits, rookie_caps=dict.fromkeys(range(1, EMPTY_SLOT + 1), (ROOKIE, 0.0)))
+    return SimpleNamespace(fits=fits, rookie_caps=dict.fromkeys(range(1, EMPTY_SLOT + 1), (ROOKIE * POINT, 0.0)))
 
 
 def test_target_is_the_best_available_to_this_team(monkeypatch: pytest.MonkeyPatch) -> None:

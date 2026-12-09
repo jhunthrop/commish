@@ -83,3 +83,15 @@ The fit drafts used, and for each draft the trades priced and dropped, the both-
 lopsided decline rate. m0 and whether it was found. The two test rates and the verdict. How often a
 real trade's receiving side had a target value above the slot value, and the median premium in points.
 Results go to `docs/research/2026-12-09-nfl-draft-value-round2-results.md`.
+
+## Amendments
+
+**R2-A1 (2026-12-09, after a void execution, before the gate's run).** The first execution of
+`--task gates-round2` ran code with a units error. `target.py` subtracted the slot's rookie cap in dollars
+from a worth in points (1 point = $1M), so every target came out near -3.4 million points. In that
+execution no target exceeded its slot value, and both sides accepted no real trade. It did not test the
+term this document fixes, so it is void. Its output is kept as
+[2026-12-09-nfl-draft-value-round2-void-run.json](2026-12-09-nfl-draft-value-round2-void-run.json). The fix
+divides the rookie cap by the point, as `slot_surplus` does, and a unit test now checks the units. Nothing
+else changes: the term, the availability rule, the drafts, the grid and the thresholds are as committed
+above. The corrected code runs once, and that run is round 2's result.

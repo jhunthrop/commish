@@ -4,7 +4,8 @@ A current pick a team receives is worth, to that team, the best weighted surplus
 expects available at the slot: every prospect whose board place is the slot or later. For a prospect p at
 slot s the surplus by season is `need[pos(p)] x worth_k(p) - rookie_cap_k(s)`. Need is constant within a
 position and the rookie cap does not depend on p, so the maximum is, per position, the need times the best
-weighted worth placed at s or later (a suffix maximum), less the slot's weighted rookie cap.
+weighted worth placed at s or later (a suffix maximum), less the slot's weighted rookie cap. Worth is in points
+(1 point = $1M, `POINT`), the rookie scale in dollars.
 """
 
 from collections.abc import Mapping, Sequence
@@ -12,6 +13,7 @@ from dataclasses import dataclass
 
 from research.draftsim.value.build import Core, lines_for
 from research.draftsim.value.frame import Frame
+from research.draftsim.value.money import POINT
 from research.draftsim.value.prospects import prospect_worth
 
 
@@ -56,7 +58,7 @@ def target_values(
         candidates = [need.get(pos, 1.0) * column[slot - 1] for pos, column in best.items()]
         top = max(candidates, default=float("-inf"))
         if top != float("-inf"):
-            out[slot] = top - _weighted(weights, core.rookie_caps[slot])
+            out[slot] = top - _weighted(weights, core.rookie_caps[slot]) / POINT
     return out
 
 
