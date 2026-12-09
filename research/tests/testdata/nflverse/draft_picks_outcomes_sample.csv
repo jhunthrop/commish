@@ -1,0 +1,33 @@
+season,round,pick,team,gsis_id,pfr_player_id,cfb_player_id,pfr_player_name,hof,position,category,side,college,age,to,allpro,probowls,seasons_started,w_av,car_av,dr_av,games,pass_completions,pass_attempts,pass_yards,pass_tds,pass_ints,rush_atts,rush_yards,rush_tds,receptions,rec_yards,rec_tds,def_solo_tackles,def_ints,def_sacks
+1990,1,16,BUF,,WillJa23,,James Williams,FALSE,DB,DB,D,Fresno St.,23,1996,0,0,2,17,,12,70,0,0,0,0,0,0,0,0,0,0,0,,11,
+1990,2,31,PHO,,ThomAn00,anthony-thompson-1,Anthony Thompson,FALSE,RB,RB,O,Indiana,23,1992,0,0,0,6,,5,37,0,1,0,0,0,251,831,6,14,74,0,,,
+1995,1,1,CIN,00-0002743,CartKi00,ki-jana-carter-1,Ki-Jana Carter,FALSE,RB,RB,O,Penn St.,21,2004,0,0,0,11,,9,59,0,1,0,0,0,319,1144,20,66,469,1,1,,
+1995,6,200,SDG,00-0001194,BertTo20,,Tony Berti,FALSE,T,OL,O,Colorado,23,1997,0,0,2,11,,11,33,0,0,0,0,0,0,0,0,0,0,0,,,
+2005,1,1,SFO,00-0023436,SmitAl03,alex-smith-3,Alex Smith,FALSE,QB,QB,O,Utah,21,2020,0,3,14,98,,28,174,3250,5193,35650,199,109,580,2604,15,3,-7,0,,,
+2005,1,24,GNB,00-0023459,RodgAa00,aaron-rodgers-1,Aaron Rodgers,FALSE,QB,QB,O,California,21,2026,4,10,16,169,,161,274,5916,9104,68515,543,129,781,3685,36,4,-20,0,,,
+2007,2,50,TEN,00-0025437,HenrCh01,chris-henry-1,Chris Henry,FALSE,RB,RB,O,Arizona,22,2010,0,0,0,1,,1,11,0,0,0,0,0,32,122,2,6,53,0,2,,
+2010,1,3,TAM,00-0027856,McCoGe99,gerald-mccoy-1,Gerald McCoy,FALSE,DT,DL,D,Oklahoma,22,2021,1,6,10,69,,65,140,0,0,0,0,0,0,0,0,0,0,0,235,,59.5
+2010,1,28,MIA,00-0027878,OdriJa99,jared-odrick-1,Jared Odrick,FALSE,DE,DL,D,Penn St.,22,2016,0,0,3,29,,20,87,0,0,0,0,0,0,0,0,0,0,0,135,1,23
+2010,7,250,NWE,00-0027841,RobiZa00,zac-robinson-1,Zac Robinson,FALSE,QB,QB,O,Oklahoma St.,23,,0,0,0,,,,,,,,,,,,,,,,,,
+2012,1,2,WAS,00-0029665,GrifRo01,robert-griffin-iii-1,Robert Griffin III,FALSE,QB,QB,O,Baylor,22,2020,0,1,3,36,,31,56,799,1268,9271,43,30,307,1809,10,0,0,0,,,
+2014,1,5,OAK,00-0031040,MackKh00,khalil-mack-1,Khalil Mack,FALSE,LB,LB,D,Buffalo,23,2026,3,9,11,105,,41,190,0,0,0,0,0,0,0,0,0,0,0,494,3,116
+2015,1,1,TAM,00-0031503,WinsJa00,jameis-winston-1,Jameis Winston,FALSE,QB,QB,O,Florida St.,21,2026,0,1,5,63,,54,118,2077,3411,25820,164,118,355,1389,16,1,33,1,,,
+2016,1,1,LAR,00-0033106,GoffJa00,jared-goff-1,Jared Goff,FALSE,QB,QB,O,California,21,2026,0,5,9,106,,44,162,3690,5592,42651,277,107,323,641,13,2,15,1,2,,
+2016,1,2,PHI,00-0032950,WentCa00,carson-wentz-1,Carson Wentz,FALSE,QB,QB,O,North Dakota St.,23,2026,0,1,6,63,,43,107,2229,3565,24012,162,74,377,1480,11,2,11,0,1,,
+2016,1,15,CLE,00-0032966,ColeCo00,corey-coleman-1,Corey Coleman,FALSE,WR,WR,O,Baylor,22,2018,0,0,2,6,,5,27,0,0,0,0,0,3,15,0,61,789,5,,,
+2018,1,2,NYG,00-0034844,BarkSa00,saquon-barkley-1,Saquon Barkley,FALSE,RB,RB,O,Penn St.,21,2026,1,3,7,65,,40,115,0,0,0,0,0,1917,8734,59,365,2692,16,,,
+2018,1,32,BAL,00-0034796,JackLa00,lamar-jackson-1,Lamar Jackson,FALSE,QB,QB,O,Louisville,21,2026,3,4,7,110,,110,121,1938,2985,23575,193,57,1100,6666,36,0,0,0,1,,
+2019,1,4,OAK,00-0035692,FerrCl00,clelin-ferrell-1,Clelin Ferrell,FALSE,DE,DL,D,Clemson,22,2026,0,0,4,24,,12,101,0,0,0,0,0,0,0,0,0,0,0,98,,21
+2020,1,1,CIN,00-0036442,BurrJo01,joe-burrow-1,Joe Burrow,FALSE,QB,QB,O,LSU,23,2026,0,3,5,63,,63,88,2214,3205,24046,187,57,273,966,16,0,0,0,1,,
+2020,1,12,LVR,00-0036357,RuggHe00,henry-ruggs-iii-1,Henry Ruggs III,FALSE,WR,WR,O,Alabama,21,2021,0,0,1,8,,8,20,0,0,0,0,0,12,65,0,50,921,4,,,
+2021,1,5,CIN,00-0036900,ChasJa00,jamarr-chase-1,Ja'Marr Chase,FALSE,WR,WR,O,LSU,21,2026,2,5,5,58,,58,89,1,1,-7,0,0,21,69,0,590,7761,61,6,,
+2022,1,1,JAX,00-0037235,WalkTr03,travon-walker-1,Travon Walker,FALSE,DE,DL,D,Georgia,21,2026,0,0,4,26,,26,74,0,0,0,0,0,0,0,0,0,0,0,115,1,30.5
+2023,1,3,HOU,00-0039108,AndeWi01,will-anderson-jr-1,Will Anderson,FALSE,LB,LB,D,Alabama,22,2026,1,2,3,37,,37,57,0,0,0,0,0,0,0,0,0,0,0,114,,41.5
+2024,1,1,CHI,00-0039918,WillCa03,caleb-williams-3,Caleb Williams,FALSE,QB,QB,O,USC,22,2026,0,0,2,26,,26,42,860,1392,9555,59,19,196,1048,5,2,22,1,,,
+2024,3,100,WAS,00-0039355,McCaLu00,luke-mccaffrey-1,Luke McCaffrey,FALSE,WR,WR,O,Rice,23,2026,0,0,0,4,,4,34,0,0,0,0,0,0,0,0,30,377,3,4,,
+2025,1,1,TEN,00-0040676,WardCa00,cameron-ward-1,Cam Ward,FALSE,QB,QB,O,Miami (FL),23,2026,0,0,1,7,,7,28,554,893,5384,26,13,77,356,6,0,0,0,,,
+2025,1,2,JAX,00-0040718,HuntTr00,travis-hunter-2,Travis Hunter,FALSE,WR,WR,O,Colorado,22,2026,0,0,0,5,,5,18,0,0,0,0,0,6,29,0,40,421,2,45,3,
+2025,1,3,NYG,00-0040677,CartAb00,abdul-carter-1,Abdul Carter,FALSE,DE,DL,D,Penn St.,21,2026,0,0,0,4,,4,28,0,0,0,0,0,0,0,0,0,0,0,38,,8
+2025,7,257,NWE,00-0040252,MinoKo00,kobee-minor-1,Kobee Minor,FALSE,DB,DB,D,Memphis,23,2025,0,0,0,0,,0,4,0,0,0,0,0,0,0,0,0,0,0,1,,
+2026,1,1,LVR,00-0041562,MendFe00,fernando-mendoza-1,Fernando Mendoza,FALSE,QB,QB,O,Indiana,22,2026,0,0,0,0,,0,4,52,89,632,4,1,19,57,1,0,0,0,,,
+2026,1,2,NYJ,00-0041026,BailDa02,david-bailey-5,David Bailey,FALSE,OLB,LB,D,Texas Tech,23,2026,0,0,0,0,,0,11,0,0,0,0,0,0,0,0,0,0,0,31,,11.5

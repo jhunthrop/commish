@@ -66,6 +66,7 @@ development the `research` schema sits beside the legacy `public` tables in the 
 | `pipeline/commands.py`, `pipeline/__main__.py` | the command line: every ingest, its transaction, its exit status |
 | `parity/` | the harness: scratch databases, replay, recording, the passes, the row diff, the cases, the TypeScript driver in `parity/ts/` |
 | `headshots/` | our headshot copies (Lane 241): the `headshots` job's sync, the curation command, the run's faces |
+| `draftsim/` | the NFL mock draft's data (Lane 311): `SOURCES.md` (every source, read 2026-12-09), the league cap and rookie scale derived from the contract lines, pick ownership, standings and the draft order, College Football Data prospects and the board protocol, the `python -m research.draftsim` command line |
 | `JOBS.md` | every job and operator ingest, its schedule today, its transaction, its Python destination |
 
 ## The research schema
@@ -101,6 +102,17 @@ need; every `player_id` means a row of `players`.
 | boards | `register_freeze_rows` | `season, week, frozen_at, board_source, player_id` | same name |
 | boards | `register_grade_rows` | `season, week, frozen_at, graded_at, board_source, player_id` | same name |
 | boards | `player_capsules` | `player_id` (gsis) | same name |
+| draftsim | `nfl_contracts` | `contract_id` (`otc_id:year_signed:team:n`) | none (revision 0028) |
+| draftsim | `nfl_contract_years` | `contract_id, season` | none |
+| draftsim | `nfl_cap_league` | `season` | none |
+| draftsim | `nfl_rookie_scale` | `draft_year, overall` | none |
+| draftsim | `nfl_draft_outcomes` | `season, pick` | none |
+| draftsim | `nfl_combine` | `combine_id` | none |
+| draftsim | `nfl_trades` | `trade_id, gave, received, asset_key` | none |
+| draftsim | `nfl_pick_rulings` | `season, round, team, kind, seq` | none |
+| draftsim | `nfl_pick_ownership` | `pick_season, round, original_team, comp_seq` | none |
+| draftsim | `prospects` | `prospect_id` | none |
+| draftsim | `prospect_board_ranks` | `source, prospect_id, read_on` | none |
 
 What changed from the legacy tables, and why:
 
@@ -811,4 +823,26 @@ touches it again. With gcloud lapsed, `gh workflow run ops.yml -f job=headshots 
 args=research.headshots,curate,--player,<id>,--url,<url>,--by,<who>`. A replaced copy keeps its
 address, so a browser that cached the old one keeps it up to a year; purge its eight URLs at the edge
 when a wrong face is replaced.
+
+## The mock draft's data (Lane 311)
+
+`python -m research.draftsim --task <name>` (`draftsim/__main__.py`), one transaction and one log line per
+task; `--task all` runs them in order and stops at the first failure:
+
+| Task | Writes | From |
+|---|---|---|
+| `contracts` | `nfl_contracts`, `nfl_contract_years` (replaced whole) | nflverse `contracts/historical_contracts.parquet` (OverTheCap) |
+| `draft-outcomes` | `nfl_draft_outcomes` (upserted) | nflverse `draft_picks/draft_picks.csv` |
+| `combine` | `nfl_combine` (upserted) | nflverse `combine/combine.csv` |
+| `trades` | `nfl_trades` (replaced whole) | nflverse `trades/trades.csv` (stopped at 2026-04-17) |
+| `cap` | `nfl_cap_league` | the cap lines: each club's implied cap, the 10th percentile of the 32 |
+| `rookie-scale` | `nfl_rookie_scale`, drafts 2011 on | the first contracts with four cap lines, isotonic, gaps interpolated |
+| `ownership` | `nfl_pick_ownership`, the coming draft and the two after | `nfl_trades`, `nfl_pick_rulings` |
+| `order` | nothing (logs the coming draft's order and `final`) | `nflverse_games`, `nfl_pick_ownership` |
+| `prospects` | `prospects`, `prospect_board_ranks` (`cfbd_predraft`, read on each draft's eve), drafts 2005 on | College Football Data `/draft/picks`, `CFBD_API_KEY` |
+| `boards` | `prospect_board_ranks` per board in use | none on 2026-12-09 (`draftsim/SOURCES.md`) |
+
+Clubs are nflverse's current codes everywhere (`pipeline/nflverse/franchises.py` folds the nicknames, Pro
+Football Reference's codes and ESPN's club ids); positions are the contracts doc's list
+(`draftsim/positions.py`). `draftsim/SOURCES.md` records every source's columns, quirks, gaps and terms.
 

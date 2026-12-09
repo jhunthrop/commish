@@ -9,12 +9,16 @@ opaque bytes. A client built with `max_bytes` refuses any asset that sends more 
 """
 
 import codecs
+import io
 import zlib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from http import HTTPStatus
 from typing import Literal
 from urllib.parse import urljoin
+
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 from research.errors import ResearchError
 from research.pipeline.http import Fetcher, is_success
@@ -74,7 +78,7 @@ class NflverseClient:
     base_url: str = NFLVERSE_BASE_URL
     max_bytes: int | None = None
 
-    def get_csv(self, release: str, file: str) -> list[dict[str, str]]:
+    def _get_body(self, release: str, file: str) -> tuple[str, bytes]:
         asset = f"{release}/{file}"
         response = self.fetcher.get(_asset_url(self.base_url, release, file))
         _assert_ok(response.status, asset)
@@ -82,12 +86,26 @@ class NflverseClient:
             raise NflverseError(
                 "malformed", asset, f"nflverse asset {asset} sent more than {self.max_bytes} bytes; refused."
             )
-        body = response.text()
+        return asset, response.body
+
+    def get_csv(self, release: str, file: str) -> list[dict[str, str]]:
+        asset, raw = self._get_body(release, file)
+        body = raw.decode("utf-8-sig", errors="replace")
         if js_trim(body) == "":
             raise NflverseError("malformed", asset, f"nflverse returned an empty body for {asset}.")
         try:
             return parse_csv(body)
         except ResearchError as error:
+            raise NflverseError("malformed", asset, f"nflverse asset {asset} did not parse: {error}") from error
+
+    def get_parquet(self, release: str, file: str) -> pa.Table:
+        """A whole parquet asset (Lane 311, the contracts), with `get_csv`'s byte cap and failure kinds."""
+        asset, body = self._get_body(release, file)
+        if not body:
+            raise NflverseError("malformed", asset, f"nflverse returned an empty body for {asset}.")
+        try:
+            return pq.read_table(io.BytesIO(body))
+        except (pa.ArrowException, OSError) as error:
             raise NflverseError("malformed", asset, f"nflverse asset {asset} did not parse: {error}") from error
 
     def stream_csv(self, release: str, file: str, columns: tuple[str, ...], on_row: Callable[[CsvRow], None]) -> int:

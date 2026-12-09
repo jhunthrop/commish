@@ -25,6 +25,9 @@ class Releases:
     FTN_CHARTING: Final = "ftn_charting"
     NEXTGEN_STATS: Final = "nextgen_stats"
     PFR_ADVSTATS: Final = "pfr_advstats"
+    CONTRACTS: Final = "contracts"
+    COMBINE: Final = "combine"
+    TRADES: Final = "trades"
 
 
 class Files:
@@ -32,6 +35,9 @@ class Files:
 
     PLAYERS: Final = "players.csv"
     DRAFT_PICKS: Final = "draft_picks.csv"
+    CONTRACTS: Final = "historical_contracts.parquet"
+    COMBINE: Final = "combine.csv"
+    TRADES: Final = "trades.csv"
 
 
 # How long after a game its numbers become knowable, for the `as_of` stamp. A deliberate
@@ -51,6 +57,8 @@ class ByteCaps:
     FTN_CHARTING: Final = 60_000_000
     NEXTGEN_STATS: Final = 30_000_000
     PFR_ADVSTATS: Final = 20_000_000
+    # The contracts parquet was 11.4 MB on 2026-12-09.
+    CONTRACTS: Final = 60_000_000
 
 
 # Only the regular season is scored.

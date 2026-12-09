@@ -1,0 +1,31 @@
+season,draft_year,draft_team,draft_round,draft_ovr,pfr_id,cfb_id,player_name,pos,school,ht,wt,forty,bench,vertical,broad_jump,cone,shuttle
+2000,2000,New York Jets,1,13,AbraJo00,,John Abraham,OLB,South Carolina,6-4,252,4.55,,,,,
+2000,2000,Seattle Seahawks,1,19,AlexSh00,shaun-alexander-1,Shaun Alexander,RB,Alabama,6-0,218,4.58,,,,,
+2000,2000,Kansas City Chiefs,6,188,AlfoDa20,,Darnell Alford,OT,Boston Col.,6-4,334,5.56,23,25,94,8.48,4.98
+2000,,,,,,,Kyle Allamon,TE,Texas Tech,6-2,253,4.97,,29,104,7.29,4.49
+2000,2000,Carolina Panthers,1,23,AndeRa21,,Rashard Anderson,CB,Jackson State,6-2,206,4.55,,34,123,7.18,4.15
+2010,,,,,AjirSe00,seyi-ajirotutu-1,Seyi Ajirotutu,WR,Fresno State,6-3,204,4.6,14,36,115,7.22,4.39
+2010,,,,,,rahim-alem-1,Rahim Alem,DE,LSU,6-3,251,4.75,,30.5,106,7.54,4.8
+2010,,,,,,charles-alexander-2,Charles Alexander,DT,LSU,6-4,300,5.4,,,,,
+2010,,,,,AlexDa00,danario-alexander-1,Danario Alexander,WR,Missouri,6-5,215,4.62,,,,,
+2010,2010,Philadelphia Eagles,2,37,AlleNa99,nate-allen-1,Nate Allen,S,South Florida,6-0,207,4.5,16,,,,
+2020,,,,,AdamTr01,trey-adams-2,Trey Adams,OL,Washington,6-8,318,5.6,,24.5,92,,
+2020,2020,Cincinnati Bengals,6,180,AdenHa00,hakeem-adeniji-1,Hakeem Adeniji,OL,Kansas,6-4,302,5.17,26,34,115,,
+2020,2020,Denver Broncos,3,95,AgimMc00,mctelvin-agim-1,McTelvin Agim,DL,Arkansas,6-3,309,4.98,27,,,,
+2020,,,,,AhmeSa01,salvon-ahmed-1,Salvon Ahmed,RB,Washington,5-11,197,4.62,,34.5,120,,
+2020,2020,San Francisco 49ers,1,25,AiyuBr00,brandon-aiyuk-1,Brandon Aiyuk,WR,Arizona State,6-0,205,4.5,11,40,128,,
+2025,,,,,AdamBr00,brandon-adams-2,BJ Adams,CB,Central Florida,6-2,182,4.53,,32.5,117,,
+2025,2025,Dallas Cowboys,7,247,AkinTo00,tommy-akingbesote-1,Tommy Akingbesote,DT,Maryland,6-4,306,5.09,,28,103,,
+2025,2025,New York Giants,3,65,AlexDa01,darius-alexander-1,Darius Alexander,DT,Toledo,6-4,305,4.95,28,31.5,111,7.6,4.79
+2025,,,,,AlexZy00,zy-alexander-1,Zy Alexander,CB,LSU,6-1,187,4.56,,31.5,116,,
+2025,2025,Jacksonville Jaguars,7,236,AlleLe01,lequint-allen-1,LeQuint Allen,RB,Syracuse,6-0,204,,,35,120,,
+2025,2025,Washington Commanders,2,61,AmosTr00,trey-amos-1,Trey Amos,CB,Mississippi,6-1,195,4.43,13,32.5,126,,
+2025,,,,,,andrew-armstrong-2,Andrew Armstrong,WR,Arkansas,6-4,202,4.51,11,37.5,124,6.97,4.18
+2025,2025,Seattle Seahawks,2,50,ArroEl00,elijah-arroyo-1,Elijah Arroyo,TE,Miami,6-5,250,,22,,,,
+2025,,,,,AsanEu01,eugene-asante-1,Eugene Asante,LB,Auburn,6-1,223,4.48,21,,,,
+2025,2025,Tennessee Titans,4,136,AyomEl00,elic-ayomanor-1,Elic Ayomanor,WR,Stanford,6-2,206,4.44,,38.5,127,,
+2026,,,,,AdamCh01,chris-adams-2,Chris Adams,OT,Memphis,6-5,311,,,,,,
+2026,,,,,,joey-aguilar-1,Jose Aguilar,QB,Tennessee,6-3,229,,,,,,
+2026,,,,,AllaDr00,drew-allar-1,Drew Allar,QB,Penn St.,6-5,228,,,,,,
+2026,,,,,,cj-allen-1,CJ Allen,LB,Georgia,6-1,230,,,,,,
+2026,,,,,AlleKa01,kaytron-allen-1,Kaytron Allen,RB,Penn St.,5-11,216,,,,,,

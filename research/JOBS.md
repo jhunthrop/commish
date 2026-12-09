@@ -133,6 +133,10 @@ the legacy table the TypeScript writes (`players` was `nfl_players`, `provider_p
 `players`, `provider_stat_lines` was `player_stat_lines`, `provider_games` was `nfl_games`,
 `provider_weeks` was `stat_weeks`).
 
+The mock draft's data (Lane 311) is the operator command `python -m research.draftsim --task all` (ten
+tasks, one transaction each, `research/README.md` "The mock draft's data"). No scheduler job yet: infra is
+hibernating, and phase 3 of the mock draft schedules the nightly pack that will run it.
+
 ## Transactions
 
 `python -m research.pipeline <command>` runs each command in the transaction `commands.py`
