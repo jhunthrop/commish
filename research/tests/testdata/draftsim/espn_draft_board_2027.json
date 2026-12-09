@@ -1,0 +1,360 @@
+{
+ "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2027/draft/athletes?limit=1000": {
+  "count": 3,
+  "pageIndex": 1,
+  "pageSize": 1000,
+  "pageCount": 1,
+  "items": [
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2027/draft/athletes/4582819?lang=en&region=us"
+   },
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2027/draft/athletes/4582839?lang=en&region=us"
+   },
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2027/draft/athletes/4582831?lang=en&region=us"
+   }
+  ]
+ },
+ "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2027/draft/athletes/4582819?lang=en&region=us": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2027/draft/athletes/4582819?lang=en&region=us",
+  "id": "4582819",
+  "guid": "255cc855-104b-31d7-86b8-9bd4cc0afb67",
+  "firstName": "Leonard",
+  "lastName": "Moore",
+  "fullName": "Leonard Moore",
+  "displayName": "Leonard Moore",
+  "shortName": "L. Moore",
+  "weight": 197.0,
+  "displayWeight": "197 lbs",
+  "height": 74.0,
+  "displayHeight": "6' 2\"",
+  "links": [
+   {
+    "language": "en-US",
+    "rel": [
+     "playercard",
+     "desktop",
+     "athlete"
+    ],
+    "href": "https://www.espn.com/college-football/player/_/id/5079629/leonard-moore",
+    "text": "Player Card",
+    "shortText": "Player Card",
+    "isExternal": false,
+    "isPremium": false
+   }
+  ],
+  "college": {
+   "$ref": "http://sports.core.api.espn.com/v2/colleges/87?lang=en&region=us"
+  },
+  "position": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/29?lang=en&region=us",
+   "id": "29",
+   "name": "Cornerback",
+   "displayName": "Cornerback",
+   "abbreviation": "CB",
+   "leaf": true,
+   "parent": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/35?lang=en&region=us"
+   }
+  },
+  "positions": [
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/29?lang=en&region=us",
+    "id": "29",
+    "name": "Cornerback",
+    "displayName": "Cornerback",
+    "abbreviation": "CB",
+    "leaf": true,
+    "parent": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/35?lang=en&region=us"
+    }
+   }
+  ],
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2026/teams/87?lang=en&region=us"
+  },
+  "attributes": [
+   {
+    "type": 4,
+    "name": "speed",
+    "displayName": "Speed",
+    "abbreviation": "SPD",
+    "value": 0.0,
+    "displayValue": "0"
+   },
+   {
+    "type": 3,
+    "name": "rank",
+    "displayName": "Rank",
+    "abbreviation": "POS RK",
+    "value": 1.0,
+    "displayValue": "1"
+   },
+   {
+    "type": 1,
+    "name": "overall",
+    "displayName": "Overall",
+    "abbreviation": "OVR RK",
+    "value": 2.0,
+    "displayValue": "2"
+   }
+  ],
+  "athlete": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/athletes/5079629?lang=en&region=us"
+  },
+  "logo": {
+   "href": "https://a.espncdn.com/i/teamlogos/ncaa/500/87.png",
+   "width": 500,
+   "height": 500,
+   "alt": "",
+   "rel": [
+    "full",
+    "default"
+   ],
+   "lastUpdated": "2025-12-19T22:33Z"
+  }
+ },
+ "https://sports.core.api.espn.com/v2/colleges/87?lang=en&region=us": {
+  "$ref": "http://sports.core.api.espn.com/v2/colleges/87?lang=en&region=us",
+  "id": "87",
+  "guid": "5eaf1e0a-424d-31cf-bf66-e61bc6ebbefe",
+  "mascot": "Fighting Irish",
+  "name": "Notre Dame",
+  "shortName": "Notre Dame",
+  "abbrev": "ND",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/ncaa/500/87.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2025-12-19T22:33Z"
+   }
+  ]
+ },
+ "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2027/draft/athletes/4582839?lang=en&region=us": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2027/draft/athletes/4582839?lang=en&region=us",
+  "id": "4582839",
+  "guid": "9efd8aae-3821-39dd-8c77-23abfe62bcb5",
+  "firstName": "CJ",
+  "lastName": "Carr",
+  "fullName": "CJ Carr",
+  "displayName": "CJ Carr",
+  "shortName": "C. Carr",
+  "weight": 215.0,
+  "displayWeight": "215 lbs",
+  "height": 74.0,
+  "displayHeight": "6' 2\"",
+  "links": [
+   {
+    "language": "en-US",
+    "rel": [
+     "playercard",
+     "desktop",
+     "athlete"
+    ],
+    "href": "https://www.espn.com/college-football/player/_/id/5079369/cj-carr",
+    "text": "Player Card",
+    "shortText": "Player Card",
+    "isExternal": false,
+    "isPremium": false
+   }
+  ],
+  "college": {
+   "$ref": "http://sports.core.api.espn.com/v2/colleges/87?lang=en&region=us"
+  },
+  "position": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/8?lang=en&region=us",
+   "id": "8",
+   "name": "Quarterback",
+   "displayName": "Quarterback",
+   "abbreviation": "QB",
+   "leaf": true,
+   "parent": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/70?lang=en&region=us"
+   }
+  },
+  "positions": [
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/8?lang=en&region=us",
+    "id": "8",
+    "name": "Quarterback",
+    "displayName": "Quarterback",
+    "abbreviation": "QB",
+    "leaf": true,
+    "parent": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/70?lang=en&region=us"
+    }
+   }
+  ],
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2026/teams/87?lang=en&region=us"
+  },
+  "attributes": [
+   {
+    "type": 4,
+    "name": "speed",
+    "displayName": "Speed",
+    "abbreviation": "SPD",
+    "value": 0.0,
+    "displayValue": "0"
+   },
+   {
+    "type": 3,
+    "name": "rank",
+    "displayName": "Rank",
+    "abbreviation": "POS RK",
+    "value": 3.0,
+    "displayValue": "3"
+   },
+   {
+    "type": 1,
+    "name": "overall",
+    "displayName": "Overall",
+    "abbreviation": "OVR RK",
+    "value": 12.0,
+    "displayValue": "12"
+   }
+  ],
+  "athlete": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/athletes/5079369?lang=en&region=us"
+  },
+  "logo": {
+   "href": "https://a.espncdn.com/i/teamlogos/ncaa/500/87.png",
+   "width": 500,
+   "height": 500,
+   "alt": "",
+   "rel": [
+    "full",
+    "default"
+   ],
+   "lastUpdated": "2025-12-19T22:33Z"
+  }
+ },
+ "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2027/draft/athletes/4582831?lang=en&region=us": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2027/draft/athletes/4582831?lang=en&region=us",
+  "id": "4582831",
+  "guid": "eaed114d-6659-3a14-b8ac-3604531f81ae",
+  "firstName": "Darian",
+  "lastName": "Mensah",
+  "fullName": "Darian Mensah",
+  "displayName": "Darian Mensah",
+  "shortName": "D. Mensah",
+  "weight": 205.0,
+  "displayWeight": "205 lbs",
+  "height": 75.0,
+  "displayHeight": "6' 3\"",
+  "links": [
+   {
+    "language": "en-US",
+    "rel": [
+     "playercard",
+     "desktop",
+     "athlete"
+    ],
+    "href": "https://www.espn.com/college-football/player/_/id/5121169/darian-mensah",
+    "text": "Player Card",
+    "shortText": "Player Card",
+    "isExternal": false,
+    "isPremium": false
+   }
+  ],
+  "college": {
+   "$ref": "http://sports.core.api.espn.com/v2/colleges/2390?lang=en&region=us"
+  },
+  "position": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/8?lang=en&region=us",
+   "id": "8",
+   "name": "Quarterback",
+   "displayName": "Quarterback",
+   "abbreviation": "QB",
+   "leaf": true,
+   "parent": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/70?lang=en&region=us"
+   }
+  },
+  "positions": [
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/8?lang=en&region=us",
+    "id": "8",
+    "name": "Quarterback",
+    "displayName": "Quarterback",
+    "abbreviation": "QB",
+    "leaf": true,
+    "parent": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/70?lang=en&region=us"
+    }
+   }
+  ],
+  "team": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2026/teams/2390?lang=en&region=us"
+  },
+  "attributes": [
+   {
+    "type": 4,
+    "name": "speed",
+    "displayName": "Speed",
+    "abbreviation": "SPD",
+    "value": 0.0,
+    "displayValue": "0"
+   },
+   {
+    "type": 3,
+    "name": "rank",
+    "displayName": "Rank",
+    "abbreviation": "POS RK",
+    "value": 4.0,
+    "displayValue": "4"
+   },
+   {
+    "type": 1,
+    "name": "overall",
+    "displayName": "Overall",
+    "abbreviation": "OVR RK",
+    "value": 18.0,
+    "displayValue": "18"
+   }
+  ],
+  "athlete": {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/athletes/5121169?lang=en&region=us"
+  },
+  "logo": {
+   "href": "https://a.espncdn.com/i/teamlogos/ncaa/500/2390.png",
+   "width": 500,
+   "height": 500,
+   "alt": "",
+   "rel": [
+    "full",
+    "default"
+   ],
+   "lastUpdated": "2025-12-19T22:33Z"
+  }
+ },
+ "https://sports.core.api.espn.com/v2/colleges/2390?lang=en&region=us": {
+  "$ref": "http://sports.core.api.espn.com/v2/colleges/2390?lang=en&region=us",
+  "id": "2390",
+  "guid": "6a9f5d5f-db5f-3a43-94b0-da8376403a1b",
+  "mascot": "Hurricanes",
+  "name": "Miami",
+  "shortName": "Miami",
+  "abbrev": "MIA",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/ncaa/500/2390.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2025-12-19T22:33Z"
+   }
+  ]
+ }
+}

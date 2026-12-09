@@ -5,10 +5,12 @@ College Football Data gives each past draft's picks with the pre-draft ranking t
 prospects and `cfbd_predraft` ranks read on the eve of that draft, the board history the pick model is tested
 against. A pick with no college id is skipped and counted; one with no ranking is a prospect with no rank.
 
-A consensus board (`research.draftsim.boards`) is read whole each day: an entry matches a prospect of its
-draft year by normalised name (case, punctuation and suffixes such as Jr. and III dropped) and school, and
-by position when several share them. An entry that matches none becomes a `board:` prospect and is counted
-as unmatched. Ranks are one row per source, prospect and day: a second read on a day replaces that day's.
+A board (`research.draftsim.boards`) is read whole each day: an entry matches a prospect of its draft year by
+normalised name (case, punctuation and suffixes such as Jr. and III dropped) and school, and by position when
+several share them. Schools are compared as College Football Data spells them (`Miami (FL)` is `Miami`,
+`Mississippi` is `Ole Miss`, `USF` is `South Florida`: the spellings the boards disagreed on, 2026-12-09). A
+name and position that match exactly one prospect at another school is a transfer and matches him (Lane 317).
+An entry that matches none becomes a `board:` prospect and is counted as unmatched. Ranks are one row per source, prospect and day: a second read on a day replaces that day's.
 """
 
 import re
@@ -33,6 +35,8 @@ CFBD_PREFIX: Final = "cfbd:"
 BOARD_PREFIX: Final = "board:"
 _SUFFIXES: Final = frozenset({"jr", "sr", "ii", "iii", "iv", "v"})
 _NOT_WORD: Final = re.compile(r"[^a-z0-9 ]+")
+# A board's school spelling, normalised, to College Football Data's, normalised.
+_SCHOOL_SPELLINGS: Final = MappingProxyType({"miami fl": "miami", "mississippi": "ole miss", "usf": "south florida"})
 
 # The first day of each NFL draft, as the league held it. A rank read on the eve is the board before picks.
 DRAFT_FIRST_DAYS: Final = MappingProxyType({
@@ -60,6 +64,12 @@ def normalised(text: str | None) -> str:
     plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     words = _NOT_WORD.sub("", plain.replace("-", " ")).split()
     return " ".join(word for word in words if word not in _SUFFIXES)
+
+
+def school_key(school: str | None) -> str:
+    """A school as the matcher compares it: normalised, then folded to College Football Data's spelling."""
+    plain = normalised(school)
+    return _SCHOOL_SPELLINGS.get(plain, plain)
 
 
 @dataclass(frozen=True)
@@ -143,16 +153,16 @@ def _known(conn: Connection, draft_year: int) -> list[_Known]:
             PROSPECTS.c.draft_year == draft_year
         )
     ).all()
-    return [_Known(r.prospect_id, normalised(r.name), normalised(r.school), r.position) for r in rows]
+    return [_Known(r.prospect_id, normalised(r.name), school_key(r.school), r.position) for r in rows]
 
 
 def _match(known: Sequence[_Known], entry: BoardEntry) -> str | None:
-    name, school, position = normalised(entry.name), normalised(entry.school), position_group(entry.position)
+    name, school, position = normalised(entry.name), school_key(entry.school), position_group(entry.position)
     same_name = [k for k in known if k.name == name]
     for narrowed in (
         [k for k in same_name if k.school == school and k.position == position],
         [k for k in same_name if k.school == school],
-        [k for k in same_name if k.position == position] if not school else [],
+        [k for k in same_name if k.position == position],
     ):
         if len(narrowed) == 1:
             return narrowed[0].prospect_id
@@ -160,7 +170,7 @@ def _match(known: Sequence[_Known], entry: BoardEntry) -> str | None:
 
 
 def board_prospect_id(entry: BoardEntry, draft_year: int) -> str:
-    return f"{BOARD_PREFIX}{draft_year}:{normalised(entry.name)}:{normalised(entry.school)}"
+    return f"{BOARD_PREFIX}{draft_year}:{normalised(entry.name)}:{school_key(entry.school)}"
 
 
 def match_prospect(conn: Connection, entry: BoardEntry, draft_year: int) -> str | None:

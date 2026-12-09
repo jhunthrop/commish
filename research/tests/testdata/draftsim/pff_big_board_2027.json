@@ -1,0 +1,944 @@
+{
+ "groups": [
+  {
+   "id": 11,
+   "name": "FBS",
+   "slug": "fbs",
+   "hierarchy": [
+    11
+   ]
+  },
+  {
+   "id": 12,
+   "name": "FCS",
+   "slug": "fcs",
+   "hierarchy": [
+    12
+   ]
+  }
+ ],
+ "players": [
+  {
+   "id": 184515,
+   "name": "Colin Simmons",
+   "position": "ED",
+   "path": null,
+   "speed": null,
+   "class": "Jr.",
+   "weight": 240,
+   "franchise_id": 311,
+   "slug": "colin-simmons",
+   "team": {
+    "updated_at": "2019-07-24T19:59:51.109289",
+    "city": "Texas",
+    "groups": [
+     {
+      "id": 11,
+      "name": "FBS",
+      "slug": "fbs",
+      "hierarchy": [
+       11
+      ]
+     }
+    ],
+    "franchise_id": 311,
+    "slug": "texas-longhorns",
+    "league": "NCAA",
+    "abbreviation": "UTLONG",
+    "mid_abbreviation": "TEXAS",
+    "gsis_abbreviation": "TXUN",
+    "display_abbreviation": "TEX",
+    "league_id": 2,
+    "start_season": 1980,
+    "end_season": 3000,
+    "nickname": "Longhorns",
+    "secondary_color": "#333f48",
+    "primary_color": "#bf5700",
+    "color_metadata": {
+     "background_color_ref": "#bf5700",
+     "dark_color_ref": "#333f48",
+     "foreground_color": "#ffffff",
+     "helmet_color_ref": "#333f48",
+     "jersey_color_ref": "#bf5700",
+     "light_color_ref": "#bf5700",
+     "primary_color": "#bf5700",
+     "secondary_color": "#333f48",
+     "tertiary_color": "#ffffff"
+    }
+   },
+   "previous_rank": null,
+   "pff_rank": 3,
+   "last_name": "Simmons",
+   "first_name": "Colin",
+   "jersey_number": "D1",
+   "height": "6' 3\"",
+   "current_eligible_year": 2029,
+   "college": "Texas",
+   "age": "",
+   "is_free_preview": false,
+   "grade_1": {
+    "value": 82.9,
+    "rank": 48,
+    "snaps": 374,
+    "ranked": 881
+   },
+   "grade_2": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "grade_3": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "waa_1": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_2": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_3": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "team_path": "/ncaa/teams/texas-longhorns/311"
+  },
+  {
+   "id": 184500,
+   "name": "Dylan Stewart",
+   "position": "ED",
+   "path": null,
+   "speed": null,
+   "class": "Jr.",
+   "weight": 250,
+   "franchise_id": 289,
+   "slug": "dylan-stewart",
+   "team": {
+    "updated_at": "2019-07-24T19:15:34.752031",
+    "city": "South Carolina",
+    "groups": [
+     {
+      "id": 11,
+      "name": "FBS",
+      "slug": "fbs",
+      "hierarchy": [
+       11
+      ]
+     }
+    ],
+    "franchise_id": 289,
+    "slug": "south-carolina-gamecocks",
+    "league": "NCAA",
+    "abbreviation": "SOUTHC",
+    "mid_abbreviation": "S CAROLINA",
+    "gsis_abbreviation": "SCUN",
+    "display_abbreviation": "SCAR",
+    "league_id": 2,
+    "start_season": 1980,
+    "end_season": 3000,
+    "nickname": "Gamecocks",
+    "secondary_color": "#000000",
+    "primary_color": "#73000a",
+    "color_metadata": {
+     "background_color_ref": "#73000a",
+     "dark_color_ref": "#000000",
+     "foreground_color": "#ffffff",
+     "helmet_color_ref": "#000000",
+     "jersey_color_ref": "#73000a",
+     "light_color_ref": "#73000a",
+     "primary_color": "#73000a",
+     "secondary_color": "#000000",
+     "tertiary_color": "#000000"
+    }
+   },
+   "previous_rank": null,
+   "pff_rank": 4,
+   "last_name": "Stewart",
+   "first_name": "Dylan",
+   "jersey_number": "D6",
+   "height": "6' 5\"",
+   "current_eligible_year": 2029,
+   "college": "South Carolina",
+   "age": "",
+   "is_free_preview": false,
+   "grade_1": {
+    "value": 77.8,
+    "rank": 128,
+    "snaps": 276,
+    "ranked": 881
+   },
+   "grade_2": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "grade_3": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "waa_1": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_2": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_3": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "team_path": "/ncaa/teams/south-carolina-gamecocks/289"
+  },
+  {
+   "id": 190616,
+   "name": "Drew Mestemaker",
+   "position": "QB",
+   "path": null,
+   "speed": null,
+   "class": "RS So.",
+   "weight": 215,
+   "franchise_id": 262,
+   "slug": "drew-mestemaker",
+   "team": {
+    "updated_at": "2019-07-24T20:12:32.988439",
+    "city": "Oklahoma State",
+    "groups": [
+     {
+      "id": 11,
+      "name": "FBS",
+      "slug": "fbs",
+      "hierarchy": [
+       11
+      ]
+     }
+    ],
+    "franchise_id": 262,
+    "slug": "oklahoma-state-cowboys",
+    "league": "NCAA",
+    "abbreviation": "OKSTAT",
+    "mid_abbreviation": "OKLA STATE",
+    "gsis_abbreviation": "OKST",
+    "display_abbreviation": "OKST",
+    "league_id": 2,
+    "start_season": 1980,
+    "end_season": 3000,
+    "nickname": "Cowboys",
+    "secondary_color": "#000000",
+    "primary_color": "#ff6500",
+    "color_metadata": {
+     "background_color_ref": "#ff6500",
+     "dark_color_ref": "#000000",
+     "foreground_color": "#ffffff",
+     "helmet_color_ref": "#000000",
+     "jersey_color_ref": "#ff6500",
+     "light_color_ref": "#ff6500",
+     "primary_color": "#ff6500",
+     "secondary_color": "#000000",
+     "tertiary_color": "#ffffff"
+    }
+   },
+   "previous_rank": null,
+   "pff_rank": 5,
+   "last_name": "Mestemaker",
+   "first_name": "Drew",
+   "jersey_number": "17",
+   "height": "6' 3\"",
+   "current_eligible_year": 2029,
+   "college": "Oklahoma State",
+   "age": "",
+   "is_free_preview": false,
+   "grade_1": {
+    "value": 79.2,
+    "rank": 91,
+    "snaps": 846,
+    "ranked": 338
+   },
+   "grade_2": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "grade_3": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "waa_1": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_2": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_3": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "team_path": "/ncaa/teams/oklahoma-state-cowboys/262"
+  },
+  {
+   "id": 183886,
+   "name": "Jordan Seaton",
+   "position": "T",
+   "path": null,
+   "speed": null,
+   "class": "Jr.",
+   "weight": 311,
+   "franchise_id": 211,
+   "slug": "jordan-seaton",
+   "team": {
+    "updated_at": "2019-07-25T14:57:10.011085",
+    "city": "LSU",
+    "groups": [
+     {
+      "id": 11,
+      "name": "FBS",
+      "slug": "fbs",
+      "hierarchy": [
+       11
+      ]
+     }
+    ],
+    "franchise_id": 211,
+    "slug": "lsu-tigers",
+    "league": "NCAA",
+    "abbreviation": "LSUTIG",
+    "mid_abbreviation": "LSU",
+    "gsis_abbreviation": "LAST",
+    "display_abbreviation": "LSU",
+    "league_id": 2,
+    "start_season": 1980,
+    "end_season": 3000,
+    "nickname": "Tigers",
+    "secondary_color": "#fdd023",
+    "primary_color": "#461d7c",
+    "color_metadata": {
+     "background_color_ref": "#461d7c",
+     "dark_color_ref": "#461d7c",
+     "foreground_color": "#ffffff",
+     "helmet_color_ref": "#fdd023",
+     "jersey_color_ref": "#461d7c",
+     "light_color_ref": "#fdd023",
+     "primary_color": "#461d7c",
+     "secondary_color": "#fdd023",
+     "tertiary_color": "#ffffff"
+    }
+   },
+   "previous_rank": null,
+   "pff_rank": 9,
+   "last_name": "Seaton",
+   "first_name": "Jordan",
+   "jersey_number": "77",
+   "height": "6' 5\"",
+   "current_eligible_year": 2029,
+   "college": "LSU",
+   "age": "",
+   "is_free_preview": false,
+   "grade_1": {
+    "value": 69.5,
+    "rank": 128,
+    "snaps": 867,
+    "ranked": 654
+   },
+   "grade_2": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "grade_3": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "waa_1": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_2": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_3": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "team_path": "/ncaa/teams/lsu-tigers/211"
+  },
+  {
+   "id": 191186,
+   "name": "Will Echoles",
+   "position": "DI",
+   "path": null,
+   "speed": null,
+   "class": "Jr.",
+   "weight": 315,
+   "franchise_id": 226,
+   "slug": "will-echoles",
+   "team": {
+    "updated_at": "2019-07-25T12:03:33.537158",
+    "city": "Mississippi",
+    "groups": [
+     {
+      "id": 11,
+      "name": "FBS",
+      "slug": "fbs",
+      "hierarchy": [
+       11
+      ]
+     }
+    ],
+    "franchise_id": 226,
+    "slug": "mississippi-rebels",
+    "league": "NCAA",
+    "abbreviation": "OLEMIS",
+    "mid_abbreviation": "OLE MISS",
+    "gsis_abbreviation": "MSUN",
+    "display_abbreviation": "MISS",
+    "league_id": 2,
+    "start_season": 1980,
+    "end_season": 3000,
+    "nickname": "Rebels",
+    "secondary_color": "#162b48",
+    "primary_color": "#cc092f",
+    "color_metadata": {
+     "background_color_ref": "#cc092f",
+     "dark_color_ref": "#162b48",
+     "foreground_color": "#ffffff",
+     "helmet_color_ref": "#162b48",
+     "jersey_color_ref": "#cc092f",
+     "light_color_ref": "#cc092f",
+     "primary_color": "#cc092f",
+     "secondary_color": "#162b48",
+     "tertiary_color": "#006ba6"
+    }
+   },
+   "previous_rank": null,
+   "pff_rank": 11,
+   "last_name": "Echoles",
+   "first_name": "Will",
+   "jersey_number": "D52",
+   "height": "6' 3\"",
+   "current_eligible_year": 2029,
+   "college": "Mississippi",
+   "age": "",
+   "is_free_preview": false,
+   "grade_1": {
+    "value": 78.8,
+    "rank": 67,
+    "snaps": 526,
+    "ranked": 1099
+   },
+   "grade_2": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "grade_3": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "waa_1": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_2": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_3": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "team_path": "/ncaa/teams/mississippi-rebels/226"
+  },
+  {
+   "id": 184417,
+   "name": "Jadan Baugh",
+   "position": "HB",
+   "path": null,
+   "speed": null,
+   "class": "Jr.",
+   "weight": 225,
+   "franchise_id": 163,
+   "slug": "jadan-baugh",
+   "team": {
+    "updated_at": "2019-07-25T12:31:37.096952",
+    "city": "Florida",
+    "groups": [
+     {
+      "id": 11,
+      "name": "FBS",
+      "slug": "fbs",
+      "hierarchy": [
+       11
+      ]
+     }
+    ],
+    "franchise_id": 163,
+    "slug": "florida-gators",
+    "league": "NCAA",
+    "abbreviation": "UFGATO",
+    "mid_abbreviation": "FLORIDA",
+    "gsis_abbreviation": "FLUN",
+    "display_abbreviation": "UF",
+    "league_id": 2,
+    "start_season": 1980,
+    "end_season": 3000,
+    "nickname": "Gators",
+    "secondary_color": "#0021a5",
+    "primary_color": "#fa4616",
+    "color_metadata": {
+     "background_color_ref": "#fa4616",
+     "dark_color_ref": "#0021a5",
+     "foreground_color": "#ffffff",
+     "helmet_color_ref": "#0021a5",
+     "jersey_color_ref": "#fa4616",
+     "light_color_ref": "#fa4616",
+     "primary_color": "#fa4616",
+     "secondary_color": "#0021a5",
+     "tertiary_color": "#000000"
+    }
+   },
+   "previous_rank": null,
+   "pff_rank": 12,
+   "last_name": "Baugh",
+   "first_name": "Jadan",
+   "jersey_number": "13",
+   "height": "6' 1\"",
+   "current_eligible_year": 2029,
+   "college": "Florida",
+   "age": "",
+   "is_free_preview": false,
+   "grade_1": {
+    "value": 85.2,
+    "rank": 31,
+    "snaps": 482,
+    "ranked": 499
+   },
+   "grade_2": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "grade_3": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "waa_1": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_2": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_3": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "team_path": "/ncaa/teams/florida-gators/163"
+  },
+  {
+   "id": 178723,
+   "name": "Trinidad Chambliss",
+   "position": "QB",
+   "path": null,
+   "speed": null,
+   "class": "RS Sr.",
+   "weight": 210,
+   "franchise_id": 226,
+   "slug": "trinidad-chambliss",
+   "team": {
+    "updated_at": "2019-07-25T12:03:33.537158",
+    "city": "Mississippi",
+    "groups": [
+     {
+      "id": 11,
+      "name": "FBS",
+      "slug": "fbs",
+      "hierarchy": [
+       11
+      ]
+     }
+    ],
+    "franchise_id": 226,
+    "slug": "mississippi-rebels",
+    "league": "NCAA",
+    "abbreviation": "OLEMIS",
+    "mid_abbreviation": "OLE MISS",
+    "gsis_abbreviation": "MSUN",
+    "display_abbreviation": "MISS",
+    "league_id": 2,
+    "start_season": 1980,
+    "end_season": 3000,
+    "nickname": "Rebels",
+    "secondary_color": "#162b48",
+    "primary_color": "#cc092f",
+    "color_metadata": {
+     "background_color_ref": "#cc092f",
+     "dark_color_ref": "#162b48",
+     "foreground_color": "#ffffff",
+     "helmet_color_ref": "#162b48",
+     "jersey_color_ref": "#cc092f",
+     "light_color_ref": "#cc092f",
+     "primary_color": "#cc092f",
+     "secondary_color": "#162b48",
+     "tertiary_color": "#006ba6"
+    }
+   },
+   "previous_rank": null,
+   "pff_rank": 36,
+   "last_name": "Chambliss",
+   "first_name": "Trinidad",
+   "jersey_number": "6",
+   "height": "6' 0\"",
+   "current_eligible_year": 2027,
+   "college": "Mississippi",
+   "age": "",
+   "is_free_preview": false,
+   "grade_1": {
+    "value": 87.1,
+    "rank": 29,
+    "snaps": 790,
+    "ranked": 338
+   },
+   "grade_2": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "grade_3": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "waa_1": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_2": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_3": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "team_path": "/ncaa/teams/mississippi-rebels/226"
+  },
+  {
+   "id": 169984,
+   "name": "Darian Mensah",
+   "position": "QB",
+   "path": null,
+   "speed": null,
+   "class": "RS Jr.",
+   "weight": 205,
+   "franchise_id": 220,
+   "slug": "darian-mensah",
+   "team": {
+    "updated_at": "2019-07-25T13:29:59.069742",
+    "city": "Miami (FL)",
+    "groups": [
+     {
+      "id": 11,
+      "name": "FBS",
+      "slug": "fbs",
+      "hierarchy": [
+       11
+      ]
+     }
+    ],
+    "franchise_id": 220,
+    "slug": "miami-fl-hurricanes",
+    "league": "NCAA",
+    "abbreviation": "MIAMIF",
+    "mid_abbreviation": "MIAMI FL",
+    "gsis_abbreviation": "FLMI",
+    "display_abbreviation": "MIA",
+    "league_id": 2,
+    "start_season": 1980,
+    "end_season": 3000,
+    "nickname": "Hurricanes",
+    "secondary_color": "#f47321",
+    "primary_color": "#005030",
+    "color_metadata": {
+     "background_color_ref": "#005030",
+     "dark_color_ref": "#005030",
+     "foreground_color": "#ffffff",
+     "helmet_color_ref": "#f47321",
+     "jersey_color_ref": "#005030",
+     "light_color_ref": "#f47321",
+     "primary_color": "#005030",
+     "secondary_color": "#f47321",
+     "tertiary_color": "#000000"
+    }
+   },
+   "previous_rank": null,
+   "pff_rank": 38,
+   "last_name": "Mensah",
+   "first_name": "Darian",
+   "jersey_number": "10",
+   "height": "6' 3\"",
+   "current_eligible_year": 2028,
+   "college": "Miami (FL)",
+   "age": "",
+   "is_free_preview": false,
+   "grade_1": {
+    "value": 91.8,
+    "rank": 7,
+    "snaps": 855,
+    "ranked": 338
+   },
+   "grade_2": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "grade_3": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "waa_1": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_2": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_3": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "team_path": "/ncaa/teams/miami-fl-hurricanes/220"
+  },
+  {
+   "id": 173406,
+   "name": "Greg Johnson",
+   "position": "C",
+   "path": null,
+   "speed": null,
+   "class": "Sr.",
+   "weight": 325,
+   "franchise_id": 225,
+   "slug": "greg-johnson",
+   "team": {
+    "updated_at": "2019-08-12T16:52:44.373265",
+    "city": "Minnesota",
+    "groups": [
+     {
+      "id": 11,
+      "name": "FBS",
+      "slug": "fbs",
+      "hierarchy": [
+       11
+      ]
+     }
+    ],
+    "franchise_id": 225,
+    "slug": "minnesota-golden-gophers",
+    "league": "NCAA",
+    "abbreviation": "MINNES",
+    "mid_abbreviation": "MINNESOTA",
+    "gsis_abbreviation": "MNUN",
+    "display_abbreviation": "MINN",
+    "league_id": 2,
+    "start_season": 1980,
+    "end_season": 3000,
+    "nickname": "Golden Gophers",
+    "secondary_color": "#ffcc33",
+    "primary_color": "#7a0019",
+    "color_metadata": {
+     "background_color_ref": "#7a0019",
+     "dark_color_ref": "#7a0019",
+     "foreground_color": "#ffffff",
+     "helmet_color_ref": "#ffcc33",
+     "jersey_color_ref": "#7a0019",
+     "light_color_ref": "#ffcc33",
+     "primary_color": "#7a0019",
+     "secondary_color": "#ffcc33",
+     "tertiary_color": "#ffffff"
+    }
+   },
+   "previous_rank": null,
+   "pff_rank": 39,
+   "last_name": "Johnson",
+   "first_name": "Greg",
+   "jersey_number": "65",
+   "height": "6' 6\"",
+   "current_eligible_year": 2028,
+   "college": "Minnesota",
+   "age": "",
+   "is_free_preview": false,
+   "grade_1": {
+    "value": 76.2,
+    "rank": 13,
+    "snaps": 719,
+    "ranked": 305
+   },
+   "grade_2": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "grade_3": {
+    "value": 0,
+    "rank": null,
+    "locked": "premium",
+    "snaps": 0,
+    "ranked": null
+   },
+   "waa_1": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_2": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "waa_3": {
+    "value": null,
+    "rank": null,
+    "locked": "premium"
+   },
+   "team_path": "/ncaa/teams/minnesota-golden-gophers/225"
+  }
+ ],
+ "teams": [
+  {
+   "updated_at": "2026-07-01T15:38:27.754662",
+   "city": "Chicago State",
+   "groups": [
+    {
+     "id": 12,
+     "name": "FCS",
+     "slug": "fcs",
+     "hierarchy": [
+      12
+     ]
+    },
+    {
+     "id": 29,
+     "name": "IND (FCS)",
+     "slug": "ind-fcs",
+     "hierarchy": [
+      12,
+      29
+     ]
+    }
+   ],
+   "franchise_id": 1548,
+   "slug": "chicago-state-cougars",
+   "league": "NCAA",
+   "abbreviation": "CSU",
+   "mid_abbreviation": "CHISTA",
+   "gsis_abbreviation": "ILCS",
+   "display_abbreviation": "CSU",
+   "league_id": 2,
+   "start_season": 2026,
+   "end_season": 3000,
+   "nickname": "Cougars",
+   "secondary_color": "#ffffff",
+   "primary_color": "#014b33",
+   "color_metadata": {
+    "background_color_ref": "#000000",
+    "dark_color_ref": "#014b33",
+    "foreground_color": "#fafafa",
+    "helmet_color_ref": "#ffffff",
+    "jersey_color_ref": "#014b33",
+    "light_color_ref": "#ffffff",
+    "primary_color": "#014b33",
+    "secondary_color": "#ffffff",
+    "tertiary_color": "#000000"
+   }
+  }
+ ],
+ "last_updated_at": "2026-12-08T19:40:57",
+ "nfl_teams": [
+  {
+   "franchise_id": 32,
+   "display_abbreviation": "WAS"
+  }
+ ],
+ "needs": [
+  {
+   "positions": [
+    "WR",
+    "TE",
+    "LB"
+   ],
+   "franchise_id": 26
+  }
+ ],
+ "nfl_draft_season": 2027
+}

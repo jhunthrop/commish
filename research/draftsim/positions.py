@@ -3,7 +3,8 @@ source spelling folded onto it (Lane 311).
 
 Calls (recorded in the lane report): an outside linebacker is an edge rusher, a generic defensive back is a
 corner, a generic offensive lineman is interior, a fullback is a running back and a kick returner a
-receiver. An unknown spelling is schema drift and fails loudly.
+receiver. A pair such as PFN's `DT/EDGE` is the first position it names (Lane 317). An unknown spelling is
+schema drift and fails loudly.
 """
 
 from types import MappingProxyType
@@ -11,6 +12,7 @@ from typing import Final
 
 from research.errors import SchemaDriftError
 
+_PAIR: Final = "/"
 POSITIONS: Final = ("QB", "RB", "WR", "TE", "OT", "IOL", "EDGE", "IDL", "LB", "CB", "S", "K", "P", "LS")
 
 _SPELLINGS: Final = MappingProxyType({
@@ -25,12 +27,14 @@ _SPELLINGS: Final = MappingProxyType({
     "g": "IOL", "c": "IOL", "iol": "IOL", "ol": "IOL", "edge": "EDGE", "de": "EDGE", "olb": "EDGE", "dt": "IDL",
     "nt": "IDL", "idl": "IDL", "dl": "IDL", "lb": "LB", "ilb": "LB", "mlb": "LB", "cb": "CB", "db": "CB",
     "s": "S", "fs": "S", "ss": "S", "saf": "S", "k": "K", "pk": "K", "p": "P", "ls": "LS",
+    # the boards' codes (Lane 317): PFF's edge and interior defender, PFN's center and nickel back
+    "ed": "EDGE", "di": "IDL", "oc": "IOL", "nb": "CB",
 })  # fmt: skip
 
 
 def position_group(spelling: str) -> str:
-    """A source's position word or abbreviation, as one of `POSITIONS`."""
-    group = _SPELLINGS.get(spelling.strip().lower())
+    """A source's position word or abbreviation, as one of `POSITIONS`; a pair is its first position."""
+    group = _SPELLINGS.get(spelling.split(_PAIR, maxsplit=1)[0].strip().lower())
     if group is None:
         raise SchemaDriftError(f"{spelling!r} is not a position this adapter knows; the source's vocabulary changed.")
     return group

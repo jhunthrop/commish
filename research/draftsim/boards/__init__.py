@@ -1,34 +1,23 @@
-"""A CONSENSUS BOARD SOURCE (Lane 311): the protocol every board adapter meets, and the adapters in use.
+"""THE BOARDS IN USE (Lane 311, adapters Lane 317): the protocol every board adapter meets, and the adapters.
 
-An adapter reads one public board as it stands on `now`, one entry per prospect. Only a source whose terms
-allow automated use gets an adapter (spec section 5). On 2026-12-09 none qualified (SOURCES.md), so
-`board_sources` gives none and the `boards` task says so; College Football Data's pre-draft ranks are the board
-history (`research.draftsim.prospects.ingest_cfbd_prospects`).
+An adapter reads one board as it stands on `now`, one entry per prospect. On 2026-12-09 the founder named the
+boards: "we use ESPN for everything", "I pay for pff so we can get the full board", and "let's use
+https://www.profootballnetwork.com/nfl-draft-hq/big-board as well and take the average position on each board
+to build our board". The founder took the terms question on with those rulings (SOURCES.md). So three boards
+are read: PFF's (328 deep on 2026-12-08), ESPN's (100) and PFN's (388). `research.draftsim.pack.read_board`
+averages a prospect's place over them. College Football Data's pre-draft ranks stay the board history
+(`research.draftsim.prospects.ingest_cfbd_prospects`).
 """
 
-from dataclasses import dataclass
-from datetime import datetime
-from typing import Protocol
-
+from research.draftsim.boards.entry import BoardEntry, BoardSource
+from research.draftsim.boards.espn import EspnBoard
+from research.draftsim.boards.pff import PffBoard
+from research.draftsim.boards.pfn import PfnBoard
 from research.pipeline.http import Fetcher
 
-
-@dataclass(frozen=True)
-class BoardEntry:
-    name: str
-    position: str
-    school: str | None
-    rank: int
-    position_rank: int | None = None
+__all__ = ["BoardEntry", "BoardSource", "board_sources"]
 
 
-class BoardSource(Protocol):
-    name: str
-
-    def read(self, now: datetime) -> list[BoardEntry]: ...
-
-
-def board_sources(fetcher: Fetcher) -> tuple[BoardSource, ...]:
-    """Every board adapter in use, reading through `fetcher`. None qualified on 2026-12-09."""
-    del fetcher
-    return ()
+def board_sources(fetcher: Fetcher, draft_year: int) -> tuple[BoardSource, ...]:
+    """Every board in use for the `draft_year` class, reading through `fetcher`."""
+    return (PffBoard(fetcher, draft_year), EspnBoard(fetcher, draft_year), PfnBoard(fetcher, draft_year))
