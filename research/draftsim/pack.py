@@ -6,6 +6,13 @@ returns it with a summary. `publish_pack` writes it gzipped to the run store at
 `draftsim/packs/<version>.json.gz`, then the pointer `draftsim/packs/latest.json`, and to
 `research.model_artifacts` (name `draftsim_pack`, the next integer version). The fitted pieces go to
 `model_artifacts` as `draftsim/value-fits` beside it.
+
+The board (`read_board`, Lane 317) is the mean of each prospect's place over every board in use, each board's
+latest read on or before `now`. The boards differ in depth (ESPN 100, PFF 328, PFN 388 on 2026-12-09), so a
+board he is absent from counts as `max(depth + 1, mean of his listed ranks)`, depth being that read's entry
+count: a short board he would have made counts against him, one he was too deep to make says nothing. Ranked
+again by that mean; ties go to the best single rank, then the name. A past class read only from College
+Football Data's pre-draft ranks is one board, so its order is that board's.
 """
 
 import gzip
@@ -219,27 +226,63 @@ def build_from(inputs: PackInputs, sources: PackSources, built_at: datetime) -> 
     return assemble(core, sources, gm, built_at, inputs.caps_known), fits
 
 
+@dataclass(frozen=True)
+class BoardListing:
+    """One prospect's rank on one board's latest read."""
+
+    source: str
+    prospect_id: str
+    rank: int
+
+
+def board_order(listings: Sequence[BoardListing], names: Mapping[str, str]) -> list[tuple[str, float]]:
+    """Every listed prospect with his mean place over the boards, best first (the averaging rule above).
+
+    A board he is absent from counts as `max(depth + 1, mean of his listed ranks)`: a short board he would have
+    made counts against him, one he was too deep to make says nothing. Ties go to the best single rank, then
+    the name."""
+    depths: dict[str, int] = {}
+    ranks: dict[str, dict[str, int]] = {}
+    for listing in listings:
+        depths[listing.source] = depths.get(listing.source, 0) + 1
+        ranks.setdefault(listing.prospect_id, {})[listing.source] = listing.rank
+    means: list[tuple[float, int, str, str]] = []
+    for prospect_id, listed in ranks.items():
+        listed_mean = sum(listed.values()) / len(listed)
+        places = [listed.get(source, max(depth + 1, listed_mean)) for source, depth in depths.items()]
+        means.append((sum(places) / len(places), min(listed.values()), names[prospect_id], prospect_id))
+    return [(prospect_id, mean) for mean, _, _, prospect_id in sorted(means)]
+
+
 def read_board(conn: Connection, draft_year: int, now: datetime) -> list[BoardProspect]:
-    """Each prospect's latest rank per source on or before `now`, averaged over sources, ranked again."""
-    rows = conn.execute(
-        text(
-            "select p.prospect_id, p.name, p.position, coalesce(p.school, '') as school, avg(r.rank) as rank "
-            "from research.prospects p join lateral (select distinct on (source) rank from research.prospect_board_ranks "
-            "b where b.prospect_id = p.prospect_id and b.read_on <= :d order by source, read_on desc) r on true "
-            "where p.draft_year = :y group by p.prospect_id, p.name, p.position, p.school order by 5, 1"
-        ),
-        {"y": draft_year, "d": now.date()},
-    ).mappings()
+    """The class's board as of `now`: each board's latest read on or before `now`, averaged, ranked again."""
+    rows = (
+        conn.execute(
+            text(
+                "with reads as (select b.source, max(b.read_on) as read_on from research.prospect_board_ranks b "
+                "join research.prospects p on p.prospect_id = b.prospect_id where p.draft_year = :y "
+                "and b.read_on <= :d group by b.source) "
+                "select p.prospect_id, p.name, p.position, coalesce(p.school, '') as school, b.source, b.rank "
+                "from reads r join research.prospect_board_ranks b on b.source = r.source and b.read_on = r.read_on "
+                "join research.prospects p on p.prospect_id = b.prospect_id and p.draft_year = :y"
+            ),
+            {"y": draft_year, "d": now.date()},
+        )
+        .mappings()
+        .all()
+    )
+    prospects = {row["prospect_id"]: row for row in rows}
+    listings = [BoardListing(row["source"], row["prospect_id"], int(row["rank"])) for row in rows]
     board: list[BoardProspect] = []
     by_position: dict[str, int] = {}
-    for place, row in enumerate(rows, start=1):
+    order = board_order(listings, {pid: str(row["name"]) for pid, row in prospects.items()})
+    for place, (prospect_id, _) in enumerate(order, start=1):
+        row = prospects[prospect_id]
         position = pack_position(row["position"])
         if position is None:
             continue
         by_position[position] = by_position.get(position, 0) + 1
-        board.append(
-            BoardProspect(row["prospect_id"], row["name"], position, row["school"], place, by_position[position])
-        )
+        board.append(BoardProspect(prospect_id, row["name"], position, row["school"], place, by_position[position]))
     return board
 
 

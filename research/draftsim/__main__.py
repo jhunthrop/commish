@@ -6,8 +6,9 @@ Tasks, in the order `all` runs them: `contracts`, `draft-outcomes`, `combine`, `
 `cap` (the league cap per season), `rookie-scale` (every draft from 2011, the current scale's first),
 `ownership` (the coming draft and the two after it), `order` (the coming draft's order from the standings,
 written nowhere: phase 3's pack reads it), `prospects` (College Football Data's picks and pre-draft ranks,
-every draft from 2005), `boards` (each consensus board in use; none on 2026-12-09). Each task runs in its own
-transaction and logs one line; `all` stops at the first that fails.
+every draft from 2005), `boards` (the coming class on each board in use: PFF, ESPN and PFN, Lane 317;
+`research.draftsim.boards`). Each task runs in its own transaction and logs one line; `all` stops at the first
+that fails.
 
 `pack` (Lane 312, not part of `all`) builds the draft's pack from the store, the gates record and the order
 above, validates it and writes it to R2 (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID) or, with `--out DIR`,
@@ -155,14 +156,11 @@ def _prospects(ctx: TaskContext) -> str:
 
 
 def _boards(ctx: TaskContext) -> str:
-    sources = board_sources(ctx.fetcher)
-    if not sources:
-        return "no consensus board source in use (SOURCES.md)"
     parts = []
-    for source in sources:
+    for source in board_sources(ctx.fetcher, ctx.draft_year):
         with ctx.engine.begin() as conn:
             result = ingest_board(conn, source, ctx.draft_year, ctx.now)
-        parts.append(f"{source.name} {result.written} ranks, {result.unmatched} unmatched")
+        parts.append(f"{source.name} {result.written} ranks, {result.unmatched} new prospects")
     return "; ".join(parts)
 
 

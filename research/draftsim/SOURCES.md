@@ -107,11 +107,69 @@ section).
   403 would be working around the site, so: **skip**. A paid API licence is a spend decision for the
   founder.
 
-### PFF big board (skip)
+### The boards in use: founder rulings of 2026-12-09
 
-- `https://www.pff.com/draft/big-board?season=2027`. PFF's Terms of Use (updated 2026-03-24) limit its data to
-  "personal, non-commercial use" and bar "spiders, robots, scrapers, crawlers" from extracting it. Also a
-  non-goal in the spec (section 2). **skip**.
+On 2026-12-09 the founder named the coming class's boards: "we use ESPN for everything", "I pay for pff so we
+can get the full board", and "let's use https://www.profootballnetwork.com/nfl-draft-hq/big-board as well and
+take the average position on each board to build our board". These rulings supersede the PFF "skip" recorded
+here earlier the same day and the PFF non-goal in the spec (section 2). The founder took the terms question on
+for all three boards. The NFL Mock Draft Database entry above stays a skip.
 
-No usable public consensus board for the coming class on 2026-12-09. Task 9 ships the `BoardSource` protocol
-and the CFBD ingest; the current board waits on a source and the coordinator escalates.
+The `boards` task reads each board whole once a day into `prospect_board_ranks` (one row per source,
+prospect and day). Entries match prospects by name and school, schools compared as College Football Data
+spells them (`Miami (FL)` and `Miami`, `Mississippi` and `Ole Miss`, `USF` and `South Florida` were the
+spellings the boards disagreed on), and a name and position at a different school matches as a transfer
+(Brendan Sorsby is Cincinnati on PFF and Texas Tech on PFN). Read 2026-12-09: the three boards hold 498
+different names.
+
+### PFF big board (in use, `pff_board`)
+
+- `GET https://www.pff.com/api/college/big_board?season=2027&version=5`, no sign-in, one request.
+- Top level: `groups, players, teams, last_updated_at, nfl_teams, needs, nfl_draft_season` (`last_updated_at`
+  2026-12-08T19:40:57, `nfl_draft_season` 2027).
+- 328 players, `pff_rank` 1 to 328. Per player: `name`, `position` (PFF codes `QB HB WR TE T G C ED DI LB CB S
+  K P`; on 2026-12-08 ED 41, WR 41, CB 39, T 29, S 28, DI 26, QB 26, LB 24, HB 22, TE 19, K 12, C 7, P 7, G 7),
+  `pff_rank`, `college` and `team` (`team.city` equals `college` on all 328). The adapter takes `college`.
+- No position rank: the adapter places each player within his position group in rank order.
+- Fixture `testdata/draftsim/pff_big_board_2027.json`: nine players (ED, DI, T, HB, QB, C, two from
+  Mississippi, one from Miami (FL)), the other top-level keys cut to one or two items.
+
+### ESPN draft board (in use, `espn_board`)
+
+- List: `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2027/draft/athletes?limit=1000`,
+  `{count, pageIndex, pageSize, pageCount, items: [{"$ref"}]}`: 100 athletes, one page. A second page fails
+  the read.
+- Each `$ref` (served `http://`, read over `https://`) is an athlete: `fullName`, `position.abbreviation`
+  (`QB RB WR TE OT OG C EDGE DT LB CB S`), `college.$ref` and `attributes`, where `overall` is the board rank
+  (1 to 100) and `rank` the position rank. Values are whole floats (`12.0`).
+- `college.$ref` (`https://sports.core.api.espn.com/v2/colleges/<id>`) has `name` ("Ohio State"). 38 colleges
+  for 100 athletes, each read once per read. One athlete (Brendan Sorsby) has no college and no school.
+- 139 requests a read.
+- Fixture `testdata/draftsim/espn_draft_board_2027.json`: the list cut to three refs, those three athletes
+  (Leonard Moore and CJ Carr of Notre Dame, Darian Mensah of Miami) without `analysis` and with one link each,
+  and their two colleges, keyed by the URL the adapter reads.
+
+### PFN big board (in use, `pfn_board`)
+
+- `GET https://www.profootballnetwork.com/nfl-draft-hq/big-board`, a Next.js page; a plain request answers 200
+  and robots.txt does not block the path.
+- The board is in the React flight data, the `self.__next_f.push([1,"..."])` script strings (one on
+  2026-12-09). Each is a JSON string literal; decoded, they are lines of `<id>:<json>`. The object holding
+  `analystNames` (Ian Cummings, Jacob Infante) has `rows` (every prospect: `id, slug, name, rank, position,
+  positionRank, school, conference, height, weight, classYear, ranks, avg, adp, ...`) and `year` (`"2027"`).
+  `boardTop` (50) and the JSON-LD list (50) are ignored.
+- 388 rows, rank 1 to 388. Positions on 2026-12-09: CB 46, WR 44, EDGE 35, DT 34, SAF 34, LB 32, OT 32, QB 28,
+  RB 28, TE 25, OG 22, OC 13, NB 6, OL 5 and the pairs DT/EDGE, SAF/NB, OG/OC, CB/NB. `OC` is a center, `NB`
+  a nickel back (a corner), and a pair is its first position.
+- A page whose year is not the draft's, or with no board object, fails the read.
+- Fixture `testdata/draftsim/pfn_big_board_2027.html`: a page holding the real push with the board line cut to
+  five prospects (WR, OC, DT/EDGE, SAF, OG/OC) and the line after it.
+
+### The averaging rule (`research.draftsim.pack.read_board`)
+
+Each prospect's board place is the mean of his rank on every board in use, each board's latest read on or
+before the pack's instant. The boards differ in depth (ESPN 100, PFF 328, PFN 388), so a board he is absent
+from counts as `max(depth + 1, mean of his listed ranks)`, depth being that read's entry count. A short board
+he would have made counts against him, and a short board he was too deep to make says nothing. The class is
+ranked again by that mean; ties go to the best single rank, then the name. A past class read only from College
+Football Data's pre-draft ranks is one board, so its order is that board's.
