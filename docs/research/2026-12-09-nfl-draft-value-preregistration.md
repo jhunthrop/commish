@@ -208,3 +208,11 @@ threshold or window changes.
 
 **A2 (2026-12-09, before persistence was fitted).** Section 1.6 names win percentages over 2013 to 2025;
 the store's game table starts in 2016, so `rho` and the residual are fitted on 2016 to 2025.
+
+**A3 (2026-12-09, before the trade gate ran; one debugging pack of the 2024 draft had been built and
+its 29 window trades printed while fixing the loader).** The store cannot fit the prospect curve or the
+pick persistence as of the early gate drafts: realised values start in 2013, so no draft has five
+observed seasons before 2019, and the game table starts in 2016. Every past pack of the trade gate
+therefore uses the curve (drafts 2013 to 2021) and the persistence (2016 to 2025) the live pack fits.
+Everything else in a past pack stays as of its April 1. Thresholds, windows and the m0 procedure do not
+change.
