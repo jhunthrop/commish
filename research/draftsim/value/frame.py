@@ -3,11 +3,11 @@
 A team's gain from a trade = the weighted surplus of what it receives (a player at
 `cap_number - prorated_bonus` per season, his bonus staying behind) less the weighted surplus of what
 it sends (at full cap numbers), less the dead money it creates: every remaining prorated bonus of a
-player it sends, in the league year. Need multiplies players' surplus, never a pick's slot value.
+player it sends, in the league year. Need multiplies players' surplus, never a pick's.
 
-Round 2 (docs/research/2026-12-09-nfl-draft-value-round2-preregistration.md): a frame may carry target
-values, one weighted value per overall slot of the current draft. A current pick the team receives is
-then worth its target (the best available prospect to this team, need included) in place of its slot value.
+Round 3 (docs/research/2026-12-09-nfl-draft-value-round3-preregistration.md, contracts §2): a frame may carry
+pick values, one weighted value per overall slot of the current draft, from the team's pick rule
+(`target.pick_values`). A current pick, sent or received, is then worth that value in place of its slot value.
 """
 
 from collections.abc import Mapping, Sequence
@@ -39,11 +39,11 @@ Asset = PlayerAsset | PickAsset
 
 @dataclass(frozen=True)
 class Frame:
-    """A team's lens: season weights, position multipliers (absent = 1) and target values by slot."""
+    """A team's lens: season weights, position multipliers (absent = 1) and current pick values by slot."""
 
     weights: tuple[float, ...]
     need: Mapping[str, float]
-    targets: Mapping[int, float] = field(default_factory=dict)
+    pick_values: Mapping[int, float] = field(default_factory=dict)
 
     def need_of(self, position: str) -> float:
         return self.need.get(position, 1.0)
@@ -62,8 +62,8 @@ def _player_value(frame: Frame, player: PlayerAsset, *, receiving: bool) -> floa
 
 def _value(frame: Frame, asset: Asset, *, receiving: bool) -> float:
     if isinstance(asset, PickAsset):
-        if receiving and asset.slot is not None and asset.slot in frame.targets:
-            return frame.targets[asset.slot]
+        if asset.slot is not None and asset.slot in frame.pick_values:
+            return frame.pick_values[asset.slot]
         return sum(w * x for w, x in zip(frame.weights, asset.surplus_by_season, strict=True))
     return _player_value(frame, asset, receiving=receiving)
 

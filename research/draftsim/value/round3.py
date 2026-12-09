@@ -1,9 +1,9 @@
-"""ROUND 2 OF THE TRADE GATE: the target premium, fitted on 2015 to 2020 and tested on 2021 to 2025, run once
-(docs/research/2026-12-09-nfl-draft-value-round2-preregistration.md).
+"""ROUND 3 OF THE TRADE GATE: each current pick valued by the team's pick rule, sent or received, fitted on
+2015 to 2020 and tested on 2021 to 2025, run once (docs/research/2026-12-09-nfl-draft-value-round3-preregistration.md).
 
-A pass publishes the next `draftsim/gates` record with the target premium on, round 2's m0 and no
+A pass publishes the next `draftsim/gates` record with the pick rule on, round 3's m0 and no
 `trade:margin` fallback. A failure publishes nothing, so round 1's record and its fallback stand. Either
-way the summary carries the per-draft rates, the premiums and, marked as diagnostics, the positive-sum
+way the summary carries the per-draft rates, the pick-rule values against slot values and, marked as diagnostics, the positive-sum
 share and the constant-margin sweep on the test drafts.
 """
 
@@ -55,7 +55,7 @@ def _gate(conn: Connection, draft: int, lens: GateLens, rng: random.Random) -> D
     inputs = load_inputs(conn, draft, pack_day(draft))
     board_lens = replace(lens, board=board_places(conn, draft))
     gate = gate_draft(inputs, trades_between(conn, *window(draft)), draft_selections(conn, draft), board_lens, rng)
-    LOG.info("round 2 %s: %s trades priced, %s dropped", draft, len(gate.trades), gate.dropped)
+    LOG.info("round 3 %s: %s trades priced, %s dropped", draft, len(gate.trades), gate.dropped)
     return gate
 
 
@@ -99,15 +99,15 @@ def diagnostics(test: Sequence[DraftGate]) -> dict[str, Any]:
 def _premiums(gates: Sequence[DraftGate]) -> dict[str, Any]:
     values = [p for g in gates for p in g.premiums]
     if not values:
-        return {"received_current_picks": 0}
+        return {"current_picks": 0}
     return {
-        "received_current_picks": len(values),
+        "current_picks": len(values),
         "share_above_slot_value": sum(p > 0 for p in values) / len(values),
         "median_premium_points": statistics.median(values),
     }
 
 
-def run_round2(conn: Connection, now: datetime, results_path: Path | None = None) -> dict[str, Any]:
+def run_round3(conn: Connection, now: datetime, results_path: Path | None = None) -> dict[str, Any]:
     live = load_inputs(conn, LIVE_DRAFT, now)
     lens = GateLens(fit_curve_from(live.draft_picks, onfield_values(live.seasons), LIVE_DRAFT),
                     fit_persistence_from(live.games))  # fmt: skip
@@ -141,6 +141,6 @@ def _publish_pass(conn: Connection, now: datetime, m0: float, overpayments: Any)
         m0=m0,
         overpayments=overpayments,
         fallbacks=tuple(f for f in previous.fallbacks if f.piece != TRADE_PIECE),
-        target_premium=True,
+        pick_rule=True,
     )
-    return publish_record(conn, record, now, "lane 312 gates round 2, the target premium, preregistration 2026-12-09")
+    return publish_record(conn, record, now, "lane 312 gates round 3, the pick rule, preregistration 2026-12-09")

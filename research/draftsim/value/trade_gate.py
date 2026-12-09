@@ -4,8 +4,8 @@ Per past draft, a pack rebuilt as of April 1 from the same code; every draft-win
 both teams' frames, and 200 random lopsided offers priced in the losing team's. `m0` is the smallest
 grid value at which the fit drafts' losing teams decline 95% of the lopsided offers; the real trades and
 offers are then judged on the judged drafts at that margin. Gains are computed once and judged per margin.
-Round 1 fits on the even drafts and judges all ten; round 2 (the target premium, `board` in `gate_draft`)
-fits on 2015 to 2020 and judges 2021 to 2025.
+Round 1 fits on the even drafts and judges all ten; round 3 (current picks valued by each team's pick rule,
+`board` in `gate_draft`) fits on 2015 to 2020 and judges 2021 to 2025.
 """
 
 import random
@@ -106,12 +106,12 @@ def in_window(day: date, draft: int) -> bool:
     return first <= day <= last
 
 
-def target_premiums(frame: Frame, receives: Sequence[Asset]) -> list[float]:
-    """For each current pick received with a target value: the target less the pick's weighted slot value."""
+def pick_premiums(frame: Frame, assets: Sequence[Asset]) -> list[float]:
+    """For each current pick with a pick-rule value: that value less the pick's weighted slot value."""
     return [
-        frame.targets[a.slot] - sum(w * x for w, x in zip(frame.weights, a.surplus_by_season, strict=True))
-        for a in receives
-        if isinstance(a, PickAsset) and a.slot is not None and a.slot in frame.targets
+        frame.pick_values[a.slot] - sum(w * x for w, x in zip(frame.weights, a.surplus_by_season, strict=True))
+        for a in assets
+        if isinstance(a, PickAsset) and a.slot is not None and a.slot in frame.pick_values
     ]
 
 
@@ -139,7 +139,7 @@ def price_trades(
             receives = [v for a, v in zip(assets, values, strict=True) if v is not None and a.received == team]
             sends = [v for a, v in zip(assets, values, strict=True) if v is not None and a.gave == team]
             gains.append(frame_gain(frames[team], receives, sends))
-            premiums.extend(target_premiums(frames[team], receives))
+            premiums.extend(pick_premiums(frames[team], [*receives, *sends]))
             neutral.append(frame_gain(neutral_frame(core), receives, sends))
         priced.append(
             PricedTrade(draft, trade_id, (teams[0], teams[1]), (gains[0], gains[1]), (neutral[0], neutral[1]))
@@ -263,7 +263,7 @@ def window(draft: int) -> tuple[date, date]:
 
 @dataclass(frozen=True)
 class GateLens:
-    """What every past pack shares (amendment A3: the live curve and persistence) and, for round 2, the
+    """What every past pack shares (amendment A3: the live curve and persistence) and, for round 3, the
     draft's board (None in round 1)."""
 
     curve: Curve
@@ -279,7 +279,7 @@ def gate_draft(
     rng: random.Random,
 ) -> DraftGate:
     """One past draft: its pack as of April 1, its window's trades, its lopsided offers (`current`: that
-    draft's picks as made, overall to club). With a board, the frames carry round 2's target values."""
+    draft's picks as made, overall to club). With a board, the frames carry round 3's pick values."""
     fits = fit_values(inputs, curve=lens.curve, persistence=lens.persistence)
     core = build_core(inputs, fits, LAST_SLOT, live=False)
     frames = team_frames(core, lens.board)

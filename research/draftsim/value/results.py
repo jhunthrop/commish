@@ -39,13 +39,13 @@ class GateRecord:
     m0: float
     overpayments: Mapping[str, Sequence[float]]
     fallbacks: tuple[FallbackPiece, ...] = field(default_factory=tuple)
-    target_premium: bool = False  # round 2 passed: current picks a team receives are worth its target
+    pick_rule: bool = False  # round 3 passed: current picks are worth what the team's pick rule takes there
 
     def payload(self) -> dict[str, Any]:
         return {"failed_positions": sorted(self.failed_positions), "m0": self.m0,
                 "overpayments": {t: [round(x, 4) for x in v] for t, v in sorted(self.overpayments.items())},
                 "fallbacks": [{"piece": f.piece, "label": f.label} for f in self.fallbacks],
-                "target_premium": self.target_premium}  # fmt: skip
+                "pick_rule": self.pick_rule}  # fmt: skip
 
     @staticmethod
     def from_payload(payload: Mapping[str, Any]) -> "GateRecord":
@@ -53,13 +53,11 @@ class GateRecord:
             frozenset(payload["failed_positions"]), float(payload["m0"]),
             {str(t): [float(x) for x in v] for t, v in payload["overpayments"].items()},
             tuple(FallbackPiece(str(f["piece"]), str(f["label"])) for f in payload["fallbacks"]),
-            bool(payload.get("target_premium", False)),
+            bool(payload.get("pick_rule", False)),
         )  # fmt: skip
 
     def with_fallback(self, piece: FallbackPiece) -> "GateRecord":
-        return GateRecord(
-            self.failed_positions, self.m0, self.overpayments, (*self.fallbacks, piece), self.target_premium
-        )
+        return GateRecord(self.failed_positions, self.m0, self.overpayments, (*self.fallbacks, piece), self.pick_rule)
 
 
 def record_from(values: Mapping[str, PositionGate], trades: TradeGateResult) -> GateRecord:
