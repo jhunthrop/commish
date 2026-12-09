@@ -12,7 +12,7 @@ import pytest
 from research.draftsim import pack as pack_module
 from research.draftsim.pack import LATEST_KEY, PACK_PREFIX, PackError, pack_schema_path, pack_version, validate_pack
 from research.draftsim.value.results import REAL_TRADE_LABEL, FallbackPiece, GateRecord
-from research.draftsim.value.trade_gate import DraftGate, Offer, PricedTrade, judge
+from research.draftsim.value.trade_gate import DraftGate, Offer, PricedTrade, judge, round_one_split
 
 BUILT_AT = datetime(2026, 12, 9, 15, 30, tzinfo=UTC)
 SEASONS = [2026, 2027]
@@ -133,7 +133,8 @@ def _gate(draft: int, real_gains: tuple[float, float]) -> DraftGate:
 
 
 def test_judge_takes_the_smallest_margin_that_declines_lopsided_offers() -> None:
-    result = judge([_gate(2016, (EVEN_GAIN, EVEN_GAIN)), _gate(2017, (EVEN_GAIN, -EVEN_GAIN))])
+    gates = [_gate(2016, (EVEN_GAIN, EVEN_GAIN)), _gate(2017, (EVEN_GAIN, -EVEN_GAIN))]
+    result = judge(gates, *round_one_split(gates))
     assert result.m0 == 0.0
     assert result.m0_found
     assert result.lopsided_rate == 1.0

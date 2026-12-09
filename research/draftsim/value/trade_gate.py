@@ -2,8 +2,10 @@
 
 Per past draft, a pack rebuilt as of April 1 from the same code; every draft-window trade priced in
 both teams' frames, and 200 random lopsided offers priced in the losing team's. `m0` is the smallest
-grid value at which the even drafts' losing teams decline 95% of the lopsided offers; the real trades
-are then judged on all ten drafts at that margin. Gains are computed once and judged per margin.
+grid value at which the fit drafts' losing teams decline 95% of the lopsided offers; the real trades and
+offers are then judged on the judged drafts at that margin. Gains are computed once and judged per margin.
+Round 1 fits on the even drafts and judges all ten; round 2 (the target premium, `board` in `gate_draft`)
+fits on 2015 to 2020 and judges 2021 to 2025.
 """
 
 import random
@@ -19,6 +21,7 @@ from research.draftsim.value.future_picks import Persistence
 from research.draftsim.value.gm import TradeAsset, margins
 from research.draftsim.value.load import PackInputs
 from research.draftsim.value.prospects import Curve
+from research.draftsim.value.target import BoardPlace, team_frames
 from research.draftsim.value.teams_codes import NFLVERSE_TEAMS
 
 GATE_DRAFTS: Final = tuple(range(2016, 2026))
@@ -59,6 +62,7 @@ class DraftGate:
     trades: list[PricedTrade] = field(default_factory=list)
     dropped: int = 0
     offers: list[Offer] = field(default_factory=list)
+    premiums: list[float] = field(default_factory=list)
 
 
 def _player_asset(player: PackPlayer) -> PlayerAsset:
@@ -79,7 +83,7 @@ def _pick_asset(core: Core, asset: TradeAsset) -> PickAsset | None:
     if asset.pick_season is None or asset.pick_round is None:
         return None
     if asset.pick_season == year and asset.pick_number is not None and asset.pick_number in core.slot_value:
-        return PickAsset(f"{year}:{asset.pick_number}", core.slot_value[asset.pick_number])
+        return PickAsset(f"{year}:{asset.pick_number}", core.slot_value[asset.pick_number], asset.pick_number)
     if year <= asset.pick_season <= year + 2:
         _expected, surplus = future_pick(core, asset.pick_season, asset.pick_round, asset.original_team)
         return PickAsset(f"{asset.pick_season}:{asset.pick_round}:{asset.original_team}", tuple(surplus))
@@ -93,11 +97,6 @@ def price_asset(core: Core, asset: TradeAsset, pfr_to_gsis: Mapping[str, str]) -
     return _player_asset(player) if player is not None else None
 
 
-def team_frame(core: Core, team: str) -> Frame:
-    pieces = core.teams[team]
-    return Frame(pieces.weights, pieces.need)
-
-
 def neutral_frame(core: Core) -> Frame:
     return Frame(core.neutral_weights, {})
 
@@ -107,15 +106,25 @@ def in_window(day: date, draft: int) -> bool:
     return first <= day <= last
 
 
+def target_premiums(frame: Frame, receives: Sequence[Asset]) -> list[float]:
+    """For each current pick received with a target value: the target less the pick's weighted slot value."""
+    return [
+        frame.targets[a.slot] - sum(w * x for w, x in zip(frame.weights, a.surplus_by_season, strict=True))
+        for a in receives
+        if isinstance(a, PickAsset) and a.slot is not None and a.slot in frame.targets
+    ]
+
+
 def price_trades(
-    core: Core, trades: Sequence[TradeAsset], pfr_to_gsis: Mapping[str, str]
-) -> tuple[list[PricedTrade], int]:
+    core: Core, trades: Sequence[TradeAsset], pfr_to_gsis: Mapping[str, str], frames: Mapping[str, Frame]
+) -> tuple[list[PricedTrade], int, list[float]]:
     draft = core.fits.draft_year
     grouped: dict[str, list[TradeAsset]] = defaultdict(list)
     for asset in trades:
         if in_window(asset.trade_date, draft):
             grouped[asset.trade_id].append(asset)
     priced: list[PricedTrade] = []
+    premiums: list[float] = []
     dropped = 0
     for trade_id, assets in sorted(grouped.items()):
         if not any(a.kind == "pick" and a.pick_season == draft for a in assets):
@@ -129,12 +138,13 @@ def price_trades(
         for team in teams:
             receives = [v for a, v in zip(assets, values, strict=True) if v is not None and a.received == team]
             sends = [v for a, v in zip(assets, values, strict=True) if v is not None and a.gave == team]
-            gains.append(frame_gain(team_frame(core, team), receives, sends))
+            gains.append(frame_gain(frames[team], receives, sends))
+            premiums.extend(target_premiums(frames[team], receives))
             neutral.append(frame_gain(neutral_frame(core), receives, sends))
         priced.append(
             PricedTrade(draft, trade_id, (teams[0], teams[1]), (gains[0], gains[1]), (neutral[0], neutral[1]))
         )
-    return priced, dropped
+    return priced, dropped, premiums
 
 
 def _team_picks(core: Core, current: Mapping[int, str]) -> dict[str, list[PickAsset]]:
@@ -142,7 +152,7 @@ def _team_picks(core: Core, current: Mapping[int, str]) -> dict[str, list[PickAs
     out: dict[str, list[PickAsset]] = defaultdict(list)
     for overall, team in current.items():
         if overall in core.slot_value:
-            out[team].append(PickAsset(f"{year}:{overall}", core.slot_value[overall]))
+            out[team].append(PickAsset(f"{year}:{overall}", core.slot_value[overall], overall))
     for team in NFLVERSE_TEAMS:
         for round_number in range(1, 8):
             _e, surplus = future_pick(core, year + 1, round_number, team)
@@ -154,7 +164,9 @@ def _neutral_value(core: Core, assets: Sequence[PickAsset]) -> float:
     return frame_gain(neutral_frame(core), assets, [])
 
 
-def lopsided_offers(core: Core, current: Mapping[int, str], rng: random.Random, count: int) -> list[Offer]:
+def lopsided_offers(
+    core: Core, current: Mapping[int, str], rng: random.Random, count: int, frames: Mapping[str, Frame]
+) -> list[Offer]:
     """`count` offers with one side's neutral value 1.25 times the other's; the loser's own frame gain."""
     picks = _team_picks(core, current)
     teams = [t for t in NFLVERSE_TEAMS if picks.get(t)]
@@ -172,7 +184,7 @@ def lopsided_offers(core: Core, current: Mapping[int, str], rng: random.Random, 
         if abs(ratio - LOPSIDED_RATIO) > LOPSIDED_TOLERANCE:
             continue
         loser, receives, sends = (a, give_b, give_a) if va > vb else (b, give_a, give_b)
-        offers.append(Offer(core.fits.draft_year, loser, frame_gain(team_frame(core, loser), receives, sends)))
+        offers.append(Offer(core.fits.draft_year, loser, frame_gain(frames[loser], receives, sends)))
     return offers
 
 
@@ -221,20 +233,27 @@ def _real_rate(m0: float, gates: Sequence[DraftGate], trades: Sequence[PricedTra
     return accepted / total if total else 0.0
 
 
-def judge(gates: Sequence[DraftGate]) -> TradeGateResult:
+def round_one_split(gates: Sequence[DraftGate]) -> tuple[frozenset[int], frozenset[int]]:
+    """Round 1: m0 from the even drafts, the gates judged on every draft."""
+    return frozenset(g.draft for g in gates if g.draft % 2 == 0), frozenset(g.draft for g in gates)
+
+
+def judge(gates: Sequence[DraftGate], fit: frozenset[int], judged: frozenset[int]) -> TradeGateResult:
+    """m0 from the `fit` drafts' lopsided offers; both rates over the `judged` drafts at that m0."""
     trades = [t for g in gates for t in g.trades]
-    even = [g for g in gates if g.draft % 2 == 0]
-    chosen = next((m for m in M0_GRID if _lopsided_rate(m, even, trades) >= LOPSIDED_DECLINE_RATE), None)
+    fitted = [g for g in gates if g.draft in fit]
+    chosen = next((m for m in M0_GRID if _lopsided_rate(m, fitted, trades) >= LOPSIDED_DECLINE_RATE), None)
     m0 = chosen if chosen is not None else M0_GRID[-1]
+    tested = [g for g in gates if g.draft in judged]
     per_draft = [
         {"draft": g.draft, "trades": len(g.trades), "dropped": g.dropped, "both_accept": _real_rate(m0, [g], trades),
          "offers": len(g.offers), "lopsided_declined": _lopsided_rate(m0, [g], trades)}
         for g in gates
     ]  # fmt: skip
-    real, lopsided = _real_rate(m0, gates, trades), _lopsided_rate(m0, gates, trades)
+    real, lopsided = _real_rate(m0, tested, trades), _lopsided_rate(m0, tested, trades)
     return TradeGateResult(
         m0, chosen is not None, real, lopsided, real >= REAL_ACCEPT_RATE, lopsided >= LOPSIDED_DECLINE_RATE,
-        per_draft, _overpayments(trades, max(GATE_DRAFTS) + 1),
+        per_draft, _overpayments(trades, max(g.draft for g in gates) + 1),
     )  # fmt: skip
 
 
@@ -242,19 +261,31 @@ def window(draft: int) -> tuple[date, date]:
     return date(draft, *WINDOW_OPENS), date(draft, *WINDOW_CLOSES)
 
 
+@dataclass(frozen=True)
+class GateLens:
+    """What every past pack shares (amendment A3: the live curve and persistence) and, for round 2, the
+    draft's board (None in round 1)."""
+
+    curve: Curve
+    persistence: Persistence
+    board: Sequence[BoardPlace] | None = None
+
+
 def gate_draft(
     inputs: PackInputs,
     window_trades: Sequence[TradeAsset],
     current: Mapping[int, str],
-    live: tuple[Curve, Persistence],
+    lens: GateLens,
     rng: random.Random,
 ) -> DraftGate:
     """One past draft: its pack as of April 1, its window's trades, its lopsided offers (`current`: that
-    draft's picks as made, overall to club)."""
-    core = build_core(inputs, fit_values(inputs, curve=live[0], persistence=live[1]), LAST_SLOT, live=False)
-    priced, dropped = price_trades(core, window_trades, inputs.pfr_to_gsis)
-    offers = lopsided_offers(core, current, rng, LOPSIDED_PER_DRAFT)
-    return DraftGate(inputs.draft_year, priced, dropped, offers)
+    draft's picks as made, overall to club). With a board, the frames carry round 2's target values."""
+    fits = fit_values(inputs, curve=lens.curve, persistence=lens.persistence)
+    core = build_core(inputs, fits, LAST_SLOT, live=False)
+    frames = team_frames(core, lens.board)
+    priced, dropped, premiums = price_trades(core, window_trades, inputs.pfr_to_gsis, frames)
+    offers = lopsided_offers(core, current, rng, LOPSIDED_PER_DRAFT, frames)
+    return DraftGate(inputs.draft_year, priced, dropped, offers, premiums)
 
 
 def pack_day(draft: int) -> datetime:

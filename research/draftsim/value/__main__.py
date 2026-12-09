@@ -1,5 +1,7 @@
 """`python -m research.draftsim.value --task season-inputs --last 2026 [--first 2013]`: the value inputs' ingest;
-`--task gates [--results PATH]`: every preregistered gate, recorded as the `draftsim/gates` artifact.
+`--task gates [--results PATH]`: every preregistered gate, recorded as the `draftsim/gates` artifact;
+`--task gates-round2 [--results PATH]`: round 2's trade gate (the target premium), run once; a pass records
+the next `draftsim/gates` version.
 
 Writes RESEARCH_DATABASE_URL. The pack runs through `python -m research.draftsim --task pack`.
 """
@@ -13,6 +15,7 @@ from pathlib import Path
 
 from research.db.engine import make_engine
 from research.db.url import database_url_from_env
+from research.draftsim.value.round2 import run_round2
 from research.draftsim.value.run import run_gates
 from research.draftsim.value.season_inputs import FIRST_SNAP_SEASON, ingest_player_seasons
 from research.pipeline.http import LiveFetcher
@@ -21,13 +24,26 @@ from research.pipeline.nflverse.client import NflverseClient
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m research.draftsim.value")
-    parser.add_argument("--task", choices=("season-inputs", "gates"), required=True)
+    parser.add_argument("--task", choices=("season-inputs", "gates", "gates-round2"), required=True)
     parser.add_argument("--first", type=int, default=FIRST_SNAP_SEASON)
     parser.add_argument("--last", type=int)
     parser.add_argument("--results", type=Path)
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     engine = make_engine(database_url_from_env())
+    if args.task == "gates-round2":
+        try:
+            with engine.begin() as conn:
+                summary = run_round2(conn, datetime.now(UTC), args.results)
+        finally:
+            engine.dispose()
+        trade = summary["trade"]
+        verdict = "PASS" if summary["passed"] else "FAIL"
+        sys.stdout.write(
+            f"round 2 on fit {summary['fit_drafts']}: m0 {trade['m0']} (found {trade['m0_found']}), test real "
+            f"{trade['real_rate']:.3f}, lopsided {trade['lopsided_rate']:.3f}, {verdict}" + chr(10)
+        )
+        return 0
     if args.task == "gates":
         try:
             with engine.begin() as conn:

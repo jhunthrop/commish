@@ -45,9 +45,11 @@ from research.draftsim.value.trade_gate import (
     GATE_DRAFTS,
     LOPSIDED_SEED,
     DraftGate,
+    GateLens,
     gate_draft,
     judge,
     pack_day,
+    round_one_split,
     window,
 )
 
@@ -88,9 +90,11 @@ def run_gates(conn: Connection, now: datetime, results_path: Path | None = None)
     for draft in GATE_DRAFTS:
         inputs = load_inputs(conn, draft, pack_day(draft))
         trades_in_window = trades_between(conn, *window(draft))
-        drafts.append(gate_draft(inputs, trades_in_window, draft_selections(conn, draft), (curve, persistence), rng))
+        drafts.append(
+            gate_draft(inputs, trades_in_window, draft_selections(conn, draft), GateLens(curve, persistence), rng)
+        )
         LOG.info("trade gate %s: %s trades priced, %s dropped", draft, len(drafts[-1].trades), drafts[-1].dropped)
-    trades = judge(drafts)
+    trades = judge(drafts, *round_one_split(drafts))
     record = record_from(value_gates, trades)
     version = publish_record(conn, record, now, "lane 312 gates, preregistration 2026-12-09")
     latest_fits = fit_values(live, curve=curve, persistence=persistence)

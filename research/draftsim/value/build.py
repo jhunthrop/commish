@@ -326,13 +326,13 @@ def build_core(inputs: PackInputs, fits: ValueFits, last_slot: int, *, live: boo
     rookie = _rookie_caps(inputs, fits, last_slot)
     mix = position_mix(inputs.draft_picks[inputs.draft_picks["season"] >= CURVE_FIRST_DRAFT], last_slot)
     slots = {
-        slot: tuple(slot_surplus(slot, fits.curve, _lines_for(fits), mix[slot], rookie[slot], caps))
+        slot: tuple(slot_surplus(slot, fits.curve, lines_for(fits), mix[slot], rookie[slot], caps))
         for slot in range(1, last_slot + 1)
     }
     return Core(fits, players, pieces, slots, rookie, strength_slots(worth), tuple(season_weights("middle", caps)))
 
 
-def _lines_for(fits: ValueFits) -> dict[str, DollarLine]:
+def lines_for(fits: ValueFits) -> dict[str, DollarLine]:
     return {pos: fits.fallback_lines[pos] if pos in fits.failed_positions else fits.lines[pos] for pos in POSITIONS}
 
 
