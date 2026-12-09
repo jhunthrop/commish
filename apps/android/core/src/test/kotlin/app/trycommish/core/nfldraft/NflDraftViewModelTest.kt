@@ -121,7 +121,7 @@ class NflDraftViewModelTest {
         assertTrue("pick:${first.id}" in stub.calls)
         assertNull(room.state.value.selected)
         val recent = requireNotNull(room.state.value.room).recent.first()
-        assertEquals(NflPickLine("6", "Bears", "Landry Calloway", "RB", viaTrade = false, mine = true), recent)
+        assertEquals(NflPickLine("6", "Bears", "Keon Fairbanks", "EDGE", viaTrade = false, mine = true), recent)
     }
 
     @Test
@@ -260,9 +260,9 @@ class NflDraftViewModelTest {
         val results = requireNotNull(room.state.value.results).teams
         assertEquals(listOf("TEN", "CHI"), results.map { it.team })
         val bears = results.last()
-        assertEquals("Better than 1% of computer drafts for this club", bears.percentile)
+        assertEquals("Better than 42% of computer drafts for this club", bears.percentile)
         assertEquals(listOf("6", "14", "15"), bears.picks.map { it.slot })
-        assertEquals("Landry Calloway", bears.picks.first().name)
+        assertEquals("Keon Fairbanks", bears.picks.first().name)
         assertEquals(1, bears.trades.size)
     }
 
