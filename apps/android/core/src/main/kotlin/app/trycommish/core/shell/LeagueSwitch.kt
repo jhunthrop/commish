@@ -121,6 +121,12 @@ sealed interface ShellRoute {
     data class SharedMock(
         val code: String,
     ) : ShellRoute
+
+    /** The NFL mock draft's setup (/nfl-draft), behind the NFL_DRAFT flag. */
+    data object NflDraft : ShellRoute
+
+    /** The NFL draft order (/nfl-draft/order). */
+    data object NflDraftOrder : ShellRoute
 }
 
 /** Whether a link to this screen opens signed out (B213, iOS's ShellRoute.isPublic): the players, a player's
@@ -139,6 +145,8 @@ val ShellRoute.isPublic: Boolean
             ShellRoute.Schedule,
             is ShellRoute.MockSetup,
             is ShellRoute.SharedMock,
+            ShellRoute.NflDraft,
+            ShellRoute.NflDraftOrder,
             -> true
             ShellRoute.Account,
             is ShellRoute.LeagueHome,

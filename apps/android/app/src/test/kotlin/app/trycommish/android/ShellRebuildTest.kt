@@ -63,6 +63,7 @@ class ShellRebuildTest {
             mutableStateOf("puka"),
             mutableStateOf("room-1"),
             mutableStateOf("lobby-1/report"),
+            mutableStateOf("nfl-1"),
             PlayerSheetHost(),
         )
 
@@ -107,6 +108,7 @@ class ShellRebuildTest {
         assertFalse(chrome.switchOpen)
         assertEquals("", chrome.query)
         assertNull(chrome.mockRoom)
+        assertNull(chrome.nflDraft)
         assertNull(chrome.lobby)
         assertNull(chrome.sheet.shown.value)
 

@@ -24,6 +24,7 @@ internal class ShellChrome(
     query: MutableState<String>,
     mockRoom: MutableState<String?>,
     lobby: MutableState<String?>,
+    nflDraft: MutableState<String?>,
     val sheet: PlayerSheetHost,
 ) {
     var tab by tab
@@ -32,6 +33,9 @@ internal class ShellChrome(
 
     /** The mock room open full screen over the shell (its id), its bars hidden while drafting. */
     var mockRoom by mockRoom
+
+    /** An NFL mock draft open full screen over the shell (its id). */
+    var nflDraft by nflDraft
 
     /** The lobby open full screen over the shell: its room, or its report once the member reads it
      * ([OpenLobby.key]). */
@@ -44,7 +48,7 @@ internal class ShellChrome(
         }
 
     /** A room or a lobby is full screen over the shell: its bars out of reach. */
-    val covered: Boolean get() = mockRoom != null || lobbyKey != null
+    val covered: Boolean get() = mockRoom != null || lobbyKey != null || nflDraft != null
 
     /** Nothing of the last member's: the League tab, the switch shut, no letters, no room or lobby, no sheet. */
     fun reset() {
@@ -53,6 +57,7 @@ internal class ShellChrome(
         query = ""
         mockRoom = null
         lobbyKey = null
+        nflDraft = null
         sheet.close()
     }
 }
@@ -79,6 +84,7 @@ internal fun rememberShellChrome(): ShellChrome =
         rememberSaveable { mutableStateOf(LEAGUE_PAGE) },
         rememberSaveable { mutableStateOf(false) },
         rememberSaveable { mutableStateOf("") },
+        rememberSaveable { mutableStateOf<String?>(null) },
         rememberSaveable { mutableStateOf<String?>(null) },
         rememberSaveable { mutableStateOf<String?>(null) },
         remember { PlayerSheetHost() },

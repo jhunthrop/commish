@@ -70,6 +70,7 @@ class Transport(
     private val roomsApi by lazy { RoomsApi(baseUrl, engine, config) }
     private val sheetsApi by lazy { CsvSheetsApi(baseUrl, engine, config) }
     private val exportsApi by lazy { ExportsApi(baseUrl, engine, config) }
+    private val nflDraftApi by lazy { NflDraftClient(baseUrl, engine, config) }
 
     /** A plain client on the same engine for a signed link: no bearer and no request id, since the link
      * carries its own grant and goes to the file store, not the API. */
@@ -115,6 +116,10 @@ class Transport(
 
     /** A sheet written as a file, with a signed link to it. */
     fun exports(): ExportsApi = exportsApi
+
+    /** The NFL mock draft: the order, a draft started, read, advanced and picked in, trades previewed and sent,
+     * a computer club's offer answered, the saved drafts and the grades. */
+    fun nflDraft(): NflDraftClient = nflDraftApi
 
     /** The file a signed link names, its bytes as the store holds them; a refusal is an [ApiFailure] with
      * the store's status and no sentence. */

@@ -53,6 +53,11 @@ import app.trycommish.core.mock.MockRoomViewModel
 import app.trycommish.core.mock.MockSetupSeed
 import app.trycommish.core.mock.MockSetupViewModel
 import app.trycommish.core.mock.SharedMockViewModel
+import app.trycommish.core.nfldraft.ApiNflDraftReads
+import app.trycommish.core.nfldraft.NflDraftOrderViewModel
+import app.trycommish.core.nfldraft.NflDraftReads
+import app.trycommish.core.nfldraft.NflDraftRoomViewModel
+import app.trycommish.core.nfldraft.NflDraftSetupViewModel
 import app.trycommish.core.player.ApiPlayerReads
 import app.trycommish.core.player.PlayerPageViewModel
 import app.trycommish.core.player.PlayerReadsGraph
@@ -148,6 +153,7 @@ class AppGraph(
     private val accountScreen: AccountScreenReads = ApiAccountScreenReads(transport)
     private val companions: CompanionReads = ApiCompanionReads(transport)
     private val mocks: MockReads = ApiMockReads(transport)
+    private val nflDrafts: NflDraftReads = ApiNflDraftReads(transport)
     private val sheets: SheetReads = ApiSheetReads(transport)
 
     /** Where an export's file waits for the share sheet (res/xml/sheet_exports.xml names it). */
@@ -333,6 +339,15 @@ class AppGraph(
 
     /** A shared mock by its link's code. */
     fun sharedMockViewModel(code: String): SharedMockViewModel = SharedMockViewModel(code, mocks, sessionEnd)
+
+    /** Whether the NFL mock draft is reachable: the same NFL_DRAFT flag the web reads, set at build. */
+    val nflDraftOn: Boolean = BuildConfig.NFL_DRAFT
+
+    fun nflDraftSetupViewModel(): NflDraftSetupViewModel = NflDraftSetupViewModel(nflDrafts, signedIn.value, sessionEnd)
+
+    fun nflDraftRoomViewModel(id: String): NflDraftRoomViewModel = NflDraftRoomViewModel(nflDrafts, id, sessionEnd)
+
+    fun nflDraftOrderViewModel(): NflDraftOrderViewModel = NflDraftOrderViewModel(nflDrafts, sessionEnd)
 
     private val lobbies: LobbyReads by lazy { ApiLobbyReads(transport) }
 

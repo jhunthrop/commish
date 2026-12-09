@@ -27,6 +27,7 @@ import app.trycommish.api.models.Lineup
 import app.trycommish.api.models.ScoringPreset
 import app.trycommish.core.board.BoardChip
 import app.trycommish.core.mock.MockSetupForm
+import app.trycommish.core.nfldraft.NflDraftWords
 import app.trycommish.design.CommishTheme
 import app.trycommish.design.Faces
 import app.trycommish.design.QuietButton
@@ -52,7 +53,8 @@ class MockSetupActions(
  * the clocks, the scoring, the teams, your slot, the lineup, and the one verb pinned at the foot. `still` lays
  * the chip rows at rest (a snapshot's). `lobby` draws the open house drafts under the form and the quiet "Join a
  * lobby with people" beside the verb, as the web's setup does; a join that asks for a handle draws its question
- * at the top and scrolls to it.
+ * at the top and scrolls to it. `nflDraft`, when the NFL_DRAFT flag is on, draws the NFL mock draft's way in under
+ * the title.
  */
 @Composable
 fun MockSetupScreen(
@@ -61,6 +63,7 @@ fun MockSetupScreen(
     modifier: Modifier = Modifier,
     still: Boolean = false,
     lobby: LobbySetup? = null,
+    nflDraft: (() -> Unit)? = null,
 ) {
     val c = CommishTheme.colors
     val state = rememberScrollState()
@@ -79,6 +82,7 @@ fun MockSetupScreen(
                 color = c.ink,
                 modifier = Modifier.padding(horizontal = Tokens.Space.s3.dp).semantics { heading() },
             )
+            nflDraft?.let { QuietButton(NflDraftWords.entry, Modifier.padding(horizontal = Tokens.Space.s1.dp), onClick = it) }
             Cells(
                 form.cells,
                 Modifier.padding(horizontal = Tokens.Space.s3.dp).semantics(mergeDescendants = true) {

@@ -123,6 +123,8 @@ private object Routes {
     const val COMPANION = "companion/{id}"
     const val MOCK_SETUP = "mock-new?league={league}&from={from}"
     const val SHARED_MOCK = "mock-share/{code}"
+    const val NFL_DRAFT = "nfl-draft"
+    const val NFL_DRAFT_ORDER = "nfl-draft-order"
 
     fun of(route: ShellRoute): String =
         when (route) {
@@ -141,6 +143,8 @@ private object Routes {
             is ShellRoute.MockSetup ->
                 "mock-new?league=${android.net.Uri.encode(route.league.orEmpty())}&from=${settingsArg(route.from)}"
             is ShellRoute.SharedMock -> "mock-share/${android.net.Uri.encode(route.code)}"
+            ShellRoute.NflDraft -> NFL_DRAFT
+            ShellRoute.NflDraftOrder -> NFL_DRAFT_ORDER
         }
 }
 
@@ -170,6 +174,7 @@ fun Shell(
     var switchOpen by chrome::switchOpen
     var query by chrome::query
     var mockRoom by chrome::mockRoom
+    var nflDraft by chrome::nflDraft
     var lobby by chrome::lobby
     // The open house drafts, one list per account, shared by the setup that draws it and the lobby over it.
     val lobbies: LobbyLandingViewModel = viewModel(key = "lobby-landing-$generation") { graph.lobbyLandingViewModel() }
@@ -323,6 +328,7 @@ fun Shell(
                                 lobby =
                                     OpenLobby(it)
                             },
+                            openNflDraft = { nflDraft = it },
                         ) {
                             mockRoom = it
                         },
@@ -357,6 +363,7 @@ fun Shell(
                 ),
             )
         }
+        nflDraft?.let { id -> NflDraftCover(graph, id) { nflDraft = null } }
         lobby?.let { open ->
             LobbyCover(
                 graph,
@@ -402,6 +409,8 @@ private class PageVerbs(
     val push: (ShellRoute) -> Unit,
     /** The open house drafts under the setup, and a lobby opened full screen by its id. */
     val lobby: LobbyEntry,
+    /** An NFL mock draft opened full screen by its id. */
+    val openNflDraft: (String) -> Unit,
     /** A mock room opened full screen by its id. */
     val openRoom: (String) -> Unit,
 )
@@ -492,7 +501,8 @@ private fun Pages(
         // The sheet's pinned verb opens a mock's setup on the league shown, as the iOS Sheet's does.
         composable(SHEET_PAGE) { SheetTab(graph, state) { openMock(selected?.settingsLeagueId) } }
         companion(graph, verbs.push)
-        mock(graph, state, verbs.openRoom, verbs.lobby)
+        mock(graph, state, verbs.openRoom, verbs.lobby) { verbs.push(ShellRoute.NflDraft) }
+        nflDraft(graph, verbs)
         PAGES.filter { it.page !in LIVE_PAGES }.forEach { item ->
             composable(item.page) { NamedScreen(item.label) }
         }
@@ -561,8 +571,11 @@ private fun NavGraphBuilder.mock(
     state: ShellState,
     openRoom: (String) -> Unit,
     lobby: LobbyEntry,
+    openNflDraft: () -> Unit,
 ) {
-    composable(MOCK_PAGE) { MockSetupTab(graph, ShellRoute.MockSetup(), state, openRoom, lobby) }
+    // The NFL mock draft's way in, only with its flag on.
+    val nflDraft = openNflDraft.takeIf { graph.nflDraftOn }
+    composable(MOCK_PAGE) { MockSetupTab(graph, ShellRoute.MockSetup(), state, openRoom, lobby, nflDraft) }
     val optional = { name: String ->
         navArgument(name) {
             type = NavType.StringType
@@ -575,11 +588,22 @@ private fun NavGraphBuilder.mock(
                 entry.arguments?.getString("league")?.takeIf { it.isNotEmpty() },
                 settingsOf(entry.arguments?.getString("from")),
             )
-        MockSetupTab(graph, route, state, openRoom, lobby)
+        MockSetupTab(graph, route, state, openRoom, lobby, nflDraft)
     }
     composable(Routes.SHARED_MOCK, listOf(navArgument("code") { type = NavType.StringType })) { entry ->
         entry.arguments?.getString("code")?.let { SharedMockTab(graph, it, openRoom) }
     }
+}
+
+/** The NFL mock draft's routes behind the NFL_DRAFT flag: the setup and the order, each pushed; a draft opens full
+ * screen. With the flag off neither route exists. */
+private fun NavGraphBuilder.nflDraft(
+    graph: AppGraph,
+    verbs: PageVerbs,
+) {
+    if (!graph.nflDraftOn) return
+    composable(Routes.NFL_DRAFT) { NflDraftSetupTab(graph, verbs.openNflDraft) { verbs.push(ShellRoute.NflDraftOrder) } }
+    composable(Routes.NFL_DRAFT_ORDER) { NflDraftOrderTab(graph) }
 }
 
 /** The reference pages' routes (ADP, Compare, the clubs, a club, the schedule), each its own screen. */

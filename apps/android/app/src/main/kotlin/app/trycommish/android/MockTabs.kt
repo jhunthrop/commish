@@ -68,7 +68,7 @@ fun settingsOf(arg: String?): LeagueSettings? =
 
 /** The setup in the bar's tab or pushed: its own view model per route; starting opens the room full screen. Under
  * its form the open house drafts (the web's /lobby is this page), read on appear and on a pull; a join opens the
- * lobby full screen. */
+ * lobby full screen. With the NFL_DRAFT flag on, `nflDraft` opens the NFL mock draft from under the title. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MockSetupTab(
@@ -77,6 +77,7 @@ fun MockSetupTab(
     shell: ShellState,
     start: (String) -> Unit,
     lobby: LobbyEntry,
+    nflDraft: (() -> Unit)? = null,
 ) {
     val key = "mock-setup-${route.league}-${route.from?.hashCode()}"
     val vm: MockSetupViewModel = viewModel(key = key) { graph.mockSetupViewModel(route.from, mockSeed(shell, route.league)) }
@@ -118,6 +119,7 @@ fun MockSetupTab(
                 lobbySetup(landing, form.settings, { join(it) }) { handle ->
                     scope.launch { landing.saveHandle(handle)?.let(lobby.open) }
                 },
+            nflDraft = nflDraft,
         )
     }
 }

@@ -103,6 +103,9 @@ android {
         versionName = marketingVersion
         buildConfigField("String", "SITE_URL", "\"$siteUrl\"")
         buildConfigField("String", "RETURN_TO", "\"$returnTo\"")
+        // The NFL mock draft behind the web's flag (Lane 316): the repository variable NFL_DRAFT, "on" to show it,
+        // passed to the build's environment by android.yml. Off unless said, so nothing shows before the API serves it.
+        buildConfigField("boolean", "NFL_DRAFT", (System.getenv("NFL_DRAFT") == "on").toString())
     }
 
     signingConfigs {
@@ -169,6 +172,7 @@ dependencies {
     implementation(project(":feature:reference"))
     implementation(project(":feature:companion"))
     implementation(project(":feature:mock"))
+    implementation(project(":feature:nfldraft"))
     implementation(project(":feature:sheet"))
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.viewmodel.compose)

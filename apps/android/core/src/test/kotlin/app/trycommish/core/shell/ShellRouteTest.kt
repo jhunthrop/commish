@@ -30,6 +30,8 @@ class ShellRouteTest {
                 Arguments.of(ShellRoute.Schedule, true),
                 Arguments.of(ShellRoute.MockSetup(), true),
                 Arguments.of(ShellRoute.SharedMock("abc123"), true),
+                Arguments.of(ShellRoute.NflDraft, true),
+                Arguments.of(ShellRoute.NflDraftOrder, true),
                 Arguments.of(ShellRoute.Account, false),
                 Arguments.of(ShellRoute.LeagueHome("league"), false),
                 Arguments.of(ShellRoute.Game("league", null), false),
