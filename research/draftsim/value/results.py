@@ -26,7 +26,7 @@ POSITION_WORDS: Final = {
 REAL_TRADE_LABEL: Final = "Computer teams may turn down some trades real teams made"
 WIDE_MARGIN_LABEL: Final = "Computer teams weigh trades with a wide margin this week"
 RESIGN_PIECE: Final = "resign"
-RESIGN_LABEL: Final = "Re-signing odds use past rates by position, age and play"
+RESIGN_LABEL: Final = "Re-signing odds use past rates by position, starting role and play"
 
 
 @dataclass(frozen=True)

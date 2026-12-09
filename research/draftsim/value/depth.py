@@ -43,7 +43,8 @@ def depth_seasons(draft_year: int) -> range:
     return range(last - DEPTH_WINDOW + 1, last + 1)
 
 
-def _shares(frame: pd.DataFrame) -> pd.Series:
+def club_shares(frame: pd.DataFrame) -> pd.Series:
+    """Each row's share of its club's own phase total (games: the club's most games by anyone), the depth order."""
     phase = frame["pos"].map(PHASE_OF)
     amount = pd.Series(0.0, index=frame.index)
     total = pd.Series(0.0, index=frame.index)
@@ -74,7 +75,7 @@ def fit_depth(seasons: pd.DataFrame, years: Iterable[int]) -> DepthTable:
     if frame.empty:
         raise ValueError(f"no player seasons in {window}; the depth table needs the season inputs.")
     frame = frame.assign(pos=frame["position"].map(pack_position)).dropna(subset=["pos"])
-    frame = frame.assign(share=_shares(frame))
+    frame = frame.assign(share=club_shares(frame))
     club_seasons = frame[["season", "team"]].drop_duplicates()
     shares: dict[str, tuple[float, ...]] = {}
     weights: dict[str, tuple[float, ...]] = {}

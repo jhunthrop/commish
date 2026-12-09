@@ -9,6 +9,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Final
 
+import numpy as np
 import pandas as pd
 
 from research.draftsim.value.depth import DepthTable, depth_seasons, fit_depth
@@ -33,6 +34,7 @@ from research.draftsim.value.prospects import (
     slot_surplus,
 )
 from research.draftsim.value.resign_events import ClubBooks, Expiry, club_at, contract_end, held_after
+from research.draftsim.value.resign_reads import SeasonReads, scaled_rank
 from research.draftsim.value.teams import (
     CapLine,
     RosterPlayer,
@@ -58,6 +60,8 @@ FUTURE_DRAFTS: Final = 2
 UNKNOWN_ROOKIE_AGE: Final = 22.5
 # A complete regular season: every club played at least this many games (16 through 2020, 17 since).
 FULL_SEASON_GAMES: Final = 16
+
+PoolMap = Mapping[tuple[str, int], np.ndarray]
 
 
 @dataclass(frozen=True)
@@ -325,15 +329,32 @@ def _rookie_caps(inputs: PackInputs, fits: ValueFits, last_slot: int) -> dict[in
     return out
 
 
-def _expiry(player: PackPlayer, contract: ContractView, fits: ValueFits) -> Expiry:
+def projected_pools(projections: Mapping[str, Projected]) -> dict[tuple[str, int], np.ndarray]:
+    """Every projected `V` by position (his snap position) and horizon index, the pool a future expiry ranks in."""
+    pools: dict[tuple[str, int], list[float]] = {}
+    for projected in projections.values():
+        position = pack_position(projected.snap_position)
+        if position is None:
+            continue
+        for k, v in enumerate(projected.v_hat):
+            pools.setdefault((position, k), []).append(v)
+    return {key: np.asarray(values, dtype=float) for key, values in pools.items()}
+
+
+def _expiry(player: PackPlayer, contract: ContractView, fits: ValueFits, reads: SeasonReads, pools: PoolMap) -> Expiry:
+    """Round 2 preregistration 7: shares and the starter flag from the last season observed, worth and its rank
+    observed before the draft year and projected from it."""
     end = contract_end(contract)
     k = end - fits.draft_year
     projected = fits.projections.get(player.player_id)
+    read = reads.read(player.player_id, player.position, min(end, fits.draft_year - 1))
     if k < 0:
         v = fits.observed_v.get(player.player_id, 0.0)
     else:
         v = projected.v_hat[k] if projected is not None and k < len(projected.v_hat) else 0.0
-    return Expiry(contract, player.position, end, v, player.age + k)
+        pool = pools.get((player.position, k), np.empty(0))
+        read = replace(read, rank=scaled_rank(v, pool, player.position))
+    return Expiry(contract, player.position, end, v, player.age + k, read)
 
 
 def _roster(
@@ -380,7 +401,8 @@ def _with_resigns(
         if player is not None:
             pending[key] = replace(player, team=club_at(contract, fits.draft_year - 1))
     every = {**contracts, **free}
-    expiries = [_expiry(p, every[key], fits) for key, p in {**players, **pending}.items()]
+    pools = projected_pools(fits.projections)
+    expiries = [_expiry(p, every[key], fits, fits.resign.reads, pools) for key, p in {**players, **pending}.items()]
     resigns = read_resigns(
         fits.resign, expiries, ClubBooks(inputs.contracts), {**inputs.caps_known, **fits.caps}, fits.seasons
     )

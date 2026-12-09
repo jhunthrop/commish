@@ -1,34 +1,51 @@
-"""THE RE-SIGN MODEL, ITS GATE, ITS FALLBACK AND THE NEW DEAL'S COST (Lane 318, re-sign preregistration 4 to 7).
+"""THE RE-SIGN MODELS, THE GATE, THE FALLBACK AND THE NEW DEAL'S COST (Lane 318, re-sign preregistration 4 to 7;
+Lane 320, round 2 preregistration 2 to 6).
 
-`fit_model` is a fixed L2 logistic regression (C = 1) on standardized numeric features and one-hot position
-group and deal kind. `judge_gate` measures the Brier skill against the training positions' base rates and the
-calibration slope on a holdout. `fit_fallback` is the labeled fallback: position x age band x worth tercile,
-each cell shrunk toward its position's rate. `fit_apy` prices the new deal as a share of the cap. Each fit
-predicts from its own stored numbers, so a payload read back predicts the same.
+`fit_trees` is round 2's primary model: fixed gradient-boosted trees, monotone in worth, snap shares and worth
+rank. `fit_model` is round 1's L2 logistic regression (C = 1) on standardized numeric features and one-hot
+position group and deal kind, now on round 2's features and descriptive only. `judge_gate` measures the Brier
+skill against the training positions' base rates and the calibration slope on a holdout. `fit_fallback` is the
+labeled fallback: position group x starter flag x worth rank band, each cell shrunk toward his position's rate
+with three pseudo events. `fit_apy` prices the new deal as a share of the cap.
 """
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Any, Final
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LinearRegression, LogisticRegression
 
 from research.draftsim.value.resign_events import DEAL_KINDS, GROUPS
 
-NUMERIC: Final = ("age", "age2", "v", "apy_share", "space_share", "tenure")
+NUMERIC: Final = (
+    "age", "age2", "v", "apy_share", "space_share", "tenure",
+    "share", "share_prev", "starter", "guarantee_share", "first_round", "option", "rank",
+)  # fmt: skip
 LOGISTIC_C: Final = 1.0
 MIN_SKILL: Final = 0.10
 SLOPE_BAND: Final = (0.8, 1.2)
-FALLBACK_PSEUDO_EVENTS: Final = 10.0
-AGE_BANDS: Final = (26.0, 30.0)
-TERCILES: Final = (1 / 3, 2 / 3)
+TREE_PARAMS: Final = MappingProxyType({
+    "loss": "log_loss", "learning_rate": 0.05, "max_iter": 100, "max_leaf_nodes": 8, "min_samples_leaf": 80,
+    "l2_regularization": 1.0, "early_stopping": False, "random_state": 0,
+})  # fmt: skip
+# Increasing in worth and snap shares, decreasing in the worth rank (a smaller rank is more worth).
+MONOTONE: Final = MappingProxyType({"v": 1, "share": 1, "share_prev": 1, "rank": -1})
+FALLBACK_PSEUDO_EVENTS: Final = 3.0
+# Scaled worth rank band edges: top 10 x starters, then through 32 x starters, then the rest.
+RANK_BAND_EDGES: Final = (10 / 32, 1.0)
 _EPSILON: Final = 1e-6
 
 
 def _one_hot(values: pd.Series, levels: Sequence[str]) -> np.ndarray:
     return np.column_stack([(values == level).to_numpy(float) for level in levels[1:]])
+
+
+def _one_hot_all(values: pd.Series, levels: Sequence[str]) -> np.ndarray:
+    return np.column_stack([(values == level).to_numpy(float) for level in levels])
 
 
 def _numeric(frame: pd.DataFrame) -> np.ndarray:
@@ -115,23 +132,53 @@ def judge_gate(predicted: np.ndarray, train: pd.DataFrame, holdout: pd.DataFrame
     return GateResult(len(train), len(holdout), float(y.mean()), brier, base_brier, skill, slope, passed)
 
 
-Cell = tuple[str, int, int]
+@dataclass(frozen=True)
+class TreeModel:
+    """Round 2's primary model. Its payload describes it; the pack refits it in every build."""
+
+    fit: HistGradientBoostingClassifier
+    n: int
+
+    @staticmethod
+    def design(frame: pd.DataFrame) -> np.ndarray:
+        return np.column_stack(
+            [_numeric(frame), _one_hot_all(frame["group"], GROUPS), _one_hot_all(frame["kind"], DEAL_KINDS)]
+        )
+
+    @staticmethod
+    def monotone() -> list[int]:
+        return [MONOTONE.get(name, 0) for name in NUMERIC] + [0] * (len(GROUPS) + len(DEAL_KINDS))
+
+    def predict(self, frame: pd.DataFrame) -> np.ndarray:
+        return np.asarray(self.fit.predict_proba(self.design(frame))[:, 1], dtype=float)
+
+    def payload(self) -> dict[str, Any]:
+        return {"kind": "hist_gradient_boosting", "params": dict(TREE_PARAMS), "numeric": list(NUMERIC),
+                "groups": list(GROUPS), "kinds": list(DEAL_KINDS), "monotone": dict(MONOTONE), "n": self.n}  # fmt: skip
 
 
-def _band(age: float) -> int:
-    return sum(age >= edge for edge in AGE_BANDS)
+def fit_trees(train: pd.DataFrame) -> TreeModel:
+    model = HistGradientBoostingClassifier(**TREE_PARAMS, monotonic_cst=TreeModel.monotone())
+    return TreeModel(model.fit(TreeModel.design(train), train["resigned"].to_numpy(int)), len(train))
+
+
+Cell = tuple[str, int, int]  # position group, starter flag, worth rank band
+
+
+def rank_band(rank: float) -> int:
+    """0 for a scaled worth rank inside 10 x starters, 1 through 32 x starters, 2 past it."""
+    return sum(rank > edge for edge in RANK_BAND_EDGES)
 
 
 @dataclass(frozen=True)
 class FallbackTable:
     position_rates: Mapping[str, float]
     overall_rate: float
-    cuts: Mapping[str, tuple[float, float]]
     counts: Mapping[Cell, tuple[int, int]]  # events, re-signed
 
-    def cell_of(self, row: pd.Series) -> Cell:
-        cuts = self.cuts.get(str(row["position"]), (0.0, 0.0))
-        return str(row["position"]), _band(float(row["age"])), sum(float(row["v"]) > cut for cut in cuts)
+    @staticmethod
+    def cell_of(row: pd.Series) -> Cell:
+        return str(row["group"]), int(float(row["starter"]) > 0), rank_band(float(row["rank"]))
 
     def _rate(self, row: pd.Series) -> float:
         position = str(row["position"])
@@ -145,23 +192,18 @@ class FallbackTable:
 
     def payload(self) -> dict[str, Any]:
         return {"position_rates": dict(self.position_rates), "overall_rate": self.overall_rate,
-                "cuts": {p: list(c) for p, c in self.cuts.items()},
-                "cells": [{"position": c[0], "age_band": c[1], "tercile": c[2], "events": n, "resigned": k}
+                "pseudo_events": FALLBACK_PSEUDO_EVENTS, "rank_band_edges": list(RANK_BAND_EDGES),
+                "cells": [{"group": c[0], "starter": c[1], "rank_band": c[2], "events": n, "resigned": k}
                           for c, (n, k) in sorted(self.counts.items())]}  # fmt: skip
 
 
 def fit_fallback(train: pd.DataFrame) -> FallbackTable:
-    cuts = {
-        str(pos): (float(group["v"].quantile(TERCILES[0])), float(group["v"].quantile(TERCILES[1])))
-        for pos, group in train.groupby("position")
-    }
-    shell = FallbackTable(position_rates(train), float(train["resigned"].mean()), cuts, {})
     counts: dict[Cell, tuple[int, int]] = {}
     for _, row in train.iterrows():
-        cell = shell.cell_of(row)
+        cell = FallbackTable.cell_of(row)
         n, k = counts.get(cell, (0, 0))
         counts[cell] = (n + 1, k + int(row["resigned"]))
-    return FallbackTable(shell.position_rates, shell.overall_rate, cuts, counts)
+    return FallbackTable(position_rates(train), float(train["resigned"].mean()), counts)
 
 
 @dataclass(frozen=True)

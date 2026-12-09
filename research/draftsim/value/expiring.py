@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 from research.draftsim.value.load import ContractView
-from research.draftsim.value.resign import ApyModel, FallbackTable, ResignModel, fit_apy, fit_fallback, fit_model
+from research.draftsim.value.resign import ApyModel, FallbackTable, TreeModel, fit_apy, fit_fallback, fit_trees
 from research.draftsim.value.resign_events import (
     PRACTICE,
     SEASONS_PAST_END,
@@ -25,6 +25,7 @@ from research.draftsim.value.resign_events import (
     feature_row,
     labeled_events,
 )
+from research.draftsim.value.resign_reads import SeasonReads
 
 FIRST_EVENT_END: Final = 2013
 # The last expiry a pack can label ends two seasons before its draft: the next league year is over.
@@ -36,9 +37,10 @@ Choice = Literal["model", "fallback"]
 @dataclass(frozen=True)
 class ResignFits:
     choice: Choice
-    predictor: ResignModel | FallbackTable
+    predictor: TreeModel | FallbackTable
     apy: ApyModel
     events: int
+    reads: SeasonReads  # every player's season reads, for the expiring players (round 2)
 
     def probabilities(self, frame: pd.DataFrame) -> np.ndarray:
         return self.predictor.predict(frame)
@@ -54,8 +56,8 @@ def fit_resign(
     events = labeled_events(contracts, values, caps, range(FIRST_EVENT_END, draft_year - LABEL_LAG + 1))
     if events.empty:
         raise ValueError(f"no re-sign events end from {FIRST_EVENT_END} to {draft_year - LABEL_LAG}.")
-    predictor: ResignModel | FallbackTable = fit_model(events) if model else fit_fallback(events)
-    return ResignFits("model" if model else "fallback", predictor, fit_apy(events), len(events))
+    predictor: TreeModel | FallbackTable = fit_trees(events) if model else fit_fallback(events)
+    return ResignFits("model" if model else "fallback", predictor, fit_apy(events), len(events), SeasonReads.of(values))
 
 
 @dataclass(frozen=True)

@@ -1,9 +1,11 @@
-"""RE-SIGN EVENTS AND THEIR FEATURES (Lane 318, re-sign preregistration sections 2 and 3).
+"""RE-SIGN EVENTS AND THEIR FEATURES (Lane 318, re-sign preregistration sections 2 and 3; Lane 320, round 2's 2).
 
 An event is a non-practice contract that ran out or was replaced while the player was on it (`Expired`,
 `Extended`, `Retired`), ending after a season `E` the season inputs cover. It is labeled re-signed when the
 player has another non-practice deal with the same club signed by league year `E + 1`. The features are what
-was known at the end of `E`. The same feature reads serve the pack's expiring players (`feature_row`).
+was known at the end of `E`. The same feature reads serve the pack's expiring players (`feature_row`). Round 2
+adds his snap shares, starter flag and worth rank (`resign_reads`), the guarantee at signing, a first-round pick
+and an exercised fifth-year option.
 """
 
 from collections import defaultdict
@@ -16,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from research.draftsim.value.load import ContractView
+from research.draftsim.value.resign_reads import SeasonRead, SeasonReads
 
 EVENT_STATUSES: Final = frozenset({"Expired", "Extended", "Retired"})
 PRACTICE: Final = "Practice"
@@ -31,6 +34,9 @@ GROUPS: Final = ("QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "ST")
 TOP_51: Final = 51
 SEASONS_PAST_END: Final = 3
 UNKNOWN_AGE_AT_SIGNING: Final = 22.5
+FIRST_ROUND_LAST: Final = 32
+# A rookie deal still running in its fifth season had its fifth-year option exercised (the source folds it in).
+OPTION_SEASON_OFFSET: Final = 4
 
 
 def contract_end(contract: ContractView) -> int:
@@ -69,9 +75,12 @@ def cap_of(caps: Mapping[int, float], year: int) -> float:
 
 
 class ClubBooks:
-    """Every non-practice year line by club and season, and every player's seasons by club."""
+    """Every non-practice year line by club and season, every player's seasons by club, and the first-round picks."""
 
-    def __init__(self, contracts: Iterable[ContractView]) -> None:
+    def __init__(self, contracts: Sequence[ContractView]) -> None:
+        self.first_round: frozenset[str] = frozenset(
+            c.key for c in contracts if c.draft_overall is not None and c.draft_overall <= FIRST_ROUND_LAST
+        )
         self._lines: dict[tuple[str, int], list[tuple[int, float]]] = defaultdict(list)
         self._seasons: dict[tuple[str, str], set[int]] = defaultdict(set)
         for contract in contracts:
@@ -124,13 +133,21 @@ class PlayerSeasons:
 
 @dataclass(frozen=True)
 class Expiry:
-    """A deal ending after season `end`, with his position, worth `v` in that season and age then."""
+    """A deal ending after season `end`, with his position, worth `v` in that season, age then and his season
+    reads (round 2)."""
 
     contract: ContractView
     position: str
     end: int
     v: float
     age: float
+    read: SeasonRead
+
+
+def option_exercised(contract: ContractView, end: int) -> bool:
+    """A first-round rookie deal still running in its fifth season."""
+    first_round = contract.draft_overall is not None and contract.draft_overall <= FIRST_ROUND_LAST
+    return contract.contract_type == "Drafted" and first_round and end >= contract.year_signed + OPTION_SEASON_OFFSET
 
 
 def feature_row(expiry: Expiry, books: ClubBooks, caps: Mapping[int, float], signed_by: int) -> dict[str, Any]:
@@ -143,6 +160,9 @@ def feature_row(expiry: Expiry, books: ClubBooks, caps: Mapping[int, float], sig
         "apy_share": contract.apy / cap_of(caps, contract.year_signed),
         "space_share": books.space_share(team, end + 1, signed_by, cap_of(caps, end + 1)),
         "tenure": books.tenure(contract.key, team, end),
+        "share": expiry.read.share, "share_prev": expiry.read.share_prev, "starter": float(expiry.read.starter),
+        "rank": expiry.read.rank, "guarantee_share": contract.guaranteed / cap_of(caps, contract.year_signed),
+        "first_round": float(contract.key in books.first_round), "option": float(option_exercised(contract, end)),
     }  # fmt: skip
 
 
@@ -162,6 +182,7 @@ def labeled_events(
     wanted = set(ends)
     books = ClubBooks(contracts)
     played = PlayerSeasons.of(values)
+    reads = SeasonReads.of(values)
     positions = {str(p): str(pos) for p, pos in zip(values["player_id"], values["pos"], strict=True)}
     by_player: dict[str, list[ContractView]] = defaultdict(list)
     for contract in contracts:
@@ -176,7 +197,8 @@ def labeled_events(
             if contract.status not in EVENT_STATUSES or end not in wanted or position is None:
                 continue
             v = played.v.get((player, end), 0.0)
-            expiry = Expiry(contract, position, end, v, played.age(player, end, contract.year_signed))
+            age = played.age(player, end, contract.year_signed)
+            expiry = Expiry(contract, position, end, v, age, reads.read(player, position, end))
             row = feature_row(expiry, books, caps, end)
             following = _next_deal(contract, deals, end)
             row["resigned"] = int(following is not None)
