@@ -16,8 +16,8 @@ func TestRoutesMatchTheContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	routes := (&nfldraft.Handler{}).Routes()
-	if len(routes) != 10 {
-		t.Fatalf("%d routes, want 10", len(routes))
+	if len(routes) != 11 {
+		t.Fatalf("%d routes, want 11", len(routes))
 	}
 	for _, rt := range routes {
 		if rt.Limit.N <= 0 {

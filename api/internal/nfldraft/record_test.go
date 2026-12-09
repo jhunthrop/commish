@@ -171,6 +171,7 @@ func (rec *recorder) script() {
 	} else {
 		rec.t.Fatal("the recorded decline carries no counter")
 	}
+	rec.teamSheets()
 	session, _ := step["session"].(map[string]any)
 	rec.answerOffers(session)
 	rec.do("offer-missing.json", http.MethodPost, rec.path("/offers/o999"), map[string]any{"accept": true}, true)
@@ -181,6 +182,23 @@ func (rec *recorder) script() {
 	}
 	rec.do("grades.json", http.MethodGet, rec.path("/grades"), nil, true)
 	rec.do("sessions.json", http.MethodGet, "/nfl-draft/sessions", nil, true)
+}
+
+// teamSheets records each member team's sheet mid-draft (a prospect drafted,
+// a trade made), a computer team's, a pack without the team, and a preview
+// of a trade of veterans built from the sheets.
+func (rec *recorder) teamSheets() {
+	for _, team := range []string{"TEN", "CHI", "DAL"} {
+		rec.do("team-"+team+".json", http.MethodGet, rec.path("/teams/"+team), nil, true)
+	}
+	rec.do("team-not-in-pack.json", http.MethodGet, rec.path("/teams/SEA"), nil, true)
+	player := func(id string) apitypes.NFLDraftAsset {
+		return apitypes.NFLDraftAsset{Kind: apitypes.NFLDraftAssetKindPlayer, PlayerId: &id}
+	}
+	veterans := apitypes.NFLDraftOffer{WithTeam: "NYG", FromTeam: "CHI",
+		Give: []apitypes.NFLDraftAsset{player("00-0099018"), pickRef(2029, 1, "CHI")},
+		Get:  []apitypes.NFLDraftAsset{player("00-0099009"), player("00-0099010")}}
+	rec.do("trade-preview-players.json", http.MethodPost, rec.path("/trades/preview"), veterans, true)
 }
 
 // answerOffers declines the first computer offer the draft makes and
@@ -261,8 +279,11 @@ func TestRecordedAnswers(t *testing.T) {
 	}
 	for name, want := range files {
 		got, err := os.ReadFile(filepath.Join(recordedDir, name))
-		if err != nil || !bytes.Equal(got, want) {
-			t.Errorf("%s differs from the engine's answer (NFLDRAFT_RECORD=1 go test ./internal/nfldraft -run TestRecordedAnswers rewrites it): %v", name, err)
+		switch {
+		case err != nil:
+			t.Errorf("%s: %v (NFLDRAFT_RECORD=1 go test ./internal/nfldraft -run TestRecordedAnswers writes it)", name, err)
+		case !bytes.Equal(got, want):
+			t.Errorf("%s differs from the engine's answer (NFLDRAFT_RECORD=1 go test ./internal/nfldraft -run TestRecordedAnswers rewrites it)", name)
 		}
 	}
 	entries, err := os.ReadDir(recordedDir)

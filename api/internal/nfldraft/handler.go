@@ -277,3 +277,18 @@ func (h *Handler) grades(w http.ResponseWriter, r *http.Request) {
 	}
 	httpx.WriteOK(w, r, http.StatusOK, h.Grader.grades(d))
 }
+
+// teamSheet answers any team in the pack, not only the member's: the trade
+// sheet reads the other side's roster too.
+func (h *Handler) teamSheet(w http.ResponseWriter, r *http.Request) {
+	_, d, ok := h.load(w, r)
+	if !ok {
+		return
+	}
+	team := r.PathValue("team")
+	if d.p.team(team) == nil {
+		httpx.WriteNotFound(w, r)
+		return
+	}
+	httpx.WriteOK(w, r, http.StatusOK, d.teamSheet(team))
+}

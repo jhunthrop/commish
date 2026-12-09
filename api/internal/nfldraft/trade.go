@@ -53,7 +53,7 @@ func (d draft) resolveOffer(o apitypes.NFLDraftOffer) sides {
 // not held, picks already made, a cap over the league year's or a roster
 // over 90 after the trade (unless the trade lowers it).
 func (d draft) problems(s sides) []apitypes.NFLDraftReason {
-	out := slices.Clone(s.unresolved)
+	out := append([]apitypes.NFLDraftReason{}, s.unresolved...)
 	own := func(as []asset, team string) {
 		for _, a := range as {
 			switch {
@@ -104,9 +104,15 @@ func (d draft) apply(s sides) {
 				d.st.PickOwner[a.key] = to
 				continue
 			}
-			ly := leagueYearLine(d.p, a.player)
-			d.st.CapDelta[from] += deadDollars(a.player) - ly.CapNumber
-			d.st.CapDelta[to] += ly.CapNumber - ly.ProratedBonus
+			d.st.Dead[from] += deadDollars(a.player)
+			for _, c := range a.player.Contract {
+				s := c.Season - d.p.Seasons[0]
+				if s < 0 || s >= len(d.p.Seasons) {
+					continue
+				}
+				d.addCommitted(from, s, -c.CapNumber)
+				d.addCommitted(to, s, c.CapNumber-c.ProratedBonus)
+			}
 			d.st.PlayerTeam[a.key] = to
 		}
 	}
@@ -114,13 +120,13 @@ func (d draft) apply(s sides) {
 	move(s.gets, s.offer.WithTeam, s.offer.FromTeam)
 }
 
-func leagueYearLine(p *Pack, pl *Player) ContractYear {
-	for _, c := range pl.Contract {
-		if c.Season == p.LeagueYear {
-			return c
-		}
-	}
-	return ContractYear{}
+// addCommitted changes a team's committed cap in the season at index s,
+// copying its line first so a cloned state never shares it.
+func (d draft) addCommitted(team string, s int, dollars int64) {
+	line := make([]int64, len(d.p.Seasons))
+	copy(line, d.st.Committed[team])
+	line[s] += dollars
+	d.st.Committed[team] = line
 }
 
 // verdict is a computer team's answer to an offer.

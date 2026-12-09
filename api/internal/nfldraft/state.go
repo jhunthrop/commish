@@ -2,6 +2,7 @@ package nfldraft
 
 import (
 	"maps"
+	"slices"
 	"strings"
 
 	"github.com/jhunthrop/commish/api/internal/apitypes"
@@ -20,8 +21,12 @@ type State struct {
 	// PlayerTeam is each player who changed teams in the session, drafted
 	// prospects included, with his team now.
 	PlayerTeam map[string]string `json:"player_team"`
-	// CapDelta is each team's league-year cap change from players traded.
-	CapDelta map[string]int64 `json:"cap_delta"`
+	// Committed is each team's change in committed cap by season (the
+	// pack's seasons) from players traded in the session.
+	Committed map[string][]int64 `json:"committed"`
+	// Dead is each team's dead money from players it traded, all of it on
+	// the league year (the draft is before June 1).
+	Dead     map[string]int64 `json:"dead"`
 	Drafted  []Drafted        `json:"drafted"`
 	Trades   []TradeRecord    `json:"trades"`
 	Pending  []PendingOffer   `json:"pending"`
@@ -79,7 +84,7 @@ func newState(p *Pack, members []string, rounds int, speed string, seed uint64) 
 	}
 	return State{
 		Seed: seed, Members: members, Rounds: rounds, Speed: speed, PickOwner: owners,
-		PlayerTeam: map[string]string{}, CapDelta: map[string]int64{},
+		PlayerTeam: map[string]string{}, Committed: map[string][]int64{}, Dead: map[string]int64{},
 		Drafted: []Drafted{}, Trades: []TradeRecord{}, Pending: []PendingOffer{},
 	}
 }
@@ -97,7 +102,11 @@ func (s State) clone() State {
 	out.Members = append([]string(nil), s.Members...)
 	out.PickOwner = maps.Clone(s.PickOwner)
 	out.PlayerTeam = maps.Clone(s.PlayerTeam)
-	out.CapDelta = maps.Clone(s.CapDelta)
+	out.Committed = make(map[string][]int64, len(s.Committed))
+	for team, by := range s.Committed {
+		out.Committed[team] = slices.Clone(by)
+	}
+	out.Dead = maps.Clone(s.Dead)
 	out.Drafted = append([]Drafted{}, s.Drafted...)
 	out.Trades = append([]TradeRecord{}, s.Trades...)
 	out.Pending = append([]PendingOffer{}, s.Pending...)
@@ -246,21 +255,44 @@ func (d draft) rosterSize(team string) int {
 	return n
 }
 
-// capTotal is a team's league-year cap: committed top 51, dead money,
-// players moved in the session, and the rookie pool for the picks it holds.
+// capTotal is a team's league-year cap: committed top 51 (players moved
+// and drafted in the session included), dead money, and the rookie pool for
+// the picks it still holds.
 func (d draft) capTotal(team string) int64 {
-	t := d.p.team(team)
-	total := t.Cap[0].CommittedTop51 + t.Cap[0].Dead + d.st.CapDelta[team]
-	drafter := map[int]string{}
-	for _, dr := range d.st.Drafted {
-		drafter[dr.Overall] = dr.Team
+	return d.committed(team, 0) + d.dead(team, 0) + d.rookiePool(team)
+}
+
+// committed is a team's committed cap in the season at index s: the pack's,
+// moved by trades, plus the rookie deals of the prospects it drafted.
+func (d draft) committed(team string, s int) int64 {
+	total := d.p.team(team).Cap[s].CommittedTop51
+	if line := d.st.Committed[team]; s < len(line) {
+		total += line[s]
 	}
-	for i, key := range d.p.idx.pickKeys {
-		holder, ok := drafter[i+1]
-		if !ok {
-			holder = d.st.PickOwner[key]
+	for _, dr := range d.st.Drafted {
+		if dr.Team == team {
+			total += d.p.rookieCap(dr.Overall, s)
 		}
-		if holder == team {
+	}
+	return total
+}
+
+// dead is a team's dead money in the season at index s: the pack's, and in
+// the league year what its trades accelerated.
+func (d draft) dead(team string, s int) int64 {
+	total := d.p.team(team).Cap[s].Dead
+	if s == 0 {
+		total += d.st.Dead[team]
+	}
+	return total
+}
+
+// rookiePool is the league-year rookie cap of the current picks a team
+// holds and has not used.
+func (d draft) rookiePool(team string) int64 {
+	var total int64
+	for i, key := range d.p.idx.pickKeys {
+		if i+1 > d.st.Made && d.st.PickOwner[key] == team {
 			total += d.p.rookieCap(i+1, 0)
 		}
 	}
@@ -314,7 +346,9 @@ func playerAsset(pl *Player) asset {
 func (d draft) pickAsset(key string) asset {
 	if overall, ok := d.p.idx.overall[key]; ok {
 		pick := d.p.Order.Picks[overall-1]
-		return asset{ref: pickRef(d.p.DraftYear, pick.Round, pick.OriginalTeam, key), key: key, overall: overall}
+		ref := pickRef(d.p.DraftYear, pick.Round, pick.OriginalTeam, key)
+		ref.Overall = &overall
+		return asset{ref: ref, key: key, overall: overall}
 	}
 	f := d.p.idx.future[key]
 	return asset{ref: pickRef(f.Season, f.Round, f.OriginalTeam, key), key: key, future: f}

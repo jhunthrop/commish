@@ -1,0 +1,9 @@
+{
+  "data": null,
+  "error": {
+    "code": "not_found",
+    "message": "Nothing here by that id"
+  },
+  "ok": false,
+  "request_id": ""
+}

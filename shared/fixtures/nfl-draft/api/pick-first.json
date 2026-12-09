@@ -436,17 +436,140 @@
         "overall": 2,
         "team": "CLE"
       },
+      "order": [
+        {
+          "original_team": "TEN",
+          "overall": 1,
+          "owner_team": "TEN",
+          "pick_in_round": 1,
+          "round": 1
+        },
+        {
+          "original_team": "CLE",
+          "overall": 2,
+          "owner_team": "CLE",
+          "pick_in_round": 2,
+          "round": 1
+        },
+        {
+          "original_team": "NYG",
+          "overall": 3,
+          "owner_team": "NYG",
+          "pick_in_round": 3,
+          "round": 1
+        },
+        {
+          "original_team": "LV",
+          "overall": 4,
+          "owner_team": "LV",
+          "pick_in_round": 4,
+          "round": 1
+        },
+        {
+          "original_team": "NYJ",
+          "overall": 5,
+          "owner_team": "NYJ",
+          "pick_in_round": 5,
+          "round": 1
+        },
+        {
+          "original_team": "CHI",
+          "overall": 6,
+          "owner_team": "CHI",
+          "pick_in_round": 6,
+          "round": 1
+        },
+        {
+          "original_team": "DAL",
+          "overall": 7,
+          "owner_team": "DAL",
+          "pick_in_round": 7,
+          "round": 1
+        },
+        {
+          "original_team": "KC",
+          "overall": 8,
+          "owner_team": "KC",
+          "pick_in_round": 8,
+          "round": 1
+        },
+        {
+          "original_team": "TEN",
+          "overall": 9,
+          "owner_team": "TEN",
+          "pick_in_round": 1,
+          "round": 2
+        },
+        {
+          "original_team": "CLE",
+          "overall": 10,
+          "owner_team": "CLE",
+          "pick_in_round": 2,
+          "round": 2
+        },
+        {
+          "original_team": "NYG",
+          "overall": 11,
+          "owner_team": "NYG",
+          "pick_in_round": 3,
+          "round": 2
+        },
+        {
+          "original_team": "LV",
+          "overall": 12,
+          "owner_team": "LV",
+          "pick_in_round": 4,
+          "round": 2
+        },
+        {
+          "original_team": "NYJ",
+          "overall": 13,
+          "owner_team": "NYJ",
+          "pick_in_round": 5,
+          "round": 2
+        },
+        {
+          "original_team": "CHI",
+          "overall": 14,
+          "owner_team": "CHI",
+          "pick_in_round": 6,
+          "round": 2
+        },
+        {
+          "original_team": "DAL",
+          "overall": 15,
+          "owner_team": "CHI",
+          "pick_in_round": 7,
+          "round": 2
+        },
+        {
+          "original_team": "KC",
+          "overall": 16,
+          "owner_team": "KC",
+          "pick_in_round": 8,
+          "round": 2
+        }
+      ],
       "pack_version": "2027-20261209T0500Z",
       "pending_offers": [],
       "picks": [
         {
+          "name": "Trent Abernathy",
           "overall": 1,
+          "position": "S",
           "prospect_id": "cfbd:9900001",
           "team": "TEN",
           "via": "pick"
         }
       ],
       "rounds": 2,
+      "seasons": [
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
       "teams": [
         {
           "cap_space": 69437000,
@@ -473,6 +596,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "TEN",
+              "overall": 9,
               "round": 2,
               "season": 2027
             },
@@ -535,6 +659,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "CLE",
+              "overall": 2,
               "round": 1,
               "season": 2027
             },
@@ -542,6 +667,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "CLE",
+              "overall": 10,
               "round": 2,
               "season": 2027
             },
@@ -601,6 +727,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "NYG",
+              "overall": 3,
               "round": 1,
               "season": 2027
             },
@@ -608,6 +735,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "NYG",
+              "overall": 11,
               "round": 2,
               "season": 2027
             },
@@ -663,6 +791,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "LV",
+              "overall": 4,
               "round": 1,
               "season": 2027
             },
@@ -670,6 +799,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "LV",
+              "overall": 12,
               "round": 2,
               "season": 2027
             },
@@ -725,6 +855,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "NYJ",
+              "overall": 5,
               "round": 1,
               "season": 2027
             },
@@ -732,6 +863,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "NYJ",
+              "overall": 13,
               "round": 2,
               "season": 2027
             },
@@ -780,6 +912,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "CHI",
+              "overall": 6,
               "round": 1,
               "season": 2027
             },
@@ -787,6 +920,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "CHI",
+              "overall": 14,
               "round": 2,
               "season": 2027
             },
@@ -794,6 +928,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "DAL",
+              "overall": 15,
               "round": 2,
               "season": 2027
             },
@@ -849,6 +984,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "DAL",
+              "overall": 7,
               "round": 1,
               "season": 2027
             },
@@ -904,6 +1040,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "KC",
+              "overall": 8,
               "round": 1,
               "season": 2027
             },
@@ -911,6 +1048,7 @@
               "comp_seq": 0,
               "kind": "pick",
               "original_team": "KC",
+              "overall": 16,
               "round": 2,
               "season": 2027
             },

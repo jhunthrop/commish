@@ -2167,6 +2167,26 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/nfl-draft/sessions/{id}/teams/{team}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+				team: components['schemas']['NFLDraftTeamCode'];
+			};
+			cookie?: never;
+		};
+		/** One team as the session has it now, trades and picks made so far included: its cap by season, needs, the picks it holds and its roster with each player's cap number by season. The trade sheet offers players from it. Any team in the pack, not only the member's; 404 for a team the pack has none of. */
+		get: operations['nflDraftTeamSheet'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5905,6 +5925,8 @@ export interface components {
 			comp_seq?: number;
 			/** @description player only */
 			player_id?: string;
+			/** @description a pick in this draft: its overall, in answers only (an offer's is ignored) */
+			overall?: number;
 		};
 		NFLDraftOffer: {
 			with_team: components['schemas']['NFLDraftTeamCode'];
@@ -5963,10 +5985,20 @@ export interface components {
 			team: components['schemas']['NFLDraftTeamCode'];
 			is_member: boolean;
 		};
+		NFLDraftSessionOrderPick: {
+			overall: number;
+			round: number;
+			pick_in_round: number;
+			original_team: components['schemas']['NFLDraftTeamCode'];
+			owner_team: components['schemas']['NFLDraftTeamCode'];
+		};
 		NFLDraftSessionPick: {
 			overall: number;
 			team: components['schemas']['NFLDraftTeamCode'];
 			prospect_id: string;
+			/** @description the drafted prospect's name */
+			name: string;
+			position: components['schemas']['NFLDraftPosition'];
 			/**
 			 * @description trade: the pick changed hands in this session
 			 * @enum {string}
@@ -6007,8 +6039,12 @@ export interface components {
 			id: string;
 			pack_version: string;
 			draft_year: number;
+			/** @description the pack's horizon, the league year first: the seasons a team sheet's cap_by_season and cap lines run over */
+			seasons: number[];
 			member_teams: components['schemas']['NFLDraftTeamCode'][];
 			rounds: number;
+			/** @description the session's own order, from the pack it is pinned to, through its last round, each pick with its holder after the session's trades; number picks from this, never from GET /nfl-draft/order, which may be a newer pack */
+			order: components['schemas']['NFLDraftSessionOrderPick'][];
 			/** @description the pick on the clock, null once the draft is done */
 			on_clock: components['schemas']['NFLDraftOnClock'] | null;
 			picks: components['schemas']['NFLDraftSessionPick'][];
@@ -6017,6 +6053,58 @@ export interface components {
 			/** @description the prospects left, best board rank first, 300 at most */
 			board: components['schemas']['NFLDraftProspect'][];
 			done: boolean;
+		};
+		NFLDraftSeasonCap: {
+			season: number;
+			/**
+			 * Format: int64
+			 * @description dollars committed, players moved and drafted in the session included
+			 */
+			committed_top51: number;
+			/**
+			 * Format: int64
+			 * @description dollars of dead money, a traded player's accelerated bonus landing in the league year
+			 */
+			dead: number;
+			/**
+			 * Format: int64
+			 * @description dollars under the season's cap, negative when over; the league year's also holds back the rookie pool for the picks still held, so it equals the session's cap_space
+			 */
+			space: number;
+		};
+		NFLDraftRosterPlayer: {
+			/** @description the id an offer names him by (prospect:<prospect_id> for one drafted in the session) */
+			player_id: string;
+			name: string;
+			position: components['schemas']['NFLDraftPosition'];
+			/**
+			 * Format: double
+			 * @description null for a prospect drafted in the session
+			 */
+			age: number | null;
+			/**
+			 * Format: double
+			 * @description points in the league year
+			 */
+			worth_now: number;
+			/** @description dollars, one per season of the session's seasons, 0 where no contract year */
+			cap_by_season: number[];
+			/**
+			 * Format: int64
+			 * @description dollars of prorated bonus left, void years included: what accelerates onto this team's league year if it trades him
+			 */
+			prorated_bonus_remaining: number;
+			drafted_in_session: boolean;
+		};
+		NFLDraftTeamSheet: {
+			team: components['schemas']['NFLDraftTeamCode'];
+			/** @description one per season of the session's seasons */
+			cap: components['schemas']['NFLDraftSeasonCap'][];
+			needs: components['schemas']['NFLDraftTeamNeed'][];
+			/** @description the picks the team holds and has not used, this draft (with overall) and the next two */
+			picks: components['schemas']['NFLDraftAsset'][];
+			/** @description the players the team holds now, by worth_now, best first */
+			roster: components['schemas']['NFLDraftRosterPlayer'][];
 		};
 		NFLDraftStep: {
 			events: components['schemas']['NFLDraftEvent'][];
@@ -9857,6 +9945,30 @@ export interface operations {
 			};
 			404: components['responses']['ErrorResponse'];
 			409: components['responses']['ErrorResponse'];
+		};
+	};
+	nflDraftTeamSheet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['ID'];
+				team: components['schemas']['NFLDraftTeamCode'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description the team sheet */
+			200: {
+				headers: Record<string, unknown>;
+				content: {
+					'application/json': components['schemas']['Envelope'] & {
+						data?: components['schemas']['NFLDraftTeamSheet'];
+					};
+				};
+			};
+			404: components['responses']['ErrorResponse'];
 		};
 	};
 }

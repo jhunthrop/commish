@@ -256,6 +256,68 @@
     "status": 200
   },
   {
+    "file": "team-TEN.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/teams/TEN",
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "team-CHI.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/teams/CHI",
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "team-DAL.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/teams/DAL",
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "team-not-in-pack.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/teams/SEA",
+    "signed_in": true,
+    "status": 404
+  },
+  {
+    "file": "trade-preview-players.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/trades/preview",
+    "body": {
+      "from_team": "CHI",
+      "get": [
+        {
+          "kind": "player",
+          "player_id": "00-0099009"
+        },
+        {
+          "kind": "player",
+          "player_id": "00-0099010"
+        }
+      ],
+      "give": [
+        {
+          "kind": "player",
+          "player_id": "00-0099018"
+        },
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 1,
+          "season": 2029
+        }
+      ],
+      "with_team": "NYG"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
     "file": "offer-missing.json",
     "method": "POST",
     "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/offers/o999",

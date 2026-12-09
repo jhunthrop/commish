@@ -54,5 +54,6 @@ func (h *Handler) Routes() []httpx.Route {
 		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/trades", Access: httpx.Public, Limit: httpx.PerMinute(limitTradePerMinute), Handler: h.propose},
 		{Method: http.MethodPost, Path: "/nfl-draft/sessions/{id}/offers/{offer_id}", Access: httpx.Public, Limit: httpx.PerMinute(limitSessionPerMinute), Handler: h.answer},
 		{Method: http.MethodGet, Path: "/nfl-draft/sessions/{id}/grades", Access: httpx.Public, Limit: httpx.PerMinute(limitGradesPerMinute), Handler: h.grades},
+		{Method: http.MethodGet, Path: "/nfl-draft/sessions/{id}/teams/{team}", Access: httpx.Public, Limit: httpx.PerMinute(limitSessionPerMinute), Handler: h.teamSheet},
 	}
 }

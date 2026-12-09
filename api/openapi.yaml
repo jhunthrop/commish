@@ -2963,6 +2963,31 @@ paths:
                   - properties: { data: { $ref: "#/components/schemas/NFLDraftGrades" } }
         "404": { $ref: "#/components/responses/ErrorResponse" }
         "409": { $ref: "#/components/responses/ErrorResponse" }
+  /nfl-draft/sessions/{id}/teams/{team}:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+      - name: team
+        in: path
+        required: true
+        schema: { $ref: "#/components/schemas/NFLDraftTeamCode" }
+    get:
+      tags: [nfl-draft]
+      operationId: nflDraftTeamSheet
+      summary: >-
+        One team as the session has it now, trades and picks made so far included: its cap by season, needs, the
+        picks it holds and its roster with each player's cap number by season. The trade sheet offers players from
+        it. Any team in the pack, not only the member's; 404 for a team the pack has none of.
+      security: [{ session: [] }, { device: [] }, {}]
+      responses:
+        "200":
+          description: the team sheet
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - properties: { data: { $ref: "#/components/schemas/NFLDraftTeamSheet" } }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
 
 components:
   securitySchemes:
@@ -8240,6 +8265,7 @@ components:
         original_team: { $ref: "#/components/schemas/NFLDraftTeamCode" }
         comp_seq: { type: integer, minimum: 0, description: "the compensatory pick's place among the team's in that round, 0 for a regular pick (pick only)" }
         player_id: { type: string, minLength: 1, maxLength: 64, description: player only }
+        overall: { type: integer, minimum: 1, description: "a pick in this draft: its overall, in answers only (an offer's is ignored)" }
     NFLDraftOffer:
       type: object
       required: [with_team, from_team, give, get]
@@ -8303,13 +8329,24 @@ components:
         overall: { type: integer }
         team: { $ref: "#/components/schemas/NFLDraftTeamCode" }
         is_member: { type: boolean }
+    NFLDraftSessionOrderPick:
+      type: object
+      required: [overall, round, pick_in_round, original_team, owner_team]
+      properties:
+        overall: { type: integer, minimum: 1 }
+        round: { type: integer, minimum: 1, maximum: 7 }
+        pick_in_round: { type: integer, minimum: 1 }
+        original_team: { $ref: "#/components/schemas/NFLDraftTeamCode" }
+        owner_team: { $ref: "#/components/schemas/NFLDraftTeamCode" }
     NFLDraftSessionPick:
       type: object
-      required: [overall, team, prospect_id, via]
+      required: [overall, team, prospect_id, name, position, via]
       properties:
         overall: { type: integer }
         team: { $ref: "#/components/schemas/NFLDraftTeamCode" }
         prospect_id: { type: string }
+        name: { type: string, description: the drafted prospect's name }
+        position: { $ref: "#/components/schemas/NFLDraftPosition" }
         via: { type: string, enum: [pick, trade], description: "trade: the pick changed hands in this session" }
     NFLDraftPendingOffer:
       type: object
@@ -8346,13 +8383,18 @@ components:
         board_rank: { type: integer, minimum: 1 }
     NFLDraftSession:
       type: object
-      required: [id, pack_version, draft_year, member_teams, rounds, on_clock, picks, pending_offers, teams, board, done]
+      required: [id, pack_version, draft_year, seasons, member_teams, rounds, order, on_clock, picks, pending_offers, teams, board, done]
       properties:
         id: { type: string, format: uuid }
         pack_version: { type: string }
         draft_year: { type: integer }
+        seasons: { type: array, items: { type: integer }, description: "the pack's horizon, the league year first: the seasons a team sheet's cap_by_season and cap lines run over" }
         member_teams: { type: array, items: { $ref: "#/components/schemas/NFLDraftTeamCode" } }
         rounds: { type: integer, minimum: 1, maximum: 7 }
+        order:
+          type: array
+          items: { $ref: "#/components/schemas/NFLDraftSessionOrderPick" }
+          description: "the session's own order, from the pack it is pinned to, through its last round, each pick with its holder after the session's trades; number picks from this, never from GET /nfl-draft/order, which may be a newer pack"
         on_clock:
           nullable: true
           description: the pick on the clock, null once the draft is done
@@ -8362,6 +8404,35 @@ components:
         teams: { type: array, items: { $ref: "#/components/schemas/NFLDraftSessionTeam" } }
         board: { type: array, maxItems: 300, items: { $ref: "#/components/schemas/NFLDraftProspect" }, description: "the prospects left, best board rank first, 300 at most" }
         done: { type: boolean }
+    NFLDraftSeasonCap:
+      type: object
+      required: [season, committed_top51, dead, space]
+      properties:
+        season: { type: integer }
+        committed_top51: { type: integer, format: int64, description: "dollars committed, players moved and drafted in the session included" }
+        dead: { type: integer, format: int64, description: "dollars of dead money, a traded player's accelerated bonus landing in the league year" }
+        space: { type: integer, format: int64, description: "dollars under the season's cap, negative when over; the league year's also holds back the rookie pool for the picks still held, so it equals the session's cap_space" }
+    NFLDraftRosterPlayer:
+      type: object
+      required: [player_id, name, position, age, worth_now, cap_by_season, prorated_bonus_remaining, drafted_in_session]
+      properties:
+        player_id: { type: string, description: "the id an offer names him by (prospect:<prospect_id> for one drafted in the session)" }
+        name: { type: string }
+        position: { $ref: "#/components/schemas/NFLDraftPosition" }
+        age: { type: number, format: double, nullable: true, description: null for a prospect drafted in the session }
+        worth_now: { type: number, format: double, description: "points in the league year" }
+        cap_by_season: { type: array, items: { type: integer, format: int64 }, description: "dollars, one per season of the session's seasons, 0 where no contract year" }
+        prorated_bonus_remaining: { type: integer, format: int64, description: "dollars of prorated bonus left, void years included: what accelerates onto this team's league year if it trades him" }
+        drafted_in_session: { type: boolean }
+    NFLDraftTeamSheet:
+      type: object
+      required: [team, cap, needs, picks, roster]
+      properties:
+        team: { $ref: "#/components/schemas/NFLDraftTeamCode" }
+        cap: { type: array, items: { $ref: "#/components/schemas/NFLDraftSeasonCap" }, description: one per season of the session's seasons }
+        needs: { type: array, items: { $ref: "#/components/schemas/NFLDraftTeamNeed" } }
+        picks: { type: array, items: { $ref: "#/components/schemas/NFLDraftAsset" }, description: "the picks the team holds and has not used, this draft (with overall) and the next two" }
+        roster: { type: array, items: { $ref: "#/components/schemas/NFLDraftRosterPlayer" }, description: "the players the team holds now, by worth_now, best first" }
     NFLDraftStep:
       type: object
       required: [events, session]
