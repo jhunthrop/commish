@@ -196,3 +196,15 @@ Per position: the population, pooled RMSE of model and baseline, folds won, pass
 coefficients, the dollar line (a, b, floor, n). The prospect curve coefficients. `rho` and the
 residual sd. The cap growth. Per draft: trades counted and dropped, both-accept rate; the lopsided
 rate per draft; `m0`. Every fallback the pack carries.
+
+## Amendments
+
+**A1 (2026-12-09, before the trade gate or any GM profile was computed).** Section 1.8's margin
+formula has its sign backwards against its own words: a team that overpays in its trades should need
+less to accept, not more. It reads: `margin = m0 + adj`, `adj = clip(-0.5 x overpayment, -m0/2, m0)`,
+where `overpayment` is the team's mean neutral loss per trade (what it gave minus what it got, in the
+neutral frame), shrunk by 5 trades toward 0, from its trades before the draft being judged. No gate,
+threshold or window changes.
+
+**A2 (2026-12-09, before persistence was fitted).** Section 1.6 names win percentages over 2013 to 2025;
+the store's game table starts in 2016, so `rho` and the residual are fitted on 2016 to 2025.
