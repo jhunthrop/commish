@@ -1,9 +1,9 @@
 /** Every word the NFL mock draft prints, and the figures it prints in words: one file the copy guard
  * reads (words.test.ts), so no screen says a banned word, an em dash or a semicolon. Team names come
  * from teams.ts. Points are the pack's unit: 1 point is $1M of on-field value (contracts, units). */
-import { orderPickOf } from './model.ts';
+import { overallOf } from './model.ts';
 import { teamName } from './teams.ts';
-import type { Asset, DraftOrder, NeedLevel } from './types.ts';
+import type { Asset, DraftSession, NeedLevel } from './types.ts';
 
 const MILLION = 1_000_000;
 const ONE_DECIMAL = 1;
@@ -79,7 +79,15 @@ export const DRAFT = {
 	saysNo: (team: string) => `${teamName(team)} says no`,
 	counterLead: (team: string) => `${teamName(team)} would take this instead.`,
 	takeCounter: 'Send their terms',
-	noPlayers: 'Players and their cap hits join the sheet when the draft answer carries each roster.',
+	players: 'Players, $M',
+	deadIfTraded: 'Dead if traded',
+	age: (years: number) => `age ${String(Math.floor(years))}`,
+	draftedHere: 'Drafted in this mock',
+	rosterLoading: 'Reading the roster',
+	rosterFailed: (team: string) =>
+		`${teamName(team)}'s roster did not load. Its picks can still move.`,
+	rosterBasis: (draftYear: number) =>
+		`Cap hits by season in $M, top 51. Dead if traded is the signing bonus still to count, and it lands on the sending club's ${String(draftYear)} cap the moment he moves.`,
 	results: 'Results',
 	copyLink: 'Copy the link',
 	copied: 'Copied',
@@ -108,7 +116,7 @@ export const DRAFT = {
 	comp: 'Comp',
 	fallbacks: 'Running on a fallback',
 	startOne: 'Start a draft',
-	unnamed: 'A prospect',
+	unnamed: 'A player',
 	previewFailed: 'We could not read this trade. Tick a box again to retry.',
 	wentWrong: 'Something went wrong. Try again.',
 	firstPick: 'First pick',
@@ -130,8 +138,12 @@ export const NEED_WORDS: Readonly<Record<NeedLevel, string>> = {
 
 /** Dollars as millions with one decimal: $81.0M, -$3.0M. */
 export function money(dollars: number): string {
-	const millions = (Math.abs(dollars) / MILLION).toFixed(ONE_DECIMAL);
-	return `${dollars < 0 ? '-' : ''}$${millions}M`;
+	return `${dollars < 0 ? '-' : ''}$${millions(Math.abs(dollars))}M`;
+}
+
+/** Dollars as a bare count of millions with one decimal, for a column headed in $M: 15.0. */
+export function millions(dollars: number): string {
+	return (dollars / MILLION).toFixed(ONE_DECIMAL);
 }
 
 /** Points with their sign and one decimal: +1.8, -2.1, 0.0. */
@@ -152,13 +164,13 @@ export function tone(value: number): 'gain' | 'loss' | null {
  * later one (with the club it came from when that is not the holder), a player by name. */
 export function assetWords(
 	asset: Asset,
-	order: DraftOrder,
+	session: DraftSession,
 	holder: string,
 	playerName: (id: string) => string
 ): string {
 	if (asset.kind === 'player') return playerName(asset.player_id ?? '');
-	const pick = orderPickOf(asset, order);
-	if (pick) return `Pick ${String(pick.overall)}`;
+	const overall = overallOf(asset, session);
+	if (overall !== null) return `Pick ${String(overall)}`;
 	const via =
 		asset.original_team && asset.original_team !== holder
 			? `, from ${teamName(asset.original_team)}`
@@ -167,8 +179,8 @@ export function assetWords(
 }
 
 /** What an asset is under its name: "2027 round 1, from Dallas" for this draft's picks. */
-export function assetNote(asset: Asset, order: DraftOrder, holder: string): string {
-	if (asset.kind !== 'pick' || !orderPickOf(asset, order)) return '';
+export function assetNote(asset: Asset, session: DraftSession, holder: string): string {
+	if (overallOf(asset, session) === null) return '';
 	const via =
 		asset.original_team && asset.original_team !== holder
 			? `, from ${teamName(asset.original_team)}`

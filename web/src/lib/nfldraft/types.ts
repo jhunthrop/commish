@@ -20,3 +20,7 @@ export type TradeAnswer = Schemas['NFLDraftTradeAnswer'];
 export type Grades = Schemas['NFLDraftGrades'];
 export type TeamGrade = Schemas['NFLDraftTeamGrade'];
 export type Speed = SessionCreate['speed'];
+export type SessionPick = Schemas['NFLDraftSessionPick'];
+export type TeamSheet = Schemas['NFLDraftTeamSheet'];
+export type RosterPlayer = Schemas['NFLDraftRosterPlayer'];
+export type SeasonCap = Schemas['NFLDraftSeasonCap'];

@@ -1,23 +1,20 @@
 <script lang="ts">
 	import Panel from '#lib/ui/Panel.svelte';
 	import PanelHead from '#lib/ui/PanelHead.svelte';
-	import type { KnownProspect } from './names.ts';
 	import { upcoming } from './model.ts';
 	import { teamName } from './teams.ts';
 	import { DRAFT } from './words.ts';
-	import type { DraftOrder, DraftSession } from './types.ts';
+	import type { DraftSession } from './types.ts';
 	import './table.css';
 
 	interface Props {
 		session: DraftSession;
-		order: DraftOrder;
-		known: Readonly<Record<string, KnownProspect>>;
 	}
 
-	let { session, order, known }: Props = $props();
+	let { session }: Props = $props();
 
 	const mine = $derived(new Set(session.member_teams));
-	const next = $derived(upcoming(session, order));
+	const next = $derived(upcoming(session));
 	const total = $derived(session.picks.length + next.length);
 	const clockAt = $derived(session.on_clock?.overall ?? null);
 </script>
@@ -33,13 +30,12 @@
 			</thead>
 			<tbody>
 				{#each session.picks as pick (pick.overall)}
-					{@const who = known[pick.prospect_id]}
 					<tr class:mine={mine.has(pick.team)}>
 						<td class="num">{pick.overall}</td>
 						<td>{teamName(pick.team)}</td>
 						<td>
-							<span class="who">{who?.name ?? DRAFT.unnamed}</span>
-							{#if who}<span class="meta">{who.position}</span>{/if}
+							<span class="who">{pick.name}</span>
+							<span class="meta">{pick.position}</span>
 						</td>
 					</tr>
 				{/each}

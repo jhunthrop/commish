@@ -8,7 +8,6 @@ import type {
 	DraftSession,
 	NeedLevel,
 	Offer,
-	OrderPick,
 	Position,
 	SessionTeam
 } from './types.ts';
@@ -25,26 +24,28 @@ export function assetKey(asset: Asset): string {
 	return `pick:${String(asset.season)}:${String(asset.round)}:${asset.original_team ?? ''}:${String(asset.comp_seq ?? 0)}`;
 }
 
-/** The order's pick an asset of the draft year names: its round, its original club and, for a
- * compensatory pick, its place among that club's compensatory picks in the round. */
-export function orderPickOf(asset: Asset, order: DraftOrder): OrderPick | null {
-	if (asset.kind !== 'pick' || asset.season !== order.draft_year) return null;
-	const seq = asset.comp_seq ?? 0;
-	const sameRound = order.picks.filter(
-		(pick) => pick.round === asset.round && pick.original_team === asset.original_team
-	);
-	if (seq === 0) return sameRound.find((pick) => !pick.comp) ?? null;
-	return sameRound.filter((pick) => pick.comp)[seq - 1] ?? null;
+/** The overall pick an asset of the session's draft names, or null for a later year's pick or a
+ * player. An answer's asset carries its overall; an asset without one (an offer's, a counter's) is
+ * found in the session's pinned order: the club's picks in the round by overall, its regular pick
+ * first and its compensatory picks after, in the order the comp_seq counts them. */
+export function overallOf(asset: Asset, session: DraftSession): number | null {
+	if (asset.kind !== 'pick' || asset.season !== session.draft_year) return null;
+	if (asset.overall !== undefined) return asset.overall;
+	const sameRound = session.order
+		.filter((pick) => pick.round === asset.round && pick.original_team === asset.original_team)
+		.map((pick) => pick.overall)
+		.sort((a, b) => a - b);
+	return sameRound[asset.comp_seq ?? 0] ?? null;
 }
 
-/** Who holds each overall pick of the draft year now: the session's teams, whose picks the trades
- * in the session have already moved. */
-export function holders(session: DraftSession, order: DraftOrder): ReadonlyMap<number, string> {
+/** Who holds each overall pick of the session's draft now: the session's teams, whose picks the
+ * trades in the session have already moved. */
+export function holders(session: DraftSession): ReadonlyMap<number, string> {
 	const held = new Map<number, string>();
 	for (const team of session.teams) {
 		for (const asset of team.picks) {
-			const pick = orderPickOf(asset, order);
-			if (pick) held.set(pick.overall, team.team);
+			const overall = overallOf(asset, session);
+			if (overall !== null) held.set(overall, team.team);
 		}
 	}
 	return held;
@@ -59,13 +60,12 @@ export interface UpcomingPick {
 	from: string | null;
 }
 
-/** The picks after the one on the clock, in order, each with its holder. */
-export function upcoming(session: DraftSession, order: DraftOrder): UpcomingPick[] {
+/** The picks not yet made, in the session's pinned order, each with its holder. */
+export function upcoming(session: DraftSession): UpcomingPick[] {
 	const made = new Set(session.picks.map((pick) => pick.overall));
-	const held = holders(session, order);
-	const inRounds = order.picks.filter((pick) => pick.round <= session.rounds);
-	return inRounds
-		.filter((pick) => !made.has(pick.overall))
+	const held = holders(session);
+	return session.order
+		.filter((pick) => pick.round <= session.rounds && !made.has(pick.overall))
 		.map((pick) => {
 			const team = held.get(pick.overall) ?? pick.owner_team;
 			return {
@@ -78,15 +78,15 @@ export function upcoming(session: DraftSession, order: DraftOrder): UpcomingPick
 }
 
 /** The member's next pick after the one on the clock, or null with none left. */
-export function memberNext(session: DraftSession, order: DraftOrder): UpcomingPick | null {
+export function memberNext(session: DraftSession): UpcomingPick | null {
 	const now = session.on_clock?.overall ?? 0;
 	const mine = new Set(session.member_teams);
-	return upcoming(session, order).find((pick) => pick.overall > now && mine.has(pick.team)) ?? null;
+	return upcoming(session).find((pick) => pick.overall > now && mine.has(pick.team)) ?? null;
 }
 
-/** The round of the pick on the clock. */
-export function roundOf(overall: number, order: DraftOrder): number | null {
-	return order.picks.find((pick) => pick.overall === overall)?.round ?? null;
+/** The round of an overall pick in the session's pinned order. */
+export function roundOf(overall: number, session: DraftSession): number | null {
+	return session.order.find((pick) => pick.overall === overall)?.round ?? null;
 }
 
 /** A club's need at a position, or null where the club names none (a need of 1.0, absent). */
@@ -144,11 +144,6 @@ export function versionInstant(version: string): Date | null {
 /** The seconds left on the member's clock, never below zero: the clock started at `startedAt`. */
 export function clockLeft(startedAt: number, now: number, seconds: number): number {
 	return Math.max(0, seconds - Math.floor((now - startedAt) / 1000));
-}
-
-/** Every prospect id the session's picks name, in pick order. */
-export function draftedIds(session: DraftSession): string[] {
-	return session.picks.map((pick) => pick.prospect_id);
 }
 
 /** A club in the order and the picks it holds there, in order. */

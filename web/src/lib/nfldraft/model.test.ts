@@ -1,8 +1,8 @@
-// The NFL mock draft's reads of the API's answers, against the shared fixture pack through the test
-// stand-in (lib/testing/nfl-draft-fake.ts). Run with `npm test`.
+// The NFL mock draft's reads of the API's answers, against the engine's recorded answers
+// (shared/fixtures/nfl-draft/api/, through lib/testing/nfl-draft-recorded.ts). Run with `npm test`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FAKE_SESSION_ID, FakeNflDraft } from '#lib/testing/nfl-draft-fake.ts';
+import { recorded } from '#lib/testing/nfl-draft-recorded.ts';
 import { filterBoard } from './board.ts';
 import {
 	actingTeam,
@@ -14,67 +14,66 @@ import {
 	memberNext,
 	needAt,
 	offerReady,
-	orderPickOf,
 	orderRounds,
 	orderTeams,
+	overallOf,
 	roundOf,
 	toggleAsset,
 	upcoming,
 	versionInstant
 } from './model.ts';
 import { balanceShare } from './trade.ts';
-import type { Asset } from './types.ts';
+import type { Asset, DraftSession } from './types.ts';
 
-const pick = (season: number, round: number, team: string): Asset => ({
+const pick = (season: number, round: number, team: string, compSeq = 0): Asset => ({
 	kind: 'pick',
 	season,
 	round,
 	original_team: team,
-	comp_seq: 0
+	comp_seq: compSeq
 });
 
-function started(teams: string[] = ['TEN']): FakeNflDraft {
-	const fake = new FakeNflDraft();
-	fake.create({ teams, rounds: 2, speed: 'instant' });
-	return fake;
-}
+const created = (): DraftSession => recorded.session('session-create.json');
+const atSix = (): DraftSession => recorded.step('advance-to-member.json').session;
 
-void test('an asset of the draft year names its overall pick, a later one none', () => {
-	const order = new FakeNflDraft().order();
-	assert.equal(orderPickOf(pick(2027, 1, 'CHI'), order)?.overall, 6);
-	assert.equal(orderPickOf(pick(2027, 2, 'DAL'), order)?.overall, 15);
-	assert.equal(orderPickOf(pick(2028, 1, 'CHI'), order), null);
-	assert.equal(orderPickOf({ kind: 'player', player_id: 'x' }, order), null);
+void test("an asset of the session's draft names its overall from the pinned order, a later one none", () => {
+	const session = created();
+	assert.equal(overallOf(pick(2027, 1, 'CHI'), session), 6);
+	assert.equal(overallOf(pick(2027, 2, 'DAL'), session), 15);
+	assert.equal(overallOf({ ...pick(2027, 2, 'DAL'), overall: 99 }, session), 99, 'an answer says');
+	assert.equal(overallOf(pick(2027, 2, 'DAL', 1), session), null, 'no such compensatory pick');
+	assert.equal(overallOf(pick(2028, 1, 'CHI'), session), null);
+	assert.equal(overallOf({ kind: 'player', player_id: 'x' }, session), null);
 });
 
 void test('holders follow the session, so a pick traded before the draft sits with its new club', () => {
-	const fake = started();
-	const order = fake.order();
-	const held = holders(fake.read(FAKE_SESSION_ID), order);
+	const held = holders(created());
 	assert.equal(held.get(15), 'CHI');
 	assert.equal(held.get(1), 'TEN');
 });
 
-void test("the member's next pick is the one after the clock, and upcoming names the club it came from", () => {
-	const fake = started();
-	const session = fake.read(FAKE_SESSION_ID);
-	const order = fake.order();
+void test("the member's next pick comes after the clock, and upcoming names the club it came from", () => {
+	const session = created();
 	assert.equal(session.on_clock?.overall, 1);
-	assert.equal(memberNext(session, order)?.overall, 9);
-	const fromDallas = upcoming(session, order).find((p) => p.overall === 15);
+	assert.equal(memberNext(session)?.overall, 6);
+	const fromDallas = upcoming(session).find((p) => p.overall === 15);
 	assert.deepEqual(fromDallas && { team: fromDallas.team, from: fromDallas.from }, {
 		team: 'CHI',
 		from: 'DAL'
 	});
-	assert.equal(roundOf(9, order), 2);
+	assert.equal(roundOf(9, session), 2);
+	assert.equal(roundOf(99, session), null);
+	const later = atSix();
+	assert.equal(upcoming(later)[0]?.overall, 6, 'the picks made drop off');
+	assert.equal(memberNext(later)?.overall, 9);
 });
 
 void test('the acting team is the one on the clock when it is the member, else the first', () => {
-	const fake = started(['CLE', 'TEN']);
-	const session = fake.read(FAKE_SESSION_ID);
-	assert.equal(actingTeam(session), 'TEN');
-	fake.pick(session.board[0]?.prospect_id ?? '');
-	assert.equal(actingTeam(fake.read(FAKE_SESSION_ID)), 'CLE');
+	assert.equal(actingTeam(created()), 'TEN');
+	assert.equal(actingTeam(atSix()), 'CHI');
+	const computer = recorded.step('pick-first.json').session;
+	assert.equal(computer.on_clock?.is_member, false);
+	assert.equal(actingTeam(computer), 'TEN');
 });
 
 void test('an offer toggles an asset on and off without touching the other side', () => {
@@ -83,15 +82,14 @@ void test('an offer toggles an asset on and off without touching the other side'
 	assert.equal(one.give.length, 1);
 	assert.equal(base.give.length, 0, 'the offer is never changed in place');
 	assert.equal(offerReady(one), false);
-	const both = toggleAsset(one, 'get', pick(2027, 1, 'CHI'));
+	const both = toggleAsset(one, 'get', { kind: 'player', player_id: '00-0099018' });
 	assert.equal(offerReady(both), true);
 	assert.equal(toggleAsset(both, 'give', pick(2027, 1, 'TEN')).give.length, 0);
 	assert.notEqual(assetKey(pick(2027, 1, 'TEN')), assetKey(pick(2028, 1, 'TEN')));
 });
 
 void test('the board filters by the needs the team names high or medium, and by position', () => {
-	const fake = started();
-	const session = fake.read(FAKE_SESSION_ID);
+	const session = created();
 	const ten = session.teams.find((t) => t.team === 'TEN');
 	const needs = filterBoard(session.board, ten, 'needs');
 	assert.ok(needs.length > 0);
@@ -103,7 +101,7 @@ void test('the board filters by the needs the team names high or medium, and by 
 });
 
 void test('the order lists each club by its first pick, and its rounds stop at seven', () => {
-	const order = new FakeNflDraft().order();
+	const order = recorded.order('order.json');
 	const teams = orderTeams(order);
 	assert.equal(teams[0]?.team, 'TEN');
 	assert.deepEqual(teams.find((t) => t.team === 'CHI')?.picks, [6, 14, 15]);

@@ -9,32 +9,30 @@
 	import Verb from '#lib/ui/Verb.svelte';
 	import { nflDraft } from './api.ts';
 	import { balanceShare, PREVIEW_WAIT_MS } from './trade.ts';
-	import { emptyOffer, holds, offerReady, toggleAsset, type Side } from './model.ts';
+	import { emptyOffer, offerReady, toggleAsset, type Side } from './model.ts';
+	import { namer, playerNames } from './players.ts';
 	import { teamName } from './teams.ts';
-	import { DRAFT, assetNote, assetWords, money, points, problemWords, tone } from './words.ts';
+	import TradeSide from './TradeSide.svelte';
+	import { DRAFT, assetWords, points, problemWords, tone } from './words.ts';
 	import type {
-		DraftOrder,
+		Asset,
 		DraftSession,
 		Offer,
-		SessionTeam,
+		TeamSheet,
 		TradeAnswer,
 		TradePreview
 	} from './types.ts';
-	import './table.css';
 
 	interface Props {
-		sessionId: string;
 		session: DraftSession;
-		order: DraftOrder;
 		/** The member's club the offer is from. */
 		from: string;
-		playerName: (id: string) => string;
 		/** The session after a trade the other club took. */
 		onsession: (session: DraftSession) => void;
 		onclose: () => void;
 	}
 
-	let { sessionId, session, order, from, playerName, onsession, onclose }: Props = $props();
+	let { session, from, onsession, onclose }: Props = $props();
 
 	const others = $derived(session.teams.filter((team) => team.team !== from));
 	let partner = $state<string | null>(null);
@@ -45,16 +43,46 @@
 	let answer = $state<TradeAnswer | null>(null);
 	let sending = $state(false);
 	let failed = $state<string | null>(null);
+	let sheets = $state<Readonly<Record<string, TeamSheet>>>({});
+	let unread = $state<readonly string[]>([]);
 	let previewSeq = 0;
 
-	const fromTeam = $derived(session.teams.find((team) => team.team === from));
-	const withTeamRow = $derived(session.teams.find((team) => team.team === withTeam));
+	const playerName = $derived(namer(playerNames(session.picks, Object.values(sheets))));
+	const sides = $derived(
+		[
+			{ side: 'give' as const, team: session.teams.find((team) => team.team === from) },
+			{ side: 'get' as const, team: session.teams.find((team) => team.team === withTeam) }
+		].flatMap(({ side, team }) => (team ? [{ side, team }] : []))
+	);
 
 	// A new pair of clubs starts a new offer.
 	$effect(() => {
 		offer = emptyOffer(from, withTeam);
 		answer = null;
 	});
+
+	/** Reads both clubs' sheets (rosters with cap hits by season) for this state of the session. A
+	 * sheet already read stays drawn until the new one lands. */
+	function readSheets(current: DraftSession, teams: readonly string[]): () => void {
+		let live = true;
+		for (const team of teams) {
+			nflDraft.teamSheet(current.id, team).then(
+				(sheet) => {
+					if (!live) return;
+					sheets = { ...sheets, [team]: sheet };
+					unread = unread.filter((code) => code !== team);
+				},
+				() => {
+					if (live && !unread.includes(team)) unread = [...unread, team];
+				}
+			);
+		}
+		return () => {
+			live = false;
+		};
+	}
+
+	$effect(() => readSheets(session, [from, withTeam]));
 
 	// The live read: legality and the even read, never the other club's verdict (spec §10).
 	$effect(() => {
@@ -64,7 +92,7 @@
 		if (!offerReady(current)) return;
 		const seq = ++previewSeq;
 		const timer = setTimeout(() => {
-			nflDraft.preview(sessionId, current).then(
+			nflDraft.preview(session.id, current).then(
 				(read) => {
 					if (seq === previewSeq) preview = read;
 				},
@@ -76,9 +104,7 @@
 		return () => clearTimeout(timer);
 	});
 
-	function toggle(side: Side, team: SessionTeam, index: number): void {
-		const asset = team.picks[index];
-		if (asset === undefined) return;
+	function toggle(side: Side, asset: Asset): void {
 		offer = toggleAsset(offer, side, asset);
 		answer = null;
 	}
@@ -88,7 +114,7 @@
 		sending = true;
 		failed = null;
 		try {
-			const reply = await nflDraft.propose(sessionId, sent);
+			const reply = await nflDraft.propose(session.id, sent);
 			answer = reply;
 			if (reply.accepted) onsession(reply.session);
 		} catch (error) {
@@ -102,7 +128,7 @@
 	const share = $derived(balance === null ? 0 : balanceShare(balance));
 	const counterWords = $derived(
 		answer?.counter
-			? `${DRAFT.youSend}: ${answer.counter.give.map((a) => assetWords(a, order, from, playerName)).join(', ')}. ${DRAFT.youGet}: ${answer.counter.get.map((a) => assetWords(a, order, withTeam, playerName)).join(', ')}.`
+			? `${DRAFT.youSend}: ${answer.counter.give.map((a) => assetWords(a, session, from, playerName)).join(', ')}. ${DRAFT.youGet}: ${answer.counter.get.map((a) => assetWords(a, session, withTeam, playerName)).join(', ')}.`
 			: ''
 	);
 	const said = $derived(
@@ -124,44 +150,20 @@
 </div>
 
 <div class="sheet">
-	{#each [{ side: 'give' as const, team: fromTeam }, { side: 'get' as const, team: withTeamRow }] as column (column.side)}
-		{#if column.team}
-			{@const team = column.team}
-			<Panel padding="none" as="section" label={DRAFT.sends(team.team)}>
-				<div class="pad">
-					<PanelHead
-						title={DRAFT.sends(team.team)}
-						aside={`${DRAFT.capSpace(order.draft_year)} ${money(team.cap_space)}`}
-					/>
-				</div>
-				<table class="nd-table">
-					<thead><tr><th></th><th>{DRAFT.asset}</th></tr></thead>
-					<tbody>
-						{#each team.picks as asset, i (`${column.side}-${String(i)}`)}
-							{@const on = holds(offer, column.side, asset)}
-							{@const words = assetWords(asset, order, team.team, playerName)}
-							<tr class:mine={on}>
-								<td class="tick">
-									<input
-										type="checkbox"
-										checked={on}
-										aria-label={words}
-										onchange={() => toggle(column.side, team, i)}
-									/>
-								</td>
-								<td>
-									<span class="who">{words}</span>
-									<span class="meta">{assetNote(asset, order, team.team)}</span>
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</Panel>
-		{/if}
+	{#each sides as column (column.side)}
+		<TradeSide
+			side={column.side}
+			team={column.team}
+			sheet={sheets[column.team.team] ?? null}
+			sheetError={unread.includes(column.team.team) ? DRAFT.rosterFailed(column.team.team) : null}
+			{session}
+			{offer}
+			{playerName}
+			ontoggle={toggle}
+		/>
 	{/each}
 </div>
-<p class="basis">{DRAFT.noPlayers}</p>
+<p class="basis">{DRAFT.rosterBasis(session.draft_year)}</p>
 
 <Panel padding="sm" as="section" label={DRAFT.legal}>
 	<div class="read">
@@ -239,22 +241,8 @@
 
 	.sheet {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		gap: var(--s-4);
-	}
-
-	.pad {
-		padding: var(--s-3) var(--s-4) 0;
-	}
-
-	.tick {
-		width: 28px;
-	}
-
-	.tick input {
-		accent-color: var(--accent);
-		width: 16px;
-		height: 16px;
 	}
 
 	.read {

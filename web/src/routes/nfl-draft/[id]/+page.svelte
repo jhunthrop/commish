@@ -12,8 +12,8 @@
 	import ClockBug from '#lib/nfldraft/ClockBug.svelte';
 	import DraftBoard from '#lib/nfldraft/DraftBoard.svelte';
 	import { actingTeam, clockLeft, clockWords, memberNext, roundOf } from '#lib/nfldraft/model.ts';
-	import { type KnownProspect, readKnown, remember } from '#lib/nfldraft/names.ts';
 	import OfferCard from '#lib/nfldraft/OfferCard.svelte';
+	import { namer, playerNames, teamsNamingPlayers } from '#lib/nfldraft/players.ts';
 	import {
 		isDraftKey,
 		PACE_MS,
@@ -27,14 +27,14 @@
 	import { teamName } from '#lib/nfldraft/teams.ts';
 	import TradeSheet from '#lib/nfldraft/TradeSheet.svelte';
 	import { DRAFT, problemWords } from '#lib/nfldraft/words.ts';
-	import type { DraftOrder, DraftSession } from '#lib/nfldraft/types.ts';
+	import type { DraftSession, TeamSheet } from '#lib/nfldraft/types.ts';
 
 	const id = $derived(page.params.id ?? '');
 	const pace = $derived(paceOf(page.url.searchParams.get(PACE_PARAM)));
 
 	let session = $state<DraftSession | null>(null);
-	let order = $state<DraftOrder | null>(null);
-	let known = $state<Readonly<Record<string, KnownProspect>>>({});
+	/** The sheets of the clubs whose open offers name players, read for the players' names. */
+	let offerSheets = $state<readonly TeamSheet[]>([]);
 	let error = $state<unknown>(null);
 	let busy = $state(false);
 	let filter = $state<BoardFilter>('all');
@@ -48,18 +48,28 @@
 	const memberTurn = $derived(onClock?.is_member === true);
 	const acting = $derived(session ? actingTeam(session) : null);
 	const actingRow = $derived(session?.teams.find((team) => team.team === acting));
-	const next = $derived(session && order ? memberNext(session, order) : null);
+	const next = $derived(session ? memberNext(session) : null);
 	const shown = $derived(session ? filterBoard(session.board, actingRow, filter) : []);
 	const secondsLeft = $derived(clockLeft(clockStart, now, PICK_SECONDS));
 
-	const playerName = (playerId: string): string =>
-		known[playerId.replace(/^prospect:/, '')]?.name ?? playerId;
+	const playerName = $derived(namer(playerNames(session?.picks ?? [], offerSheets)));
+
+	/** Reads the sheets an open offer's players need; a sheet that fails leaves the plain words. */
+	async function readOfferSheets(next: DraftSession): Promise<void> {
+		const have = new Set(offerSheets.map((sheet) => sheet.team));
+		const teams = teamsNamingPlayers(next.pending_offers.map((pending) => pending.offer));
+		const missing = teams.filter((team) => !have.has(team));
+		if (missing.length === 0) return;
+		const read = await Promise.allSettled(missing.map((team) => nflDraft.teamSheet(id, team)));
+		const sheets = read.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
+		offerSheets = [...offerSheets, ...sheets];
+	}
 
 	function apply(next: DraftSession): void {
 		const wasMember = session?.on_clock?.is_member === true;
 		const overall = session?.on_clock?.overall;
 		session = next;
-		known = remember(localStorage, id, next.board);
+		void readOfferSheets(next);
 		if (next.on_clock?.is_member && (!wasMember || next.on_clock.overall !== overall)) {
 			clockStart = Date.now();
 			now = clockStart;
@@ -71,12 +81,16 @@
 	}
 
 	/** The computer picks until the member is on the clock or the draft is done: all at once, or one
-	 * at a time with a pause between. */
+	 * at a time with a pause between, never a pause once the member is up. */
 	async function drive(): Promise<void> {
-		while (session && !session.done && session.on_clock?.is_member !== true) {
+		const computerUp = (): boolean =>
+			session !== null && !session.done && session.on_clock?.is_member !== true;
+		while (computerUp()) {
 			const step = await nflDraft.advance(id, pace === 'paced' ? 'next' : 'member');
 			apply(step.session);
-			if (pace === 'paced') await new Promise((done) => setTimeout(done, PACE_MS));
+			if (pace === 'paced' && computerUp()) {
+				await new Promise((done) => setTimeout(done, PACE_MS));
+			}
 		}
 		if (session?.done) await finish();
 	}
@@ -95,7 +109,8 @@
 	}
 
 	function draft(prospectId: string): void {
-		const name = known[prospectId]?.name ?? DRAFT.unnamed;
+		const name =
+			session?.board.find((prospect) => prospect.prospect_id === prospectId)?.name ?? DRAFT.unnamed;
 		void act(async () => {
 			const step = await nflDraft.pick(id, prospectId);
 			said = `${name}, ${DRAFT.pick.toLowerCase()} ${String(onClock?.overall ?? '')}`;
@@ -145,11 +160,8 @@
 	});
 
 	onMount(() => {
-		known = readKnown(localStorage, id);
 		void act(async () => {
-			const [read, readOrder] = await Promise.all([nflDraft.session(id), nflDraft.order()]);
-			order = readOrder;
-			apply(read);
+			apply(await nflDraft.session(id));
 			await drive();
 		});
 	});
@@ -170,25 +182,22 @@
 	{/snippet}
 	<LiveRegion words={said} />
 	<div class="page">
-		{#if session && order && onClock}
+		{#if session && onClock}
 			<ClockBug
 				overall={onClock.overall}
 				team={onClock.team}
-				round={roundOf(onClock.overall, order)}
+				round={roundOf(onClock.overall, session)}
 				yourNext={next?.overall ?? null}
 				clock={memberTurn && clockOn ? clockWords(secondsLeft) : null}
 			/>
 		{/if}
 		{#if error}<div class="problem"><ProblemLine>{problemWords(error)}</ProblemLine></div>{/if}
 
-		{#if session && order && acting}
+		{#if session && acting}
 			{#if tradeOpen}
 				<TradeSheet
-					sessionId={id}
 					{session}
-					{order}
 					from={acting}
-					{playerName}
 					onsession={traded}
 					onclose={() => (tradeOpen = false)}
 				/>
@@ -197,7 +206,7 @@
 					<section class="board-side" aria-label={DRAFT.board}>
 						{#each session.pending_offers as pending (pending.offer_id)}
 							<div class="offer">
-								<OfferCard {pending} {order} {playerName} {busy} onanswer={answer} />
+								<OfferCard {pending} {session} {playerName} {busy} onanswer={answer} />
 							</div>
 						{/each}
 						{#if !memberTurn && !session.done}<p class="wait">{DRAFT.theirTurn}</p>{/if}
@@ -211,15 +220,12 @@
 							ondraft={draft}
 						/>
 						<p class="basis">{DRAFT.boardBasis(acting)}</p>
-						{#each order.fallbacks as fallback (fallback.piece)}
-							<p class="basis">{fallback.label}</p>
-						{/each}
 					</section>
 					<aside class="side" aria-label={teamName(acting)}>
 						{#each session.teams.filter( (t) => session?.member_teams.includes(t.team) ) as team (team.team)}
-							<TeamCard {team} {order} />
+							<TeamCard {team} {session} />
 						{/each}
-						<SoFar {session} {order} {known} />
+						<SoFar {session} />
 					</aside>
 				</div>
 			{/if}

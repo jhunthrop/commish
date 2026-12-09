@@ -8,6 +8,7 @@ import type {
 	Grades,
 	Offer,
 	SessionCreate,
+	TeamSheet,
 	TradeAnswer,
 	TradePreview
 } from './types.ts';
@@ -39,5 +40,7 @@ export const nflDraft = {
 			`${session(id)}/offers/${encodeURIComponent(offerId)}`,
 			{ accept }
 		),
+	teamSheet: (id: string, team: string) =>
+		call<TeamSheet>('GET', `${session(id)}/teams/${encodeURIComponent(team)}`),
 	grades: (id: string) => call<Grades>('GET', `${session(id)}/grades`)
 };

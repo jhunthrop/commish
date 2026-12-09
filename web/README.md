@@ -181,6 +181,8 @@ Lighthouse is off as a gate until there is a product to tune (founder, 2026-10-1
 `src/lib/nfldraft/`, kept off the shared chunk (`vite.config.ts`). Nothing links them unless the
 build's `PUBLIC_NFL_DRAFT` is `on` (`src/lib/nfldraft/flag.ts`, read in `src/env.ts`), which
 `web.yml` fills from the repository variable `NFL_DRAFT`; the mock setup's top bar then carries the
-door. `node scripts/nfl-draft-room.ts` plays the room end to end against the fixture pack through the
-test stand-in `src/lib/testing/nfl-draft-fake.ts`, no live API; its header has the build and serve
-lines. The approved mock is `docs/design/mocks/2026-12-09-nfl-draft/`.
+door. Picks are numbered from the session's own pinned order (`Session.order`), never from
+`GET /order`, which only the setup and order pages read. The unit tests and
+`node scripts/nfl-draft-room.ts` read the engine's recorded answers
+(`shared/fixtures/nfl-draft/api/`) through `src/lib/testing/nfl-draft-recorded.ts`, which the room
+spec replays to the browser, no live API; the spec's header has the build and serve lines. The approved mock is `docs/design/mocks/2026-12-09-nfl-draft/`.

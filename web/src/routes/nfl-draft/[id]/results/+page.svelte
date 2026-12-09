@@ -9,14 +9,15 @@
 	import Verb from '#lib/ui/Verb.svelte';
 	import { nflDraft } from '#lib/nfldraft/api.ts';
 	import GradePanel from '#lib/nfldraft/GradePanel.svelte';
-	import { type KnownProspect, readKnown } from '#lib/nfldraft/names.ts';
+	import { namer, playerNames, teamsNamingPlayers } from '#lib/nfldraft/players.ts';
 	import { DRAFT, problemWords } from '#lib/nfldraft/words.ts';
-	import type { DraftOrder, Grades } from '#lib/nfldraft/types.ts';
+	import type { DraftSession, Grades, TeamSheet } from '#lib/nfldraft/types.ts';
 
 	const id = $derived(page.params.id ?? '');
 	let grades = $state<Grades | null>(null);
-	let order = $state<DraftOrder | null>(null);
-	let known = $state<Readonly<Record<string, KnownProspect>>>({});
+	let session = $state<DraftSession | null>(null);
+	/** The sheets of the clubs in trades naming players, read for the players' names. */
+	let sheets = $state<readonly TeamSheet[]>([]);
 	let error = $state<unknown>(null);
 	let copied = $state(false);
 
@@ -26,13 +27,20 @@
 	}
 
 	onMount(async () => {
-		known = readKnown(localStorage, id);
 		try {
-			[grades, order] = await Promise.all([nflDraft.grades(id), nflDraft.order()]);
+			[grades, session] = await Promise.all([nflDraft.grades(id), nflDraft.session(id)]);
 		} catch (e) {
 			error = e;
+			return;
 		}
+		const offers = grades.teams.flatMap((grade) => grade.trades.map((trade) => trade.offer));
+		const read = await Promise.allSettled(
+			teamsNamingPlayers(offers).map((team) => nflDraft.teamSheet(id, team))
+		);
+		sheets = read.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
 	});
+
+	const playerName = $derived(namer(playerNames(session?.picks ?? [], sheets)));
 </script>
 
 <svelte:head>
@@ -46,9 +54,9 @@
 	{/snippet}
 	<LiveRegion words={copied ? DRAFT.copied : ''} />
 	<div class="page">
-		{#if grades && order}
+		{#if grades && session}
 			{#each grades.teams as grade (grade.team)}
-				<GradePanel {grade} {order} {known} />
+				<GradePanel {grade} {session} {playerName} />
 			{/each}
 		{:else if error}
 			<ProblemLine>{problemWords(error)}</ProblemLine>

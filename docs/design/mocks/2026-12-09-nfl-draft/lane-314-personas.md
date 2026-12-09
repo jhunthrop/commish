@@ -10,3 +10,16 @@ Panel run by the lane on the four screens (setup, room, trade, results), both th
 | First-timer (first mock ever)                            | FAIL       | "Better than 78% of what?"                                                                                                                                                                                             | The figure reads "Better than, of 200 drafts" and the basis names the computer's drafts for that team. Re-run: PASS.                      |
 
 Second pass: all four PASS.
+
+## Re-run on the trade sheet with players (contracts §3 amended, Lane 313 stage B)
+
+The built trade sheet, against the recorded answers: both clubs' picks, then both rosters from their team sheets with a cap hit per season under the session's seasons (two on a phone, all five from the desk width up) and the prorated bonus that turns dead if the club moves him. Shots in web/screenshots/nfl-draft/trade-*.png from the room spec.
+
+| Persona      | First pass | Line                                                                                                                                                                          | Fix                                                                                                                                     |
+| ------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Veteran      | PASS       | "Both rosters, five years of cap and the bonus that goes dead, beside the picks. I can build Ashdown plus a 2029 second for a first and see what it costs Chicago this year." | None.                                                                                                                                   |
+| Casual       | FAIL       | "What is 15.0? Fifteen what?"                                                                                                                                                 | Cells print 15.0 so the dead column fits a phone ($15.0M in every cell clipped it), and the head now reads "Players, $M". Re-run: PASS. |
+| Commissioner | PASS       | "Same sheet whichever club I run, the even read before I send, Dallas's reasons after. Nobody in the group chat can say the computer hid the cap hit."                        | None.                                                                                                                                   |
+| First-timer  | PASS       | "Dead if traded sounded scary, the line under the tables says it is the bonus still to count and it hits this year's cap. Got it."                                            | None.                                                                                                                                   |
+
+Second pass: all four PASS.

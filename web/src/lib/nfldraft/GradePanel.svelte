@@ -3,19 +3,18 @@
 	import Panel from '#lib/ui/Panel.svelte';
 	import NeedBadge from './NeedBadge.svelte';
 	import PosTag from './PosTag.svelte';
-	import type { KnownProspect } from './names.ts';
 	import { teamName } from './teams.ts';
 	import { DRAFT, assetList, assetWords, money, points, tone } from './words.ts';
-	import type { DraftOrder, TeamGrade } from './types.ts';
+	import type { DraftSession, TeamGrade } from './types.ts';
 	import './table.css';
 
 	interface Props {
 		grade: TeamGrade;
-		order: DraftOrder;
-		known: Readonly<Record<string, KnownProspect>>;
+		session: DraftSession;
+		playerName: (id: string) => string;
 	}
 
-	let { grade, order, known }: Props = $props();
+	let { grade, session, playerName }: Props = $props();
 
 	const facts = $derived([
 		{ label: DRAFT.betterThan, value: `${String(Math.round(grade.percentile))}%`, tone: null },
@@ -29,7 +28,7 @@
 		{ label: DRAFT.partCap, value: points(grade.parts.cap), tone: tone(grade.parts.cap) },
 		{ label: DRAFT.capSpaceChange, value: money(grade.cap_change), tone: tone(grade.cap_change) }
 	]);
-	const name = (id: string): string => known[id.replace(/^prospect:/, '')]?.name ?? DRAFT.unnamed;
+	const drafted = $derived(new Map(session.picks.map((pick) => [pick.overall, pick])));
 </script>
 
 <section class="team" aria-label={teamName(grade.team)}>
@@ -62,13 +61,10 @@
 			</thead>
 			<tbody>
 				{#each grade.picks as pick (pick.overall)}
-					{@const who = known[pick.prospect_id]}
+					{@const who = drafted.get(pick.overall)}
 					<tr>
 						<td class="num">{pick.overall}</td>
-						<td
-							><span class="who">{who?.name ?? DRAFT.unnamed}</span>
-							<span class="meta">{who?.school ?? ''}</span></td
-						>
+						<td><span class="who">{who?.name ?? DRAFT.unnamed}</span></td>
 						<td
 							>{#if who}<PosTag position={who.position} />{/if}</td
 						>
@@ -104,8 +100,8 @@
 						{@const got = trade.offer.from_team === grade.team ? trade.offer.get : trade.offer.give}
 						<tr>
 							<td>{teamName(other)}</td>
-							<td>{assetList(sent.map((a) => assetWords(a, order, grade.team, name)))}</td>
-							<td>{assetList(got.map((a) => assetWords(a, order, other, name)))}</td>
+							<td>{assetList(sent.map((a) => assetWords(a, session, grade.team, playerName)))}</td>
+							<td>{assetList(got.map((a) => assetWords(a, session, other, playerName)))}</td>
 							<td class="num {tone(trade.frame_gain) ?? ''}">{points(trade.frame_gain)}</td>
 							<td class="num wide {tone(trade.neutral_gain) ?? ''}">{points(trade.neutral_gain)}</td
 							>

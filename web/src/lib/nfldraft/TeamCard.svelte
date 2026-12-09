@@ -4,17 +4,17 @@
 	import NeedBadge from './NeedBadge.svelte';
 	import { teamName } from './teams.ts';
 	import { DRAFT, assetWords, money } from './words.ts';
-	import type { DraftOrder, SessionTeam } from './types.ts';
+	import type { DraftSession, SessionTeam } from './types.ts';
 
 	interface Props {
 		team: SessionTeam;
-		order: DraftOrder;
+		session: DraftSession;
 	}
 
-	let { team, order }: Props = $props();
+	let { team, session }: Props = $props();
 
 	const picks = $derived(
-		team.picks.map((asset) => assetWords(asset, order, team.team, (id) => id)).join(', ')
+		team.picks.map((asset) => assetWords(asset, session, team.team, (id) => id)).join(', ')
 	);
 	const needs = $derived(team.needs.filter((need) => need.level !== 'low'));
 </script>
@@ -23,7 +23,7 @@
 	<PanelHead title={teamName(team.team)} />
 	<dl class="lines">
 		<div>
-			<dt>{DRAFT.capSpace(order.draft_year)}</dt>
+			<dt>{DRAFT.capSpace(session.draft_year)}</dt>
 			<dd class:loss={team.cap_space < 0}>{money(team.cap_space)}</dd>
 		</div>
 		<div>
