@@ -95,3 +95,4 @@ filter:
     - proposeNFLDraftTrade
     - answerNFLDraftOffer
     - nflDraftGrades
+    - nflDraftTeamSheet

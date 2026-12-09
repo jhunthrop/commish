@@ -61,7 +61,10 @@ public enum NFLDraftWords {
     public static let tradeWith = "Trade with"
     public static let youGive = "You give"
     public static let youGet = "You get"
-    public static let nothingToTrade = "No picks or drafted players to trade."
+    public static let nothingToTrade = "No picks or players to trade."
+    public static let picksHead = "Picks"
+    public static let playersHead = "Players"
+    public static let noCapHit = "No cap hit"
     public static let chooseBothSides = "Choose something on each side."
     public static let legal = "Legal under the cap and the trade rules"
     public static let send = "Send the offer"
@@ -151,9 +154,32 @@ public enum NFLDraftWords {
     }
 
     /// "2028 1st, KC": a pick by its draft, round and the team it started with; "comp" for a
-    /// compensatory pick.
-    public static func pickLabel(season: Int, round: Int, team: String, comp: Bool) -> String {
-        "\(season) \(Formatting.ordinal(round))\(comp ? " comp" : ""), \(team)"
+    /// compensatory pick; "2027 1st, CHI, No. 6" once its place in this draft's order is known.
+    public static func pickLabel(season: Int, round: Int, team: String, comp: Bool, overall: Int? = nil) -> String {
+        let base = "\(season) \(Formatting.ordinal(round))\(comp ? " comp" : ""), \(team)"
+        return overall.map { "\(base), No. \($0)" } ?? base
+    }
+
+    /// "WR, 27": a veteran's position and age, the age left off where the pack has none.
+    public static func playerLine(position: String, age: Double?) -> String {
+        age.map { "\(position), \(Int($0))" } ?? position
+    }
+
+    /// "Cap hit 2027 $15.0M, 2028 $15.0M, 2029 $15.0M": a player's cap number each season he is under
+    /// contract, in the order the draft reads its seasons.
+    public static func capHits(_ hits: [(season: Int, dollars: Int64)]) -> String {
+        let seasons = hits.filter { $0.dollars != 0 }.map { "\($0.season) \(millions($0.dollars))" }
+        return seasons.isEmpty ? noCapHit : "Cap hit \(seasons.joined(separator: ", "))"
+    }
+
+    /// "$18.0M dead money if traded": the signing bonus still to count, which a trade leaves on the cap.
+    public static func deadMoney(_ dollars: Int64) -> String {
+        "\(millions(dollars)) dead money if traded"
+    }
+
+    /// "Cap room 2027 $42.5M".
+    public static func capRoom(season: Int, dollars: Int64) -> String {
+        "\(capRoom) \(season) \(millions(dollars))"
     }
 
     /// "High", "Medium", "Low".

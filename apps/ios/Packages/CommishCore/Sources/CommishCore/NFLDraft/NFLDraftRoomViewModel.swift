@@ -43,7 +43,6 @@ public final class NFLDraftRoomViewModel {
 
     public let id: String
     public private(set) var session: NFLDraftSession?
-    public private(set) var names: NFLDraftNames
     public private(set) var chosen: String?
     public private(set) var busy = false
     /// A write that did not go: the API's sentence, or the app's for no connection.
@@ -60,13 +59,17 @@ public final class NFLDraftRoomViewModel {
         self.id = id
         self.api = api
         self.session = session
-        names = NFLDraftNames().merged(with: session?.board ?? [])
         self.onSignedOut = onSignedOut
+    }
+
+    /// The players and pick numbers the draft as it stands names.
+    public var names: NFLDraftNames {
+        session.map(NFLDraftNames.init(session:)) ?? NFLDraftNames()
     }
 
     public var state: State {
         if let session {
-            return .room(NFLDraftRoomModel(session: session, names: names))
+            return .room(NFLDraftRoomModel(session: session))
         }
         return failure.map(State.failed) ?? .loading
     }
@@ -141,7 +144,6 @@ public final class NFLDraftRoomViewModel {
     }
 
     private func show(_ next: NFLDraftSession) {
-        names = names.merged(with: next.board)
         if let chosen, !next.board.contains(where: { $0.prospectId == chosen }) {
             self.chosen = nil
         }

@@ -11,6 +11,8 @@ public typealias NFLDraftTradePreview = Components.Schemas.NFLDraftTradePreview
 public typealias NFLDraftTradeAnswer = Components.Schemas.NFLDraftTradeAnswer
 public typealias NFLDraftGrades = Components.Schemas.NFLDraftGrades
 public typealias NFLDraftProspect = Components.Schemas.NFLDraftProspect
+public typealias NFLDraftTeamSheet = Components.Schemas.NFLDraftTeamSheet
+public typealias NFLDraftRosterPlayer = Components.Schemas.NFLDraftRosterPlayer
 
 /// What a draft is started for: the teams the member runs (nil for all 32), how many rounds, and
 /// whether the computer's picks come at once or one at a time.
@@ -65,6 +67,9 @@ public protocol NFLDraftAPI: Sendable {
     func answerNFLDraftOffer(id: String, offer: String, accept: Bool) async throws -> NFLDraftSession
     /// GET /nfl-draft/sessions/{id}/grades: once the last member pick is made.
     func nflDraftGrades(id: String) async throws -> NFLDraftGrades
+    /// GET /nfl-draft/sessions/{id}/teams/{team}: one team as the draft has it now, its cap by season,
+    /// needs, picks and roster with each player's cap number by season. The trade sheet reads both sides.
+    func nflDraftTeam(id: String, team: String) async throws -> NFLDraftTeamSheet
 }
 
 extension APIClient: NFLDraftAPI {
@@ -167,6 +172,14 @@ extension APIClient: NFLDraftAPI {
         case let .ok(answer): return try Self.payload(answer.body.json.value2.data)
         case let .notFound(answer): throw try Self.problem(answer.body.json)
         case let .conflict(answer): throw try Self.problem(answer.body.json)
+        case let .undocumented(status, _): throw APIError.status(status)
+        }
+    }
+
+    public func nflDraftTeam(id: String, team: String) async throws -> NFLDraftTeamSheet {
+        switch try await Self.unwrapped({ try await client.nflDraftTeamSheet(path: .init(id: id, team: team)) }) {
+        case let .ok(answer): return try Self.payload(answer.body.json.value2.data)
+        case let .notFound(answer): throw try Self.problem(answer.body.json)
         case let .undocumented(status, _): throw APIError.status(status)
         }
     }

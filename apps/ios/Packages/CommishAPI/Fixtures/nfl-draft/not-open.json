@@ -1,9 +1,0 @@
-{
-	"data": null,
-	"error": {
-		"code": "unavailable",
-		"message": "The NFL mock draft is not open yet"
-	},
-	"ok": false,
-	"request_id": "fixture-nfl-draft"
-}

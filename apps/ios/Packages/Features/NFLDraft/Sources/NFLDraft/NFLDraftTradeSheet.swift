@@ -3,8 +3,10 @@ import CommishCore
 import CommishDesign
 import SwiftUI
 
-/// The trade sheet (design §10 at 390): the team to trade with, then two columns, what the member gives
-/// and what he gets, each asset a chip; under them the preview's read (legal, or each problem, and the
+/// The trade sheet (design §10 at 390): the team to trade with, then what the member gives and what he
+/// gets, each side its team's cap room, its picks as chips and its players, each a chip over his position
+/// and age, his cap hit by season and the bonus a trade leaves as dead money; under them the preview's read (legal, or
+/// each problem, and the
 /// neutral balance); after a send the other team's answer with its reasons and, on a decline, its
 /// counter with the one tap that sends it. An accepted trade closes the sheet onto the room.
 public struct NFLDraftTradeSheet: View {
@@ -33,15 +35,12 @@ public struct NFLDraftTradeSheet: View {
                 ChipGroup(label: NFLDraftWords.tradeWith, chips: teamChips) { team in
                     Task { await viewModel.choose(team: team) }
                 }
-                HStack(alignment: .top, spacing: Tokens.Space.s3) {
-                    column(NFLDraftWords.youGive, team: viewModel.from, choices: viewModel.mine) { key in
-                        Task { await viewModel.toggle(give: key) }
-                    }
-                    column(NFLDraftWords.youGet, team: viewModel.withTeam, choices: viewModel.theirs) { key in
-                        Task { await viewModel.toggle(get: key) }
-                    }
+                column(NFLDraftWords.youGive, team: viewModel.from, side: viewModel.mine) { key in
+                    Task { await viewModel.toggle(give: key) }
                 }
-                .padding(.horizontal, Tokens.Space.s3)
+                column(NFLDraftWords.youGet, team: viewModel.withTeam, side: viewModel.theirs) { key in
+                    Task { await viewModel.toggle(get: key) }
+                }
                 read
             }
             .padding(.vertical, Tokens.Space.s4)
@@ -57,18 +56,37 @@ public struct NFLDraftTradeSheet: View {
     }
 
     private func column(
-        _ head: String, team: String?, choices: [NFLDraftAssetChoice], toggle: @escaping (String) -> Void
+        _ head: String, team: String?, side: NFLDraftTradeSide?, toggle: @escaping (String) -> Void
     ) -> some View {
         VStack(alignment: .leading, spacing: Tokens.Space.s2) {
             SmallHead(text: team.map { "\(head), \($0)" } ?? head)
-            if team != nil, choices.isEmpty {
-                Sentence(text: NFLDraftWords.nothingToTrade)
-            }
-            ForEach(choices) { choice in
-                ChoiceChip(choice.label, pressed: choice.chosen) { toggle(choice.id) }
+            if let side {
+                Sentence(text: side.capRoom)
+                if side.isEmpty {
+                    Sentence(text: NFLDraftWords.nothingToTrade)
+                }
+                group(NFLDraftWords.picksHead, side.picks, toggle: toggle)
+                group(NFLDraftWords.playersHead, side.players, toggle: toggle)
             }
         }
+        .padding(.horizontal, Tokens.Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Picks or players: each a chip, a player's lines under his.
+    @ViewBuilder
+    private func group(
+        _ head: String, _ choices: [NFLDraftAssetChoice], toggle: @escaping (String) -> Void
+    ) -> some View {
+        if !choices.isEmpty {
+            SmallHead(text: head)
+            ForEach(choices) { choice in
+                VStack(alignment: .leading, spacing: 2) {
+                    ChoiceChip(choice.label, pressed: choice.chosen) { toggle(choice.id) }
+                    ForEach(choice.lines, id: \.self) { BasisText($0) }
+                }
+            }
+        }
     }
 
     /// The preview's lines, then the answer once sent.

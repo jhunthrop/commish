@@ -83,7 +83,8 @@ public struct NFLDraftGradeModel: Sendable, Equatable, Identifiable {
         team
     }
 
-    public init(_ grade: Components.Schemas.NFLDraftTeamGrade, names: NFLDraftNames) {
+    /// `names` from the draft as it ended: its picks name each prospect, its order numbers each pick.
+    public init(_ grade: Components.Schemas.NFLDraftTeamGrade, names: NFLDraftNames, draftYear: Int) {
         team = grade.team
         letter = Self.letter(grade.letter)
         percentile = NFLDraftWords.percentile(grade.percentile, team: grade.team)
@@ -108,8 +109,8 @@ public struct NFLDraftGradeModel: Sendable, Equatable, Identifiable {
         trades = grade.trades.enumerated().map { index, trade in
             TradeRow(
                 id: index,
-                gave: trade.offer.give.map(names.label),
-                got: trade.offer.get.map(names.label),
+                gave: trade.offer.give.map { names.label($0, draftYear: draftYear) },
+                got: trade.offer.get.map { names.label($0, draftYear: draftYear) },
                 own: Formatting.signed(trade.frameGain), neutral: Formatting.signed(trade.neutralGain),
                 letter: Self.letter(trade.letter)
             )
@@ -136,24 +137,24 @@ public final class NFLDraftResultsViewModel {
     }
 
     public private(set) var state = State.loading
-    private let id: String
-    private let names: NFLDraftNames
+    private let session: NFLDraftSession
     private let api: any NFLDraftAPI
     private let onSignedOut: @MainActor () -> Void
 
+    /// `session` is the draft as it ended, which names each pick in the grades.
     public init(
-        id: String, names: NFLDraftNames, api: any NFLDraftAPI, onSignedOut: @escaping @MainActor () -> Void = {}
+        session: NFLDraftSession, api: any NFLDraftAPI, onSignedOut: @escaping @MainActor () -> Void = {}
     ) {
-        self.id = id
-        self.names = names
+        self.session = session
         self.api = api
         self.onSignedOut = onSignedOut
     }
 
     public func load() async {
         do {
-            let grades = try await api.nflDraftGrades(id: id)
-            state = .grades(grades.teams.map { NFLDraftGradeModel($0, names: names) })
+            let grades = try await api.nflDraftGrades(id: session.id)
+            let names = NFLDraftNames(session: session)
+            state = .grades(grades.teams.map { NFLDraftGradeModel($0, names: names, draftYear: session.draftYear) })
         } catch where APIError.signsOut(error) {
             onSignedOut()
         } catch APIError.envelope(code: "conflict", _) {

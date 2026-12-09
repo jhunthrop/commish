@@ -48,6 +48,7 @@ public struct NFLDraftRoomView: View {
                 },
                 close: { trade = nil }
             )
+            .task { await box.viewModel.load() }
         }
     }
 
@@ -85,9 +86,9 @@ public struct NFLDraftRoomView: View {
         switch viewModel.verb {
         case .runToYourPick, .runToTheEnd: Task { await viewModel.advance() }
         case .draft: Task { await viewModel.draftChosen() }
-        case .grades: results = NFLDraftResultsViewModel(
-                id: viewModel.id, names: viewModel.names, api: api, onSignedOut: onSignedOut
-            )
+        case .grades: results = viewModel.session.map {
+                NFLDraftResultsViewModel(session: $0, api: api, onSignedOut: onSignedOut)
+            }
         case .chooseFirst: break
         }
     }
@@ -97,7 +98,7 @@ public struct NFLDraftRoomView: View {
             return
         }
         trade = NFLDraftTradeViewModel(
-            session: session, names: viewModel.names, from: team, api: api, onSignedOut: onSignedOut
+            session: session, from: team, api: api, onSignedOut: onSignedOut
         )
     }
 }

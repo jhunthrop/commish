@@ -3,7 +3,8 @@ import Foundation
 
 /// The room as drawn (contracts §3 Session, design §10): the pick on the clock, the team the member is
 /// looking at with its needs and cap room, the computer's offers, the picks so far and the board with
-/// that team's need at each player's position. Built from a session and the names the room has read.
+/// that team's need at each player's position. Built from a session: its picks carry their names, its
+/// order numbers each pick.
 public struct NFLDraftRoomModel: Sendable, Equatable {
     public struct Need: Sendable, Equatable, Identifiable {
         public let position: String
@@ -66,7 +67,8 @@ public struct NFLDraftRoomModel: Sendable, Equatable {
     /// The picks so far the room shows at most.
     public static let recentPicks = 8
 
-    public init(session: NFLDraftSession, names: NFLDraftNames) {
+    public init(session: NFLDraftSession) {
+        let names = NFLDraftNames(session: session)
         let clock = session.onClock?.value1
         let team = clock.flatMap { $0.isMember ? $0.team : nil } ?? session.memberTeams.first ?? ""
         let row = session.teams.first { $0.team == team }
@@ -82,8 +84,8 @@ public struct NFLDraftRoomModel: Sendable, Equatable {
             )
         }
         self.needs = needs
-        offers = session.pendingOffers.map { Self.offer($0, names: names) }
-        picks = Self.picks(session, names: names)
+        offers = session.pendingOffers.map { Self.offer($0, names: names, draftYear: session.draftYear) }
+        picks = Self.picks(session)
         board = session.board.map { prospect in
             let position = NFLDraftAssets.position(prospect.position)
             let need = needs.first { $0.position == position }
@@ -104,21 +106,25 @@ public struct NFLDraftRoomModel: Sendable, Equatable {
             : NFLDraftWords.onClock(overall: clock.overall, team: clock.team)
     }
 
-    static func offer(_ pending: Components.Schemas.NFLDraftPendingOffer, names: NFLDraftNames) -> Offer {
+    /// A computer's offer, written from the member's side (contracts §3 Offer: `from_team` is his team,
+    /// `with_team` the computer's), so what they give is the offer's `get`.
+    static func offer(
+        _ pending: Components.Schemas.NFLDraftPendingOffer, names: NFLDraftNames, draftYear: Int
+    ) -> Offer {
         Offer(
             id: pending.offerId,
-            head: NFLDraftWords.offerFrom(pending.offer.fromTeam),
-            theyGive: pending.offer.give.map(names.label),
-            theyGet: pending.offer.get.map(names.label),
+            head: NFLDraftWords.offerFrom(pending.offer.withTeam),
+            theyGive: pending.offer.get.map { names.label($0, draftYear: draftYear) },
+            theyGet: pending.offer.give.map { names.label($0, draftYear: draftYear) },
             reasons: pending.reasons.map(\.text)
         )
     }
 
-    static func picks(_ session: NFLDraftSession, names: NFLDraftNames) -> [Pick] {
+    static func picks(_ session: NFLDraftSession) -> [Pick] {
         session.picks.suffix(recentPicks).reversed().map { pick in
             Pick(
-                overall: pick.overall, team: pick.team, name: names.name(pick.prospectId),
-                position: names.position(pick.prospectId) ?? "", traded: pick.via.value1 == .trade,
+                overall: pick.overall, team: pick.team, name: pick.name,
+                position: NFLDraftAssets.position(pick.position), traded: pick.via.value1 == .trade,
                 mine: session.memberTeams.contains(pick.team)
             )
         }
