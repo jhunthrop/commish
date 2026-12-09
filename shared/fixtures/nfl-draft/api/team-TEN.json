@@ -1,0 +1,185 @@
+{
+  "data": {
+    "cap": [
+      {
+        "committed_top51": 213900000,
+        "dead": 14000000,
+        "season": 2027,
+        "space": 69437000
+      },
+      {
+        "committed_top51": 181186000,
+        "dead": 7000000,
+        "season": 2028,
+        "space": 126814000
+      },
+      {
+        "committed_top51": 148471999,
+        "dead": 3500000,
+        "season": 2029,
+        "space": 178028001
+      },
+      {
+        "committed_top51": 115758000,
+        "dead": 1750000,
+        "season": 2030,
+        "space": 227492000
+      },
+      {
+        "committed_top51": 65599999,
+        "dead": 875000,
+        "season": 2031,
+        "space": 293525001
+      }
+    ],
+    "needs": [
+      {
+        "level": "high",
+        "position": "QB"
+      },
+      {
+        "level": "high",
+        "position": "OT"
+      },
+      {
+        "level": "medium",
+        "position": "CB"
+      },
+      {
+        "level": "low",
+        "position": "WR"
+      }
+    ],
+    "picks": [
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "TEN",
+        "overall": 9,
+        "round": 2,
+        "season": 2027
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "TEN",
+        "round": 1,
+        "season": 2028
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "NYJ",
+        "round": 1,
+        "season": 2028
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "TEN",
+        "round": 2,
+        "season": 2028
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "TEN",
+        "round": 1,
+        "season": 2029
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "TEN",
+        "round": 2,
+        "season": 2029
+      }
+    ],
+    "roster": [
+      {
+        "age": 26.4,
+        "cap_by_season": [
+          21000000,
+          21000000,
+          21000000,
+          6000000,
+          0
+        ],
+        "drafted_in_session": false,
+        "name": "Darnell Whitcombe",
+        "player_id": "00-0099001",
+        "position": "WR",
+        "prorated_bonus_remaining": 24000000,
+        "worth_now": 14
+      },
+      {
+        "age": null,
+        "cap_by_season": [
+          8900000,
+          11036000,
+          13172000,
+          15308000,
+          0
+        ],
+        "drafted_in_session": true,
+        "name": "Trent Abernathy",
+        "player_id": "prospect:cfbd:9900001",
+        "position": "S",
+        "prorated_bonus_remaining": 0,
+        "worth_now": 12.2
+      },
+      {
+        "age": 28.1,
+        "cap_by_season": [
+          16000000,
+          16000000,
+          0,
+          0,
+          0
+        ],
+        "drafted_in_session": false,
+        "name": "Royce Albrecht",
+        "player_id": "00-0099002",
+        "position": "EDGE",
+        "prorated_bonus_remaining": 8000000,
+        "worth_now": 12
+      },
+      {
+        "age": 32.5,
+        "cap_by_season": [
+          23000000,
+          0,
+          0,
+          0,
+          0
+        ],
+        "drafted_in_session": false,
+        "name": "Kellan Ostrander",
+        "player_id": "00-0099004",
+        "position": "QB",
+        "prorated_bonus_remaining": 5000000,
+        "worth_now": 8
+      },
+      {
+        "age": 30.2,
+        "cap_by_season": [
+          8000000,
+          0,
+          0,
+          0,
+          0
+        ],
+        "drafted_in_session": false,
+        "name": "Tobias Fenwright",
+        "player_id": "00-0099003",
+        "position": "IOL",
+        "prorated_bonus_remaining": 1000000,
+        "worth_now": 6.5
+      }
+    ],
+    "team": "TEN"
+  },
+  "error": null,
+  "ok": true,
+  "request_id": ""
+}

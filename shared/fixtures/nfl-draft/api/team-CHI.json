@@ -1,0 +1,151 @@
+{
+  "data": {
+    "cap": [
+      {
+        "committed_top51": 247000000,
+        "dead": 4000000,
+        "season": 2027,
+        "space": 42483000
+      },
+      {
+        "committed_top51": 205010000,
+        "dead": 2000000,
+        "season": 2028,
+        "space": 107990000
+      },
+      {
+        "committed_top51": 163019999,
+        "dead": 1000000,
+        "season": 2029,
+        "space": 165980001
+      },
+      {
+        "committed_top51": 121030000,
+        "dead": 500000,
+        "season": 2030,
+        "space": 223470000
+      },
+      {
+        "committed_top51": 79039999,
+        "dead": 250000,
+        "season": 2031,
+        "space": 280710001
+      }
+    ],
+    "needs": [
+      {
+        "level": "high",
+        "position": "IDL"
+      },
+      {
+        "level": "medium",
+        "position": "EDGE"
+      },
+      {
+        "level": "low",
+        "position": "QB"
+      }
+    ],
+    "picks": [
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "CHI",
+        "overall": 6,
+        "round": 1,
+        "season": 2027
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "CHI",
+        "overall": 14,
+        "round": 2,
+        "season": 2027
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "DAL",
+        "overall": 15,
+        "round": 2,
+        "season": 2027
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "CHI",
+        "round": 1,
+        "season": 2028
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "DAL",
+        "round": 1,
+        "season": 2028
+      },
+      {
+        "comp_seq": 0,
+        "kind": "pick",
+        "original_team": "CHI",
+        "round": 1,
+        "season": 2029
+      }
+    ],
+    "roster": [
+      {
+        "age": 25,
+        "cap_by_season": [
+          15000000,
+          15000000,
+          15000000,
+          0,
+          0
+        ],
+        "drafted_in_session": false,
+        "name": "Rafael Ashdown",
+        "player_id": "00-0099017",
+        "position": "QB",
+        "prorated_bonus_remaining": 18000000,
+        "worth_now": 16
+      },
+      {
+        "age": 24.2,
+        "cap_by_season": [
+          6000000,
+          6000000,
+          0,
+          0,
+          0
+        ],
+        "drafted_in_session": false,
+        "name": "Nolan Grisby",
+        "player_id": "00-0099018",
+        "position": "WR",
+        "prorated_bonus_remaining": 4000000,
+        "worth_now": 12.5
+      },
+      {
+        "age": 30.6,
+        "cap_by_season": [
+          25000000,
+          25000000,
+          8000000,
+          8000000,
+          0
+        ],
+        "drafted_in_session": false,
+        "name": "Terrance Oakhurst",
+        "player_id": "00-0099019",
+        "position": "EDGE",
+        "prorated_bonus_remaining": 32000000,
+        "worth_now": 8
+      }
+    ],
+    "team": "CHI"
+  },
+  "error": null,
+  "ok": true,
+  "request_id": ""
+}

@@ -1,0 +1,9 @@
+{
+  "data": null,
+  "error": {
+    "code": "conflict",
+    "message": "You are on the clock"
+  },
+  "ok": false,
+  "request_id": ""
+}

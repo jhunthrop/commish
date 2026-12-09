@@ -1,0 +1,109 @@
+{
+  "data": {
+    "teams": [
+      {
+        "cap_change": 0,
+        "letter": "B-",
+        "parts": {
+          "cap": 0,
+          "picks": 86,
+          "trades": 0
+        },
+        "percentile": 55.8,
+        "picks": [
+          {
+            "letter": "F",
+            "need_fit": "medium",
+            "overall": 1,
+            "prospect_id": "cfbd:9900001",
+            "value_vs_slot": -13.6
+          },
+          {
+            "letter": "A-",
+            "need_fit": "high",
+            "overall": 9,
+            "prospect_id": "cfbd:9900009",
+            "value_vs_slot": 2.5
+          }
+        ],
+        "roster_value_change": 57.8,
+        "team": "TEN",
+        "trades": []
+      },
+      {
+        "cap_change": 0,
+        "letter": "C+",
+        "parts": {
+          "cap": 0,
+          "picks": 101.4,
+          "trades": -4
+        },
+        "percentile": 42,
+        "picks": [
+          {
+            "letter": "A+",
+            "need_fit": "medium",
+            "overall": 6,
+            "prospect_id": "cfbd:9900006",
+            "value_vs_slot": 6.2
+          },
+          {
+            "letter": "D-",
+            "need_fit": "medium",
+            "overall": 14,
+            "prospect_id": "cfbd:9900014",
+            "value_vs_slot": -5.3
+          },
+          {
+            "letter": "A+",
+            "need_fit": "low",
+            "overall": 15,
+            "prospect_id": "cfbd:9900015",
+            "value_vs_slot": 8.1
+          }
+        ],
+        "roster_value_change": 71.9,
+        "team": "CHI",
+        "trades": [
+          {
+            "frame_gain": -4,
+            "letter": "D",
+            "neutral_gain": -4.2,
+            "offer": {
+              "from_team": "CHI",
+              "get": [
+                {
+                  "comp_seq": 0,
+                  "kind": "pick",
+                  "original_team": "DAL",
+                  "round": 1,
+                  "season": 2028
+                }
+              ],
+              "give": [
+                {
+                  "comp_seq": 0,
+                  "kind": "pick",
+                  "original_team": "CHI",
+                  "round": 2,
+                  "season": 2028
+                },
+                {
+                  "comp_seq": 0,
+                  "kind": "pick",
+                  "original_team": "CHI",
+                  "round": 2,
+                  "season": 2029
+                }
+              ],
+              "with_team": "DAL"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "error": null,
+  "ok": true,
+  "request_id": ""
+}
