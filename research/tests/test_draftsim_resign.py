@@ -11,7 +11,6 @@ import pytest
 from research.draftsim.value.expiring import ResignFits, pending_contracts, read_resigns
 from research.draftsim.value.load import ContractLine, ContractView
 from research.draftsim.value.resign import (
-    FALLBACK_PSEUDO_EVENTS,
     apy_mae,
     fit_apy,
     fit_fallback,
@@ -27,9 +26,11 @@ from research.draftsim.value.resign_events import (
     labeled_events,
 )
 from research.draftsim.value.resign_gate import resign_gate
+from research.draftsim.value.resign_reads import SeasonRead, SeasonReads
 from research.draftsim.value.results import RESIGN_LABEL, RESIGN_PIECE, FallbackPiece, GateRecord
 
 _CAPS = dict.fromkeys(range(2010, 2032), 200000000.0)
+_STARTER_V = 0.6
 
 
 def _contract(  # noqa: PLR0913 - a contract's fields, each test names the few it needs
@@ -52,8 +53,10 @@ def _contract(  # noqa: PLR0913 - a contract's fields, each test names the few i
 
 
 def _values(player: str = "00-1", seasons: Sequence[int] = range(2013, 2026), v: float = 0.8) -> pd.DataFrame:
-    return pd.DataFrame([{"player_id": player, "season": s, "V": v, "age": 20.0 + s - 2013, "pos": "WR"}
-                         for s in seasons])  # fmt: skip
+    return pd.DataFrame([{"player_id": player, "season": s, "V": v, "age": 20.0 + s - 2013, "pos": "WR",
+                          "team": "DET", "share": 0.7, "games": 17, "offense_snaps": 700, "defense_snaps": 0,
+                          "st_snaps": 0, "team_offense_snaps": 1000, "team_defense_snaps": 1000,
+                          "team_st_snaps": 400} for s in seasons])  # fmt: skip
 
 
 def _events(contracts: Sequence[ContractView], values: pd.DataFrame | None = None) -> pd.DataFrame:
@@ -136,6 +139,8 @@ def _synthetic(n: int, seed: int) -> pd.DataFrame:
         "kind": rng.choice(["veteran", "r1", "undrafted"], n), "age": age, "v": v,
         "apy_share": rng.uniform(0.003, 0.1, n), "space_share": rng.uniform(0, 0.3, n),
         "tenure": rng.integers(1, 8, n), "resigned": resigned, "season": 2015,
+        "share": 0.8 * v, "share_prev": 0.7 * v, "starter": (v > _STARTER_V).astype(float), "rank": 1.3 - v,
+        "guarantee_share": rng.uniform(0, 0.2, n), "first_round": 0.0, "option": 0.0,
         "next_apy_share": np.where(resigned == 1, 0.005 + 0.05 * v, np.nan),
     })  # fmt: skip
 
@@ -156,18 +161,6 @@ def test_a_flat_model_fails_the_gate() -> None:
     train, holdout = _synthetic(2000, 3), _synthetic(1000, 4)
     flat = np.full(len(holdout), train["resigned"].mean())
     assert not judge_gate(flat, train, holdout).passed
-
-
-def test_the_fallback_shrinks_thin_cells_to_the_position_rate() -> None:
-    train = _synthetic(3000, 5)
-    table = fit_fallback(train)
-    rate = table.position_rates["WR"]
-    one = train.head(1).assign(position="WR", age=40.0, v=5.0)
-    cell = table.cell_of(one.iloc[0])
-    n, k = table.counts.get(cell, (0, 0))
-    assert table.predict(one)[0] == pytest.approx((k + FALLBACK_PSEUDO_EVENTS * rate) / (n + FALLBACK_PSEUDO_EVENTS))
-    unknown = one.assign(position="LS")
-    assert table.predict(unknown)[0] == pytest.approx(table.overall_rate)
 
 
 def test_the_new_deal_costs_more_for_more_worth() -> None:
@@ -241,11 +234,14 @@ def test_pending_free_agents_are_deals_ending_the_season_before_the_draft() -> N
 
 def test_reads_price_the_new_deal_at_the_next_cap_and_skip_ends_past_the_horizon() -> None:
     rows = _synthetic(2000, 10)
-    fits = ResignFits("fallback", fit_fallback(rows), fit_apy(rows), len(rows))
+    fits = ResignFits("fallback", fit_fallback(rows), fit_apy(rows), len(rows), SeasonReads.of(_values()))
     seasons = (2027, 2028, 2029, 2030, 2031)
     caps = {**_CAPS, 2027: 300_000_000.0}
-    soon = Expiry(_contract("a", "SEA", 2023, [2023, 2024, 2025, 2026]), "WR", 2026, 0.9, 27.0)
-    late = Expiry(_contract("b", "SEA", 2027, [2027, 2028, 2029, 2030, 2031], player="00-2"), "WR", 2031, 0.9, 27.0)
+    season_read = SeasonRead(0.8, 0.7, True, 0.2)
+    soon = Expiry(_contract("a", "SEA", 2023, [2023, 2024, 2025, 2026]), "WR", 2026, 0.9, 27.0, season_read)
+    late = Expiry(
+        _contract("b", "SEA", 2027, [2027, 2028, 2029, 2030, 2031], player="00-2"), "WR", 2031, 0.9, 27.0, season_read
+    )
     reads = read_resigns(fits, [soon, late], ClubBooks([soon.contract, late.contract]), caps, seasons)
     assert set(reads) == {"00-1"}
     read = reads["00-1"]

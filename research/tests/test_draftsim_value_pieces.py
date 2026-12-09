@@ -22,6 +22,7 @@ from research.draftsim.value.teams import (
     NEED_CEILING,
     NEED_FLOOR,
     NEED_SEASON_WEIGHTS,
+    SPECIALIST_NEED_CEILING,
     CapLine,
     RosterPlayer,
     cap_ledger,
@@ -121,7 +122,7 @@ def test_needs_are_bounded_and_point_the_right_way() -> None:
     table = needs(players, NFLVERSE_TEAMS, _DEPTH)
     assert table[NFLVERSE_TEAMS[0]]["QB"] > 1.0
     assert all(NEED_FLOOR <= v <= NEED_CEILING for row in table.values() for v in row.values())
-    assert table[NFLVERSE_TEAMS[2]]["LS"] == NEED_CEILING  # nobody holds one: every team at zero
+    assert table[NFLVERSE_TEAMS[2]]["LS"] == SPECIALIST_NEED_CEILING  # nobody holds one: every team at zero
 
 
 def test_depth_weights_count_backups_by_their_slot() -> None:

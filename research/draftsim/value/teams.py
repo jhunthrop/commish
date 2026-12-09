@@ -20,6 +20,11 @@ NEED_SEASON_WEIGHTS: Final = (0.5, 0.3, 0.2)
 NEED_EXPONENT: Final = 0.5
 NEED_FLOOR: Final = 0.6
 NEED_CEILING: Final = 1.6
+# Lane 320, a ruling: clubs find kickers, punters and long snappers mostly outside the draft, so a specialist's
+# need never lifts above neutral, and a club with an established one sits below it.
+SPECIALISTS: Final = frozenset({"K", "P", "LS"})
+SPECIALIST_NEED_FLOOR: Final = 0.7
+SPECIALIST_NEED_CEILING: Final = 1.0
 WINDOW_BAND: Final = 10
 TOP_51: Final = 51
 WINDOW_WEIGHTS: Final[Mapping[Window, tuple[float, ...]]] = MappingProxyType({
@@ -59,6 +64,12 @@ def position_values(
     return out
 
 
+def need_bounds(position: str) -> tuple[float, float]:
+    if position in SPECIALISTS:
+        return SPECIALIST_NEED_FLOOR, SPECIALIST_NEED_CEILING
+    return NEED_FLOOR, NEED_CEILING
+
+
 def needs(
     players: Sequence[RosterPlayer], teams: Sequence[str], depth: Mapping[str, Sequence[float]]
 ) -> dict[str, dict[str, float]]:
@@ -69,8 +80,9 @@ def needs(
         for pos in POSITIONS:
             typical = median(values[other][pos] for other in teams)
             own = values[team][pos]
-            raw = NEED_CEILING if own <= 0 else (typical / own) ** NEED_EXPONENT
-            out[team][pos] = round(min(NEED_CEILING, max(NEED_FLOOR, raw)), 3)
+            floor, ceiling = need_bounds(pos)
+            raw = ceiling if own <= 0 else (typical / own) ** NEED_EXPONENT
+            out[team][pos] = round(min(ceiling, max(floor, raw)), 3)
     return out
 
 
