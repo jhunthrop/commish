@@ -67,6 +67,8 @@ development the `research` schema sits beside the legacy `public` tables in the 
 | `parity/` | the harness: scratch databases, replay, recording, the passes, the row diff, the cases, the TypeScript driver in `parity/ts/` |
 | `headshots/` | our headshot copies (Lane 241): the `headshots` job's sync, the curation command, the run's faces |
 | `draftsim/` | the NFL mock draft's data (Lane 311): `SOURCES.md` (every source, read 2026-12-09), the league cap and rookie scale derived from the contract lines, pick ownership, standings and the draft order, College Football Data prospects and the board protocol, the `python -m research.draftsim` command line |
+| `draftsim/value/` | the mock draft's values (Lane 312): on-field value per player and season, its projection, value to dollars, the prospect curve and slot values, future picks, needs, windows, GM profiles, the team frame, the gates (`python -m research.draftsim.value --task season-inputs | gates | gates-round3`), preregistered in `docs/research/2026-12-09-nfl-draft-value-preregistration.md` and its rounds 2 and 3; round 3 values current picks by each team's pick rule (`value/target.py`, contracts §2) |
+| `draftsim/pack.py` | the draft pack (`python -m research.draftsim --task pack [--out DIR] [--as-of T]`): assembled per the contracts' section 1, refused when the class has no prospect board, validated against `shared/fixtures/nfl-draft/pack.schema.json`, written to `model_artifacts` (`draftsim_pack`, `draftsim/value-fits`) and to R2 at `draftsim/packs/<version>.json.gz` and `draftsim/packs/latest.json` |
 | `JOBS.md` | every job and operator ingest, its schedule today, its transaction, its Python destination |
 
 ## The research schema
@@ -113,6 +115,7 @@ need; every `player_id` means a row of `players`.
 | draftsim | `nfl_pick_ownership` | `pick_season, round, original_team, comp_seq` | none |
 | draftsim | `prospects` | `prospect_id` | none |
 | draftsim | `prospect_board_ranks` | `source, prospect_id, read_on` | none |
+| draftsim | `nfl_player_seasons` | `season, player_id` | none (new, Lane 312: nflverse snap counts and weekly stats summed per player and season, the mock draft's on-field value input) |
 
 What changed from the legacy tables, and why:
 

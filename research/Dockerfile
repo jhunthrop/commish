@@ -38,6 +38,8 @@ COPY --from=web src/lib/format ./src/lib/format
 COPY --from=web src/lib/types/player.ts ./src/lib/types/player.ts
 COPY --from=api internal/figurewords/words.json ../api/internal/figurewords/words.json
 COPY --from=shared words/banned-words.json ../shared/words/banned-words.json
+# The draft pack's schema (Lane 313), which research.draftsim.pack validates every pack against.
+COPY --from=shared fixtures/nfl-draft/pack.schema.json ../shared/fixtures/nfl-draft/pack.schema.json
 # The build's own reader, which the gate drives so that its cross-file checks are the web's, not a copy.
 COPY --from=web src/lib/server/run.ts ./src/lib/server/run.ts
 

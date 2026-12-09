@@ -1,0 +1,92 @@
+"""THE GATES' RECORD: what the preregistered gates decided, the input every pack reads (spec 9).
+
+The gates run as a research round (`python -m research.draftsim --task gates`), not nightly: they
+rebuild ten past packs. Their record is a `model_artifacts` row (`draftsim/gates`), and each pack
+reads the latest: the positions on the contracts-only fallback, the base margin `m0`, each team's
+overpayments for its margin, and the labeled fallbacks the product shows.
+"""
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any, Final
+
+from sqlalchemy import Connection, text
+
+from research.draftsim.value.projection import PositionGate
+from research.draftsim.value.trade_gate import TradeGateResult
+from research.model.artifacts import publish_artifact
+
+GATES_ARTIFACT: Final = "draftsim/gates"
+POSITION_WORDS: Final = {
+    "QB": "Quarterback", "RB": "Running back", "WR": "Wide receiver", "TE": "Tight end", "OT": "Tackle",
+    "IOL": "Interior line", "EDGE": "Edge rusher", "IDL": "Interior defensive line", "LB": "Linebacker",
+    "CB": "Cornerback", "S": "Safety", "K": "Kicker", "P": "Punter", "LS": "Long snapper",
+}  # fmt: skip
+REAL_TRADE_LABEL: Final = "Computer teams may turn down some trades real teams made"
+WIDE_MARGIN_LABEL: Final = "Computer teams weigh trades with a wide margin this week"
+
+
+@dataclass(frozen=True)
+class FallbackPiece:
+    piece: str
+    label: str
+
+
+@dataclass(frozen=True)
+class GateRecord:
+    failed_positions: frozenset[str]
+    m0: float
+    overpayments: Mapping[str, Sequence[float]]
+    fallbacks: tuple[FallbackPiece, ...] = field(default_factory=tuple)
+    pick_rule: bool = False  # round 3 passed: current picks are worth what the team's pick rule takes there
+
+    def payload(self) -> dict[str, Any]:
+        return {"failed_positions": sorted(self.failed_positions), "m0": self.m0,
+                "overpayments": {t: [round(x, 4) for x in v] for t, v in sorted(self.overpayments.items())},
+                "fallbacks": [{"piece": f.piece, "label": f.label} for f in self.fallbacks],
+                "pick_rule": self.pick_rule}  # fmt: skip
+
+    @staticmethod
+    def from_payload(payload: Mapping[str, Any]) -> "GateRecord":
+        return GateRecord(
+            frozenset(payload["failed_positions"]), float(payload["m0"]),
+            {str(t): [float(x) for x in v] for t, v in payload["overpayments"].items()},
+            tuple(FallbackPiece(str(f["piece"]), str(f["label"])) for f in payload["fallbacks"]),
+            bool(payload.get("pick_rule", False)),
+        )  # fmt: skip
+
+    def with_fallback(self, piece: FallbackPiece) -> "GateRecord":
+        return GateRecord(self.failed_positions, self.m0, self.overpayments, (*self.fallbacks, piece), self.pick_rule)
+
+
+def record_from(values: Mapping[str, PositionGate], trades: TradeGateResult) -> GateRecord:
+    failed = frozenset(pos for pos, gate in values.items() if not gate.passed)
+    fallbacks = [
+        FallbackPiece(f"value:{pos}", f"{POSITION_WORDS[pos]} values use contracts and playing time only")
+        for pos in sorted(failed)
+    ]
+    if not trades.m0_found:
+        fallbacks.append(FallbackPiece("trade:margin", WIDE_MARGIN_LABEL))
+    elif not trades.real_passed:
+        fallbacks.append(FallbackPiece("trade:margin", REAL_TRADE_LABEL))
+    return GateRecord(failed, trades.m0, trades.overpayments, tuple(fallbacks))
+
+
+def publish_record(conn: Connection, record: GateRecord, at: datetime, fitted_on: str) -> int:
+    version = int(
+        conn.execute(
+            text("select coalesce(max(version), 0) + 1 from research.model_artifacts where name = :n"),
+            {"n": GATES_ARTIFACT},
+        ).scalar_one()
+    )
+    publish_artifact(conn, GATES_ARTIFACT, version, record.payload(), at, fitted_on)
+    return version
+
+
+def latest_record(conn: Connection) -> GateRecord | None:
+    row = conn.execute(
+        text("select payload from research.model_artifacts where name = :n order by version desc limit 1"),
+        {"n": GATES_ARTIFACT},
+    ).first()
+    return GateRecord.from_payload(row.payload) if row is not None else None

@@ -69,6 +69,7 @@ Rules the API relies on:
 - The draft is before June 1: a traded player's remaining prorated bonus in every later season (void years included) accelerates onto the **sending** team's `league_year` cap as dead money; the receiving team takes each season's `cap_number - prorated_bonus`.
 - Legal when each team's `league_year` cap after the trade (committed top 51 + new dead + rookie pool for the picks it will hold, per `rookie_scale`) is at or under the cap; a team already over may make a trade that lowers its total. Roster at most 90.
 - Team frame value of an asset set = Σ_s season_weights[s] × (surplus_s × need[pos] for players and prospects; surplus_s for picks); dead money created counts as negative surplus in `league_year`.
+- A current-draft pick in a team frame is valued at the prospect the team's pick rule would take at that slot (highest worth x need among prospects with board_rank >= the slot, ties by board rank), its surplus over the rookie scale at that slot across the horizon's first four seasons; picks sent and received alike. If the pack's fallbacks include trade:margin, the engine uses slot_value instead.
 - Accept when frame gain > `gm.margin` (points). Decision deterministic for (session seed, team, canonical offer).
 
 ## 3. The API (Go, `api/internal/nfldraft`, in `api/openapi.yaml`)
