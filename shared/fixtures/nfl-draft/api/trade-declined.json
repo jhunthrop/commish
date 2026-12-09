@@ -1,0 +1,1100 @@
+{
+  "data": {
+    "accepted": false,
+    "counter": {
+      "from_team": "CHI",
+      "get": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "round": 1,
+          "season": 2028
+        }
+      ],
+      "give": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 2,
+          "season": 2028
+        },
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 2,
+          "season": 2029
+        }
+      ],
+      "with_team": "DAL"
+    },
+    "reasons": [
+      {
+        "amount": 13.3,
+        "code": "value_short",
+        "team": "DAL",
+        "text": "Dallas wants 13.3 more points of value"
+      },
+      {
+        "amount": 35.8,
+        "code": "frame_gain",
+        "team": "DAL",
+        "text": "Giving up Dallas's 2028 first-round pick costs Dallas 35.8 points"
+      }
+    ],
+    "session": {
+      "board": [
+        {
+          "board_rank": 3,
+          "name": "Landry Calloway",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
+          "school": "Clemson"
+        },
+        {
+          "board_rank": 7,
+          "name": "Dorian Gladwell",
+          "position": "CB",
+          "prospect_id": "cfbd:9900007",
+          "school": "LSU"
+        },
+        {
+          "board_rank": 8,
+          "name": "Xavier Hightower",
+          "position": "WR",
+          "prospect_id": "cfbd:9900008",
+          "school": "Notre Dame"
+        },
+        {
+          "board_rank": 9,
+          "name": "Jonah Ingraham",
+          "position": "OT",
+          "prospect_id": "cfbd:9900009",
+          "school": "Florida State"
+        },
+        {
+          "board_rank": 10,
+          "name": "Marquis Jessup",
+          "position": "IOL",
+          "prospect_id": "cfbd:9900010",
+          "school": "Utah"
+        },
+        {
+          "board_rank": 11,
+          "name": "Bryce Kingsley",
+          "position": "WR",
+          "prospect_id": "cfbd:9900011",
+          "school": "Ohio State"
+        },
+        {
+          "board_rank": 12,
+          "name": "Isaac Lockridge",
+          "position": "LB",
+          "prospect_id": "cfbd:9900012",
+          "school": "Texas"
+        },
+        {
+          "board_rank": 13,
+          "name": "Caleb Merriweather",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900013",
+          "school": "Penn State"
+        },
+        {
+          "board_rank": 14,
+          "name": "Malik Northcutt",
+          "position": "TE",
+          "prospect_id": "cfbd:9900014",
+          "school": "USC"
+        },
+        {
+          "board_rank": 15,
+          "name": "Garrett Okonkwo-Hale",
+          "position": "QB",
+          "prospect_id": "cfbd:9900015",
+          "school": "Tennessee"
+        },
+        {
+          "board_rank": 16,
+          "name": "Jalen Pemberton",
+          "position": "S",
+          "prospect_id": "cfbd:9900016",
+          "school": "Alabama"
+        },
+        {
+          "board_rank": 17,
+          "name": "Trent Quarles",
+          "position": "OT",
+          "prospect_id": "cfbd:9900017",
+          "school": "Michigan"
+        },
+        {
+          "board_rank": 18,
+          "name": "Devin Rutherford",
+          "position": "RB",
+          "prospect_id": "cfbd:9900018",
+          "school": "Oregon"
+        },
+        {
+          "board_rank": 19,
+          "name": "Landry Stallworth",
+          "position": "CB",
+          "prospect_id": "cfbd:9900019",
+          "school": "Clemson"
+        },
+        {
+          "board_rank": 20,
+          "name": "Elijah Treadway",
+          "position": "IDL",
+          "prospect_id": "cfbd:9900020",
+          "school": "Miami"
+        },
+        {
+          "board_rank": 21,
+          "name": "Cole Underhill",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900021",
+          "school": "Iowa"
+        },
+        {
+          "board_rank": 22,
+          "name": "Keon Vanterpool",
+          "position": "CB",
+          "prospect_id": "cfbd:9900022",
+          "school": "Georgia"
+        },
+        {
+          "board_rank": 23,
+          "name": "Dorian Wexford",
+          "position": "WR",
+          "prospect_id": "cfbd:9900023",
+          "school": "LSU"
+        },
+        {
+          "board_rank": 24,
+          "name": "Xavier Yardley",
+          "position": "OT",
+          "prospect_id": "cfbd:9900024",
+          "school": "Notre Dame"
+        },
+        {
+          "board_rank": 25,
+          "name": "Jonah Zeller",
+          "position": "IOL",
+          "prospect_id": "cfbd:9900025",
+          "school": "Florida State"
+        },
+        {
+          "board_rank": 26,
+          "name": "Marquis Ashby",
+          "position": "WR",
+          "prospect_id": "cfbd:9900026",
+          "school": "Utah"
+        },
+        {
+          "board_rank": 27,
+          "name": "Bryce Brightwater",
+          "position": "LB",
+          "prospect_id": "cfbd:9900027",
+          "school": "Ohio State"
+        },
+        {
+          "board_rank": 28,
+          "name": "Isaac Cordell",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900028",
+          "school": "Texas"
+        },
+        {
+          "board_rank": 29,
+          "name": "Caleb Dunmore",
+          "position": "TE",
+          "prospect_id": "cfbd:9900029",
+          "school": "Penn State"
+        },
+        {
+          "board_rank": 30,
+          "name": "Malik Ellery",
+          "position": "QB",
+          "prospect_id": "cfbd:9900030",
+          "school": "USC"
+        },
+        {
+          "board_rank": 31,
+          "name": "Garrett Fontaine",
+          "position": "S",
+          "prospect_id": "cfbd:9900031",
+          "school": "Tennessee"
+        },
+        {
+          "board_rank": 32,
+          "name": "Jalen Greaves",
+          "position": "OT",
+          "prospect_id": "cfbd:9900032",
+          "school": "Alabama"
+        },
+        {
+          "board_rank": 33,
+          "name": "Trent Hollister",
+          "position": "RB",
+          "prospect_id": "cfbd:9900033",
+          "school": "Michigan"
+        },
+        {
+          "board_rank": 34,
+          "name": "Devin Ivers",
+          "position": "CB",
+          "prospect_id": "cfbd:9900034",
+          "school": "Oregon"
+        },
+        {
+          "board_rank": 35,
+          "name": "Landry Jardine",
+          "position": "IDL",
+          "prospect_id": "cfbd:9900035",
+          "school": "Clemson"
+        },
+        {
+          "board_rank": 36,
+          "name": "Elijah Kesler",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900036",
+          "school": "Miami"
+        },
+        {
+          "board_rank": 37,
+          "name": "Cole Langstaff",
+          "position": "CB",
+          "prospect_id": "cfbd:9900037",
+          "school": "Iowa"
+        },
+        {
+          "board_rank": 38,
+          "name": "Keon Mayhew",
+          "position": "WR",
+          "prospect_id": "cfbd:9900038",
+          "school": "Georgia"
+        },
+        {
+          "board_rank": 39,
+          "name": "Dorian Nettles",
+          "position": "OT",
+          "prospect_id": "cfbd:9900039",
+          "school": "LSU"
+        },
+        {
+          "board_rank": 40,
+          "name": "Xavier Orchard",
+          "position": "IOL",
+          "prospect_id": "cfbd:9900040",
+          "school": "Notre Dame"
+        },
+        {
+          "board_rank": 41,
+          "name": "Jonah Pruitt",
+          "position": "WR",
+          "prospect_id": "cfbd:9900041",
+          "school": "Florida State"
+        },
+        {
+          "board_rank": 42,
+          "name": "Marquis Ravenel",
+          "position": "LB",
+          "prospect_id": "cfbd:9900042",
+          "school": "Utah"
+        },
+        {
+          "board_rank": 43,
+          "name": "Bryce Sayers",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900043",
+          "school": "Ohio State"
+        },
+        {
+          "board_rank": 44,
+          "name": "Isaac Tolliver",
+          "position": "TE",
+          "prospect_id": "cfbd:9900044",
+          "school": "Texas"
+        },
+        {
+          "board_rank": 45,
+          "name": "Caleb Upshaw",
+          "position": "QB",
+          "prospect_id": "cfbd:9900045",
+          "school": "Penn State"
+        },
+        {
+          "board_rank": 46,
+          "name": "Malik Verhoeven",
+          "position": "S",
+          "prospect_id": "cfbd:9900046",
+          "school": "USC"
+        },
+        {
+          "board_rank": 47,
+          "name": "Garrett Winslow",
+          "position": "OT",
+          "prospect_id": "cfbd:9900047",
+          "school": "Tennessee"
+        },
+        {
+          "board_rank": 48,
+          "name": "Jalen Youngblood",
+          "position": "RB",
+          "prospect_id": "cfbd:9900048",
+          "school": "Alabama"
+        },
+        {
+          "board_rank": 49,
+          "name": "Trent Zimmer",
+          "position": "CB",
+          "prospect_id": "cfbd:9900049",
+          "school": "Michigan"
+        },
+        {
+          "board_rank": 50,
+          "name": "Devin Alcott",
+          "position": "IDL",
+          "prospect_id": "cfbd:9900050",
+          "school": "Oregon"
+        },
+        {
+          "board_rank": 51,
+          "name": "Landry Bascombe",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900051",
+          "school": "Clemson"
+        },
+        {
+          "board_rank": 52,
+          "name": "Elijah Crandall",
+          "position": "CB",
+          "prospect_id": "cfbd:9900052",
+          "school": "Miami"
+        },
+        {
+          "board_rank": 53,
+          "name": "Cole Delmonico",
+          "position": "WR",
+          "prospect_id": "cfbd:9900053",
+          "school": "Iowa"
+        },
+        {
+          "board_rank": 54,
+          "name": "Keon Eversole",
+          "position": "OT",
+          "prospect_id": "cfbd:9900054",
+          "school": "Georgia"
+        },
+        {
+          "board_rank": 55,
+          "name": "Dorian Fitzhugh",
+          "position": "IOL",
+          "prospect_id": "cfbd:9900055",
+          "school": "LSU"
+        },
+        {
+          "board_rank": 56,
+          "name": "Xavier Gantt",
+          "position": "WR",
+          "prospect_id": "cfbd:9900056",
+          "school": "Notre Dame"
+        },
+        {
+          "board_rank": 57,
+          "name": "Jonah Huxley",
+          "position": "LB",
+          "prospect_id": "cfbd:9900057",
+          "school": "Florida State"
+        },
+        {
+          "board_rank": 58,
+          "name": "Marquis Isley",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900058",
+          "school": "Utah"
+        },
+        {
+          "board_rank": 59,
+          "name": "Bryce Jaworski",
+          "position": "TE",
+          "prospect_id": "cfbd:9900059",
+          "school": "Ohio State"
+        },
+        {
+          "board_rank": 60,
+          "name": "Isaac Kilgore",
+          "position": "QB",
+          "prospect_id": "cfbd:9900060",
+          "school": "Texas"
+        }
+      ],
+      "done": false,
+      "draft_year": 2027,
+      "id": "6e000000-0000-4000-8000-000000000001",
+      "member_teams": [
+        "TEN",
+        "CHI"
+      ],
+      "on_clock": {
+        "is_member": true,
+        "overall": 6,
+        "team": "CHI"
+      },
+      "order": [
+        {
+          "original_team": "TEN",
+          "overall": 1,
+          "owner_team": "TEN",
+          "pick_in_round": 1,
+          "round": 1
+        },
+        {
+          "original_team": "CLE",
+          "overall": 2,
+          "owner_team": "CLE",
+          "pick_in_round": 2,
+          "round": 1
+        },
+        {
+          "original_team": "NYG",
+          "overall": 3,
+          "owner_team": "NYG",
+          "pick_in_round": 3,
+          "round": 1
+        },
+        {
+          "original_team": "LV",
+          "overall": 4,
+          "owner_team": "LV",
+          "pick_in_round": 4,
+          "round": 1
+        },
+        {
+          "original_team": "NYJ",
+          "overall": 5,
+          "owner_team": "NYJ",
+          "pick_in_round": 5,
+          "round": 1
+        },
+        {
+          "original_team": "CHI",
+          "overall": 6,
+          "owner_team": "CHI",
+          "pick_in_round": 6,
+          "round": 1
+        },
+        {
+          "original_team": "DAL",
+          "overall": 7,
+          "owner_team": "DAL",
+          "pick_in_round": 7,
+          "round": 1
+        },
+        {
+          "original_team": "KC",
+          "overall": 8,
+          "owner_team": "KC",
+          "pick_in_round": 8,
+          "round": 1
+        },
+        {
+          "original_team": "TEN",
+          "overall": 9,
+          "owner_team": "TEN",
+          "pick_in_round": 1,
+          "round": 2
+        },
+        {
+          "original_team": "CLE",
+          "overall": 10,
+          "owner_team": "CLE",
+          "pick_in_round": 2,
+          "round": 2
+        },
+        {
+          "original_team": "NYG",
+          "overall": 11,
+          "owner_team": "NYG",
+          "pick_in_round": 3,
+          "round": 2
+        },
+        {
+          "original_team": "LV",
+          "overall": 12,
+          "owner_team": "LV",
+          "pick_in_round": 4,
+          "round": 2
+        },
+        {
+          "original_team": "NYJ",
+          "overall": 13,
+          "owner_team": "NYJ",
+          "pick_in_round": 5,
+          "round": 2
+        },
+        {
+          "original_team": "CHI",
+          "overall": 14,
+          "owner_team": "CHI",
+          "pick_in_round": 6,
+          "round": 2
+        },
+        {
+          "original_team": "DAL",
+          "overall": 15,
+          "owner_team": "CHI",
+          "pick_in_round": 7,
+          "round": 2
+        },
+        {
+          "original_team": "KC",
+          "overall": 16,
+          "owner_team": "KC",
+          "pick_in_round": 8,
+          "round": 2
+        }
+      ],
+      "pack_version": "2027-20261209T0500Z",
+      "pending_offers": [],
+      "picks": [
+        {
+          "name": "Trent Abernathy",
+          "overall": 1,
+          "position": "S",
+          "prospect_id": "cfbd:9900001",
+          "team": "TEN",
+          "via": "pick"
+        },
+        {
+          "name": "Devin Blackwood",
+          "overall": 2,
+          "position": "OT",
+          "prospect_id": "cfbd:9900002",
+          "team": "CLE",
+          "via": "pick"
+        },
+        {
+          "name": "Elijah Draycott",
+          "overall": 3,
+          "position": "CB",
+          "prospect_id": "cfbd:9900004",
+          "team": "NYG",
+          "via": "pick"
+        },
+        {
+          "name": "Keon Fairbanks",
+          "overall": 4,
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900006",
+          "team": "LV",
+          "via": "pick"
+        },
+        {
+          "name": "Cole Easterly",
+          "overall": 5,
+          "position": "IDL",
+          "prospect_id": "cfbd:9900005",
+          "team": "NYJ",
+          "via": "pick"
+        }
+      ],
+      "rounds": 2,
+      "seasons": [
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "teams": [
+        {
+          "cap_space": 69437000,
+          "needs": [
+            {
+              "level": "high",
+              "position": "QB"
+            },
+            {
+              "level": "high",
+              "position": "OT"
+            },
+            {
+              "level": "medium",
+              "position": "CB"
+            },
+            {
+              "level": "low",
+              "position": "WR"
+            }
+          ],
+          "picks": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "TEN",
+              "overall": 9,
+              "round": 2,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "TEN",
+              "round": 1,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "NYJ",
+              "round": 1,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "TEN",
+              "round": 2,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "TEN",
+              "round": 1,
+              "season": 2029
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "TEN",
+              "round": 2,
+              "season": 2029
+            }
+          ],
+          "team": "TEN"
+        },
+        {
+          "cap_space": 6056000,
+          "needs": [
+            {
+              "level": "high",
+              "position": "QB"
+            },
+            {
+              "level": "high",
+              "position": "WR"
+            },
+            {
+              "level": "low",
+              "position": "EDGE"
+            }
+          ],
+          "picks": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CLE",
+              "overall": 10,
+              "round": 2,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CLE",
+              "round": 1,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CLE",
+              "round": 2,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CLE",
+              "round": 1,
+              "season": 2029
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CLE",
+              "round": 2,
+              "season": 2029
+            }
+          ],
+          "team": "CLE"
+        },
+        {
+          "cap_space": 57448000,
+          "needs": [
+            {
+              "level": "high",
+              "position": "OT"
+            },
+            {
+              "level": "medium",
+              "position": "IOL"
+            },
+            {
+              "level": "medium",
+              "position": "S"
+            },
+            {
+              "level": "low",
+              "position": "QB"
+            }
+          ],
+          "picks": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "NYG",
+              "overall": 11,
+              "round": 2,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "NYG",
+              "round": 1,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "NYG",
+              "round": 2,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "NYG",
+              "round": 1,
+              "season": 2029
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "NYG",
+              "round": 2,
+              "season": 2029
+            }
+          ],
+          "team": "NYG"
+        },
+        {
+          "cap_space": 32645000,
+          "needs": [
+            {
+              "level": "high",
+              "position": "CB"
+            },
+            {
+              "level": "high",
+              "position": "EDGE"
+            },
+            {
+              "level": "low",
+              "position": "RB"
+            }
+          ],
+          "picks": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "LV",
+              "overall": 12,
+              "round": 2,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "LV",
+              "round": 1,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "LV",
+              "round": 2,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "LV",
+              "round": 1,
+              "season": 2029
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "LV",
+              "round": 2,
+              "season": 2029
+            }
+          ],
+          "team": "LV"
+        },
+        {
+          "cap_space": 35675000,
+          "needs": [
+            {
+              "level": "high",
+              "position": "TE"
+            },
+            {
+              "level": "medium",
+              "position": "WR"
+            },
+            {
+              "level": "medium",
+              "position": "IDL"
+            }
+          ],
+          "picks": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "NYJ",
+              "overall": 13,
+              "round": 2,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "NYJ",
+              "round": 2,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "NYJ",
+              "round": 1,
+              "season": 2029
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "NYJ",
+              "round": 2,
+              "season": 2029
+            }
+          ],
+          "team": "NYJ"
+        },
+        {
+          "cap_space": 42483000,
+          "needs": [
+            {
+              "level": "high",
+              "position": "IDL"
+            },
+            {
+              "level": "medium",
+              "position": "EDGE"
+            },
+            {
+              "level": "low",
+              "position": "QB"
+            }
+          ],
+          "picks": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CHI",
+              "overall": 6,
+              "round": 1,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CHI",
+              "overall": 14,
+              "round": 2,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "DAL",
+              "overall": 15,
+              "round": 2,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CHI",
+              "round": 1,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CHI",
+              "round": 2,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CHI",
+              "round": 1,
+              "season": 2029
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CHI",
+              "round": 2,
+              "season": 2029
+            }
+          ],
+          "team": "CHI"
+        },
+        {
+          "cap_space": 3399000,
+          "needs": [
+            {
+              "level": "high",
+              "position": "S"
+            },
+            {
+              "level": "medium",
+              "position": "LB"
+            },
+            {
+              "level": "medium",
+              "position": "RB"
+            }
+          ],
+          "picks": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "DAL",
+              "overall": 7,
+              "round": 1,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "DAL",
+              "round": 1,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "DAL",
+              "round": 2,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "DAL",
+              "round": 1,
+              "season": 2029
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "DAL",
+              "round": 2,
+              "season": 2029
+            }
+          ],
+          "team": "DAL"
+        },
+        {
+          "cap_space": -7024000,
+          "needs": [
+            {
+              "level": "high",
+              "position": "WR"
+            },
+            {
+              "level": "medium",
+              "position": "OT"
+            },
+            {
+              "level": "low",
+              "position": "QB"
+            }
+          ],
+          "picks": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "KC",
+              "overall": 8,
+              "round": 1,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "KC",
+              "overall": 16,
+              "round": 2,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "KC",
+              "round": 1,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "KC",
+              "round": 2,
+              "season": 2028
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "KC",
+              "round": 1,
+              "season": 2029
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "KC",
+              "round": 2,
+              "season": 2029
+            }
+          ],
+          "team": "KC"
+        }
+      ]
+    }
+  },
+  "error": null,
+  "ok": true,
+  "request_id": ""
+}

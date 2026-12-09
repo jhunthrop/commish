@@ -1,0 +1,428 @@
+[
+  {
+    "file": "order.json",
+    "method": "GET",
+    "path": "/nfl-draft/order",
+    "signed_in": false,
+    "status": 200
+  },
+  {
+    "file": "session-create.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions",
+    "body": {
+      "rounds": 2,
+      "speed": "paced",
+      "teams": [
+        "TEN",
+        "CHI"
+      ]
+    },
+    "signed_in": true,
+    "status": 201
+  },
+  {
+    "file": "session-create-signed-out-all.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions",
+    "body": {
+      "rounds": 1,
+      "speed": "instant",
+      "teams": "all"
+    },
+    "signed_in": false,
+    "status": 201
+  },
+  {
+    "file": "session-not-yours.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001",
+    "signed_in": false,
+    "status": 404
+  },
+  {
+    "file": "advance-member-on-clock.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/advance",
+    "body": {
+      "until": "member"
+    },
+    "signed_in": true,
+    "status": 409
+  },
+  {
+    "file": "offer-declined.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/offers/o1",
+    "body": {
+      "accept": false
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "session-create-second.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions",
+    "body": {
+      "rounds": 2,
+      "speed": "paced",
+      "teams": [
+        "TEN",
+        "CHI"
+      ]
+    },
+    "signed_in": true,
+    "status": 201
+  },
+  {
+    "file": "offer-accepted.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000003/offers/o1",
+    "body": {
+      "accept": true
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "pick-first.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/pick",
+    "body": {
+      "prospect_id": "cfbd:9900001"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "advance-next.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/advance",
+    "body": {
+      "until": "next"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "advance-to-member.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/advance",
+    "body": {
+      "until": "member"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "pick-taken.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/pick",
+    "body": {
+      "prospect_id": "cfbd:9900001"
+    },
+    "signed_in": true,
+    "status": 409
+  },
+  {
+    "file": "session.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001",
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "trade-preview.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/trades/preview",
+    "body": {
+      "from_team": "CHI",
+      "get": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "round": 1,
+          "season": 2028
+        }
+      ],
+      "give": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 2,
+          "season": 2028
+        }
+      ],
+      "with_team": "DAL"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "trade-declined.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/trades",
+    "body": {
+      "from_team": "CHI",
+      "get": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "round": 1,
+          "season": 2028
+        }
+      ],
+      "give": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 2,
+          "season": 2028
+        }
+      ],
+      "with_team": "DAL"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "trade-preview-illegal.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/trades/preview",
+    "body": {
+      "from_team": "CHI",
+      "get": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "round": 2,
+          "season": 2028
+        }
+      ],
+      "give": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "TEN",
+          "round": 1,
+          "season": 2027
+        }
+      ],
+      "with_team": "DAL"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "trade-accepted.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/trades",
+    "body": {
+      "from_team": "CHI",
+      "get": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "round": 1,
+          "season": 2028
+        }
+      ],
+      "give": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 2,
+          "season": 2028
+        },
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 2,
+          "season": 2029
+        }
+      ],
+      "with_team": "DAL"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "team-TEN.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/teams/TEN",
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "team-CHI.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/teams/CHI",
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "team-DAL.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/teams/DAL",
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "team-not-in-pack.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/teams/SEA",
+    "signed_in": true,
+    "status": 404
+  },
+  {
+    "file": "trade-preview-players.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/trades/preview",
+    "body": {
+      "from_team": "CHI",
+      "get": [
+        {
+          "kind": "player",
+          "player_id": "00-0099009"
+        },
+        {
+          "kind": "player",
+          "player_id": "00-0099010"
+        }
+      ],
+      "give": [
+        {
+          "kind": "player",
+          "player_id": "00-0099018"
+        },
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 1,
+          "season": 2029
+        }
+      ],
+      "with_team": "NYG"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "offer-missing.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/offers/o999",
+    "body": {
+      "accept": true
+    },
+    "signed_in": true,
+    "status": 404
+  },
+  {
+    "file": "grades-not-ready.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/grades",
+    "signed_in": true,
+    "status": 409
+  },
+  {
+    "file": "session-before-pick.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001",
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "pick-1.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/pick",
+    "body": {
+      "prospect_id": "cfbd:9900003"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "advance-2.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/advance",
+    "body": {
+      "until": "member"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "pick-3.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/pick",
+    "body": {
+      "prospect_id": "cfbd:9900009"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "advance-4.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/advance",
+    "body": {
+      "until": "member"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "pick-5.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/pick",
+    "body": {
+      "prospect_id": "cfbd:9900012"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "pick-6.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/pick",
+    "body": {
+      "prospect_id": "cfbd:9900014"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "advance-7.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/advance",
+    "body": {
+      "until": "member"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "grades.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/grades",
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "sessions.json",
+    "method": "GET",
+    "path": "/nfl-draft/sessions",
+    "signed_in": true,
+    "status": 200
+  }
+]

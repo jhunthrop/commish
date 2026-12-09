@@ -21,6 +21,15 @@ created paused until cutover). Every invocation is one pass; the scheduler owns 
 | `inseason-status` | `research.inseason --task capture-status` (Lane 263): the injury designations and the inactives alone (two requests), the newest injury capture dated for the API, then the hourly week reads pass | 15, 30 and 45 past the hour, Sunday 10:00-20:45, Thursday 18:15-20:15, Monday 17:15-20:15 America/New_York, September to February (the hourly harvest is the :00) | `capture-harvest`, the status feeds only; a harvest running past 15 minutes overlaps a status pass, and both read the hourly day budget before either records, so the day can overshoot by one pass ($0.05), accepted |
 | `headshots` | `research.headshots sync`: every provider player's headshot copied once a season into the images bucket `commish-images` as webp at eight widths, at most two fetches a second, a copy never fetched twice, a curated one never overwritten (Lane 241, `research/README.md` "Our headshot copies"); `research.headshots curate` by hand or through `ops.yml` | daily 04:00 ET in August, Wednesday 04:00 ET September through February | nothing (new: the faces were the provider's images, read at request time) |
 
+Pending, no scheduler job yet (Lane 312): `draftsim-pack`, `research.draftsim --task pack`, the mock
+draft's pack built from the store's contracts, picks, order and board, validated, written to
+`model_artifacts` and R2. It fails, and writes nothing, while the coming class has no prospect board
+(none for 2027 on 2026-12-09), so the job stays off until a board source is in use. Intended schedule: daily 06:30 UTC from the league year's start in March
+through the draft, then once after each roster move window the data lane ingests, after the nightly.
+It reads the gates record (`draftsim/gates`), which `research.draftsim.value --task gates` writes by
+hand once a year after the season. The season inputs (`research.draftsim.value --task season-inputs
+--last <season>`) run before the gates, by hand.
+
 The round 4 history (Lane 66b) is four operator commands, each idempotent and run once per store for
 2016 on: `pbp-plays` (nflverse's plays into `nflverse_pbp_plays`), `depth-chart-weeks` (the weekly
 charts into `nflverse_depth_chart_weeks`), `charted-history` (Next Gen Stats from 2016 and PFR

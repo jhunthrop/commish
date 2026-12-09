@@ -1,0 +1,9 @@
+{
+  "data": null,
+  "error": {
+    "code": "conflict",
+    "message": "That prospect is not on the board"
+  },
+  "ok": false,
+  "request_id": ""
+}
