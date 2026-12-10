@@ -59,7 +59,12 @@ func (d draft) view(s Session) apitypes.NFLDraftSession {
 			Via: apitypes.NFLDraftSessionPickVia(dr.Via)})
 	}
 	for _, p := range d.st.Pending {
-		out.PendingOffers = append(out.PendingOffers, apitypes.NFLDraftPendingOffer{OfferId: p.ID, Offer: p.Offer, Reasons: p.Reasons})
+		offer := apitypes.NFLDraftPendingOffer{OfferId: p.ID, Offer: p.Offer, Reasons: p.Reasons}
+		if p.NeedPosition != "" {
+			pos := apitypes.NFLDraftPosition(p.NeedPosition)
+			offer.NeedPosition = &pos
+		}
+		out.PendingOffers = append(out.PendingOffers, offer)
 	}
 	for _, code := range d.p.idx.teamOrder {
 		out.Teams = append(out.Teams, d.teamView(code))

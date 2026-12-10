@@ -15,10 +15,13 @@ import (
 
 // Rate limits per caller a minute. A draft is many quick steps (advance, pick,
 // previews while building an offer), so the session routes allow a brisk pace;
-// creating a draft and grading it are rarer and heavier.
+// grading is rarer and heavier. A signed-out caller is keyed by its address,
+// so drafters behind one address share the create allowance: it leaves room
+// for several restarting a draft every few seconds (Lane 322, after the
+// persona panel's 429s at a draft every 20 seconds).
 const (
 	limitOrderPerMinute   = 60
-	limitCreatePerMinute  = 10
+	limitCreatePerMinute  = 30
 	limitListPerMinute    = 30
 	limitSessionPerMinute = 240
 	limitPreviewPerMinute = 240

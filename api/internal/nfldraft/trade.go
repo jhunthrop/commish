@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/jhunthrop/commish/api/internal/apitypes"
 )
@@ -220,8 +221,32 @@ const (
 
 // counter is the smallest addition from from_team's assets that makes
 // with_team say yes, trying first the assets with_team values most
-// relative to from_team; nil when none within reach does.
+// relative to from_team. It asks for picks first (Lane 322): a player only
+// when no picks will do and the member's own offer already carried a
+// player, and never a prospect drafted in this session. Nil when none
+// within reach does.
 func (d draft) counter(s sides) *apitypes.NFLDraftOffer {
+	if c := d.counterFrom(s, d.teamPicks(s.offer.FromTeam)); c != nil || !hasPlayer(s) {
+		return c
+	}
+	var veterans []asset
+	for _, a := range d.teamPlayers(s.offer.FromTeam) {
+		if !strings.HasPrefix(a.key, prospectPrefix) {
+			veterans = append(veterans, a)
+		}
+	}
+	return d.counterFrom(s, append(d.teamPicks(s.offer.FromTeam), veterans...))
+}
+
+// hasPlayer reports a player on either side of an offer.
+func hasPlayer(s sides) bool {
+	isPlayer := func(a asset) bool { return a.player != nil }
+	return slices.ContainsFunc(s.gives, isPlayer) || slices.ContainsFunc(s.gets, isPlayer)
+}
+
+// counterFrom is the smallest addition from pool that makes with_team say
+// yes, nil when none within reach does.
+func (d draft) counterFrom(s sides, pool []asset) *apitypes.NFLDraftOffer {
 	from, with := s.offer.FromTeam, s.offer.WithTeam
 	fFrom, fWith := d.p.idx.frames[from], d.p.idx.frames[with]
 	type cand struct {
@@ -229,7 +254,7 @@ func (d draft) counter(s sides) *apitypes.NFLDraftOffer {
 		cost, gain float64
 	}
 	var cands []cand
-	for _, a := range append(d.teamPicks(from), d.teamPlayers(from)...) {
+	for _, a := range pool {
 		if slices.ContainsFunc(s.gives, func(g asset) bool { return g.key == a.key }) {
 			continue
 		}

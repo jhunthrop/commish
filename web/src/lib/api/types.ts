@@ -6008,7 +6008,10 @@ export interface components {
 		NFLDraftPendingOffer: {
 			offer_id: string;
 			offer: components['schemas']['NFLDraftOffer'];
+			/** @description Lane 322: the first names the team, its need and the prospect it wants, the second the member's gain */
 			reasons: components['schemas']['NFLDraftReason'][];
+			/** @description Lane 322: the position of the prospect the team moving up wants; absent on an offer made before it */
+			need_position?: components['schemas']['NFLDraftPosition'];
 		};
 		/** @enum {string} */
 		NFLDraftNeedLevel: 'high' | 'medium' | 'low';
@@ -6186,11 +6189,15 @@ export interface components {
 			prospect_id: string;
 			/**
 			 * Format: double
-			 * @description points over the slot's expected value
+			 * @description Lane 322: points the pick adds to the team's draft, from his consensus rank against the slot and the need he fills; the picks part is their sum
 			 */
 			value_vs_slot: number;
 			need_fit: components['schemas']['NFLDraftNeedLevel'];
 			letter: components['schemas']['NFLDraftLetter'];
+			/** @description Lane 322: the prospect's consensus board rank */
+			board_rank?: number | null;
+			/** @description Lane 322: one plain sentence, rank against slot and the need filled */
+			reason?: string;
 		};
 		NFLDraftTradeGrade: {
 			offer: components['schemas']['NFLDraftOffer'];
@@ -6205,6 +6212,8 @@ export interface components {
 			 */
 			neutral_gain: number;
 			letter: components['schemas']['NFLDraftLetter'];
+			/** @description Lane 322: one plain sentence, what the team gave, what it got and its gain */
+			reason?: string;
 		};
 		NFLDraftGradeParts: {
 			/** Format: double */
@@ -6231,6 +6240,11 @@ export interface components {
 			 * @description dollars of league-year cap space, after against before
 			 */
 			cap_change: number;
+			/**
+			 * Format: int64
+			 * @description Lane 322: dollars of league-year cap space after the draft, rookies and trades included, negative when over
+			 */
+			space_after?: number;
 			parts: components['schemas']['NFLDraftGradeParts'];
 		};
 		NFLDraftGrades: {

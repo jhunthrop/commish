@@ -559,7 +559,57 @@
         }
       ],
       "pack_version": "2027-20261209T0500Z",
-      "pending_offers": [],
+      "pending_offers": [
+        {
+          "need_position": "OT",
+          "offer": {
+            "from_team": "CHI",
+            "get": [
+              {
+                "comp_seq": 0,
+                "kind": "pick",
+                "original_team": "NYG",
+                "overall": 11,
+                "round": 2,
+                "season": 2027
+              },
+              {
+                "comp_seq": 0,
+                "kind": "pick",
+                "original_team": "NYG",
+                "round": 2,
+                "season": 2029
+              }
+            ],
+            "give": [
+              {
+                "comp_seq": 0,
+                "kind": "pick",
+                "original_team": "CHI",
+                "overall": 6,
+                "round": 1,
+                "season": 2027
+              }
+            ],
+            "with_team": "NYG"
+          },
+          "offer_id": "o2",
+          "reasons": [
+            {
+              "amount": null,
+              "code": "frame_gain",
+              "team": "NYG",
+              "text": "New York Giants needs an offensive tackle and wants No. 6 for Jonah Ingraham."
+            },
+            {
+              "amount": 1.8,
+              "code": "frame_gain",
+              "team": "CHI",
+              "text": "You get the No. 11 pick and New York Giants's 2029 second-round pick for No. 6, 1.8 points more than you give."
+            }
+          ]
+        }
+      ],
       "picks": [
         {
           "name": "Trent Abernathy",

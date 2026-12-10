@@ -4,8 +4,11 @@ order is not final, a traded pick lists its owner, and the real 2025 round one c
 2024 games (real rows cut from nflverse's games.csv on 2026-12-09)."""
 
 import csv
-from datetime import UTC, date, datetime
+from dataclasses import replace
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Final
+
+import pytest
 
 from research.draftsim.draft_order import (
     COIN,
@@ -15,7 +18,8 @@ from research.draftsim.draft_order import (
     build_order,
     round_one,
 )
-from research.draftsim.standings import GameResult, team_records_from_games
+from research.draftsim.standings import STALE_GAMES_DAYS, GameResult, check_games_fresh, team_records_from_games
+from research.errors import StaleDataError
 from research.pipeline.nflverse.franchises import current_team_code
 from research.tests.nflverse_fixtures import TESTDATA
 
@@ -141,6 +145,36 @@ def test_owner_from_ownership() -> None:
     third = [p for p in order.picks if p.round == 3]  # noqa: PLR2004 - the compensatory round
     assert third[-1].comp and third[-1].original_team == "BAL"
     assert len(third) == _PICKS_IN_ROUND + 1
+
+
+def test_stale_games_fail_in_season() -> None:
+    """Lane 322: the 2024 schedule with scores through week eight only, read on 2024-11-20 (week 12), is
+    behind."""
+    last_week: Final = 8
+    games = [
+        g if g.week <= last_week else replace(g, home_score=None, away_score=None)
+        for g in _fixture_games()
+        if g.game_type == "REG"
+    ]
+    with pytest.raises(StaleDataError, match="days before 2024-11-20"):
+        check_games_fresh(games, 2024, datetime(2024, 11, 20, tzinfo=UTC))
+
+
+def test_fresh_games_pass() -> None:
+    """Up to date in season, after the season and before it, the stored 2024 games pass."""
+    for now in (datetime(2024, 11, 20, tzinfo=UTC), datetime(2025, 4, 1, tzinfo=UTC), datetime(2024, 8, 1, tzinfo=UTC)):
+        check_games_fresh(_fixture_games(), 2024, now)
+
+
+def test_stale_past_nine_days() -> None:
+    """The last score STALE_GAMES_DAYS days back passes; a day more fails."""
+    games = [_game(1, "ARI", "BAL"), _game(9, "ARI", "CHI", None)]
+    played = games[0].gameday
+    check_games_fresh(games, _SEASON, datetime.combine(played + timedelta(days=STALE_GAMES_DAYS), time(12), UTC))
+    with pytest.raises(StaleDataError):
+        check_games_fresh(
+            games, _SEASON, datetime.combine(played + timedelta(days=STALE_GAMES_DAYS + 1), time(12), UTC)
+        )
 
 
 def test_level_clubs_rotate_in_later_rounds() -> None:

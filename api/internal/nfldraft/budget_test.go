@@ -75,10 +75,12 @@ func leaguePack(p *Pack) {
 }
 
 // heaviestOffer is the slowest member offer to answer: one the team
-// declines and no single addition meets, so the counter search runs its
-// singles and every pair.
+// declines and no addition meets, with a player on it, so the counter
+// search runs its singles and every pair over the picks, then again over
+// the picks and the players (Lane 322).
 func heaviestOffer() apitypes.NFLDraftOffer {
-	return offerOf("ARI", "ATL", assets(pickOf(2027, 7, "ARI")), assets(pickOf(2027, 1, "ATL"), pickOf(2028, 1, "ATL")))
+	return offerOf("ARI", "ATL", assets(pickOf(2027, 7, "ARI"), playerOf("00-0000079")),
+		assets(pickOf(2027, 1, "ATL"), pickOf(2027, 2, "ATL"), pickOf(2028, 1, "ATL"), pickOf(2029, 1, "ATL")))
 }
 
 func evaluate(d draft, o apitypes.NFLDraftOffer) {

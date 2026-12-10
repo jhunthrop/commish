@@ -119,9 +119,14 @@ func weighted(weights, values []float64) float64 {
 	return total
 }
 
-// playerValue is a player's weighted surplus to a team holding him: his
-// worth less his cost in each season his contract covers, times need. A
-// receiving team pays cap_number less the prorated bonus, which stays behind.
+// playerValue is a player's value to a team holding (receiving false) or
+// receiving him (contracts §2, amended by Lane 322): in each season his
+// contract covers, his on-field worth at the team's need less his cost, the
+// season weighted. A receiving team pays cap_number less the prorated
+// bonus, which stays behind. A team holding a starter at a position of high
+// or medium need values him at no less than his on-field loss to it
+// (onFieldLoss), so a club never pays a pick to lose a starter it needs.
+// His re-sign rights add on top.
 func (p *Pack) playerValue(f frame, pl *Player, receiving bool) float64 {
 	need := f.needOf(pl.Position)
 	total := 0.0
@@ -134,7 +139,12 @@ func (p *Pack) playerValue(f frame, pl *Player, receiving bool) float64 {
 		if receiving {
 			cost -= c.ProratedBonus
 		}
-		total += f.weights[s] * need * (pl.WorthBySeason[s] - float64(cost)*pointsPerDollar)
+		total += f.weights[s] * (need*pl.WorthBySeason[s] - float64(cost)*pointsPerDollar)
+	}
+	if !receiving {
+		if loss, ok := p.onFieldLoss(f, pl); ok {
+			total = max(total, loss)
+		}
 	}
 	return total + p.resignValue(f, pl)
 }

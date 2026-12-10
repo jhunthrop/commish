@@ -15,3 +15,7 @@ class SchemaDriftError(ResearchError):
 
 class CoherenceError(ResearchError):
     """A batch contradicts itself (two values for one fact), which is a mapper bug."""
+
+
+class StaleDataError(ResearchError):
+    """An input the run reads is older than it may be. Run that input's ingest, then this run again."""

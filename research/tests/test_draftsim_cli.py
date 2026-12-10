@@ -19,7 +19,8 @@ def test_all_runs_in_order() -> None:
 
     assert cli.run_tasks(cli.TASKS, run, lines.append) == 0
     assert ran == list(cli.TASKS)
-    assert lines[0] == "draftsim: contracts: ok"
+    assert lines[0] == "draftsim: games: ok"
+    assert cli.TASKS.index("games") < cli.TASKS.index("order"), "the games ingest runs before the order"
     assert set(cli.RUNNERS) == {*cli.TASKS, cli.PACK}
 
 

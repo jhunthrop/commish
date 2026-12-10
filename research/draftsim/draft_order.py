@@ -30,6 +30,7 @@ from research.db.schema import NFL_PICK_OWNERSHIP
 from research.draftsim.standings import (
     GameResult,
     TeamRecord,
+    check_games_fresh,
     load_games,
     strength_of_schedule,
     strength_of_victory,
@@ -265,6 +266,9 @@ def load_ownership(conn: Connection, draft_year: int) -> list[OwnedPick]:
 
 
 def draft_order(conn: Connection, draft_year: int, now: datetime) -> DraftOrder:
+    """The draft's order from the stored games; fails (StaleDataError) when they are behind in season."""
     season = draft_year - 1
-    slots, final = round_one(load_games(conn, season), season, now)
+    games = load_games(conn, season)
+    check_games_fresh(games, season, now)
+    slots, final = round_one(games, season, now)
     return build_order(draft_year, slots, final, load_ownership(conn, draft_year))

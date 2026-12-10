@@ -10,18 +10,54 @@
       {
         "kind": "pick",
         "overall": 8,
-        "prospect_id": "cfbd:9900007",
+        "prospect_id": "cfbd:9900009",
         "team": "KC"
+      },
+      {
+        "kind": "offer",
+        "offer_id": "o3",
+        "team": "CLE",
+        "trade": {
+          "from_team": "TEN",
+          "get": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CLE",
+              "overall": 10,
+              "round": 2,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "CLE",
+              "round": 2,
+              "season": 2029
+            }
+          ],
+          "give": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "TEN",
+              "overall": 9,
+              "round": 2,
+              "season": 2027
+            }
+          ],
+          "with_team": "CLE"
+        }
       }
     ],
     "session": {
       "board": [
         {
-          "board_rank": 9,
-          "name": "Jonah Ingraham",
-          "position": "OT",
-          "prospect_id": "cfbd:9900009",
-          "school": "Florida State"
+          "board_rank": 7,
+          "name": "Dorian Gladwell",
+          "position": "CB",
+          "prospect_id": "cfbd:9900007",
+          "school": "LSU"
         },
         {
           "board_rank": 10,
@@ -508,7 +544,57 @@
         }
       ],
       "pack_version": "2027-20261209T0500Z",
-      "pending_offers": [],
+      "pending_offers": [
+        {
+          "need_position": "CB",
+          "offer": {
+            "from_team": "TEN",
+            "get": [
+              {
+                "comp_seq": 0,
+                "kind": "pick",
+                "original_team": "CLE",
+                "overall": 10,
+                "round": 2,
+                "season": 2027
+              },
+              {
+                "comp_seq": 0,
+                "kind": "pick",
+                "original_team": "CLE",
+                "round": 2,
+                "season": 2029
+              }
+            ],
+            "give": [
+              {
+                "comp_seq": 0,
+                "kind": "pick",
+                "original_team": "TEN",
+                "overall": 9,
+                "round": 2,
+                "season": 2027
+              }
+            ],
+            "with_team": "CLE"
+          },
+          "offer_id": "o3",
+          "reasons": [
+            {
+              "amount": null,
+              "code": "frame_gain",
+              "team": "CLE",
+              "text": "Cleveland needs a cornerback and wants No. 9 for Dorian Gladwell."
+            },
+            {
+              "amount": 8.9,
+              "code": "frame_gain",
+              "team": "TEN",
+              "text": "You get the No. 10 pick and Cleveland's 2029 second-round pick for No. 9, 8.9 points more than you give."
+            }
+          ]
+        }
+      ],
       "picks": [
         {
           "name": "Trent Abernathy",
@@ -567,10 +653,10 @@
           "via": "pick"
         },
         {
-          "name": "Dorian Gladwell",
+          "name": "Jonah Ingraham",
           "overall": 8,
-          "position": "CB",
-          "prospect_id": "cfbd:9900007",
+          "position": "OT",
+          "prospect_id": "cfbd:9900009",
           "team": "KC",
           "via": "pick"
         }

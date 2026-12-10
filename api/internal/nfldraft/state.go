@@ -71,6 +71,9 @@ type PendingOffer struct {
 	ID      string                    `json:"id"`
 	Offer   apitypes.NFLDraftOffer    `json:"offer"`
 	Reasons []apitypes.NFLDraftReason `json:"reasons"`
+	// NeedPosition is the position of the prospect the team wants, empty
+	// in a state stored before Lane 322.
+	NeedPosition string `json:"need_position,omitempty"`
 }
 
 // newState is a draft at its first pick.

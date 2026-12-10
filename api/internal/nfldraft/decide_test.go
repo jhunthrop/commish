@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/jhunthrop/commish/api/internal/apitypes"
@@ -160,6 +161,12 @@ func checkCounter(t *testing.T, d draft, asked, c apitypes.NFLDraftOffer) {
 	added := len(c.Give) - len(asked.Give)
 	if added < 1 || added > 2 || !reflect.DeepEqual(c.Give[:len(asked.Give)], asked.Give) {
 		t.Fatalf("counter %+v adds %d assets to %+v, want one or two", c, added, asked)
+	}
+	askedPlayers := hasPlayer(d.resolveOffer(asked))
+	for _, ref := range c.Give[len(asked.Give):] {
+		if ref.Kind == apitypes.NFLDraftAssetKindPlayer && (!askedPlayers || strings.HasPrefix(*ref.PlayerId, prospectPrefix)) {
+			t.Fatalf("counter %+v asks for player %s, the offer carried players %v", c, *ref.PlayerId, askedPlayers)
+		}
 	}
 	s := d.resolveOffer(c)
 	if problems := d.problems(s); len(problems) > 0 {
