@@ -1,0 +1,452 @@
+{
+  "costs": {
+    "1170": [
+      "MIN to PHI: 2017 round 1 No. 14",
+      "MIN to PHI: 2018 round 4 No. 130",
+      "PHI to MIN: Sam Bradford"
+    ],
+    "1537": [
+      "LA to DET: 2021 round 3 No. 101",
+      "LA to DET: 2022 round 1 No. 32",
+      "LA to DET: 2023 round 1 No. 6",
+      "LA to DET: Jared Goff",
+      "DET to LA: Matthew Stafford"
+    ],
+    "1538": [
+      "IND to PHI: 2021 round 3 No. 84",
+      "IND to PHI: 2022 round 1 No. 16 (conditional)",
+      "PHI to IND: Carson Wentz"
+    ],
+    "1630": [
+      "DEN to SEA: 2022 round 1 No. 9",
+      "DEN to SEA: 2022 round 2 No. 40 (conditional)",
+      "SEA to DEN: 2022 round 4 No. 116 (conditional)",
+      "DEN to SEA: 2022 round 5 No. 145 (conditional)",
+      "DEN to SEA: 2023 round 1 No. 5",
+      "DEN to SEA: 2023 round 2 No. 37",
+      "DEN to SEA: Noah Fant",
+      "DEN to SEA: Shelby Harris",
+      "DEN to SEA: Drew Lock",
+      "SEA to DEN: Russell Wilson"
+    ],
+    "1631": [
+      "WAS to IND: 2022 round 2 No. 42 (conditional)",
+      "IND to WAS: 2022 round 2 No. 47 (conditional)",
+      "WAS to IND: 2022 round 3 No. 73 (conditional)",
+      "IND to WAS: 2022 round 7 No. 240 (conditional)",
+      "WAS to IND: 2023 round 2 (WAS) (conditional)",
+      "IND to WAS: Carson Wentz"
+    ],
+    "1639": [
+      "CLE to HOU: 2022 round 1 No. 13",
+      "CLE to HOU: 2022 round 4 No. 107 (conditional)",
+      "CLE to HOU: 2023 round 1 No. 12",
+      "CLE to HOU: 2023 round 3 No. 73",
+      "CLE to HOU: 2024 round 1 No. 23",
+      "CLE to HOU: 2024 round 4 No. 123",
+      "HOU to CLE: 2024 round 6 No. 203",
+      "HOU to CLE: Deshaun Watson"
+    ],
+    "1736": [
+      "NYJ to GB: 2023 round 1 No. 13",
+      "GB to NYJ: 2023 round 1 No. 15",
+      "NYJ to GB: 2023 round 2 No. 42",
+      "GB to NYJ: 2023 round 5 No. 170",
+      "NYJ to GB: 2023 round 6 No. 207",
+      "NYJ to GB: 2024 round 1 (NYJ) (conditional)",
+      "GB to NYJ: Aaron Rodgers"
+    ]
+  },
+  "engine_gates": {
+    "gate2_first_round_qbs": {
+      "band": [
+        2.35,
+        3.92
+      ],
+      "diagnostic_q_star_2.456": 4.26,
+      "history": 3.1333333333333333,
+      "pack": 4.26,
+      "passed": false,
+      "premium_1": 4.26
+    },
+    "gate3_reported": true,
+    "pack": "2027-20261210T1526Z (dev, qb_veteran_premium 1.0)",
+    "verdict": "fail: gate 2 (4.26 first-round quarterbacks a draft against 2.35 to 3.92, the same with the premium at 1); the shipped q is 1.0 either way; no record published"
+  },
+  "gate1": {
+    "passed": true,
+    "q": 1.0,
+    "with_premium": {
+      "lopsided_passed": true,
+      "lopsided_rate": 0.955,
+      "m0": 2.75,
+      "m0_found": true,
+      "per_draft": [
+        {
+          "both_accept": 0.0,
+          "draft": 2015,
+          "dropped": 0,
+          "lopsided_declined": 0.84,
+          "offers": 200,
+          "trades": 24
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2016,
+          "dropped": 0,
+          "lopsided_declined": 0.98,
+          "offers": 200,
+          "trades": 26
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2017,
+          "dropped": 0,
+          "lopsided_declined": 0.975,
+          "offers": 200,
+          "trades": 38
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2018,
+          "dropped": 0,
+          "lopsided_declined": 1.0,
+          "offers": 200,
+          "trades": 38
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2019,
+          "dropped": 0,
+          "lopsided_declined": 0.945,
+          "offers": 200,
+          "trades": 41
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2020,
+          "dropped": 1,
+          "lopsided_declined": 0.97,
+          "offers": 200,
+          "trades": 29
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2021,
+          "dropped": 1,
+          "lopsided_declined": 0.955,
+          "offers": 200,
+          "trades": 30
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2022,
+          "dropped": 0,
+          "lopsided_declined": 0.975,
+          "offers": 200,
+          "trades": 30
+        },
+        {
+          "both_accept": 0.022222222222222223,
+          "draft": 2023,
+          "dropped": 0,
+          "lopsided_declined": 0.965,
+          "offers": 200,
+          "trades": 45
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2024,
+          "dropped": 0,
+          "lopsided_declined": 0.935,
+          "offers": 200,
+          "trades": 29
+        },
+        {
+          "both_accept": 0.02857142857142857,
+          "draft": 2025,
+          "dropped": 0,
+          "lopsided_declined": 0.945,
+          "offers": 200,
+          "trades": 35
+        }
+      ],
+      "real_passed": false,
+      "real_rate": 0.011834319526627219
+    },
+    "without_premium": {
+      "lopsided_passed": true,
+      "lopsided_rate": 0.955,
+      "m0": 2.75,
+      "m0_found": true,
+      "per_draft": [
+        {
+          "both_accept": 0.0,
+          "draft": 2015,
+          "dropped": 0,
+          "lopsided_declined": 0.84,
+          "offers": 200,
+          "trades": 24
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2016,
+          "dropped": 0,
+          "lopsided_declined": 0.98,
+          "offers": 200,
+          "trades": 26
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2017,
+          "dropped": 0,
+          "lopsided_declined": 0.975,
+          "offers": 200,
+          "trades": 38
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2018,
+          "dropped": 0,
+          "lopsided_declined": 1.0,
+          "offers": 200,
+          "trades": 38
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2019,
+          "dropped": 0,
+          "lopsided_declined": 0.945,
+          "offers": 200,
+          "trades": 41
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2020,
+          "dropped": 1,
+          "lopsided_declined": 0.97,
+          "offers": 200,
+          "trades": 29
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2021,
+          "dropped": 1,
+          "lopsided_declined": 0.955,
+          "offers": 200,
+          "trades": 30
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2022,
+          "dropped": 0,
+          "lopsided_declined": 0.975,
+          "offers": 200,
+          "trades": 30
+        },
+        {
+          "both_accept": 0.022222222222222223,
+          "draft": 2023,
+          "dropped": 0,
+          "lopsided_declined": 0.965,
+          "offers": 200,
+          "trades": 45
+        },
+        {
+          "both_accept": 0.0,
+          "draft": 2024,
+          "dropped": 0,
+          "lopsided_declined": 0.935,
+          "offers": 200,
+          "trades": 29
+        },
+        {
+          "both_accept": 0.02857142857142857,
+          "draft": 2025,
+          "dropped": 0,
+          "lopsided_declined": 0.945,
+          "offers": 200,
+          "trades": 35
+        }
+      ],
+      "real_passed": false,
+      "real_rate": 0.011834319526627219
+    }
+  },
+  "gates_version": null,
+  "measurement": {
+    "interval_80": [
+      0.767694533335874,
+      3.313063542505078
+    ],
+    "q_star": 2.456447340795887,
+    "shipped_q": 1.0,
+    "trades": 7
+  },
+  "sensitivity_unconditional": {
+    "interval_80": [
+      0.40583736446964186,
+      2.3460729953364496
+    ],
+    "q_star": 1.7507367646487488,
+    "shipped_q": 1.0,
+    "trades": 5
+  },
+  "trades": [
+    {
+      "assets": [
+        "MIN to PHI: 2017 round 1 No. 14",
+        "MIN to PHI: 2018 round 4 No. 130",
+        "PHI to MIN: Sam Bradford"
+      ],
+      "balance_at_q0": -34.8159787,
+      "balance_at_q1": -14.929506099999998,
+      "date": "2016-09-03",
+      "picks_given_neutral": 12.6203787,
+      "q": 1.7507367646487488,
+      "quarterbacks": [
+        "Sam Bradford"
+      ],
+      "receiver": "MIN",
+      "sender": "PHI",
+      "slope": 19.886472600000005,
+      "trade_id": 1170
+    },
+    {
+      "assets": [
+        "IND to PHI: 2021 round 3 No. 84",
+        "IND to PHI: 2022 round 1 No. 16 (conditional)",
+        "PHI to IND: Carson Wentz"
+      ],
+      "balance_at_q0": -61.3813951984,
+      "balance_at_q1": -48.3312474984,
+      "date": "2021-03-17",
+      "picks_given_neutral": 16.2820997,
+      "q": 4.703501953345709,
+      "quarterbacks": [
+        "Carson Wentz"
+      ],
+      "receiver": "IND",
+      "sender": "PHI",
+      "slope": 13.050147699999997,
+      "trade_id": 1538
+    },
+    {
+      "assets": [
+        "LA to DET: 2021 round 3 No. 101",
+        "LA to DET: 2022 round 1 No. 32",
+        "LA to DET: 2023 round 1 No. 6",
+        "LA to DET: Jared Goff",
+        "DET to LA: Matthew Stafford"
+      ],
+      "balance_at_q0": 1.148443399999998,
+      "balance_at_q1": -20.734561500000005,
+      "date": "2021-03-18",
+      "picks_given_neutral": 22.328531599999998,
+      "q": 0.0,
+      "quarterbacks": [
+        "Matthew Stafford"
+      ],
+      "receiver": "LA",
+      "sender": "DET",
+      "slope": -21.883004900000003,
+      "trade_id": 1537
+    },
+    {
+      "assets": [
+        "DEN to SEA: 2022 round 1 No. 9",
+        "DEN to SEA: 2022 round 2 No. 40 (conditional)",
+        "SEA to DEN: 2022 round 4 No. 116 (conditional)",
+        "DEN to SEA: 2022 round 5 No. 145 (conditional)",
+        "DEN to SEA: 2023 round 1 No. 5",
+        "DEN to SEA: 2023 round 2 No. 37",
+        "DEN to SEA: Noah Fant",
+        "DEN to SEA: Shelby Harris",
+        "DEN to SEA: Drew Lock",
+        "SEA to DEN: Russell Wilson"
+      ],
+      "balance_at_q0": -79.2580942,
+      "balance_at_q1": -49.3899313,
+      "date": "2022-03-08",
+      "picks_given_neutral": 50.4707487,
+      "q": 2.653597895034917,
+      "quarterbacks": [
+        "Russell Wilson"
+      ],
+      "receiver": "DEN",
+      "sender": "SEA",
+      "slope": 29.8681629,
+      "trade_id": 1630
+    },
+    {
+      "assets": [
+        "WAS to IND: 2022 round 2 No. 42 (conditional)",
+        "IND to WAS: 2022 round 2 No. 47 (conditional)",
+        "WAS to IND: 2022 round 3 No. 73 (conditional)",
+        "IND to WAS: 2022 round 7 No. 240 (conditional)",
+        "WAS to IND: 2023 round 2 (WAS) (conditional)",
+        "IND to WAS: Carson Wentz"
+      ],
+      "balance_at_q0": -45.864328300000004,
+      "balance_at_q1": -27.193328300000005,
+      "date": "2022-03-09",
+      "picks_given_neutral": 26.4592794,
+      "q": 2.456447340795887,
+      "quarterbacks": [
+        "Carson Wentz"
+      ],
+      "receiver": "WAS",
+      "sender": "IND",
+      "slope": 18.671,
+      "trade_id": 1631
+    },
+    {
+      "assets": [
+        "CLE to HOU: 2022 round 1 No. 13",
+        "CLE to HOU: 2022 round 4 No. 107 (conditional)",
+        "CLE to HOU: 2023 round 1 No. 12",
+        "CLE to HOU: 2023 round 3 No. 73",
+        "CLE to HOU: 2024 round 1 No. 23",
+        "CLE to HOU: 2024 round 4 No. 123",
+        "HOU to CLE: 2024 round 6 No. 203",
+        "HOU to CLE: Deshaun Watson"
+      ],
+      "balance_at_q0": -51.9622685,
+      "balance_at_q1": -36.2782142,
+      "date": "2022-03-18",
+      "picks_given_neutral": 49.1880048,
+      "q": 3.313063542505078,
+      "quarterbacks": [
+        "Deshaun Watson"
+      ],
+      "receiver": "CLE",
+      "sender": "HOU",
+      "slope": 15.6840543,
+      "trade_id": 1639
+    },
+    {
+      "assets": [
+        "NYJ to GB: 2023 round 1 No. 13",
+        "GB to NYJ: 2023 round 1 No. 15",
+        "NYJ to GB: 2023 round 2 No. 42",
+        "GB to NYJ: 2023 round 5 No. 170",
+        "NYJ to GB: 2023 round 6 No. 207",
+        "NYJ to GB: 2024 round 1 (NYJ) (conditional)",
+        "GB to NYJ: Aaron Rodgers"
+      ],
+      "balance_at_q0": -29.786680167200004,
+      "balance_at_q1": 9.013492132799996,
+      "date": "2023-04-24",
+      "picks_given_neutral": 44.0653883,
+      "q": 0.767694533335874,
+      "quarterbacks": [
+        "Aaron Rodgers"
+      ],
+      "receiver": "NYJ",
+      "sender": "GB",
+      "slope": 38.8001723,
+      "trade_id": 1736
+    }
+  ],
+  "unpriced": []
+}
