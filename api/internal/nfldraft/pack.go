@@ -47,6 +47,10 @@ type Pack struct {
 	// pick and trade; without, need stays the pack's.
 	TeamsMedianByPosition map[string]float64   `json:"teams_median_by_position,omitempty"`
 	NeedDepthWeights      map[string][]float64 `json:"need_depth_weights,omitempty"`
+	// QBVeteranPremium multiplies a veteran quarterback's worth in every
+	// frame: holding, receiving, neutral and his re-sign value (contracts
+	// §1, Lane 328; optional, 1 when absent).
+	QBVeteranPremium *float64 `json:"qb_veteran_premium,omitempty"`
 
 	idx index
 }
@@ -142,6 +146,10 @@ type Player struct {
 	Age           float64        `json:"age"`
 	WorthBySeason []float64      `json:"worth_by_season"`
 	Contract      []ContractYear `json:"contract"`
+	// Veteran marks a veteran contract: signed after his rookie deal's
+	// year, or undrafted after his first season (Lane 328; false when
+	// absent). The quarterback premium reads it.
+	Veteran bool `json:"veteran,omitempty"`
 	// Resign is his club's chance to re-sign him when his deal ends inside
 	// the horizon (Lane 318; nil otherwise).
 	Resign *Resign `json:"resign,omitempty"`
@@ -221,6 +229,9 @@ func (p *Pack) validate() error {
 		if pick.Overall != i+1 {
 			return fmt.Errorf("order pick %d has overall %d", i+1, pick.Overall)
 		}
+	}
+	if p.QBVeteranPremium != nil && *p.QBVeteranPremium < 1 {
+		return fmt.Errorf("qb_veteran_premium %.3f is under 1", *p.QBVeteranPremium)
 	}
 	last := len(p.Order.Picks)
 	if len(p.SlotValue) != last || len(p.RookieScale) != last {

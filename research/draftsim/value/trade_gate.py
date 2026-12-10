@@ -65,7 +65,7 @@ class DraftGate:
     premiums: list[float] = field(default_factory=list)
 
 
-def _player_asset(player: PackPlayer) -> PlayerAsset:
+def player_asset(player: PackPlayer) -> PlayerAsset:
     lines = player.lines
     return PlayerAsset(
         player.player_id,
@@ -75,6 +75,7 @@ def _player_asset(player: PackPlayer) -> PlayerAsset:
         tuple(line.prorated_bonus if line else 0.0 for line in lines),
         tuple(line is not None for line in lines),
         player.bonus_after_horizon,
+        player.veteran,
     )
 
 
@@ -94,11 +95,11 @@ def price_asset(core: Core, asset: TradeAsset, pfr_to_gsis: Mapping[str, str]) -
     if asset.kind == "pick":
         return _pick_asset(core, asset)
     player = core.players.get(pfr_to_gsis.get(asset.pfr_id or "", ""))
-    return _player_asset(player) if player is not None else None
+    return player_asset(player) if player is not None else None
 
 
-def neutral_frame(core: Core) -> Frame:
-    return Frame(core.neutral_weights, {})
+def neutral_frame(core: Core, qb_premium: float = 1.0) -> Frame:
+    return Frame(core.neutral_weights, {}, qb_premium=qb_premium)
 
 
 def in_window(day: date, draft: int) -> bool:
@@ -116,9 +117,16 @@ def pick_premiums(frame: Frame, assets: Sequence[Asset]) -> list[float]:
 
 
 def price_trades(
-    core: Core, trades: Sequence[TradeAsset], pfr_to_gsis: Mapping[str, str], frames: Mapping[str, Frame]
+    core: Core,
+    trades: Sequence[TradeAsset],
+    pfr_to_gsis: Mapping[str, str],
+    frames: Mapping[str, Frame],
+    neutral: Frame | None = None,
 ) -> tuple[list[PricedTrade], int, list[float]]:
+    """Every window trade with a current pick in both teams' frames and the neutral one (`neutral`, default
+    the core's without a premium)."""
     draft = core.fits.draft_year
+    neutral = neutral or neutral_frame(core)
     grouped: dict[str, list[TradeAsset]] = defaultdict(list)
     for asset in trades:
         if in_window(asset.trade_date, draft):
@@ -134,15 +142,16 @@ def price_trades(
         if len(teams) != 2 or any(v is None for v in values) or any(t not in core.teams for t in teams):  # noqa: PLR2004
             dropped += 1
             continue
-        gains, neutral = [], []
+        gains: list[float] = []
+        balances: list[float] = []
         for team in teams:
             receives = [v for a, v in zip(assets, values, strict=True) if v is not None and a.received == team]
             sends = [v for a, v in zip(assets, values, strict=True) if v is not None and a.gave == team]
             gains.append(frame_gain(frames[team], receives, sends))
             premiums.extend(pick_premiums(frames[team], [*receives, *sends]))
-            neutral.append(frame_gain(neutral_frame(core), receives, sends))
+            balances.append(frame_gain(neutral, receives, sends))
         priced.append(
-            PricedTrade(draft, trade_id, (teams[0], teams[1]), (gains[0], gains[1]), (neutral[0], neutral[1]))
+            PricedTrade(draft, trade_id, (teams[0], teams[1]), (gains[0], gains[1]), (balances[0], balances[1]))
         )
     return priced, dropped, premiums
 
@@ -271,6 +280,12 @@ class GateLens:
     board: Sequence[BoardPlace] | None = None
 
 
+def gate_core(inputs: PackInputs, lens: GateLens) -> Core:
+    """A past pack's value pieces: the inputs' own fits but the lens's curve and persistence (amendment A3)."""
+    fits = fit_values(inputs, curve=lens.curve, persistence=lens.persistence)
+    return build_core(inputs, fits, LAST_SLOT, live=False)
+
+
 def gate_draft(
     inputs: PackInputs,
     window_trades: Sequence[TradeAsset],
@@ -280,8 +295,7 @@ def gate_draft(
 ) -> DraftGate:
     """One past draft: its pack as of April 1, its window's trades, its lopsided offers (`current`: that
     draft's picks as made, overall to club). With a board, the frames carry round 3's pick values."""
-    fits = fit_values(inputs, curve=lens.curve, persistence=lens.persistence)
-    core = build_core(inputs, fits, LAST_SLOT, live=False)
+    core = gate_core(inputs, lens)
     frames = team_frames(core, lens.board)
     priced, dropped, premiums = price_trades(core, window_trades, inputs.pfr_to_gsis, frames)
     offers = lopsided_offers(core, current, rng, LOPSIDED_PER_DRAFT, frames)

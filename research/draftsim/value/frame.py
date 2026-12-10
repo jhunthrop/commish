@@ -8,12 +8,19 @@ player it sends, in the league year. Need multiplies players' surplus, never a p
 Round 3 (docs/research/2026-12-09-nfl-draft-value-round3-preregistration.md, contracts §2): a frame may carry
 pick values, one weighted value per overall slot of the current draft, from the team's pick rule
 (`target.pick_values`). A current pick, sent or received, is then worth that value in place of its slot value.
+
+Lane 328 (docs/research/2026-12-10-nfl-draft-qb-premium-preregistration.md): a frame may carry the veteran
+quarterback premium `q`, a multiplier on the on-field worth of a quarterback on a veteran contract in every
+season. It never touches a pick, a prospect or a rookie-deal quarterback.
 """
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Final
 
 from research.draftsim.value.money import POINT
+
+QB: Final = "QB"
 
 
 @dataclass(frozen=True)
@@ -25,6 +32,7 @@ class PlayerAsset:
     bonus_by_season: tuple[float, ...]
     covered: tuple[bool, ...]
     bonus_after_horizon: float = 0.0
+    veteran: bool = False  # on a veteran contract (preregistration 1.5)
 
 
 @dataclass(frozen=True)
@@ -39,24 +47,30 @@ Asset = PlayerAsset | PickAsset
 
 @dataclass(frozen=True)
 class Frame:
-    """A team's lens: season weights, position multipliers (absent = 1) and current pick values by slot."""
+    """A team's lens: season weights, position multipliers (absent = 1), current pick values by slot and the
+    veteran quarterback premium (1 = none)."""
 
     weights: tuple[float, ...]
     need: Mapping[str, float]
     pick_values: Mapping[int, float] = field(default_factory=dict)
+    qb_premium: float = 1.0
 
     def need_of(self, position: str) -> float:
         return self.need.get(position, 1.0)
 
+    def premium_of(self, player: "PlayerAsset") -> float:
+        return self.qb_premium if player.position == QB and player.veteran else 1.0
+
 
 def _player_value(frame: Frame, player: PlayerAsset, *, receiving: bool) -> float:
     need = frame.need_of(player.position)
+    premium = frame.premium_of(player)
     total = 0.0
     for s, weight in enumerate(frame.weights):
         if not player.covered[s]:
             continue
         cost = player.cap_by_season[s] - (player.bonus_by_season[s] if receiving else 0.0)
-        total += weight * need * (player.worth_by_season[s] - cost / POINT)
+        total += weight * need * (premium * player.worth_by_season[s] - cost / POINT)
     return total
 
 
