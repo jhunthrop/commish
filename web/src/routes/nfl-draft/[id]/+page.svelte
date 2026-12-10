@@ -24,6 +24,7 @@
 	} from '#lib/nfldraft/room.ts';
 	import SoFar from '#lib/nfldraft/SoFar.svelte';
 	import TeamCard from '#lib/nfldraft/TeamCard.svelte';
+	import TeamContracts from '#lib/nfldraft/TeamContracts.svelte';
 	import { teamName } from '#lib/nfldraft/teams.ts';
 	import TradeSheet from '#lib/nfldraft/TradeSheet.svelte';
 	import { DRAFT, problemWords } from '#lib/nfldraft/words.ts';
@@ -53,6 +54,34 @@
 	const secondsLeft = $derived(clockLeft(clockStart, now, PICK_SECONDS));
 
 	const playerName = $derived(namer(playerNames(session?.picks ?? [], offerSheets)));
+
+	/** The acting club's sheet for its contracts panel, read again when its picks or roster move. */
+	let actingSheet = $state<TeamSheet | null>(null);
+	let actingSheetError = $state<string | null>(null);
+	const sheetKey = $derived(
+		session && acting
+			? `${acting}|${String(session.picks.length)}|${JSON.stringify(actingRow?.picks ?? [])}`
+			: ''
+	);
+	$effect(() => {
+		const key = sheetKey;
+		const team = acting;
+		if (key === '' || team === null) return;
+		let live = true;
+		nflDraft.teamSheet(id, team).then(
+			(sheet) => {
+				if (!live) return;
+				actingSheet = sheet;
+				actingSheetError = null;
+			},
+			() => {
+				if (live) actingSheetError = DRAFT.contractsFailed(team);
+			}
+		);
+		return () => {
+			live = false;
+		};
+	});
 
 	/** Reads the sheets an open offer's players need; a sheet that fails leaves the plain words. */
 	async function readOfferSheets(next: DraftSession): Promise<void> {
@@ -225,6 +254,11 @@
 						{#each session.teams.filter( (t) => session?.member_teams.includes(t.team) ) as team (team.team)}
 							<TeamCard {team} {session} />
 						{/each}
+						<TeamContracts
+							sheet={actingSheet?.team === acting ? actingSheet : null}
+							sheetError={actingSheetError}
+							team={acting}
+						/>
 						<SoFar {session} />
 					</aside>
 				</div>

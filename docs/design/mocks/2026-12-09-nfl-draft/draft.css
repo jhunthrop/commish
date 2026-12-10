@@ -394,6 +394,27 @@ tr.call .who {
   font-variant-numeric: tabular-nums;
   color: var(--ink-2);
 }
+/* Lane 319: the full need profile wraps under its label; the contracts panel's tables run edge to edge. */
+.lines .needs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.panel .pad {
+  padding: 0 var(--s-4) var(--s-3);
+}
+.panel.flush table + table {
+  border-top: 1px solid var(--line-strong);
+}
+.panel.flush th,
+.panel.flush td:first-child {
+  white-space: normal;
+  line-height: 1.2;
+}
+.panel.flush td .meta {
+  display: block;
+}
 
 /* The trade sheet: two columns of assets, the live read under them, the one verb. */
 .sheet {

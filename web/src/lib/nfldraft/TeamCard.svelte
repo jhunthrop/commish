@@ -16,7 +16,8 @@
 	const picks = $derived(
 		team.picks.map((asset) => assetWords(asset, session, team.team, (id) => id)).join(', ')
 	);
-	const needs = $derived(team.needs.filter((need) => need.level !== 'low'));
+	/** The full need profile, every position high to low (the API sends all 14). */
+	const needs = $derived(team.needs);
 </script>
 
 <Panel padding="sm" as="section" label={teamName(team.team)}>
@@ -26,6 +27,12 @@
 			<dt>{DRAFT.capSpace(session.draft_year)}</dt>
 			<dd class:loss={team.cap_space < 0}>{money(team.cap_space)}</dd>
 		</div>
+		{#if team.room_after_resigns !== undefined}
+			<div>
+				<dt>{DRAFT.roomAfterResigns(session.draft_year)}</dt>
+				<dd class:loss={team.room_after_resigns < 0}>{money(team.room_after_resigns)}</dd>
+			</div>
+		{/if}
 		<div>
 			<dt>{DRAFT.picks}</dt>
 			<dd>{picks}</dd>

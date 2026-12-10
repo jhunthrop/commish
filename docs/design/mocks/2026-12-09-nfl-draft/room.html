@@ -224,21 +224,154 @@
                 <h2>Tennessee <small>Rebuild</small></h2>
                 <ul class="lines">
                   <li>
-                    <span>Cap space, 2027</span><span class="r">$81.0M</span>
+                    <span>Cap space, 2027</span><span class="r">$69.4M</span>
+                  </li>
+                  <li>
+                    <span>Room after re-signs, 2027</span
+                    ><span class="r">$63.9M</span>
                   </li>
                   <li>
                     <span>Picks</span
                     ><span class="r">1, 9, 2028 R1, 2028 R2</span>
                   </li>
-                  <li>
+                  <li class="needs-line">
                     <span>Needs</span
-                    ><span
+                    ><span class="needs"
                       ><span class="need high">QB</span>
                       <span class="need high">OT</span>
-                      <span class="need medium">CB</span></span
+                      <span class="need medium">CB</span>
+                      <span class="need medium">RB</span>
+                      <span class="need medium">TE</span>
+                      <span class="need medium">IOL</span>
+                      <span class="need medium">EDGE</span>
+                      <span class="need medium">IDL</span>
+                      <span class="need medium">LB</span>
+                      <span class="need medium">S</span>
+                      <span class="need medium">K</span>
+                      <span class="need medium">P</span>
+                      <span class="need medium">LS</span>
+                      <span class="need low">WR</span></span
                     >
                   </li>
                 </ul>
+              </div>
+              <div class="panel flush">
+                <h2>Tennessee contracts <small>$M</small></h2>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Season</th>
+                      <th class="n">Space</th>
+                      <th class="n">Re-signs</th>
+                      <th class="n">Room after re-signs</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>2027</td>
+                      <td class="n">69.4</td>
+                      <td class="n">5.5</td>
+                      <td class="n">63.9</td>
+                    </tr>
+                    <tr>
+                      <td>2028</td>
+                      <td class="n">137.9</td>
+                      <td class="n">10.0</td>
+                      <td class="n">127.9</td>
+                    </tr>
+                    <tr>
+                      <td>2029</td>
+                      <td class="n">191.2</td>
+                      <td class="n">13.8</td>
+                      <td class="n">177.4</td>
+                    </tr>
+                    <tr>
+                      <td>2030</td>
+                      <td class="n">242.8</td>
+                      <td class="n">18.6</td>
+                      <td class="n">224.2</td>
+                    </tr>
+                    <tr>
+                      <td>2031</td>
+                      <td class="n">293.5</td>
+                      <td class="n">14.1</td>
+                      <td class="n">279.4</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Contracts ending</th>
+                      <th class="n">Chance to re-sign</th>
+                      <th class="n">New salary, $M</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <span class="pos">IOL</span>
+                        <span class="who">Osric Pembrook</span>
+                        <span class="meta">ends 2027</span>
+                      </td>
+                      <td class="n">61%</td>
+                      <td class="n">5.9</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="pos">QB</span>
+                        <span class="who">Hollis Varga</span>
+                        <span class="meta">ends 2027</span>
+                      </td>
+                      <td class="n">12%</td>
+                      <td class="n">7.2</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="pos">EDGE</span>
+                        <span class="who">Brennan Okafor</span>
+                        <span class="meta">ends 2028</span>
+                      </td>
+                      <td class="n">35%</td>
+                      <td class="n">10.8</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="pos">WR</span>
+                        <span class="who">Darnell Whitcombe</span>
+                        <span class="meta">ends 2029</span>
+                      </td>
+                      <td class="n">82%</td>
+                      <td class="n">12.6</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Free agents to be</th>
+                      <th class="n">Chance to re-sign</th>
+                      <th class="n">New salary, $M</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <span class="pos">CB</span>
+                        <span class="who">Corwin Halvorsen</span>
+                        <span class="meta">age 28</span>
+                      </td>
+                      <td class="n">58%</td>
+                      <td class="n">9.5</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p class="basis pad">
+                  Re-signs is each chance to re-sign times the new salary a
+                  year. Room after re-signs is the space left once they are
+                  paid. Chances to re-sign use past rates by position, starting
+                  role and play this week.
+                </p>
               </div>
               <div class="panel">
                 <h2>The draft so far <small>0 of 16</small></h2>
@@ -284,7 +417,8 @@
           <div class="note">
             Lane 314 mock. One verb: Draft on the top row (Enter). Trade opens
             the sheet. A computer offer sits above the board until the pick is
-            made. Clock off stops the timer. Data: pack-small.json.
+            made. Clock off stops the timer. Lane 319: the full need profile,
+            room after re-signs, and the Contracts panel. Data: pack-small.json.
           </div>
         </main>
       </div>

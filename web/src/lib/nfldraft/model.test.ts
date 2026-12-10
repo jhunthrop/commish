@@ -93,11 +93,14 @@ void test('the board filters by the needs the team names high or medium, and by 
 	const ten = session.teams.find((t) => t.team === 'TEN');
 	const needs = filterBoard(session.board, ten, 'needs');
 	assert.ok(needs.length > 0);
-	assert.ok(needs.every((p) => ['QB', 'OT', 'CB'].includes(p.position)));
+	const named = new Set((ten?.needs ?? []).filter((n) => n.level !== 'low').map((n) => n.position));
+	assert.ok(needs.every((p) => named.has(p.position)));
+	assert.ok(!named.has('WR'));
 	assert.ok(filterBoard(session.board, ten, 'QB').every((p) => p.position === 'QB'));
 	assert.equal(needAt(ten, 'QB'), 'high');
 	assert.equal(needAt(ten, 'WR'), 'low');
-	assert.equal(needAt(ten, 'K'), null);
+	assert.equal(needAt(ten, 'K'), 'medium');
+	assert.equal(ten?.needs.length, 14);
 });
 
 void test('the order lists each club by its first pick, and its rounds stop at seven', () => {
