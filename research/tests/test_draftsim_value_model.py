@@ -10,6 +10,7 @@ import pytest
 from research.draftsim.value.onfield import onfield_values, player_seasons_frame
 from research.draftsim.value.projection import (
     GATE_TARGETS,
+    History,
     feature_matrix,
     fit_ridge,
     pairs,
@@ -54,7 +55,8 @@ def test_ridge_recovers_a_line() -> None:
     x = feature_matrix(v1, np.zeros(400), np.zeros(400), age)
     fit = fit_ridge(x, 0.1 + 0.7 * v1)
     assert np.allclose(fit.predict(x), 0.1 + 0.7 * v1, atol=0.01)
-    assert project_forward(fit, [1.0], 26.0, 3) == sorted(project_forward(fit, [1.0], 26.0, 3), reverse=True)
+    history = History((1.0, 0.0, 0.0), (1.0, 0.0, 0.0), 17.0, latest_in_progress=False)
+    assert project_forward(fit, history, 26.0, 3) == sorted(project_forward(fit, history, 26.0, 3), reverse=True)
 
 
 def test_gate_prefers_a_mean_reverting_model() -> None:
@@ -65,7 +67,7 @@ def test_gate_prefers_a_mean_reverting_model() -> None:
         for season in range(2012, 2026):
             records.append({"player_id": f"p{player}", "season": season, "pos": "WR",
                             "V": max(0.0, talent + rng.normal(0, 0.2)), "age": 25.0 + season - 2012,
-                            "qualifies": True})  # fmt: skip
+                            "qualifies": True, "games": 17, "games_share": 1.0, "in_progress": False})  # fmt: skip
     gates = value_gate(pairs(pd.DataFrame(records), range(2014, 2026)))
     assert gates["WR"].passed
     assert gates["WR"].folds_won == len(GATE_TARGETS)
