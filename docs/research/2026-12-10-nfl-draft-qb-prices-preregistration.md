@@ -144,3 +144,20 @@ before a production pack build.
 the top-8 club (Lane 332's), Allen, Burrow and Mahomes to the neediest QB club, the top edge rusher to the strong
 and weak clubs (costs and reservations); the top 20 and bottom 10 veterans by neutral value; Herbert's neutral
 value.
+
+## Amendments
+
+**A1 (2026-12-10, a disclosure, no gate changed).** Before the fit, `TestQBPriceGates` was run once on the interim dev
+pack (`2027-20261210T1811Z`, Lane 332's `p[QB] = 2.4006`, no seller rule) to check that the harness ran. Its
+numbers (Herbert 8.51 firsts, the elite median 13.45) were seen. That pack is not a candidate: the fit and the
+gates read below come after it, and nothing in sections 2 to 6 was changed after it.
+
+**A2 (2026-12-10, after gate 2 and the seller grid were read; a harness defect, no threshold changed).** The
+pack as of a trade's date already lists the player a club receives on that club's books (Bradford on Minnesota's,
+Watson on Cleveland's), so Lane 332's gate 2 harness read each received player against himself: his upgrade was 0
+whatever `p` was, and the receivers' gains were their costs alone (the same to three decimals at `p[QB]` 2.4006
+and 1.38). The same defect reached the seller grid where a sender also received a player (Goff to Detroit). The
+fix (`upgrade_gate.before_trade`) reads each club's holdings without the players it receives. Both reads are
+reported: the preregistered harness's (run first, under which gate 2 fails and no seller grid point reaches 5 of 7)
+and the corrected one's. The ship verdict follows the stricter of the two; the corrected read is for the
+coordinator's call.

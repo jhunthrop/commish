@@ -1,0 +1,6276 @@
+{
+  "corrected_harness_a2": {
+    "gate1": {
+      "current": {
+        "lopsided_passed": true,
+        "lopsided_rate": 0.955,
+        "m0": 2.75,
+        "m0_found": true,
+        "per_draft": [
+          {
+            "both_accept": 0.0,
+            "draft": 2015,
+            "dropped": 0,
+            "lopsided_declined": 0.84,
+            "offers": 200,
+            "trades": 24
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2016,
+            "dropped": 0,
+            "lopsided_declined": 0.98,
+            "offers": 200,
+            "trades": 26
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2017,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2018,
+            "dropped": 0,
+            "lopsided_declined": 1.0,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2019,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 41
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2020,
+            "dropped": 1,
+            "lopsided_declined": 0.97,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2021,
+            "dropped": 1,
+            "lopsided_declined": 0.955,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2022,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.022222222222222223,
+            "draft": 2023,
+            "dropped": 0,
+            "lopsided_declined": 0.965,
+            "offers": 200,
+            "trades": 45
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2024,
+            "dropped": 0,
+            "lopsided_declined": 0.935,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.02857142857142857,
+            "draft": 2025,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 35
+          }
+        ],
+        "real_passed": false,
+        "real_rate": 0.011834319526627219
+      },
+      "fallback_rule": true,
+      "first_fit_draft_note": null,
+      "passed": true,
+      "rule": {
+        "lopsided_passed": true,
+        "lopsided_rate": 0.955,
+        "m0": 2.75,
+        "m0_found": true,
+        "per_draft": [
+          {
+            "both_accept": 0.0,
+            "draft": 2015,
+            "dropped": 0,
+            "lopsided_declined": 0.84,
+            "offers": 200,
+            "trades": 24
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2016,
+            "dropped": 0,
+            "lopsided_declined": 0.98,
+            "offers": 200,
+            "trades": 26
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2017,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2018,
+            "dropped": 0,
+            "lopsided_declined": 1.0,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2019,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 41
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2020,
+            "dropped": 1,
+            "lopsided_declined": 0.97,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2021,
+            "dropped": 1,
+            "lopsided_declined": 0.96,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2022,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.022222222222222223,
+            "draft": 2023,
+            "dropped": 0,
+            "lopsided_declined": 0.965,
+            "offers": 200,
+            "trades": 45
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2024,
+            "dropped": 0,
+            "lopsided_declined": 0.925,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.02857142857142857,
+            "draft": 2025,
+            "dropped": 0,
+            "lopsided_declined": 0.95,
+            "offers": 200,
+            "trades": 35
+          }
+        ],
+        "real_passed": false,
+        "real_rate": 0.011834319526627219
+      }
+    },
+    "gate1_seller_off": {
+      "current": {
+        "lopsided_passed": true,
+        "lopsided_rate": 0.955,
+        "m0": 2.75,
+        "m0_found": true,
+        "per_draft": [
+          {
+            "both_accept": 0.0,
+            "draft": 2015,
+            "dropped": 0,
+            "lopsided_declined": 0.84,
+            "offers": 200,
+            "trades": 24
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2016,
+            "dropped": 0,
+            "lopsided_declined": 0.98,
+            "offers": 200,
+            "trades": 26
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2017,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2018,
+            "dropped": 0,
+            "lopsided_declined": 1.0,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2019,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 41
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2020,
+            "dropped": 1,
+            "lopsided_declined": 0.97,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2021,
+            "dropped": 1,
+            "lopsided_declined": 0.955,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2022,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.022222222222222223,
+            "draft": 2023,
+            "dropped": 0,
+            "lopsided_declined": 0.965,
+            "offers": 200,
+            "trades": 45
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2024,
+            "dropped": 0,
+            "lopsided_declined": 0.935,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.02857142857142857,
+            "draft": 2025,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 35
+          }
+        ],
+        "real_passed": false,
+        "real_rate": 0.011834319526627219
+      },
+      "fallback_rule": true,
+      "first_fit_draft_note": null,
+      "passed": true,
+      "rule": {
+        "lopsided_passed": true,
+        "lopsided_rate": 0.955,
+        "m0": 2.75,
+        "m0_found": true,
+        "per_draft": [
+          {
+            "both_accept": 0.0,
+            "draft": 2015,
+            "dropped": 0,
+            "lopsided_declined": 0.84,
+            "offers": 200,
+            "trades": 24
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2016,
+            "dropped": 0,
+            "lopsided_declined": 0.98,
+            "offers": 200,
+            "trades": 26
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2017,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2018,
+            "dropped": 0,
+            "lopsided_declined": 1.0,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2019,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 41
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2020,
+            "dropped": 1,
+            "lopsided_declined": 0.97,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2021,
+            "dropped": 1,
+            "lopsided_declined": 0.96,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2022,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.022222222222222223,
+            "draft": 2023,
+            "dropped": 0,
+            "lopsided_declined": 0.965,
+            "offers": 200,
+            "trades": 45
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2024,
+            "dropped": 0,
+            "lopsided_declined": 0.925,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.02857142857142857,
+            "draft": 2025,
+            "dropped": 0,
+            "lopsided_declined": 0.95,
+            "offers": 200,
+            "trades": 35
+          }
+        ],
+        "real_passed": false,
+        "real_rate": 0.011834319526627219
+      }
+    },
+    "gate2": {
+      "current": {
+        "passed": false,
+        "priced": 7,
+        "receiver_accepts": 1,
+        "sender_accepts": 6
+      },
+      "rule": {
+        "passed": false,
+        "priced": 7,
+        "receiver_accepts": 3,
+        "sender_accepts": 5
+      },
+      "trades": [
+        {
+          "assets": [
+            "MIN to PHI: 2017 round 1 No. 14",
+            "MIN to PHI: 2018 round 4 No. 130",
+            "PHI to MIN: Sam Bradford"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -13.045,
+              "margin": 2.984,
+              "neutral": -14.93
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 21.716,
+              "margin": 2.612,
+              "neutral": 14.93
+            }
+          },
+          "date": "2016-09-03",
+          "picks_given_firsts": 1.175,
+          "picks_given_neutral": 12.62,
+          "position": "QB",
+          "priced": true,
+          "receiver": "MIN",
+          "rule": {
+            "receiver": {
+              "accepts": false,
+              "gain": -14.532,
+              "margin": 2.984,
+              "neutral": -34.816
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 14.843,
+              "margin": 2.612,
+              "neutral": 28.575
+            }
+          },
+          "sender": "PHI",
+          "sender_window": "rebuild",
+          "trade_id": 1170,
+          "veterans": [
+            "Sam Bradford"
+          ]
+        },
+        {
+          "assets": [
+            "IND to PHI: 2021 round 3 No. 84",
+            "IND to PHI: 2022 round 1 No. 16 (conditional)",
+            "PHI to IND: Carson Wentz"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -60.168,
+              "margin": 2.935,
+              "neutral": -48.331
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 53.09,
+              "margin": 2.155,
+              "neutral": 48.331
+            }
+          },
+          "date": "2021-03-17",
+          "picks_given_firsts": 1.565,
+          "picks_given_neutral": 16.282,
+          "position": "QB",
+          "priced": true,
+          "receiver": "IND",
+          "rule": {
+            "receiver": {
+              "accepts": false,
+              "gain": 0.746,
+              "margin": 3.021,
+              "neutral": -27.666
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 30.166,
+              "margin": 2.125,
+              "neutral": 8.672
+            }
+          },
+          "sender": "PHI",
+          "sender_window": "rebuild",
+          "trade_id": 1538,
+          "veterans": [
+            "Carson Wentz"
+          ]
+        },
+        {
+          "assets": [
+            "LA to DET: 2021 round 3 No. 101",
+            "LA to DET: 2022 round 1 No. 32",
+            "LA to DET: 2023 round 1 No. 6",
+            "LA to DET: Jared Goff",
+            "DET to LA: Matthew Stafford"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -19.191,
+              "margin": 3.062,
+              "neutral": -20.735
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 20.133,
+              "margin": 2.74,
+              "neutral": 18.431
+            }
+          },
+          "date": "2021-03-18",
+          "picks_given_firsts": 2.147,
+          "picks_given_neutral": 22.329,
+          "position": "QB",
+          "priced": true,
+          "receiver": "LA",
+          "rule": {
+            "receiver": {
+              "accepts": false,
+              "gain": -72.953,
+              "margin": 3.015,
+              "neutral": -70.631
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 56.477,
+              "margin": 2.613,
+              "neutral": 41.003
+            }
+          },
+          "sender": "DET",
+          "sender_window": "rebuild",
+          "trade_id": 1537,
+          "veterans": [
+            "Matthew Stafford"
+          ]
+        },
+        {
+          "assets": [
+            "DEN to SEA: 2022 round 1 No. 9",
+            "DEN to SEA: 2022 round 2 No. 40 (conditional)",
+            "SEA to DEN: 2022 round 4 No. 116 (conditional)",
+            "DEN to SEA: 2022 round 5 No. 145 (conditional)",
+            "DEN to SEA: 2023 round 1 No. 5",
+            "DEN to SEA: 2023 round 2 No. 37",
+            "DEN to SEA: Noah Fant",
+            "DEN to SEA: Shelby Harris",
+            "DEN to SEA: Drew Lock",
+            "SEA to DEN: Russell Wilson"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -57.676,
+              "margin": 3.005,
+              "neutral": -49.39
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 73.23,
+              "margin": 3.272,
+              "neutral": 47.789
+            }
+          },
+          "date": "2022-03-08",
+          "picks_given_firsts": 4.057,
+          "picks_given_neutral": 50.471,
+          "position": "QB",
+          "priced": true,
+          "receiver": "DEN",
+          "rule": {
+            "receiver": {
+              "accepts": true,
+              "gain": 25.7,
+              "margin": 2.668,
+              "neutral": 5.841
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 5.324,
+              "margin": 3.047,
+              "neutral": -30.062
+            }
+          },
+          "sender": "SEA",
+          "sender_window": "rebuild",
+          "trade_id": 1630,
+          "veterans": [
+            "Russell Wilson"
+          ]
+        },
+        {
+          "assets": [
+            "WAS to IND: 2022 round 2 No. 42 (conditional)",
+            "IND to WAS: 2022 round 2 No. 47 (conditional)",
+            "WAS to IND: 2022 round 3 No. 73 (conditional)",
+            "IND to WAS: 2022 round 7 No. 240 (conditional)",
+            "WAS to IND: 2023 round 2 (WAS) (conditional)",
+            "IND to WAS: Carson Wentz"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -30.163,
+              "margin": 3.316,
+              "neutral": -27.193
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 29.12,
+              "margin": 2.898,
+              "neutral": 27.193
+            }
+          },
+          "date": "2022-03-09",
+          "picks_given_firsts": 2.127,
+          "picks_given_neutral": 26.459,
+          "position": "QB",
+          "priced": true,
+          "receiver": "WAS",
+          "rule": {
+            "receiver": {
+              "accepts": false,
+              "gain": -12.736,
+              "margin": 2.906,
+              "neutral": -31.239
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 19.453,
+              "margin": 2.98,
+              "neutral": 6.014
+            }
+          },
+          "sender": "IND",
+          "sender_window": "middle",
+          "trade_id": 1631,
+          "veterans": [
+            "Carson Wentz"
+          ]
+        },
+        {
+          "assets": [
+            "CLE to HOU: 2022 round 1 No. 13",
+            "CLE to HOU: 2022 round 4 No. 107 (conditional)",
+            "CLE to HOU: 2023 round 1 No. 12",
+            "CLE to HOU: 2023 round 3 No. 73",
+            "CLE to HOU: 2024 round 1 No. 23",
+            "CLE to HOU: 2024 round 4 No. 123",
+            "HOU to CLE: 2024 round 6 No. 203",
+            "HOU to CLE: Deshaun Watson"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -35.982,
+              "margin": 3.675,
+              "neutral": -36.278
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 36.403,
+              "margin": 2.308,
+              "neutral": -71.635
+            }
+          },
+          "date": "2022-03-18",
+          "picks_given_firsts": 3.954,
+          "picks_given_neutral": 49.188,
+          "position": "QB",
+          "priced": true,
+          "receiver": "CLE",
+          "rule": {
+            "receiver": {
+              "accepts": true,
+              "gain": 125.98,
+              "margin": 3.7,
+              "neutral": 106.357
+            },
+            "sender": {
+              "accepts": false,
+              "gain": -77.223,
+              "margin": 2.3,
+              "neutral": -222.646
+            }
+          },
+          "sender": "HOU",
+          "sender_window": "rebuild",
+          "trade_id": 1639,
+          "veterans": [
+            "Deshaun Watson"
+          ]
+        },
+        {
+          "assets": [
+            "NYJ to GB: 2023 round 1 No. 13",
+            "GB to NYJ: 2023 round 1 No. 15",
+            "NYJ to GB: 2023 round 2 No. 42",
+            "GB to NYJ: 2023 round 5 No. 170",
+            "NYJ to GB: 2023 round 6 No. 207",
+            "NYJ to GB: 2024 round 1 (NYJ) (conditional)",
+            "GB to NYJ: Aaron Rodgers"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": true,
+              "gain": 4.483,
+              "margin": 3.076,
+              "neutral": 9.013
+            },
+            "sender": {
+              "accepts": false,
+              "gain": -8.418,
+              "margin": 2.429,
+              "neutral": -11.28
+            }
+          },
+          "date": "2023-04-24",
+          "picks_given_firsts": 3.059,
+          "picks_given_neutral": 44.065,
+          "position": "QB",
+          "priced": true,
+          "receiver": "NYJ",
+          "rule": {
+            "receiver": {
+              "accepts": true,
+              "gain": 39.737,
+              "margin": 2.958,
+              "neutral": 10.474
+            },
+            "sender": {
+              "accepts": false,
+              "gain": -22.789,
+              "margin": 2.429,
+              "neutral": -20.665
+            }
+          },
+          "sender": "GB",
+          "sender_window": "rebuild",
+          "trade_id": 1736,
+          "veterans": [
+            "Aaron Rodgers"
+          ]
+        }
+      ]
+    },
+    "seller": {
+      "chosen": {
+        "rebuild_age": 26.0,
+        "rebuild_discount": 0.35
+      },
+      "grid": [
+        {
+          "qb_senders": 5,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.3,
+          "senders": 18
+        },
+        {
+          "qb_senders": 5,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.3,
+          "senders": 17
+        },
+        {
+          "qb_senders": 5,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.3,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.3,
+          "senders": 15
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.3,
+          "senders": 15
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.3,
+          "senders": 15
+        },
+        {
+          "qb_senders": 5,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.35,
+          "senders": 18
+        },
+        {
+          "qb_senders": 5,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.35,
+          "senders": 17
+        },
+        {
+          "qb_senders": 5,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.35,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.35,
+          "senders": 15
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.35,
+          "senders": 15
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.35,
+          "senders": 15
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.4,
+          "senders": 17
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.4,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.4,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.4,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.4,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.4,
+          "senders": 14
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.45,
+          "senders": 17
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.45,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.45,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.45,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.45,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.45,
+          "senders": 14
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.5,
+          "senders": 17
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.5,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.5,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.5,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.5,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.5,
+          "senders": 14
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.55,
+          "senders": 17
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.55,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.55,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.55,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.55,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.55,
+          "senders": 14
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.6,
+          "senders": 17
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.6,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.6,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.6,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.6,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.6,
+          "senders": 14
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.65,
+          "senders": 17
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.65,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.65,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.65,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.65,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.65,
+          "senders": 14
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.7,
+          "senders": 17
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.7,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.7,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.7,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.7,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.7,
+          "senders": 14
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.75,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.75,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.75,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.75,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.75,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.75,
+          "senders": 14
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.8,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.8,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.8,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.8,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.8,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.8,
+          "senders": 14
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.85,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.85,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.85,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.85,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.85,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.85,
+          "senders": 14
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.9,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.9,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.9,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.9,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.9,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.9,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.95,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.95,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.95,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.95,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.95,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.95,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 1.0,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 1.0,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 1.0,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 1.0,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 1.0,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 1.0,
+          "senders": 13
+        }
+      ],
+      "priced": 40,
+      "qb_priced": 7,
+      "senders": [
+        {
+          "assets": [
+            "PHI to MIA: 2016 round 1 No. 13",
+            "MIA to PHI: 2016 round 1 No. 8",
+            "PHI to MIA: Kiko Alonso",
+            "PHI to MIA: Byron Maxwell"
+          ],
+          "date": "2016-03-09",
+          "gain_off": 7.114555956985236,
+          "margin": 2.612,
+          "position": "CB",
+          "receiver": "MIA",
+          "sender": "PHI",
+          "trade_id": 1124,
+          "veterans": [
+            "Byron Maxwell"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "ARI to NE: 2016 round 2 No. 61",
+            "ARI to NE: Jonathan Cooper",
+            "NE to ARI: Chler Jones"
+          ],
+          "date": "2016-03-15",
+          "gain_off": -2.312771748094228,
+          "margin": 2.875,
+          "position": "EDGE",
+          "receiver": "ARI",
+          "sender": "NE",
+          "trade_id": 1121,
+          "veterans": [
+            "Chler Jones"
+          ],
+          "window": "contend"
+        },
+        {
+          "assets": [
+            "MIN to PHI: 2017 round 1 No. 14",
+            "MIN to PHI: 2018 round 4 No. 130",
+            "PHI to MIN: Sam Bradford"
+          ],
+          "date": "2016-09-03",
+          "gain_off": 0.8192186800000094,
+          "margin": 2.612,
+          "position": "QB",
+          "receiver": "MIN",
+          "sender": "PHI",
+          "trade_id": 1170,
+          "veterans": [
+            "Sam Bradford"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "SEA to HOU: 2018 round 3 No. 80",
+            "HOU to SEA: 2018 round 5 No. 141",
+            "SEA to HOU: 2019 round 2 No. 54",
+            "HOU to SEA: Duane Brown"
+          ],
+          "date": "2017-10-31",
+          "gain_off": 4.583523002799999,
+          "margin": 2.351,
+          "position": "OT",
+          "receiver": "SEA",
+          "sender": "HOU",
+          "trade_id": 1244,
+          "veterans": [
+            "Duane Brown"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "CIN to BUF: 2018 round 1 No. 12",
+            "BUF to CIN: 2018 round 1 No. 21",
+            "BUF to CIN: 2018 round 5 No. 158",
+            "CIN to BUF: 2018 round 6 No. 187",
+            "BUF to CIN: Cordy Glenn"
+          ],
+          "date": "2018-03-14",
+          "gain_off": -17.66563829250081,
+          "margin": 2.89,
+          "position": "OT",
+          "receiver": "CIN",
+          "sender": "BUF",
+          "trade_id": 1281,
+          "veterans": [
+            "Cordy Glenn"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "LA to NE: 2018 round 1 No. 23",
+            "NE to LA: 2018 round 4 No. 136",
+            "LA to NE: 2018 round 6 No. 198",
+            "NE to LA: Brandin Cooks"
+          ],
+          "date": "2018-04-04",
+          "gain_off": -8.049599422603542,
+          "margin": 2.882,
+          "position": "WR",
+          "receiver": "LA",
+          "sender": "NE",
+          "trade_id": 1350,
+          "veterans": [
+            "Brandin Cooks"
+          ],
+          "window": "contend"
+        },
+        {
+          "assets": [
+            "CHI to LV: 2019 round 1 No. 24",
+            "CHI to LV: 2019 round 6 No. 196",
+            "CHI to LV: 2020 round 1 No. 19",
+            "LV to CHI: 2020 round 2 No. 43",
+            "CHI to LV: 2020 round 3 No. 81",
+            "LV to CHI: 2020 round 7 No. 226",
+            "LV to CHI: Khalil Mack"
+          ],
+          "date": "2018-09-01",
+          "gain_off": -61.93690208086,
+          "margin": 2.829,
+          "position": "EDGE",
+          "receiver": "CHI",
+          "sender": "LV",
+          "trade_id": 1346,
+          "veterans": [
+            "Khalil Mack"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "CLE to NYG: 2019 round 1 No. 17",
+            "CLE to NYG: 2019 round 3 No. 95",
+            "NYG to CLE: Odell Beckham Jr.",
+            "CLE to NYG: Jabrill Peppers"
+          ],
+          "date": "2019-03-13",
+          "gain_off": 23.002894681753766,
+          "margin": 2.505,
+          "position": "WR",
+          "receiver": "CLE",
+          "sender": "NYG",
+          "trade_id": 1351,
+          "veterans": [
+            "Odell Beckham Jr."
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "SF to KC: 2020 round 2 No. 63",
+            "KC to SF: Dee Ford"
+          ],
+          "date": "2019-03-13",
+          "gain_off": -10.818735306559999,
+          "margin": 2.332,
+          "position": "EDGE",
+          "receiver": "SF",
+          "sender": "KC",
+          "trade_id": 1352,
+          "veterans": [
+            "Dee Ford"
+          ],
+          "window": "contend"
+        },
+        {
+          "assets": [
+            "KC to SEA: 2019 round 1 No. 29",
+            "SEA to KC: 2019 round 3 No. 84",
+            "KC to SEA: 2019 round 3 No. 92",
+            "KC to SEA: 2020 round 2 No. 64",
+            "SEA to KC: Frank Clark"
+          ],
+          "date": "2019-04-23",
+          "gain_off": 10.566859847719256,
+          "margin": 3.259,
+          "position": "EDGE",
+          "receiver": "KC",
+          "sender": "SEA",
+          "trade_id": 1366,
+          "veterans": [
+            "Frank Clark"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "HOU to MIA: 2020 round 1 No. 26",
+            "MIA to HOU: 2020 round 4 No. 111",
+            "HOU to MIA: 2021 round 1 No. 3 (conditional)",
+            "HOU to MIA: 2021 round 2 No. 36 (conditional)",
+            "MIA to HOU: 2021 round 6 No. 202 (conditional)",
+            "HOU to MIA: Johnson Bademosi",
+            "HOU to MIA: Julie'n Davenport",
+            "MIA to HOU: Kenny Stills",
+            "MIA to HOU: Laremy Tunsil"
+          ],
+          "date": "2019-09-01",
+          "gain_off": 21.577518248720004,
+          "margin": 2.395,
+          "position": "WR",
+          "receiver": "HOU",
+          "sender": "MIA",
+          "trade_id": 1433,
+          "veterans": [
+            "Kenny Stills"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "NE to ATL: 2020 round 2 No. 55",
+            "ATL to NE: Mohamed Sanu"
+          ],
+          "date": "2019-10-22",
+          "gain_off": 3.948977712,
+          "margin": 2.755,
+          "position": "WR",
+          "receiver": "NE",
+          "sender": "ATL",
+          "trade_id": 1449,
+          "veterans": [
+            "Mohamed Sanu"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "IND to SF: 2020 round 1 No. 13",
+            "SF to IND: DeForest Buckner"
+          ],
+          "date": "2020-03-16",
+          "gain_off": -7.003967793372219,
+          "margin": 3.046,
+          "position": "IDL",
+          "receiver": "IND",
+          "sender": "SF",
+          "trade_id": 1467,
+          "veterans": [
+            "DeForest Buckner"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "BUF to MIN: 2020 round 1 No. 22",
+            "BUF to MIN: 2020 round 5 No. 155",
+            "BUF to MIN: 2020 round 6 No. 201",
+            "MIN to BUF: 2020 round 7 No. 239",
+            "BUF to MIN: 2021 round 4 No. 134 (conditional)",
+            "MIN to BUF: Stefon Diggs"
+          ],
+          "date": "2020-03-16",
+          "gain_off": 3.1205891253620432,
+          "margin": 2.974,
+          "position": "WR",
+          "receiver": "BUF",
+          "sender": "MIN",
+          "trade_id": 1468,
+          "veterans": [
+            "Stefon Diggs"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "ARI to HOU: 2020 round 2 No. 40",
+            "HOU to ARI: 2020 round 4 No. 131",
+            "ARI to HOU: 2021 round 4 No. 122 (conditional)",
+            "HOU to ARI: DeAndre Hopkins",
+            "ARI to HOU: David Johnson"
+          ],
+          "date": "2020-03-16",
+          "gain_off": -37.183739981157096,
+          "margin": 1.897,
+          "position": "WR",
+          "receiver": "ARI",
+          "sender": "HOU",
+          "trade_id": 1469,
+          "veterans": [
+            "DeAndre Hopkins"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "HOU to LA: 2020 round 2 No. 57",
+            "LA to HOU: 2022 round 4 No. 137",
+            "LA to HOU: Brandin Cooks"
+          ],
+          "date": "2020-04-09",
+          "gain_off": -8.28177605501252,
+          "margin": 3.064,
+          "position": "WR",
+          "receiver": "HOU",
+          "sender": "LA",
+          "trade_id": 1480,
+          "veterans": [
+            "Brandin Cooks"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "MIN to JAX: 2021 round 2 No. 45 (conditional)",
+            "MIN to JAX: 2022 round 5 No. 157",
+            "JAX to MIN: Yannick Ngakoue"
+          ],
+          "date": "2020-08-30",
+          "gain_off": -0.5642724965000013,
+          "margin": 2.539,
+          "position": "EDGE",
+          "receiver": "MIN",
+          "sender": "JAX",
+          "trade_id": 1517,
+          "veterans": [
+            "Yannick Ngakoue"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "IND to PHI: 2021 round 3 No. 84",
+            "IND to PHI: 2022 round 1 No. 16 (conditional)",
+            "PHI to IND: Carson Wentz"
+          ],
+          "date": "2021-03-17",
+          "gain_off": 8.787985831073808,
+          "margin": 2.125,
+          "position": "QB",
+          "receiver": "IND",
+          "sender": "PHI",
+          "trade_id": 1538,
+          "veterans": [
+            "Carson Wentz"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "LA to DET: 2021 round 3 No. 101",
+            "LA to DET: 2022 round 1 No. 32",
+            "LA to DET: 2023 round 1 No. 6",
+            "LA to DET: Jared Goff",
+            "DET to LA: Matthew Stafford"
+          ],
+          "date": "2021-03-18",
+          "gain_off": 56.47650450245475,
+          "margin": 2.613,
+          "position": "QB",
+          "receiver": "LA",
+          "sender": "DET",
+          "trade_id": 1537,
+          "veterans": [
+            "Matthew Stafford"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "TEN to ATL: 2022 round 2 No. 58",
+            "TEN to ATL: 2023 round 4 No. 110 (conditional)",
+            "ATL to TEN: 2023 round 6 No. 186",
+            "ATL to TEN: Julio Jones"
+          ],
+          "date": "2021-06-09",
+          "gain_off": 0.37008645999999734,
+          "margin": 2.512,
+          "position": "WR",
+          "receiver": "TEN",
+          "sender": "ATL",
+          "trade_id": 1590,
+          "veterans": [
+            "Julio Jones"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "LA to DEN: 2022 round 2 No. 64",
+            "LA to DEN: 2022 round 3 No. 96",
+            "DEN to LA: Von Miller"
+          ],
+          "date": "2021-11-02",
+          "gain_off": 12.110830886999999,
+          "margin": 2.791,
+          "position": "EDGE",
+          "receiver": "LA",
+          "sender": "DEN",
+          "trade_id": 1626,
+          "veterans": [
+            "Von Miller"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "DEN to SEA: 2022 round 1 No. 9",
+            "DEN to SEA: 2022 round 2 No. 40 (conditional)",
+            "SEA to DEN: 2022 round 4 No. 116 (conditional)",
+            "DEN to SEA: 2022 round 5 No. 145 (conditional)",
+            "DEN to SEA: 2023 round 1 No. 5",
+            "DEN to SEA: 2023 round 2 No. 37",
+            "DEN to SEA: Noah Fant",
+            "DEN to SEA: Shelby Harris",
+            "DEN to SEA: Drew Lock",
+            "SEA to DEN: Russell Wilson"
+          ],
+          "date": "2022-03-08",
+          "gain_off": -30.28466392528557,
+          "margin": 3.047,
+          "position": "QB",
+          "receiver": "DEN",
+          "sender": "SEA",
+          "trade_id": 1630,
+          "veterans": [
+            "Russell Wilson"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "WAS to IND: 2022 round 2 No. 42 (conditional)",
+            "IND to WAS: 2022 round 2 No. 47 (conditional)",
+            "WAS to IND: 2022 round 3 No. 73 (conditional)",
+            "IND to WAS: 2022 round 7 No. 240 (conditional)",
+            "WAS to IND: 2023 round 2 (WAS) (conditional)",
+            "IND to WAS: Carson Wentz"
+          ],
+          "date": "2022-03-09",
+          "gain_off": 19.45291684763064,
+          "margin": 2.98,
+          "position": "QB",
+          "receiver": "WAS",
+          "sender": "IND",
+          "trade_id": 1631,
+          "veterans": [
+            "Carson Wentz"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "LAC to CHI: 2022 round 2 No. 48 (conditional)",
+            "LAC to CHI: 2023 round 6 No. 200",
+            "CHI to LAC: Khalil Mack"
+          ],
+          "date": "2022-03-10",
+          "gain_off": 0.9190470989156516,
+          "margin": 2.003,
+          "position": "EDGE",
+          "receiver": "LAC",
+          "sender": "CHI",
+          "trade_id": 1632,
+          "veterans": [
+            "Khalil Mack"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "LV to GB: 2022 round 1 No. 22",
+            "LV to GB: 2022 round 2 No. 53 (conditional)",
+            "GB to LV: Davante Adams"
+          ],
+          "date": "2022-03-17",
+          "gain_off": -18.75863759836145,
+          "margin": 2.455,
+          "position": "WR",
+          "receiver": "LV",
+          "sender": "GB",
+          "trade_id": 1638,
+          "veterans": [
+            "Davante Adams"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "CLE to HOU: 2022 round 1 No. 13",
+            "CLE to HOU: 2022 round 4 No. 107 (conditional)",
+            "CLE to HOU: 2023 round 1 No. 12",
+            "CLE to HOU: 2023 round 3 No. 73",
+            "CLE to HOU: 2024 round 1 No. 23",
+            "CLE to HOU: 2024 round 4 No. 123",
+            "HOU to CLE: 2024 round 6 No. 203",
+            "HOU to CLE: Deshaun Watson"
+          ],
+          "date": "2022-03-18",
+          "gain_off": -190.83147956405605,
+          "margin": 2.3,
+          "position": "QB",
+          "receiver": "CLE",
+          "sender": "HOU",
+          "trade_id": 1639,
+          "veterans": [
+            "Deshaun Watson"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "MIA to KC: 2022 round 1 No. 29",
+            "MIA to KC: 2022 round 2 No. 50 (conditional)",
+            "MIA to KC: 2022 round 4 No. 121",
+            "MIA to KC: 2023 round 4 No. 122",
+            "MIA to KC: 2023 round 6 No. 178",
+            "KC to MIA: Tyreek Hill"
+          ],
+          "date": "2022-03-23",
+          "gain_off": -4.352766289311958,
+          "margin": 2.297,
+          "position": "WR",
+          "receiver": "MIA",
+          "sender": "KC",
+          "trade_id": 1643,
+          "veterans": [
+            "Tyreek Hill"
+          ],
+          "window": "contend"
+        },
+        {
+          "assets": [
+            "PHI to TEN: 2022 round 1 No. 18",
+            "PHI to TEN: 2022 round 3 No. 101 (conditional)",
+            "TEN to PHI: A.J. Brown"
+          ],
+          "date": "2022-04-28",
+          "gain_off": -37.0224893848955,
+          "margin": 2.309,
+          "position": "WR",
+          "receiver": "PHI",
+          "sender": "TEN",
+          "trade_id": 1651,
+          "veterans": [
+            "A.J. Brown"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "SF to CAR: 2023 round 2 No. 61",
+            "SF to CAR: 2023 round 3 No. 93",
+            "SF to CAR: 2023 round 4 No. 132",
+            "SF to CAR: 2024 round 5 No. 166",
+            "CAR to SF: Christian McCaffrey"
+          ],
+          "date": "2022-10-20",
+          "gain_off": -0.7132364999999994,
+          "margin": 2.463,
+          "position": "RB",
+          "receiver": "SF",
+          "sender": "CAR",
+          "trade_id": 1706,
+          "veterans": [
+            "Christian McCaffrey"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "CHI to CAR: 2023 round 1 No. 1",
+            "CAR to CHI: 2023 round 1 No. 9",
+            "CAR to CHI: 2023 round 2 No. 61",
+            "CAR to CHI: 2024 round 1 No. 1",
+            "CAR to CHI: 2025 round 2 (CAR)",
+            "CAR to CHI: D.J. Moore"
+          ],
+          "date": "2023-03-10",
+          "gain_off": -19.359773223870445,
+          "margin": 2.477,
+          "position": "WR",
+          "receiver": "CHI",
+          "sender": "CAR",
+          "trade_id": 1724,
+          "veterans": [
+            "D.J. Moore"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "NYJ to GB: 2023 round 1 No. 13",
+            "GB to NYJ: 2023 round 1 No. 15",
+            "NYJ to GB: 2023 round 2 No. 42",
+            "GB to NYJ: 2023 round 5 No. 170",
+            "NYJ to GB: 2023 round 6 No. 207",
+            "NYJ to GB: 2024 round 1 (NYJ) (conditional)",
+            "GB to NYJ: Aaron Rodgers"
+          ],
+          "date": "2023-04-24",
+          "gain_off": -51.43131620378831,
+          "margin": 2.429,
+          "position": "QB",
+          "receiver": "NYJ",
+          "sender": "GB",
+          "trade_id": 1736,
+          "veterans": [
+            "Aaron Rodgers"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "SEA to NYG: 2024 round 2 No. 47",
+            "SEA to NYG: 2025 round 5 (SEA)",
+            "NYG to SEA: Leonard Williams"
+          ],
+          "date": "2023-10-30",
+          "gain_off": -5.897914013000002,
+          "margin": 3.006,
+          "position": "IDL",
+          "receiver": "SEA",
+          "sender": "NYG",
+          "trade_id": 1806,
+          "veterans": [
+            "Leonard Williams"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "CHI to WAS: 2024 round 2 No. 40",
+            "WAS to CHI: Montez Sweat"
+          ],
+          "date": "2023-10-31",
+          "gain_off": -21.232002935849998,
+          "margin": 2.842,
+          "position": "EDGE",
+          "receiver": "CHI",
+          "sender": "WAS",
+          "trade_id": 1808,
+          "veterans": [
+            "Montez Sweat"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "NYG to CAR: 2024 round 2 No. 39",
+            "NYG to CAR: 2024 round 5 No. 141",
+            "CAR to NYG: 2024 round 5 No. 166",
+            "NYG to CAR: 2025 round 5 No. 140 (conditional)",
+            "CAR to NYG: Brian Burns"
+          ],
+          "date": "2024-03-13",
+          "gain_off": -21.761222105911997,
+          "margin": 2.438,
+          "position": "EDGE",
+          "receiver": "NYG",
+          "sender": "CAR",
+          "trade_id": 1822,
+          "veterans": [
+            "Brian Burns"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "BUF to HOU: 2024 round 6 No. 189",
+            "HOU to BUF: 2025 round 2 No. 56",
+            "BUF to HOU: 2025 round 5 No. 166",
+            "BUF to HOU: Stefon Diggs"
+          ],
+          "date": "2024-04-03",
+          "gain_off": -9.7960895664332,
+          "margin": 1.976,
+          "position": "WR",
+          "receiver": "HOU",
+          "sender": "BUF",
+          "trade_id": 1832,
+          "veterans": [
+            "Stefon Diggs"
+          ],
+          "window": "contend"
+        },
+        {
+          "assets": [
+            "PIT to SEA: 2025 round 2 No. 52",
+            "SEA to PIT: 2025 round 6 No. 185",
+            "PIT to SEA: 2025 round 6 (PIT)",
+            "PIT to SEA: 2025 round 7 No. 223",
+            "SEA to PIT: 2025 round 7 (SEA)",
+            "SEA to PIT: D.K. Metcalf"
+          ],
+          "date": "2025-03-09",
+          "gain_off": -0.9420186144816824,
+          "margin": 3.124,
+          "position": "WR",
+          "receiver": "PIT",
+          "sender": "SEA",
+          "trade_id": 1907,
+          "veterans": [
+            "D.K. Metcalf"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "WAS to HOU: 2025 round 3 No. 79",
+            "HOU to WAS: 2025 round 4 No. 128",
+            "WAS to HOU: 2025 round 7 No. 236",
+            "WAS to HOU: 2026 round 2 (WAS)",
+            "WAS to HOU: 2026 round 4 (WAS)",
+            "HOU to WAS: Laremy Tunsil"
+          ],
+          "date": "2025-03-10",
+          "gain_off": -9.847526269198328,
+          "margin": 1.949,
+          "position": "OT",
+          "receiver": "WAS",
+          "sender": "HOU",
+          "trade_id": 1904,
+          "veterans": [
+            "Laremy Tunsil"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "GB to DAL: 2026 round 1 (GB)",
+            "GB to DAL: 2027 round 1 (GB)",
+            "GB to DAL: Kenny Clark",
+            "DAL to GB: Micah Parsons"
+          ],
+          "date": "2025-08-28",
+          "gain_off": -45.695625390920014,
+          "margin": 3.044,
+          "position": "EDGE",
+          "receiver": "GB",
+          "sender": "DAL",
+          "trade_id": 1976,
+          "veterans": [
+            "Micah Parsons"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "IND to NYJ: 2026 round 1 (IND)",
+            "IND to NYJ: 2027 round 1 (IND)",
+            "NYJ to IND: Sauce Gardner",
+            "IND to NYJ: Adonai Mitchell"
+          ],
+          "date": "2025-11-04",
+          "gain_off": 46.22831365997999,
+          "margin": 3.295,
+          "position": "CB",
+          "receiver": "IND",
+          "sender": "NYJ",
+          "trade_id": 2035,
+          "veterans": [
+            "Sauce Gardner"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "DAL to NYJ: 2026 round 2 (DAL)",
+            "DAL to NYJ: 2027 round 1 (DAL)",
+            "DAL to NYJ: Mazi Smith",
+            "NYJ to DAL: Quinnen Williams"
+          ],
+          "date": "2025-11-04",
+          "gain_off": 11.0899726196,
+          "margin": 3.295,
+          "position": "IDL",
+          "receiver": "DAL",
+          "sender": "NYJ",
+          "trade_id": 2037,
+          "veterans": [
+            "Quinnen Williams"
+          ],
+          "window": "rebuild"
+        }
+      ]
+    },
+    "terms": {
+      "free_agency_share": 0.1085,
+      "position_premium": {
+        "CB": 1.0,
+        "EDGE": 1.0347,
+        "IDL": 1.1106,
+        "IOL": 1.0,
+        "K": 1.0,
+        "LB": 1.0,
+        "LS": 1.0,
+        "OT": 1.6502,
+        "P": 1.0,
+        "QB": 1.38,
+        "RB": 1.0,
+        "S": 1.0,
+        "TE": 1.0,
+        "WR": 0.7834
+      },
+      "provenance": {
+        "QB": "lane 333 founder's prices fit, p 1.38",
+        "free_agency_share": "lane 331 fit",
+        "position_premium": "lane 332 position-premium fit"
+      },
+      "seller_rule": {
+        "rebuild_age": 26.0,
+        "rebuild_discount": 0.35
+      }
+    }
+  },
+  "engine_pack_no_seller": {
+    "anchors": {
+      "costs": {
+        "Joe Burrow to the neediest QB club": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "CIN",
+          "holder_loss": 194.90421541402816,
+          "neutral_receiving": 57.67158796760805,
+          "player": "Joe Burrow",
+          "receiver": "IND",
+          "receiving_value": 162.51750569065337,
+          "reservation_firsts": 5.393431062379179
+        },
+        "Josh Allen to the neediest QB club": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "BUF",
+          "holder_loss": 197.81582534384518,
+          "neutral_receiving": 38.91474994316616,
+          "player": "Josh Allen",
+          "receiver": "IND",
+          "receiving_value": 149.1355452999131,
+          "reservation_firsts": 5.055643738668163
+        },
+        "Justin Herbert to NYJ": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "LAC",
+          "holder_loss": 121.85094309260852,
+          "neutral_receiving": -21.119256012069897,
+          "player": "Justin Herbert",
+          "receiver": "NYJ",
+          "receiving_value": 70.72951003619141,
+          "reservation_firsts": 2.5444138503766176
+        },
+        "Justin Herbert to the top-8 club": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "LAC",
+          "holder_loss": 121.85094309260852,
+          "neutral_receiving": -21.119256012069897,
+          "player": "Justin Herbert",
+          "receiver": "SF",
+          "receiving_value": -147.16559209,
+          "reservation_firsts": 0
+        },
+        "Patrick Mahomes to the neediest QB club": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "KC",
+          "holder_loss": 202.3687445266907,
+          "neutral_receiving": 14.090612602416172,
+          "player": "Patrick Mahomes",
+          "receiver": "IND",
+          "receiving_value": 127.38069573591312,
+          "reservation_firsts": 4.362376790466515
+        }
+      },
+      "first_mean_neutral": 25.49213281347656,
+      "gate3": {
+        "elite": [
+          {
+            "gain": 149.1355452999131,
+            "margin": 0,
+            "own_first": 30.69560146666667,
+            "player": "Josh Allen",
+            "receiver": "IND",
+            "reservation_firsts": 4.858531456432419
+          },
+          {
+            "gain": 162.51750569065337,
+            "margin": 0,
+            "own_first": 30.69560146666667,
+            "player": "Joe Burrow",
+            "receiver": "IND",
+            "reservation_firsts": 5.29448839330079
+          },
+          {
+            "gain": 127.38069573591312,
+            "margin": 0,
+            "own_first": 30.69560146666667,
+            "player": "Patrick Mahomes",
+            "receiver": "IND",
+            "reservation_firsts": 4.149802891930294
+          }
+        ],
+        "elite_median": 4.858531456432419,
+        "herbert": {
+          "gain": 70.72951003619141,
+          "margin": 0,
+          "own_first": 29.78770876666667,
+          "player": "Justin Herbert",
+          "receiver": "NYJ",
+          "reservation_firsts": 2.3744528520212955
+        }
+      },
+      "gate4_contenders": [
+        {
+          "accepted": false,
+          "asker": "IND",
+          "holder": "BUF",
+          "holder_gain": -78.42231834384518,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick",
+            "the No. 38 pick",
+            "Indianapolis's 2028 second-round pick",
+            "Indianapolis's 2029 first-round pick",
+            "the No. 69 pick",
+            "Indianapolis's 2028 third-round pick",
+            "Indianapolis's 2029 second-round pick",
+            "the No. 100 pick"
+          ],
+          "player": "Josh Allen",
+          "reached": true,
+          "target": 127.4606640673828,
+          "value": 137.4900609625,
+          "window": "contend"
+        },
+        {
+          "accepted": false,
+          "asker": "IND",
+          "holder": "CIN",
+          "holder_gain": -75.51070841402813,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick",
+            "the No. 38 pick",
+            "Indianapolis's 2028 second-round pick",
+            "Indianapolis's 2029 first-round pick",
+            "the No. 69 pick",
+            "Indianapolis's 2028 third-round pick",
+            "Indianapolis's 2029 second-round pick",
+            "the No. 100 pick"
+          ],
+          "player": "Joe Burrow",
+          "reached": true,
+          "target": 127.4606640673828,
+          "value": 137.4900609625,
+          "window": "contend"
+        },
+        {
+          "accepted": false,
+          "asker": "IND",
+          "holder": "KC",
+          "holder_gain": -82.97523752669068,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick",
+            "the No. 38 pick",
+            "Indianapolis's 2028 second-round pick",
+            "Indianapolis's 2029 first-round pick",
+            "the No. 69 pick",
+            "Indianapolis's 2028 third-round pick",
+            "Indianapolis's 2029 second-round pick",
+            "the No. 100 pick"
+          ],
+          "player": "Patrick Mahomes",
+          "reached": true,
+          "target": 127.4606640673828,
+          "value": 137.4900609625,
+          "window": "contend"
+        }
+      ],
+      "gate4_rebuild": [
+        {
+          "accepted": true,
+          "asker": "IND",
+          "holder": "LAC",
+          "holder_gain": 48.502206307391475,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick",
+            "the No. 38 pick",
+            "Indianapolis's 2029 first-round pick",
+            "Indianapolis's 2028 second-round pick",
+            "the No. 69 pick",
+            "Indianapolis's 2028 third-round pick",
+            "Indianapolis's 2029 second-round pick",
+            "the No. 100 pick",
+            "Indianapolis's 2028 fourth-round pick"
+          ],
+          "player": "Justin Herbert",
+          "reached": true,
+          "target": 160.2193570926085,
+          "value": 170.3531494,
+          "window": "rebuild"
+        },
+        {
+          "accepted": true,
+          "asker": "IND",
+          "holder": "MIA",
+          "holder_gain": 41.59384120895992,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick",
+            "the No. 38 pick",
+            "Indianapolis's 2029 first-round pick"
+          ],
+          "player": "Malik Willis",
+          "reached": true,
+          "target": 71.52425679104007,
+          "value": 78.8685223,
+          "window": "rebuild"
+        },
+        {
+          "accepted": true,
+          "asker": "IND",
+          "holder": "PHI",
+          "holder_gain": 41.884310613496154,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick",
+            "the No. 38 pick",
+            "Indianapolis's 2029 first-round pick",
+            "Indianapolis's 2028 second-round pick",
+            "the No. 69 pick",
+            "Indianapolis's 2028 third-round pick",
+            "Indianapolis's 2029 second-round pick",
+            "the No. 100 pick"
+          ],
+          "player": "Jalen Hurts",
+          "reached": true,
+          "target": 148.04407835317056,
+          "value": 160.03012320000002,
+          "window": "rebuild"
+        }
+      ],
+      "gate5": {
+        "Cleared": false,
+        "Passed": true,
+        "Strong": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "DET",
+          "holder_loss": 65.87031482605605,
+          "neutral_receiving": 29.978847416237215,
+          "player": "Aidan Hutchinson",
+          "receiver": "HOU",
+          "receiving_value": -6.765115326837233,
+          "reservation_firsts": 0
+        },
+        "StrongMet": true,
+        "StrongNeutral": 0,
+        "StrongReceiver": "HOU",
+        "StrongReserve": -0.26538051469984564,
+        "Weak": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "DET",
+          "holder_loss": 65.87031482605605,
+          "neutral_receiving": 29.978847416237215,
+          "player": "Aidan Hutchinson",
+          "receiver": "LAC",
+          "receiving_value": 36.08506461292953,
+          "reservation_firsts": 1.2803015030188427
+        },
+        "WeakNeutral": 0,
+        "WeakReceiver": "LAC",
+        "WeakReserve": 1.4155372905421613
+      },
+      "p_qb": 1.38,
+      "pack": "2027-20261210T1817Z",
+      "seller_rule": null,
+      "verdicts": {
+        "3 Herbert": true,
+        "3 elite": true,
+        "4 contenders": true,
+        "4 rebuild": true,
+        "5": true
+      }
+    },
+    "sanity": {
+      "bottom": [
+        {
+          "name": "Terry McLaurin",
+          "neutral": -30.150868737621803,
+          "position": "WR",
+          "remaining_cap": 82,
+          "team": "WAS"
+        },
+        {
+          "name": "Courtland Sutton",
+          "neutral": -31.564515190237703,
+          "position": "WR",
+          "remaining_cap": 81.85,
+          "team": "DEN"
+        },
+        {
+          "name": "Josh Hines-Allen",
+          "neutral": -32.05449406771976,
+          "position": "EDGE",
+          "remaining_cap": 97.61,
+          "team": "JAX"
+        },
+        {
+          "name": "D.K. Metcalf",
+          "neutral": -32.172801529335004,
+          "position": "WR",
+          "remaining_cap": 125.77499999999999,
+          "team": "PIT"
+        },
+        {
+          "name": "Baker Mayfield",
+          "neutral": -36.29081362159603,
+          "position": "QB",
+          "remaining_cap": 200.11,
+          "team": "TB"
+        },
+        {
+          "name": "Alec Pierce",
+          "neutral": -36.53496940116533,
+          "position": "WR",
+          "remaining_cap": 104.8,
+          "team": "IND"
+        },
+        {
+          "name": "A.J. Brown",
+          "neutral": -38.0298125020417,
+          "position": "WR",
+          "remaining_cap": 105.96,
+          "team": "NE"
+        },
+        {
+          "name": "Malik Willis",
+          "neutral": -40.661238812357645,
+          "position": "QB",
+          "remaining_cap": 61.827999999999996,
+          "team": "MIA"
+        },
+        {
+          "name": "Lane Johnson",
+          "neutral": -40.7386015375,
+          "position": "OT",
+          "remaining_cap": 61.38999999999999,
+          "team": "PHI"
+        },
+        {
+          "name": "Sam Darnold",
+          "neutral": -41.220889001327116,
+          "position": "QB",
+          "remaining_cap": 62.1,
+          "team": "SEA"
+        }
+      ],
+      "top": [
+        {
+          "name": "Trevor Lawrence",
+          "neutral": 75.30248041230993,
+          "position": "QB",
+          "remaining_cap": 256.341293,
+          "team": "JAX"
+        },
+        {
+          "name": "Jordan Love",
+          "neutral": 68.38484316371292,
+          "position": "QB",
+          "remaining_cap": 151.357731,
+          "team": "GB"
+        },
+        {
+          "name": "Jalen Carter",
+          "neutral": 61.2661990206348,
+          "position": "IDL",
+          "remaining_cap": 108.64856999999999,
+          "team": "PHI"
+        },
+        {
+          "name": "Brock Purdy",
+          "neutral": 60.500810969416136,
+          "position": "QB",
+          "remaining_cap": 234.39058999999997,
+          "team": "SF"
+        },
+        {
+          "name": "Dak Prescott",
+          "neutral": 60.22683745634245,
+          "position": "QB",
+          "remaining_cap": 187.91656899999995,
+          "team": "DAL"
+        },
+        {
+          "name": "Joe Burrow",
+          "neutral": 57.67158796760805,
+          "position": "QB",
+          "remaining_cap": 182.10224,
+          "team": "CIN"
+        },
+        {
+          "name": "Penei Sewell",
+          "neutral": 55.36456770544309,
+          "position": "OT",
+          "remaining_cap": 107.88,
+          "team": "DET"
+        },
+        {
+          "name": "Jared Goff",
+          "neutral": 52.47226124613576,
+          "position": "QB",
+          "remaining_cap": 148.2,
+          "team": "DET"
+        },
+        {
+          "name": "Trent Williams",
+          "neutral": 48.32531728191517,
+          "position": "OT",
+          "remaining_cap": 65.475004,
+          "team": "SF"
+        },
+        {
+          "name": "Charles Cross",
+          "neutral": 41.84500837599171,
+          "position": "OT",
+          "remaining_cap": 110.9,
+          "team": "SEA"
+        },
+        {
+          "name": "Andrew Thomas",
+          "neutral": 39.93470798205229,
+          "position": "OT",
+          "remaining_cap": 89.52175,
+          "team": "NYG"
+        },
+        {
+          "name": "Darnell Wright",
+          "neutral": 39.8027300492092,
+          "position": "OT",
+          "remaining_cap": 134.25719999999998,
+          "team": "CHI"
+        },
+        {
+          "name": "Josh Allen",
+          "neutral": 38.91474994316616,
+          "position": "QB",
+          "remaining_cap": 312.241,
+          "team": "BUF"
+        },
+        {
+          "name": "Quinnen Williams",
+          "neutral": 37.502175518796065,
+          "position": "IDL",
+          "remaining_cap": 144.48,
+          "team": "DAL"
+        },
+        {
+          "name": "Tristan Wirfs",
+          "neutral": 37.18905169585176,
+          "position": "OT",
+          "remaining_cap": 105.885586,
+          "team": "TB"
+        },
+        {
+          "name": "Jake Matthews",
+          "neutral": 36.01733676827168,
+          "position": "OT",
+          "remaining_cap": 58.5,
+          "team": "ATL"
+        },
+        {
+          "name": "Garett Bolles",
+          "neutral": 35.7543863315095,
+          "position": "OT",
+          "remaining_cap": 56,
+          "team": "DEN"
+        },
+        {
+          "name": "Tyler Smith",
+          "neutral": 31.28602314680566,
+          "position": "IOL",
+          "remaining_cap": 105.03999999999999,
+          "team": "DAL"
+        },
+        {
+          "name": "Will Anderson Jr.",
+          "neutral": 31.077464007555335,
+          "position": "EDGE",
+          "remaining_cap": 169.51874899999999,
+          "team": "HOU"
+        },
+        {
+          "name": "Aidan Hutchinson",
+          "neutral": 29.978847416237215,
+          "position": "EDGE",
+          "remaining_cap": 186.7256,
+          "team": "DET"
+        }
+      ]
+    }
+  },
+  "engine_pack_with_seller": {
+    "anchors": {
+      "costs": {
+        "Joe Burrow to the neediest QB club": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "CIN",
+          "holder_loss": 194.90421541402816,
+          "neutral_receiving": 57.67158796760805,
+          "player": "Joe Burrow",
+          "receiver": "IND",
+          "receiving_value": 162.51750569065337,
+          "reservation_firsts": 5.393431062379179
+        },
+        "Josh Allen to the neediest QB club": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "BUF",
+          "holder_loss": 197.81582534384518,
+          "neutral_receiving": 38.91474994316616,
+          "player": "Josh Allen",
+          "receiver": "IND",
+          "receiving_value": 149.1355452999131,
+          "reservation_firsts": 5.055643738668163
+        },
+        "Justin Herbert to NYJ": {
+          "cost_firsts": 1.0405844994058913,
+          "cost_picks": [
+            "New York Jets's 2028 first-round pick"
+          ],
+          "holder": "LAC",
+          "holder_loss": -1.6813054478051157,
+          "neutral_receiving": -21.119256012069897,
+          "player": "Justin Herbert",
+          "receiver": "NYJ",
+          "receiving_value": 70.72951003619141,
+          "reservation_firsts": 2.5444138503766176
+        },
+        "Justin Herbert to the top-8 club": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "LAC",
+          "holder_loss": -1.6813054478051157,
+          "neutral_receiving": -21.119256012069897,
+          "player": "Justin Herbert",
+          "receiver": "SF",
+          "receiving_value": -147.16559209,
+          "reservation_firsts": 0
+        },
+        "Patrick Mahomes to the neediest QB club": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "KC",
+          "holder_loss": 202.3687445266907,
+          "neutral_receiving": 14.090612602416172,
+          "player": "Patrick Mahomes",
+          "receiver": "IND",
+          "receiving_value": 127.38069573591312,
+          "reservation_firsts": 4.362376790466515
+        }
+      },
+      "first_mean_neutral": 25.49213281347656,
+      "gate3": {
+        "elite": [
+          {
+            "gain": 149.1355452999131,
+            "margin": 0,
+            "own_first": 30.69560146666667,
+            "player": "Josh Allen",
+            "receiver": "IND",
+            "reservation_firsts": 4.858531456432419
+          },
+          {
+            "gain": 162.51750569065337,
+            "margin": 0,
+            "own_first": 30.69560146666667,
+            "player": "Joe Burrow",
+            "receiver": "IND",
+            "reservation_firsts": 5.29448839330079
+          },
+          {
+            "gain": 127.38069573591312,
+            "margin": 0,
+            "own_first": 30.69560146666667,
+            "player": "Patrick Mahomes",
+            "receiver": "IND",
+            "reservation_firsts": 4.149802891930294
+          }
+        ],
+        "elite_median": 4.858531456432419,
+        "herbert": {
+          "gain": 70.72951003619141,
+          "margin": 0,
+          "own_first": 29.78770876666667,
+          "player": "Justin Herbert",
+          "receiver": "NYJ",
+          "reservation_firsts": 2.3744528520212955
+        }
+      },
+      "gate4_contenders": [
+        {
+          "accepted": false,
+          "asker": "IND",
+          "holder": "BUF",
+          "holder_gain": -78.42231834384518,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick",
+            "the No. 38 pick",
+            "Indianapolis's 2028 second-round pick",
+            "Indianapolis's 2029 first-round pick",
+            "the No. 69 pick",
+            "Indianapolis's 2028 third-round pick",
+            "Indianapolis's 2029 second-round pick",
+            "the No. 100 pick"
+          ],
+          "player": "Josh Allen",
+          "reached": true,
+          "target": 127.4606640673828,
+          "value": 137.4900609625,
+          "window": "contend"
+        },
+        {
+          "accepted": false,
+          "asker": "IND",
+          "holder": "CIN",
+          "holder_gain": -75.51070841402813,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick",
+            "the No. 38 pick",
+            "Indianapolis's 2028 second-round pick",
+            "Indianapolis's 2029 first-round pick",
+            "the No. 69 pick",
+            "Indianapolis's 2028 third-round pick",
+            "Indianapolis's 2029 second-round pick",
+            "the No. 100 pick"
+          ],
+          "player": "Joe Burrow",
+          "reached": true,
+          "target": 127.4606640673828,
+          "value": 137.4900609625,
+          "window": "contend"
+        },
+        {
+          "accepted": false,
+          "asker": "IND",
+          "holder": "KC",
+          "holder_gain": -82.97523752669068,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick",
+            "the No. 38 pick",
+            "Indianapolis's 2028 second-round pick",
+            "Indianapolis's 2029 first-round pick",
+            "the No. 69 pick",
+            "Indianapolis's 2028 third-round pick",
+            "Indianapolis's 2029 second-round pick",
+            "the No. 100 pick"
+          ],
+          "player": "Patrick Mahomes",
+          "reached": true,
+          "target": 127.4606640673828,
+          "value": 137.4900609625,
+          "window": "contend"
+        }
+      ],
+      "gate4_rebuild": [
+        {
+          "accepted": true,
+          "asker": "IND",
+          "holder": "LAC",
+          "holder_gain": 58.77816734780512,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick",
+            "the No. 38 pick"
+          ],
+          "player": "Justin Herbert",
+          "reached": true,
+          "target": 36.687108552194886,
+          "value": 57.0968619,
+          "window": "rebuild"
+        },
+        {
+          "accepted": true,
+          "asker": "IND",
+          "holder": "MIA",
+          "holder_gain": 50.13774873877007,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick",
+            "the No. 38 pick"
+          ],
+          "player": "Malik Willis",
+          "reached": true,
+          "target": 41.20868886122993,
+          "value": 57.0968619,
+          "window": "rebuild"
+        },
+        {
+          "accepted": true,
+          "asker": "IND",
+          "holder": "PHI",
+          "holder_gain": 47.270544606677205,
+          "holder_margin": 0,
+          "picks": [
+            "Indianapolis's 2028 first-round pick"
+          ],
+          "player": "Jalen Hurts",
+          "reached": true,
+          "target": 15.232374259989456,
+          "value": 32.6046531,
+          "window": "rebuild"
+        }
+      ],
+      "gate5": {
+        "Cleared": false,
+        "Passed": true,
+        "Strong": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "DET",
+          "holder_loss": 65.87031482605605,
+          "neutral_receiving": 29.978847416237215,
+          "player": "Aidan Hutchinson",
+          "receiver": "HOU",
+          "receiving_value": -6.765115326837233,
+          "reservation_firsts": 0
+        },
+        "StrongMet": true,
+        "StrongNeutral": 0,
+        "StrongReceiver": "HOU",
+        "StrongReserve": -0.26538051469984564,
+        "Weak": {
+          "cost_firsts": null,
+          "cost_picks": null,
+          "holder": "DET",
+          "holder_loss": 65.87031482605605,
+          "neutral_receiving": 29.978847416237215,
+          "player": "Aidan Hutchinson",
+          "receiver": "LAC",
+          "receiving_value": 36.08506461292953,
+          "reservation_firsts": 1.2803015030188427
+        },
+        "WeakNeutral": 0,
+        "WeakReceiver": "LAC",
+        "WeakReserve": 1.4155372905421613
+      },
+      "p_qb": 1.38,
+      "pack": "2027-20261210T1817Z",
+      "seller_rule": {
+        "rebuild_age": 26,
+        "rebuild_discount": 0.35
+      },
+      "verdicts": {
+        "3 Herbert": true,
+        "3 elite": true,
+        "4 contenders": true,
+        "4 rebuild": true,
+        "5": true
+      }
+    },
+    "sanity": {
+      "bottom": [
+        {
+          "name": "Terry McLaurin",
+          "neutral": -30.150868737621803,
+          "position": "WR",
+          "remaining_cap": 82,
+          "team": "WAS"
+        },
+        {
+          "name": "Courtland Sutton",
+          "neutral": -31.564515190237703,
+          "position": "WR",
+          "remaining_cap": 81.85,
+          "team": "DEN"
+        },
+        {
+          "name": "Josh Hines-Allen",
+          "neutral": -32.05449406771976,
+          "position": "EDGE",
+          "remaining_cap": 97.61,
+          "team": "JAX"
+        },
+        {
+          "name": "D.K. Metcalf",
+          "neutral": -32.172801529335004,
+          "position": "WR",
+          "remaining_cap": 125.77499999999999,
+          "team": "PIT"
+        },
+        {
+          "name": "Baker Mayfield",
+          "neutral": -36.29081362159603,
+          "position": "QB",
+          "remaining_cap": 200.11,
+          "team": "TB"
+        },
+        {
+          "name": "Alec Pierce",
+          "neutral": -36.53496940116533,
+          "position": "WR",
+          "remaining_cap": 104.8,
+          "team": "IND"
+        },
+        {
+          "name": "A.J. Brown",
+          "neutral": -38.0298125020417,
+          "position": "WR",
+          "remaining_cap": 105.96,
+          "team": "NE"
+        },
+        {
+          "name": "Malik Willis",
+          "neutral": -40.661238812357645,
+          "position": "QB",
+          "remaining_cap": 61.827999999999996,
+          "team": "MIA"
+        },
+        {
+          "name": "Lane Johnson",
+          "neutral": -40.7386015375,
+          "position": "OT",
+          "remaining_cap": 61.38999999999999,
+          "team": "PHI"
+        },
+        {
+          "name": "Sam Darnold",
+          "neutral": -41.220889001327116,
+          "position": "QB",
+          "remaining_cap": 62.1,
+          "team": "SEA"
+        }
+      ],
+      "top": [
+        {
+          "name": "Trevor Lawrence",
+          "neutral": 75.30248041230993,
+          "position": "QB",
+          "remaining_cap": 256.341293,
+          "team": "JAX"
+        },
+        {
+          "name": "Jordan Love",
+          "neutral": 68.38484316371292,
+          "position": "QB",
+          "remaining_cap": 151.357731,
+          "team": "GB"
+        },
+        {
+          "name": "Jalen Carter",
+          "neutral": 61.2661990206348,
+          "position": "IDL",
+          "remaining_cap": 108.64856999999999,
+          "team": "PHI"
+        },
+        {
+          "name": "Brock Purdy",
+          "neutral": 60.500810969416136,
+          "position": "QB",
+          "remaining_cap": 234.39058999999997,
+          "team": "SF"
+        },
+        {
+          "name": "Dak Prescott",
+          "neutral": 60.22683745634245,
+          "position": "QB",
+          "remaining_cap": 187.91656899999995,
+          "team": "DAL"
+        },
+        {
+          "name": "Joe Burrow",
+          "neutral": 57.67158796760805,
+          "position": "QB",
+          "remaining_cap": 182.10224,
+          "team": "CIN"
+        },
+        {
+          "name": "Penei Sewell",
+          "neutral": 55.36456770544309,
+          "position": "OT",
+          "remaining_cap": 107.88,
+          "team": "DET"
+        },
+        {
+          "name": "Jared Goff",
+          "neutral": 52.47226124613576,
+          "position": "QB",
+          "remaining_cap": 148.2,
+          "team": "DET"
+        },
+        {
+          "name": "Trent Williams",
+          "neutral": 48.32531728191517,
+          "position": "OT",
+          "remaining_cap": 65.475004,
+          "team": "SF"
+        },
+        {
+          "name": "Charles Cross",
+          "neutral": 41.84500837599171,
+          "position": "OT",
+          "remaining_cap": 110.9,
+          "team": "SEA"
+        },
+        {
+          "name": "Andrew Thomas",
+          "neutral": 39.93470798205229,
+          "position": "OT",
+          "remaining_cap": 89.52175,
+          "team": "NYG"
+        },
+        {
+          "name": "Darnell Wright",
+          "neutral": 39.8027300492092,
+          "position": "OT",
+          "remaining_cap": 134.25719999999998,
+          "team": "CHI"
+        },
+        {
+          "name": "Josh Allen",
+          "neutral": 38.91474994316616,
+          "position": "QB",
+          "remaining_cap": 312.241,
+          "team": "BUF"
+        },
+        {
+          "name": "Quinnen Williams",
+          "neutral": 37.502175518796065,
+          "position": "IDL",
+          "remaining_cap": 144.48,
+          "team": "DAL"
+        },
+        {
+          "name": "Tristan Wirfs",
+          "neutral": 37.18905169585176,
+          "position": "OT",
+          "remaining_cap": 105.885586,
+          "team": "TB"
+        },
+        {
+          "name": "Jake Matthews",
+          "neutral": 36.01733676827168,
+          "position": "OT",
+          "remaining_cap": 58.5,
+          "team": "ATL"
+        },
+        {
+          "name": "Garett Bolles",
+          "neutral": 35.7543863315095,
+          "position": "OT",
+          "remaining_cap": 56,
+          "team": "DEN"
+        },
+        {
+          "name": "Tyler Smith",
+          "neutral": 31.28602314680566,
+          "position": "IOL",
+          "remaining_cap": 105.03999999999999,
+          "team": "DAL"
+        },
+        {
+          "name": "Will Anderson Jr.",
+          "neutral": 31.077464007555335,
+          "position": "EDGE",
+          "remaining_cap": 169.51874899999999,
+          "team": "HOU"
+        },
+        {
+          "name": "Aidan Hutchinson",
+          "neutral": 29.978847416237215,
+          "position": "EDGE",
+          "remaining_cap": 186.7256,
+          "team": "DET"
+        }
+      ]
+    }
+  },
+  "preregistered_harness": {
+    "gate1": {
+      "current": {
+        "lopsided_passed": true,
+        "lopsided_rate": 0.955,
+        "m0": 2.75,
+        "m0_found": true,
+        "per_draft": [
+          {
+            "both_accept": 0.0,
+            "draft": 2015,
+            "dropped": 0,
+            "lopsided_declined": 0.84,
+            "offers": 200,
+            "trades": 24
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2016,
+            "dropped": 0,
+            "lopsided_declined": 0.98,
+            "offers": 200,
+            "trades": 26
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2017,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2018,
+            "dropped": 0,
+            "lopsided_declined": 1.0,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2019,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 41
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2020,
+            "dropped": 1,
+            "lopsided_declined": 0.97,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2021,
+            "dropped": 1,
+            "lopsided_declined": 0.955,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2022,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.022222222222222223,
+            "draft": 2023,
+            "dropped": 0,
+            "lopsided_declined": 0.965,
+            "offers": 200,
+            "trades": 45
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2024,
+            "dropped": 0,
+            "lopsided_declined": 0.935,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.02857142857142857,
+            "draft": 2025,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 35
+          }
+        ],
+        "real_passed": false,
+        "real_rate": 0.011834319526627219
+      },
+      "fallback_rule": true,
+      "first_fit_draft_note": null,
+      "passed": true,
+      "rule": {
+        "lopsided_passed": true,
+        "lopsided_rate": 0.955,
+        "m0": 2.75,
+        "m0_found": true,
+        "per_draft": [
+          {
+            "both_accept": 0.0,
+            "draft": 2015,
+            "dropped": 0,
+            "lopsided_declined": 0.84,
+            "offers": 200,
+            "trades": 24
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2016,
+            "dropped": 0,
+            "lopsided_declined": 0.98,
+            "offers": 200,
+            "trades": 26
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2017,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2018,
+            "dropped": 0,
+            "lopsided_declined": 1.0,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2019,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 41
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2020,
+            "dropped": 1,
+            "lopsided_declined": 0.97,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2021,
+            "dropped": 1,
+            "lopsided_declined": 0.96,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2022,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.022222222222222223,
+            "draft": 2023,
+            "dropped": 0,
+            "lopsided_declined": 0.965,
+            "offers": 200,
+            "trades": 45
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2024,
+            "dropped": 0,
+            "lopsided_declined": 0.925,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.02857142857142857,
+            "draft": 2025,
+            "dropped": 0,
+            "lopsided_declined": 0.95,
+            "offers": 200,
+            "trades": 35
+          }
+        ],
+        "real_passed": false,
+        "real_rate": 0.011834319526627219
+      }
+    },
+    "gate1_seller_off": {
+      "current": {
+        "lopsided_passed": true,
+        "lopsided_rate": 0.955,
+        "m0": 2.75,
+        "m0_found": true,
+        "per_draft": [
+          {
+            "both_accept": 0.0,
+            "draft": 2015,
+            "dropped": 0,
+            "lopsided_declined": 0.84,
+            "offers": 200,
+            "trades": 24
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2016,
+            "dropped": 0,
+            "lopsided_declined": 0.98,
+            "offers": 200,
+            "trades": 26
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2017,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2018,
+            "dropped": 0,
+            "lopsided_declined": 1.0,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2019,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 41
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2020,
+            "dropped": 1,
+            "lopsided_declined": 0.97,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2021,
+            "dropped": 1,
+            "lopsided_declined": 0.955,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2022,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.022222222222222223,
+            "draft": 2023,
+            "dropped": 0,
+            "lopsided_declined": 0.965,
+            "offers": 200,
+            "trades": 45
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2024,
+            "dropped": 0,
+            "lopsided_declined": 0.935,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.02857142857142857,
+            "draft": 2025,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 35
+          }
+        ],
+        "real_passed": false,
+        "real_rate": 0.011834319526627219
+      },
+      "fallback_rule": true,
+      "first_fit_draft_note": null,
+      "passed": true,
+      "rule": {
+        "lopsided_passed": true,
+        "lopsided_rate": 0.955,
+        "m0": 2.75,
+        "m0_found": true,
+        "per_draft": [
+          {
+            "both_accept": 0.0,
+            "draft": 2015,
+            "dropped": 0,
+            "lopsided_declined": 0.84,
+            "offers": 200,
+            "trades": 24
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2016,
+            "dropped": 0,
+            "lopsided_declined": 0.98,
+            "offers": 200,
+            "trades": 26
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2017,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2018,
+            "dropped": 0,
+            "lopsided_declined": 1.0,
+            "offers": 200,
+            "trades": 38
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2019,
+            "dropped": 0,
+            "lopsided_declined": 0.945,
+            "offers": 200,
+            "trades": 41
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2020,
+            "dropped": 1,
+            "lopsided_declined": 0.97,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2021,
+            "dropped": 1,
+            "lopsided_declined": 0.96,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2022,
+            "dropped": 0,
+            "lopsided_declined": 0.975,
+            "offers": 200,
+            "trades": 30
+          },
+          {
+            "both_accept": 0.022222222222222223,
+            "draft": 2023,
+            "dropped": 0,
+            "lopsided_declined": 0.965,
+            "offers": 200,
+            "trades": 45
+          },
+          {
+            "both_accept": 0.0,
+            "draft": 2024,
+            "dropped": 0,
+            "lopsided_declined": 0.925,
+            "offers": 200,
+            "trades": 29
+          },
+          {
+            "both_accept": 0.02857142857142857,
+            "draft": 2025,
+            "dropped": 0,
+            "lopsided_declined": 0.95,
+            "offers": 200,
+            "trades": 35
+          }
+        ],
+        "real_passed": false,
+        "real_rate": 0.011834319526627219
+      }
+    },
+    "gate2": {
+      "current": {
+        "passed": false,
+        "priced": 7,
+        "receiver_accepts": 1,
+        "sender_accepts": 6
+      },
+      "rule": {
+        "passed": false,
+        "priced": 7,
+        "receiver_accepts": 0,
+        "sender_accepts": 2
+      },
+      "trades": [
+        {
+          "assets": [
+            "MIN to PHI: 2017 round 1 No. 14",
+            "MIN to PHI: 2018 round 4 No. 130",
+            "PHI to MIN: Sam Bradford"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -13.045,
+              "margin": 2.984,
+              "neutral": -14.93
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 21.716,
+              "margin": 2.612,
+              "neutral": 14.93
+            }
+          },
+          "date": "2016-09-03",
+          "picks_given_firsts": 1.175,
+          "picks_given_neutral": 12.62,
+          "position": "QB",
+          "priced": true,
+          "receiver": "MIN",
+          "rule": {
+            "receiver": {
+              "accepts": false,
+              "gain": -32.435,
+              "margin": 2.984,
+              "neutral": -34.816
+            },
+            "sender": {
+              "accepts": false,
+              "gain": 0.819,
+              "margin": 2.612,
+              "neutral": 28.575
+            }
+          },
+          "sender": "PHI",
+          "sender_window": "rebuild",
+          "trade_id": 1170,
+          "veterans": [
+            "Sam Bradford"
+          ]
+        },
+        {
+          "assets": [
+            "IND to PHI: 2021 round 3 No. 84",
+            "IND to PHI: 2022 round 1 No. 16 (conditional)",
+            "PHI to IND: Carson Wentz"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -60.168,
+              "margin": 2.935,
+              "neutral": -48.331
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 53.09,
+              "margin": 2.155,
+              "neutral": 48.331
+            }
+          },
+          "date": "2021-03-17",
+          "picks_given_firsts": 1.565,
+          "picks_given_neutral": 16.282,
+          "position": "QB",
+          "priced": true,
+          "receiver": "IND",
+          "rule": {
+            "receiver": {
+              "accepts": false,
+              "gain": -61.263,
+              "margin": 3.021,
+              "neutral": -27.666
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 8.788,
+              "margin": 2.125,
+              "neutral": 8.672
+            }
+          },
+          "sender": "PHI",
+          "sender_window": "rebuild",
+          "trade_id": 1538,
+          "veterans": [
+            "Carson Wentz"
+          ]
+        },
+        {
+          "assets": [
+            "LA to DET: 2021 round 3 No. 101",
+            "LA to DET: 2022 round 1 No. 32",
+            "LA to DET: 2023 round 1 No. 6",
+            "LA to DET: Jared Goff",
+            "DET to LA: Matthew Stafford"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -19.191,
+              "margin": 3.062,
+              "neutral": -20.735
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 20.133,
+              "margin": 2.74,
+              "neutral": 18.431
+            }
+          },
+          "date": "2021-03-18",
+          "picks_given_firsts": 2.147,
+          "picks_given_neutral": 22.329,
+          "position": "QB",
+          "priced": true,
+          "receiver": "LA",
+          "rule": {
+            "receiver": {
+              "accepts": false,
+              "gain": -72.953,
+              "margin": 3.015,
+              "neutral": -70.631
+            },
+            "sender": {
+              "accepts": false,
+              "gain": -22.428,
+              "margin": 2.613,
+              "neutral": 41.003
+            }
+          },
+          "sender": "DET",
+          "sender_window": "rebuild",
+          "trade_id": 1537,
+          "veterans": [
+            "Matthew Stafford"
+          ]
+        },
+        {
+          "assets": [
+            "DEN to SEA: 2022 round 1 No. 9",
+            "DEN to SEA: 2022 round 2 No. 40 (conditional)",
+            "SEA to DEN: 2022 round 4 No. 116 (conditional)",
+            "DEN to SEA: 2022 round 5 No. 145 (conditional)",
+            "DEN to SEA: 2023 round 1 No. 5",
+            "DEN to SEA: 2023 round 2 No. 37",
+            "DEN to SEA: Noah Fant",
+            "DEN to SEA: Shelby Harris",
+            "DEN to SEA: Drew Lock",
+            "SEA to DEN: Russell Wilson"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -57.676,
+              "margin": 3.005,
+              "neutral": -49.39
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 73.23,
+              "margin": 3.272,
+              "neutral": 47.789
+            }
+          },
+          "date": "2022-03-08",
+          "picks_given_firsts": 4.057,
+          "picks_given_neutral": 50.471,
+          "position": "QB",
+          "priced": true,
+          "receiver": "DEN",
+          "rule": {
+            "receiver": {
+              "accepts": false,
+              "gain": -75.487,
+              "margin": 2.668,
+              "neutral": 5.841
+            },
+            "sender": {
+              "accepts": false,
+              "gain": -33.779,
+              "margin": 3.047,
+              "neutral": -30.062
+            }
+          },
+          "sender": "SEA",
+          "sender_window": "rebuild",
+          "trade_id": 1630,
+          "veterans": [
+            "Russell Wilson"
+          ]
+        },
+        {
+          "assets": [
+            "WAS to IND: 2022 round 2 No. 42 (conditional)",
+            "IND to WAS: 2022 round 2 No. 47 (conditional)",
+            "WAS to IND: 2022 round 3 No. 73 (conditional)",
+            "IND to WAS: 2022 round 7 No. 240 (conditional)",
+            "WAS to IND: 2023 round 2 (WAS) (conditional)",
+            "IND to WAS: Carson Wentz"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -30.163,
+              "margin": 3.316,
+              "neutral": -27.193
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 29.12,
+              "margin": 2.898,
+              "neutral": 27.193
+            }
+          },
+          "date": "2022-03-09",
+          "picks_given_firsts": 2.127,
+          "picks_given_neutral": 26.459,
+          "position": "QB",
+          "priced": true,
+          "receiver": "WAS",
+          "rule": {
+            "receiver": {
+              "accepts": false,
+              "gain": -48.103,
+              "margin": 2.906,
+              "neutral": -31.239
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 19.453,
+              "margin": 2.98,
+              "neutral": 6.014
+            }
+          },
+          "sender": "IND",
+          "sender_window": "middle",
+          "trade_id": 1631,
+          "veterans": [
+            "Carson Wentz"
+          ]
+        },
+        {
+          "assets": [
+            "CLE to HOU: 2022 round 1 No. 13",
+            "CLE to HOU: 2022 round 4 No. 107 (conditional)",
+            "CLE to HOU: 2023 round 1 No. 12",
+            "CLE to HOU: 2023 round 3 No. 73",
+            "CLE to HOU: 2024 round 1 No. 23",
+            "CLE to HOU: 2024 round 4 No. 123",
+            "HOU to CLE: 2024 round 6 No. 203",
+            "HOU to CLE: Deshaun Watson"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": false,
+              "gain": -35.982,
+              "margin": 3.675,
+              "neutral": -36.278
+            },
+            "sender": {
+              "accepts": true,
+              "gain": 36.403,
+              "margin": 2.308,
+              "neutral": -71.635
+            }
+          },
+          "date": "2022-03-18",
+          "picks_given_firsts": 3.954,
+          "picks_given_neutral": 49.188,
+          "position": "QB",
+          "priced": true,
+          "receiver": "CLE",
+          "rule": {
+            "receiver": {
+              "accepts": false,
+              "gain": -59.001,
+              "margin": 3.7,
+              "neutral": 106.357
+            },
+            "sender": {
+              "accepts": false,
+              "gain": -190.831,
+              "margin": 2.3,
+              "neutral": -222.646
+            }
+          },
+          "sender": "HOU",
+          "sender_window": "rebuild",
+          "trade_id": 1639,
+          "veterans": [
+            "Deshaun Watson"
+          ]
+        },
+        {
+          "assets": [
+            "NYJ to GB: 2023 round 1 No. 13",
+            "GB to NYJ: 2023 round 1 No. 15",
+            "NYJ to GB: 2023 round 2 No. 42",
+            "GB to NYJ: 2023 round 5 No. 170",
+            "NYJ to GB: 2023 round 6 No. 207",
+            "NYJ to GB: 2024 round 1 (NYJ) (conditional)",
+            "GB to NYJ: Aaron Rodgers"
+          ],
+          "current": {
+            "receiver": {
+              "accepts": true,
+              "gain": 4.483,
+              "margin": 3.076,
+              "neutral": 9.013
+            },
+            "sender": {
+              "accepts": false,
+              "gain": -8.418,
+              "margin": 2.429,
+              "neutral": -11.28
+            }
+          },
+          "date": "2023-04-24",
+          "picks_given_firsts": 3.059,
+          "picks_given_neutral": 44.065,
+          "position": "QB",
+          "priced": true,
+          "receiver": "NYJ",
+          "rule": {
+            "receiver": {
+              "accepts": false,
+              "gain": -32.125,
+              "margin": 2.958,
+              "neutral": 10.474
+            },
+            "sender": {
+              "accepts": false,
+              "gain": -51.431,
+              "margin": 2.429,
+              "neutral": -20.665
+            }
+          },
+          "sender": "GB",
+          "sender_window": "rebuild",
+          "trade_id": 1736,
+          "veterans": [
+            "Aaron Rodgers"
+          ]
+        }
+      ]
+    },
+    "seller": {
+      "chosen": null,
+      "grid": [
+        {
+          "qb_senders": 4,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.3,
+          "senders": 17
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.3,
+          "senders": 16
+        },
+        {
+          "qb_senders": 4,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.3,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.3,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.3,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.3,
+          "senders": 14
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.35,
+          "senders": 16
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.35,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.35,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.35,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.35,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.35,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.4,
+          "senders": 16
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.4,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.4,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.4,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.4,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.4,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.45,
+          "senders": 16
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.45,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.45,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.45,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.45,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.45,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.5,
+          "senders": 16
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.5,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.5,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.5,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.5,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.5,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.55,
+          "senders": 16
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.55,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.55,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.55,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.55,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.55,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.6,
+          "senders": 16
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.6,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.6,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.6,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.6,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.6,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.65,
+          "senders": 16
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.65,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.65,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.65,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.65,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.65,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.7,
+          "senders": 16
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.7,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.7,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.7,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.7,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.7,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.75,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.75,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.75,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.75,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.75,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.75,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.8,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.8,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.8,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.8,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.8,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.8,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.85,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.85,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.85,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.85,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.85,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.85,
+          "senders": 13
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.9,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.9,
+          "senders": 15
+        },
+        {
+          "qb_senders": 3,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.9,
+          "senders": 14
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.9,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.9,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.9,
+          "senders": 13
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 26,
+          "rebuild_discount": 0.95,
+          "senders": 12
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 27,
+          "rebuild_discount": 0.95,
+          "senders": 12
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 28,
+          "rebuild_discount": 0.95,
+          "senders": 12
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 0.95,
+          "senders": 12
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 0.95,
+          "senders": 12
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 0.95,
+          "senders": 12
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 26,
+          "rebuild_discount": 1.0,
+          "senders": 12
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 27,
+          "rebuild_discount": 1.0,
+          "senders": 12
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 28,
+          "rebuild_discount": 1.0,
+          "senders": 12
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 29,
+          "rebuild_discount": 1.0,
+          "senders": 12
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 30,
+          "rebuild_discount": 1.0,
+          "senders": 12
+        },
+        {
+          "qb_senders": 2,
+          "rebuild_age": 31,
+          "rebuild_discount": 1.0,
+          "senders": 12
+        }
+      ],
+      "priced": 40,
+      "qb_priced": 7,
+      "senders": [
+        {
+          "assets": [
+            "PHI to MIA: 2016 round 1 No. 13",
+            "MIA to PHI: 2016 round 1 No. 8",
+            "PHI to MIA: Kiko Alonso",
+            "PHI to MIA: Byron Maxwell"
+          ],
+          "date": "2016-03-09",
+          "gain_off": 7.114555956985236,
+          "margin": 2.612,
+          "position": "CB",
+          "receiver": "MIA",
+          "sender": "PHI",
+          "trade_id": 1124,
+          "veterans": [
+            "Byron Maxwell"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "ARI to NE: 2016 round 2 No. 61",
+            "ARI to NE: Jonathan Cooper",
+            "NE to ARI: Chler Jones"
+          ],
+          "date": "2016-03-15",
+          "gain_off": -2.312771748094228,
+          "margin": 2.875,
+          "position": "EDGE",
+          "receiver": "ARI",
+          "sender": "NE",
+          "trade_id": 1121,
+          "veterans": [
+            "Chler Jones"
+          ],
+          "window": "contend"
+        },
+        {
+          "assets": [
+            "MIN to PHI: 2017 round 1 No. 14",
+            "MIN to PHI: 2018 round 4 No. 130",
+            "PHI to MIN: Sam Bradford"
+          ],
+          "date": "2016-09-03",
+          "gain_off": 0.8192186800000094,
+          "margin": 2.612,
+          "position": "QB",
+          "receiver": "MIN",
+          "sender": "PHI",
+          "trade_id": 1170,
+          "veterans": [
+            "Sam Bradford"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "SEA to HOU: 2018 round 3 No. 80",
+            "HOU to SEA: 2018 round 5 No. 141",
+            "SEA to HOU: 2019 round 2 No. 54",
+            "HOU to SEA: Duane Brown"
+          ],
+          "date": "2017-10-31",
+          "gain_off": 4.583523002799999,
+          "margin": 2.351,
+          "position": "OT",
+          "receiver": "SEA",
+          "sender": "HOU",
+          "trade_id": 1244,
+          "veterans": [
+            "Duane Brown"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "CIN to BUF: 2018 round 1 No. 12",
+            "BUF to CIN: 2018 round 1 No. 21",
+            "BUF to CIN: 2018 round 5 No. 158",
+            "CIN to BUF: 2018 round 6 No. 187",
+            "BUF to CIN: Cordy Glenn"
+          ],
+          "date": "2018-03-14",
+          "gain_off": -17.66563829250081,
+          "margin": 2.89,
+          "position": "OT",
+          "receiver": "CIN",
+          "sender": "BUF",
+          "trade_id": 1281,
+          "veterans": [
+            "Cordy Glenn"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "LA to NE: 2018 round 1 No. 23",
+            "NE to LA: 2018 round 4 No. 136",
+            "LA to NE: 2018 round 6 No. 198",
+            "NE to LA: Brandin Cooks"
+          ],
+          "date": "2018-04-04",
+          "gain_off": -8.049599422603542,
+          "margin": 2.882,
+          "position": "WR",
+          "receiver": "LA",
+          "sender": "NE",
+          "trade_id": 1350,
+          "veterans": [
+            "Brandin Cooks"
+          ],
+          "window": "contend"
+        },
+        {
+          "assets": [
+            "CHI to LV: 2019 round 1 No. 24",
+            "CHI to LV: 2019 round 6 No. 196",
+            "CHI to LV: 2020 round 1 No. 19",
+            "LV to CHI: 2020 round 2 No. 43",
+            "CHI to LV: 2020 round 3 No. 81",
+            "LV to CHI: 2020 round 7 No. 226",
+            "LV to CHI: Khalil Mack"
+          ],
+          "date": "2018-09-01",
+          "gain_off": -61.93690208086,
+          "margin": 2.829,
+          "position": "EDGE",
+          "receiver": "CHI",
+          "sender": "LV",
+          "trade_id": 1346,
+          "veterans": [
+            "Khalil Mack"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "CLE to NYG: 2019 round 1 No. 17",
+            "CLE to NYG: 2019 round 3 No. 95",
+            "NYG to CLE: Odell Beckham Jr.",
+            "CLE to NYG: Jabrill Peppers"
+          ],
+          "date": "2019-03-13",
+          "gain_off": 21.754894681753765,
+          "margin": 2.505,
+          "position": "WR",
+          "receiver": "CLE",
+          "sender": "NYG",
+          "trade_id": 1351,
+          "veterans": [
+            "Odell Beckham Jr."
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "SF to KC: 2020 round 2 No. 63",
+            "KC to SF: Dee Ford"
+          ],
+          "date": "2019-03-13",
+          "gain_off": -10.818735306559999,
+          "margin": 2.332,
+          "position": "EDGE",
+          "receiver": "SF",
+          "sender": "KC",
+          "trade_id": 1352,
+          "veterans": [
+            "Dee Ford"
+          ],
+          "window": "contend"
+        },
+        {
+          "assets": [
+            "KC to SEA: 2019 round 1 No. 29",
+            "SEA to KC: 2019 round 3 No. 84",
+            "KC to SEA: 2019 round 3 No. 92",
+            "KC to SEA: 2020 round 2 No. 64",
+            "SEA to KC: Frank Clark"
+          ],
+          "date": "2019-04-23",
+          "gain_off": 10.566859847719256,
+          "margin": 3.259,
+          "position": "EDGE",
+          "receiver": "KC",
+          "sender": "SEA",
+          "trade_id": 1366,
+          "veterans": [
+            "Frank Clark"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "HOU to MIA: 2020 round 1 No. 26",
+            "MIA to HOU: 2020 round 4 No. 111",
+            "HOU to MIA: 2021 round 1 No. 3 (conditional)",
+            "HOU to MIA: 2021 round 2 No. 36 (conditional)",
+            "MIA to HOU: 2021 round 6 No. 202 (conditional)",
+            "HOU to MIA: Johnson Bademosi",
+            "HOU to MIA: Julie'n Davenport",
+            "MIA to HOU: Kenny Stills",
+            "MIA to HOU: Laremy Tunsil"
+          ],
+          "date": "2019-09-01",
+          "gain_off": 18.324284502800005,
+          "margin": 2.395,
+          "position": "WR",
+          "receiver": "HOU",
+          "sender": "MIA",
+          "trade_id": 1433,
+          "veterans": [
+            "Kenny Stills"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "NE to ATL: 2020 round 2 No. 55",
+            "ATL to NE: Mohamed Sanu"
+          ],
+          "date": "2019-10-22",
+          "gain_off": 3.948977712,
+          "margin": 2.755,
+          "position": "WR",
+          "receiver": "NE",
+          "sender": "ATL",
+          "trade_id": 1449,
+          "veterans": [
+            "Mohamed Sanu"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "IND to SF: 2020 round 1 No. 13",
+            "SF to IND: DeForest Buckner"
+          ],
+          "date": "2020-03-16",
+          "gain_off": -7.003967793372219,
+          "margin": 3.046,
+          "position": "IDL",
+          "receiver": "IND",
+          "sender": "SF",
+          "trade_id": 1467,
+          "veterans": [
+            "DeForest Buckner"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "BUF to MIN: 2020 round 1 No. 22",
+            "BUF to MIN: 2020 round 5 No. 155",
+            "BUF to MIN: 2020 round 6 No. 201",
+            "MIN to BUF: 2020 round 7 No. 239",
+            "BUF to MIN: 2021 round 4 No. 134 (conditional)",
+            "MIN to BUF: Stefon Diggs"
+          ],
+          "date": "2020-03-16",
+          "gain_off": 3.1205891253620432,
+          "margin": 2.974,
+          "position": "WR",
+          "receiver": "BUF",
+          "sender": "MIN",
+          "trade_id": 1468,
+          "veterans": [
+            "Stefon Diggs"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "ARI to HOU: 2020 round 2 No. 40",
+            "HOU to ARI: 2020 round 4 No. 131",
+            "ARI to HOU: 2021 round 4 No. 122 (conditional)",
+            "HOU to ARI: DeAndre Hopkins",
+            "ARI to HOU: David Johnson"
+          ],
+          "date": "2020-03-16",
+          "gain_off": -40.99373998115709,
+          "margin": 1.897,
+          "position": "WR",
+          "receiver": "ARI",
+          "sender": "HOU",
+          "trade_id": 1469,
+          "veterans": [
+            "DeAndre Hopkins"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "HOU to LA: 2020 round 2 No. 57",
+            "LA to HOU: 2022 round 4 No. 137",
+            "LA to HOU: Brandin Cooks"
+          ],
+          "date": "2020-04-09",
+          "gain_off": -8.28177605501252,
+          "margin": 3.064,
+          "position": "WR",
+          "receiver": "HOU",
+          "sender": "LA",
+          "trade_id": 1480,
+          "veterans": [
+            "Brandin Cooks"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "MIN to JAX: 2021 round 2 No. 45 (conditional)",
+            "MIN to JAX: 2022 round 5 No. 157",
+            "JAX to MIN: Yannick Ngakoue"
+          ],
+          "date": "2020-08-30",
+          "gain_off": -0.5642724965000013,
+          "margin": 2.539,
+          "position": "EDGE",
+          "receiver": "MIN",
+          "sender": "JAX",
+          "trade_id": 1517,
+          "veterans": [
+            "Yannick Ngakoue"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "IND to PHI: 2021 round 3 No. 84",
+            "IND to PHI: 2022 round 1 No. 16 (conditional)",
+            "PHI to IND: Carson Wentz"
+          ],
+          "date": "2021-03-17",
+          "gain_off": 8.787985831073808,
+          "margin": 2.125,
+          "position": "QB",
+          "receiver": "IND",
+          "sender": "PHI",
+          "trade_id": 1538,
+          "veterans": [
+            "Carson Wentz"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "LA to DET: 2021 round 3 No. 101",
+            "LA to DET: 2022 round 1 No. 32",
+            "LA to DET: 2023 round 1 No. 6",
+            "LA to DET: Jared Goff",
+            "DET to LA: Matthew Stafford"
+          ],
+          "date": "2021-03-18",
+          "gain_off": -22.42828403754525,
+          "margin": 2.613,
+          "position": "QB",
+          "receiver": "LA",
+          "sender": "DET",
+          "trade_id": 1537,
+          "veterans": [
+            "Matthew Stafford"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "TEN to ATL: 2022 round 2 No. 58",
+            "TEN to ATL: 2023 round 4 No. 110 (conditional)",
+            "ATL to TEN: 2023 round 6 No. 186",
+            "ATL to TEN: Julio Jones"
+          ],
+          "date": "2021-06-09",
+          "gain_off": 0.37008645999999734,
+          "margin": 2.512,
+          "position": "WR",
+          "receiver": "TEN",
+          "sender": "ATL",
+          "trade_id": 1590,
+          "veterans": [
+            "Julio Jones"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "LA to DEN: 2022 round 2 No. 64",
+            "LA to DEN: 2022 round 3 No. 96",
+            "DEN to LA: Von Miller"
+          ],
+          "date": "2021-11-02",
+          "gain_off": 12.110830886999999,
+          "margin": 2.791,
+          "position": "EDGE",
+          "receiver": "LA",
+          "sender": "DEN",
+          "trade_id": 1626,
+          "veterans": [
+            "Von Miller"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "DEN to SEA: 2022 round 1 No. 9",
+            "DEN to SEA: 2022 round 2 No. 40 (conditional)",
+            "SEA to DEN: 2022 round 4 No. 116 (conditional)",
+            "DEN to SEA: 2022 round 5 No. 145 (conditional)",
+            "DEN to SEA: 2023 round 1 No. 5",
+            "DEN to SEA: 2023 round 2 No. 37",
+            "DEN to SEA: Noah Fant",
+            "DEN to SEA: Shelby Harris",
+            "DEN to SEA: Drew Lock",
+            "SEA to DEN: Russell Wilson"
+          ],
+          "date": "2022-03-08",
+          "gain_off": -33.77883448528557,
+          "margin": 3.047,
+          "position": "QB",
+          "receiver": "DEN",
+          "sender": "SEA",
+          "trade_id": 1630,
+          "veterans": [
+            "Russell Wilson"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "WAS to IND: 2022 round 2 No. 42 (conditional)",
+            "IND to WAS: 2022 round 2 No. 47 (conditional)",
+            "WAS to IND: 2022 round 3 No. 73 (conditional)",
+            "IND to WAS: 2022 round 7 No. 240 (conditional)",
+            "WAS to IND: 2023 round 2 (WAS) (conditional)",
+            "IND to WAS: Carson Wentz"
+          ],
+          "date": "2022-03-09",
+          "gain_off": 19.45291684763064,
+          "margin": 2.98,
+          "position": "QB",
+          "receiver": "WAS",
+          "sender": "IND",
+          "trade_id": 1631,
+          "veterans": [
+            "Carson Wentz"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "LAC to CHI: 2022 round 2 No. 48 (conditional)",
+            "LAC to CHI: 2023 round 6 No. 200",
+            "CHI to LAC: Khalil Mack"
+          ],
+          "date": "2022-03-10",
+          "gain_off": 0.9190470989156516,
+          "margin": 2.003,
+          "position": "EDGE",
+          "receiver": "LAC",
+          "sender": "CHI",
+          "trade_id": 1632,
+          "veterans": [
+            "Khalil Mack"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "LV to GB: 2022 round 1 No. 22",
+            "LV to GB: 2022 round 2 No. 53 (conditional)",
+            "GB to LV: Davante Adams"
+          ],
+          "date": "2022-03-17",
+          "gain_off": -18.75863759836145,
+          "margin": 2.455,
+          "position": "WR",
+          "receiver": "LV",
+          "sender": "GB",
+          "trade_id": 1638,
+          "veterans": [
+            "Davante Adams"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "CLE to HOU: 2022 round 1 No. 13",
+            "CLE to HOU: 2022 round 4 No. 107 (conditional)",
+            "CLE to HOU: 2023 round 1 No. 12",
+            "CLE to HOU: 2023 round 3 No. 73",
+            "CLE to HOU: 2024 round 1 No. 23",
+            "CLE to HOU: 2024 round 4 No. 123",
+            "HOU to CLE: 2024 round 6 No. 203",
+            "HOU to CLE: Deshaun Watson"
+          ],
+          "date": "2022-03-18",
+          "gain_off": -190.83147956405605,
+          "margin": 2.3,
+          "position": "QB",
+          "receiver": "CLE",
+          "sender": "HOU",
+          "trade_id": 1639,
+          "veterans": [
+            "Deshaun Watson"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "MIA to KC: 2022 round 1 No. 29",
+            "MIA to KC: 2022 round 2 No. 50 (conditional)",
+            "MIA to KC: 2022 round 4 No. 121",
+            "MIA to KC: 2023 round 4 No. 122",
+            "MIA to KC: 2023 round 6 No. 178",
+            "KC to MIA: Tyreek Hill"
+          ],
+          "date": "2022-03-23",
+          "gain_off": -4.352766289311958,
+          "margin": 2.297,
+          "position": "WR",
+          "receiver": "MIA",
+          "sender": "KC",
+          "trade_id": 1643,
+          "veterans": [
+            "Tyreek Hill"
+          ],
+          "window": "contend"
+        },
+        {
+          "assets": [
+            "PHI to TEN: 2022 round 1 No. 18",
+            "PHI to TEN: 2022 round 3 No. 101 (conditional)",
+            "TEN to PHI: A.J. Brown"
+          ],
+          "date": "2022-04-28",
+          "gain_off": -37.0224893848955,
+          "margin": 2.309,
+          "position": "WR",
+          "receiver": "PHI",
+          "sender": "TEN",
+          "trade_id": 1651,
+          "veterans": [
+            "A.J. Brown"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "SF to CAR: 2023 round 2 No. 61",
+            "SF to CAR: 2023 round 3 No. 93",
+            "SF to CAR: 2023 round 4 No. 132",
+            "SF to CAR: 2024 round 5 No. 166",
+            "CAR to SF: Christian McCaffrey"
+          ],
+          "date": "2022-10-20",
+          "gain_off": -0.7132364999999994,
+          "margin": 2.463,
+          "position": "RB",
+          "receiver": "SF",
+          "sender": "CAR",
+          "trade_id": 1706,
+          "veterans": [
+            "Christian McCaffrey"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "CHI to CAR: 2023 round 1 No. 1",
+            "CAR to CHI: 2023 round 1 No. 9",
+            "CAR to CHI: 2023 round 2 No. 61",
+            "CAR to CHI: 2024 round 1 No. 1",
+            "CAR to CHI: 2025 round 2 (CAR)",
+            "CAR to CHI: D.J. Moore"
+          ],
+          "date": "2023-03-10",
+          "gain_off": -19.359773223870445,
+          "margin": 2.477,
+          "position": "WR",
+          "receiver": "CHI",
+          "sender": "CAR",
+          "trade_id": 1724,
+          "veterans": [
+            "D.J. Moore"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "NYJ to GB: 2023 round 1 No. 13",
+            "GB to NYJ: 2023 round 1 No. 15",
+            "NYJ to GB: 2023 round 2 No. 42",
+            "GB to NYJ: 2023 round 5 No. 170",
+            "NYJ to GB: 2023 round 6 No. 207",
+            "NYJ to GB: 2024 round 1 (NYJ) (conditional)",
+            "GB to NYJ: Aaron Rodgers"
+          ],
+          "date": "2023-04-24",
+          "gain_off": -51.43131620378831,
+          "margin": 2.429,
+          "position": "QB",
+          "receiver": "NYJ",
+          "sender": "GB",
+          "trade_id": 1736,
+          "veterans": [
+            "Aaron Rodgers"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "SEA to NYG: 2024 round 2 No. 47",
+            "SEA to NYG: 2025 round 5 (SEA)",
+            "NYG to SEA: Leonard Williams"
+          ],
+          "date": "2023-10-30",
+          "gain_off": -5.897914013000002,
+          "margin": 3.006,
+          "position": "IDL",
+          "receiver": "SEA",
+          "sender": "NYG",
+          "trade_id": 1806,
+          "veterans": [
+            "Leonard Williams"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "CHI to WAS: 2024 round 2 No. 40",
+            "WAS to CHI: Montez Sweat"
+          ],
+          "date": "2023-10-31",
+          "gain_off": -21.232002935849998,
+          "margin": 2.842,
+          "position": "EDGE",
+          "receiver": "CHI",
+          "sender": "WAS",
+          "trade_id": 1808,
+          "veterans": [
+            "Montez Sweat"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "NYG to CAR: 2024 round 2 No. 39",
+            "NYG to CAR: 2024 round 5 No. 141",
+            "CAR to NYG: 2024 round 5 No. 166",
+            "NYG to CAR: 2025 round 5 No. 140 (conditional)",
+            "CAR to NYG: Brian Burns"
+          ],
+          "date": "2024-03-13",
+          "gain_off": -21.761222105911997,
+          "margin": 2.438,
+          "position": "EDGE",
+          "receiver": "NYG",
+          "sender": "CAR",
+          "trade_id": 1822,
+          "veterans": [
+            "Brian Burns"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "BUF to HOU: 2024 round 6 No. 189",
+            "HOU to BUF: 2025 round 2 No. 56",
+            "BUF to HOU: 2025 round 5 No. 166",
+            "BUF to HOU: Stefon Diggs"
+          ],
+          "date": "2024-04-03",
+          "gain_off": -9.7960895664332,
+          "margin": 1.976,
+          "position": "WR",
+          "receiver": "HOU",
+          "sender": "BUF",
+          "trade_id": 1832,
+          "veterans": [
+            "Stefon Diggs"
+          ],
+          "window": "contend"
+        },
+        {
+          "assets": [
+            "PIT to SEA: 2025 round 2 No. 52",
+            "SEA to PIT: 2025 round 6 No. 185",
+            "PIT to SEA: 2025 round 6 (PIT)",
+            "PIT to SEA: 2025 round 7 No. 223",
+            "SEA to PIT: 2025 round 7 (SEA)",
+            "SEA to PIT: D.K. Metcalf"
+          ],
+          "date": "2025-03-09",
+          "gain_off": -0.9420186144816824,
+          "margin": 3.124,
+          "position": "WR",
+          "receiver": "PIT",
+          "sender": "SEA",
+          "trade_id": 1907,
+          "veterans": [
+            "D.K. Metcalf"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "WAS to HOU: 2025 round 3 No. 79",
+            "HOU to WAS: 2025 round 4 No. 128",
+            "WAS to HOU: 2025 round 7 No. 236",
+            "WAS to HOU: 2026 round 2 (WAS)",
+            "WAS to HOU: 2026 round 4 (WAS)",
+            "HOU to WAS: Laremy Tunsil"
+          ],
+          "date": "2025-03-10",
+          "gain_off": -9.847526269198328,
+          "margin": 1.949,
+          "position": "OT",
+          "receiver": "WAS",
+          "sender": "HOU",
+          "trade_id": 1904,
+          "veterans": [
+            "Laremy Tunsil"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "GB to DAL: 2026 round 1 (GB)",
+            "GB to DAL: 2027 round 1 (GB)",
+            "GB to DAL: Kenny Clark",
+            "DAL to GB: Micah Parsons"
+          ],
+          "date": "2025-08-28",
+          "gain_off": -48.69937508864001,
+          "margin": 3.044,
+          "position": "EDGE",
+          "receiver": "GB",
+          "sender": "DAL",
+          "trade_id": 1976,
+          "veterans": [
+            "Micah Parsons"
+          ],
+          "window": "middle"
+        },
+        {
+          "assets": [
+            "IND to NYJ: 2026 round 1 (IND)",
+            "IND to NYJ: 2027 round 1 (IND)",
+            "NYJ to IND: Sauce Gardner",
+            "IND to NYJ: Adonai Mitchell"
+          ],
+          "date": "2025-11-04",
+          "gain_off": 45.04650212117999,
+          "margin": 3.295,
+          "position": "CB",
+          "receiver": "IND",
+          "sender": "NYJ",
+          "trade_id": 2035,
+          "veterans": [
+            "Sauce Gardner"
+          ],
+          "window": "rebuild"
+        },
+        {
+          "assets": [
+            "DAL to NYJ: 2026 round 2 (DAL)",
+            "DAL to NYJ: 2027 round 1 (DAL)",
+            "DAL to NYJ: Mazi Smith",
+            "NYJ to DAL: Quinnen Williams"
+          ],
+          "date": "2025-11-04",
+          "gain_off": 11.0899726196,
+          "margin": 3.295,
+          "position": "IDL",
+          "receiver": "DAL",
+          "sender": "NYJ",
+          "trade_id": 2037,
+          "veterans": [
+            "Quinnen Williams"
+          ],
+          "window": "rebuild"
+        }
+      ]
+    },
+    "terms": {
+      "free_agency_share": 0.1085,
+      "position_premium": {
+        "CB": 1.0,
+        "EDGE": 1.0347,
+        "IDL": 1.1106,
+        "IOL": 1.0,
+        "K": 1.0,
+        "LB": 1.0,
+        "LS": 1.0,
+        "OT": 1.6502,
+        "P": 1.0,
+        "QB": 1.38,
+        "RB": 1.0,
+        "S": 1.0,
+        "TE": 1.0,
+        "WR": 0.7834
+      },
+      "provenance": {
+        "QB": "lane 333 founder's prices fit, p 1.38",
+        "free_agency_share": "lane 331 fit",
+        "position_premium": "lane 332 position-premium fit"
+      },
+      "seller_rule": null
+    }
+  },
+  "qb_fit": {
+    "curve_every_0_05": [
+      [
+        0.05,
+        -5.394126426729543,
+        -6.321812271175528
+      ],
+      [
+        0.1,
+        -5.273888763334368,
+        -5.9183788812663005
+      ],
+      [
+        0.15,
+        -5.043018608000512,
+        -5.497405821199944
+      ],
+      [
+        0.2,
+        -4.778775070115244,
+        -5.076432761133588
+      ],
+      [
+        0.25,
+        -4.514531532229976,
+        -4.655459701067232
+      ],
+      [
+        0.3,
+        -4.243600864765389,
+        -4.234486641000875
+      ],
+      [
+        0.35000000000000003,
+        -3.933873936091967,
+        -3.813513580934519
+      ],
+      [
+        0.4,
+        -3.6241470074185442,
+        -3.392540520868163
+      ],
+      [
+        0.45,
+        -3.314420078745122,
+        -2.9715674608018072
+      ],
+      [
+        0.5,
+        -3.0046931500717005,
+        -2.5505944007354504
+      ],
+      [
+        0.55,
+        -2.6949662213982775,
+        -2.129621340669094
+      ],
+      [
+        0.6,
+        -2.3864931383070243,
+        -1.7086482806027388
+      ],
+      [
+        0.65,
+        -2.0813042927731575,
+        -1.2876752205363817
+      ],
+      [
+        0.7000000000000001,
+        -1.7761154472392908,
+        -0.8667021604700248
+      ],
+      [
+        0.75,
+        -1.4709266017054237,
+        -0.4457291004036706
+      ],
+      [
+        0.8,
+        -1.165737756171557,
+        -0.02475604033731356
+      ],
+      [
+        0.85,
+        -0.8605489106376907,
+        0.3962170197290425
+      ],
+      [
+        0.9,
+        -0.5553600651038234,
+        0.8171900797953986
+      ],
+      [
+        0.9500000000000001,
+        -0.25017121956995814,
+        1.2381631398617565
+      ],
+      [
+        1,
+        0.055017625963909085,
+        1.6591361999281116
+      ],
+      [
+        1.05,
+        0.3602064714977763,
+        2.0801092599944657
+      ],
+      [
+        1.1,
+        0.6653953170316436,
+        2.5010823200608248
+      ],
+      [
+        1.1500000000000001,
+        0.9705841625655107,
+        2.9220553801271816
+      ],
+      [
+        1.2,
+        1.2757730080993752,
+        3.343028440193535
+      ],
+      [
+        1.25,
+        1.5809618536332433,
+        3.764001500259892
+      ],
+      [
+        1.3,
+        1.8861506991671095,
+        4.184974560326249
+      ],
+      [
+        1.35,
+        2.191339544700977,
+        4.605947620392604
+      ],
+      [
+        1.4000000000000001,
+        2.496528390234843,
+        5.026920680458961
+      ],
+      [
+        1.45,
+        2.8017172357687095,
+        5.447893740525318
+      ],
+      [
+        1.5,
+        3.1060895832171416,
+        5.8688668005916735
+      ],
+      [
+        1.55,
+        3.4063574319268644,
+        6.289839860658031
+      ],
+      [
+        1.6,
+        3.7066252806365894,
+        6.710812920724387
+      ],
+      [
+        1.6500000000000001,
+        4.006893129346313,
+        7.131785980790743
+      ],
+      [
+        1.7,
+        4.307160978056036,
+        7.5527590408570955
+      ],
+      [
+        1.75,
+        4.6074288267657595,
+        7.9737321009234545
+      ],
+      [
+        1.8,
+        4.907696675475486,
+        8.394705160989812
+      ],
+      [
+        1.85,
+        5.2079645241852095,
+        8.815678221056167
+      ],
+      [
+        1.9000000000000001,
+        5.508232372894935,
+        9.236651281122523
+      ],
+      [
+        1.95,
+        5.808500221604658,
+        9.657624341188878
+      ],
+      [
+        2,
+        6.108768070314382,
+        10.078597401255234
+      ],
+      [
+        2.05,
+        6.409035919024104,
+        10.49957046132159
+      ],
+      [
+        2.1,
+        6.70930376773383,
+        10.920543521387946
+      ],
+      [
+        2.15,
+        7.009571616443553,
+        11.341516581454302
+      ],
+      [
+        2.2,
+        7.30983946515328,
+        11.762489641520661
+      ],
+      [
+        2.25,
+        7.610107313863003,
+        12.183462701587016
+      ],
+      [
+        2.3000000000000003,
+        7.910375162572729,
+        12.604435761653376
+      ],
+      [
+        2.35,
+        8.210643011282453,
+        13.025408821719731
+      ],
+      [
+        2.4,
+        8.510910859992176,
+        13.446381881786085
+      ],
+      [
+        2.45,
+        8.811178708701899,
+        13.86735494185244
+      ],
+      [
+        2.5,
+        9.111446557411622,
+        14.283131067801493
+      ],
+      [
+        2.5500000000000003,
+        9.41171440612135,
+        14.684409758627421
+      ],
+      [
+        2.6,
+        9.71198225483107,
+        15.085688449453343
+      ],
+      [
+        2.65,
+        10.012250103540794,
+        15.507967050551045
+      ],
+      [
+        2.7,
+        10.31237609712207,
+        15.955138867819585
+      ],
+      [
+        2.75,
+        10.608636748825518,
+        16.39319330225058
+      ],
+      [
+        2.8000000000000003,
+        10.904897400528968,
+        16.81416636231694
+      ],
+      [
+        2.85,
+        11.201158052232419,
+        17.2351394223833
+      ],
+      [
+        2.9,
+        11.497418703935864,
+        17.656112482449647
+      ],
+      [
+        2.95,
+        11.793679355639316,
+        18.077085542516006
+      ],
+      [
+        3,
+        12.089940007342765,
+        18.498058602582358
+      ],
+      [
+        3.0500000000000003,
+        12.386200659046212,
+        18.919031662648713
+      ],
+      [
+        3.1,
+        12.682461310749664,
+        19.340004722715072
+      ],
+      [
+        3.15,
+        12.978721962453113,
+        19.760977782781424
+      ],
+      [
+        3.2,
+        13.274982614156562,
+        20.181950842847787
+      ],
+      [
+        3.25,
+        13.571243265860009,
+        20.602923902914142
+      ],
+      [
+        3.3000000000000003,
+        13.867503917563463,
+        21.0238969629805
+      ],
+      [
+        3.35,
+        14.163764569266908,
+        21.444870023046857
+      ],
+      [
+        3.4,
+        14.460025220970355,
+        21.865843083113212
+      ],
+      [
+        3.45,
+        14.756285872673804,
+        22.286816143179564
+      ],
+      [
+        3.5,
+        15.052546524377252,
+        22.707789203245916
+      ],
+      [
+        3.5500000000000003,
+        15.348807176080705,
+        23.12876226331228
+      ],
+      [
+        3.6,
+        15.645067827784153,
+        23.549735323378634
+      ],
+      [
+        3.65,
+        15.941328479487602,
+        23.97070838344499
+      ],
+      [
+        3.7,
+        16.23758913119105,
+        24.391681443511345
+      ],
+      [
+        3.75,
+        16.5338497828945,
+        24.812654503577704
+      ],
+      [
+        3.8000000000000003,
+        16.830110434597948,
+        25.23362756364406
+      ],
+      [
+        3.85,
+        17.1263710863014,
+        25.654600623710415
+      ],
+      [
+        3.9,
+        17.42263173800485,
+        26.075573683776774
+      ],
+      [
+        3.95,
+        17.718892389708298,
+        26.496546743843133
+      ],
+      [
+        4,
+        18.015153041411747,
+        26.917519803909485
+      ],
+      [
+        4.05,
+        18.311413693115192,
+        27.338492863975844
+      ],
+      [
+        4.1,
+        18.60767434481864,
+        27.759465924042193
+      ],
+      [
+        4.15,
+        18.903934996522093,
+        28.18043898410855
+      ],
+      [
+        4.2,
+        19.20019564822554,
+        28.601412044174904
+      ],
+      [
+        4.25,
+        19.49645629992899,
+        29.022385104241263
+      ],
+      [
+        4.3,
+        19.79271695163244,
+        29.443358164307615
+      ],
+      [
+        4.3500000000000005,
+        20.08897760333589,
+        29.864331224373988
+      ],
+      [
+        4.4,
+        20.38523825503934,
+        30.28530428444034
+      ],
+      [
+        4.45,
+        20.68149890674279,
+        30.70627734450669
+      ],
+      [
+        4.5,
+        20.977759558446238,
+        31.127250404573044
+      ],
+      [
+        4.55,
+        21.27402021014968,
+        31.548223464639403
+      ],
+      [
+        4.6000000000000005,
+        21.57028086185314,
+        31.96919652470576
+      ],
+      [
+        4.65,
+        21.866541513556584,
+        32.39016958477212
+      ],
+      [
+        4.7,
+        22.16280216526003,
+        32.81114264483847
+      ],
+      [
+        4.75,
+        22.459062816963485,
+        33.231880354852876
+      ],
+      [
+        4.8,
+        22.755323468666926,
+        33.65249237426224
+      ],
+      [
+        4.8500000000000005,
+        23.051584120370382,
+        34.07310439367162
+      ],
+      [
+        4.9,
+        23.34784477207383,
+        34.49371641308099
+      ],
+      [
+        4.95,
+        23.644105423777276,
+        34.914328432490365
+      ],
+      [
+        5,
+        23.94036607548073,
+        35.33494045189974
+      ],
+      [
+        5.05,
+        24.236626727184174,
+        35.755552471309116
+      ],
+      [
+        5.1000000000000005,
+        24.53288737888763,
+        36.17616449071849
+      ],
+      [
+        5.15,
+        24.829148030591075,
+        36.59677651012787
+      ],
+      [
+        5.2,
+        25.125408682294523,
+        37.01738852953724
+      ],
+      [
+        5.25,
+        25.421669333997972,
+        37.438000548946604
+      ],
+      [
+        5.3,
+        25.71792998570142,
+        37.85861256835598
+      ],
+      [
+        5.3500000000000005,
+        26.014190637404873,
+        38.27922458776536
+      ],
+      [
+        5.4,
+        26.31045128910832,
+        38.69983660717473
+      ],
+      [
+        5.45,
+        26.606711940811767,
+        39.12044862658411
+      ],
+      [
+        5.5,
+        26.902972592515216,
+        39.541060645993475
+      ],
+      [
+        5.55,
+        27.199233244218664,
+        39.96167266540284
+      ],
+      [
+        5.6000000000000005,
+        27.495493895922117,
+        40.38228468481223
+      ],
+      [
+        5.65,
+        27.79175454762557,
+        40.802896704221595
+      ],
+      [
+        5.7,
+        28.088015199329018,
+        41.22350872363097
+      ],
+      [
+        5.75,
+        28.384275851032463,
+        41.64412074304035
+      ],
+      [
+        5.8,
+        28.680536502735908,
+        42.064732762449715
+      ],
+      [
+        5.8500000000000005,
+        28.976797154439364,
+        42.4853447818591
+      ],
+      [
+        5.9,
+        29.27305780614281,
+        42.905956801268474
+      ],
+      [
+        5.95,
+        29.569318457846254,
+        43.326568820677835
+      ],
+      [
+        6,
+        29.865579109549707,
+        43.74718084008722
+      ],
+      [
+        6.05,
+        30.16183976125315,
+        44.16779285949658
+      ],
+      [
+        6.1000000000000005,
+        30.458100412956604,
+        44.58840487890596
+      ],
+      [
+        6.15,
+        30.75436106466006,
+        45.00901689831534
+      ],
+      [
+        6.2,
+        31.050621716363505,
+        45.429628917724706
+      ],
+      [
+        6.25,
+        31.346882368066957,
+        45.85024093713408
+      ],
+      [
+        6.3,
+        31.643143019770402,
+        46.27085295654345
+      ],
+      [
+        6.3500000000000005,
+        31.939403671473855,
+        46.69146497595283
+      ],
+      [
+        6.4,
+        32.2356643231773,
+        47.11207699536221
+      ],
+      [
+        6.45,
+        32.531924974880745,
+        47.53268901477158
+      ],
+      [
+        6.5,
+        32.828185626584194,
+        47.95302405464915
+      ],
+      [
+        6.55,
+        33.12444627828764,
+        48.373172356713354
+      ],
+      [
+        6.6000000000000005,
+        33.4207069299911,
+        48.79332065877755
+      ],
+      [
+        6.65,
+        33.71696758169455,
+        49.213468960841745
+      ],
+      [
+        6.7,
+        34.013228233397996,
+        49.633617262905936
+      ],
+      [
+        6.75,
+        34.30948888510144,
+        50.05376556497013
+      ],
+      [
+        6.8,
+        34.605749536804886,
+        50.47391386703433
+      ],
+      [
+        6.8500000000000005,
+        34.90201018850835,
+        50.89406216909852
+      ],
+      [
+        6.9,
+        35.198270840211784,
+        51.31421047116272
+      ],
+      [
+        6.95,
+        35.49453149191524,
+        51.73435877322691
+      ],
+      [
+        7,
+        35.79079214361869,
+        52.154507075291114
+      ],
+      [
+        7.05,
+        36.08705279532214,
+        52.57465537735531
+      ],
+      [
+        7.1000000000000005,
+        36.38331344702559,
+        52.994803679419505
+      ],
+      [
+        7.15,
+        36.679574098729034,
+        53.4149519814837
+      ],
+      [
+        7.2,
+        36.97583475043249,
+        53.8351002835479
+      ],
+      [
+        7.25,
+        37.27209540213593,
+        54.255248585612094
+      ],
+      [
+        7.3,
+        37.56835605383939,
+        54.675396887676285
+      ],
+      [
+        7.3500000000000005,
+        37.86461670554283,
+        55.095545189740484
+      ],
+      [
+        7.4,
+        38.160877357246285,
+        55.51569349180469
+      ],
+      [
+        7.45,
+        38.457138008949734,
+        55.93584179386888
+      ],
+      [
+        7.5,
+        38.75339866065318,
+        56.35599009593308
+      ],
+      [
+        7.55,
+        39.049659312356624,
+        56.77613839799727
+      ],
+      [
+        7.6000000000000005,
+        39.34591996406008,
+        57.19628670006148
+      ],
+      [
+        7.65,
+        39.64218061576352,
+        57.61643500212567
+      ],
+      [
+        7.7,
+        39.938441267466985,
+        58.03658330418986
+      ],
+      [
+        7.75,
+        40.23470191917042,
+        58.45673160625406
+      ],
+      [
+        7.8,
+        40.53096257087388,
+        58.876879908318266
+      ],
+      [
+        7.8500000000000005,
+        40.827223222577324,
+        59.29702821038246
+      ],
+      [
+        7.9,
+        41.12348387428078,
+        59.717176512446656
+      ],
+      [
+        7.95,
+        41.41974452598422,
+        60.137324814510855
+      ],
+      [
+        8,
+        41.71600517768768,
+        60.55747311657504
+      ],
+      [
+        8.05,
+        42.01226582939113,
+        60.977621418639245
+      ],
+      [
+        8.1,
+        42.30852648109457,
+        61.39776972070344
+      ],
+      [
+        8.15,
+        42.60478713279802,
+        61.81791802276764
+      ],
+      [
+        8.2,
+        42.901047784501465,
+        62.23806632483183
+      ],
+      [
+        8.25,
+        43.19730843620492,
+        62.65821462689603
+      ],
+      [
+        8.3,
+        43.49356908790837,
+        63.078362928960225
+      ],
+      [
+        8.35,
+        43.78982973961182,
+        63.498511231024416
+      ],
+      [
+        8.4,
+        44.08609039131527,
+        63.91865953308862
+      ],
+      [
+        8.45,
+        44.38235104301871,
+        64.3388078351528
+      ],
+      [
+        8.5,
+        44.67861169472216,
+        64.75895613721701
+      ],
+      [
+        8.55,
+        44.97487234642562,
+        65.17910443928122
+      ],
+      [
+        8.6,
+        45.271132998129055,
+        65.5992527413454
+      ],
+      [
+        8.65,
+        45.56739364983252,
+        66.0194010434096
+      ],
+      [
+        8.700000000000001,
+        45.863654301535966,
+        66.43954934547381
+      ],
+      [
+        8.75,
+        46.159914953239415,
+        66.859697647538
+      ],
+      [
+        8.8,
+        46.45617560494286,
+        67.27984594960219
+      ],
+      [
+        8.85,
+        46.75243625664631,
+        67.69999425166637
+      ],
+      [
+        8.9,
+        47.048696908349754,
+        68.12014255373057
+      ],
+      [
+        8.950000000000001,
+        47.34495756005321,
+        68.54029085579478
+      ],
+      [
+        9,
+        47.64121821175665,
+        68.96043915785896
+      ],
+      [
+        9.05,
+        47.93747886346011,
+        69.38058745992318
+      ],
+      [
+        9.1,
+        48.23373951516354,
+        69.80073576198735
+      ],
+      [
+        9.15,
+        48.530000166867005,
+        70.22088406405156
+      ],
+      [
+        9.200000000000001,
+        48.826260818570454,
+        70.64103236611578
+      ],
+      [
+        9.25,
+        49.122521470273895,
+        71.06118066817996
+      ],
+      [
+        9.3,
+        49.418782121977344,
+        71.48132897024416
+      ],
+      [
+        9.35,
+        49.7150427736808,
+        71.90147727230834
+      ],
+      [
+        9.4,
+        50.01130342538424,
+        72.32162557437255
+      ],
+      [
+        9.450000000000001,
+        50.307564077087704,
+        72.74177387643675
+      ],
+      [
+        9.5,
+        50.60382472879114,
+        73.16192217850094
+      ],
+      [
+        9.55,
+        50.900085380494595,
+        73.58207048056514
+      ],
+      [
+        9.6,
+        51.19634603219804,
+        74.00221878262933
+      ],
+      [
+        9.65,
+        51.49260668390149,
+        74.42236708469353
+      ],
+      [
+        9.700000000000001,
+        51.78886733560495,
+        74.84251538675773
+      ],
+      [
+        9.75,
+        52.08512798730839,
+        75.26266368882192
+      ],
+      [
+        9.8,
+        52.381388639011845,
+        75.68281199088612
+      ],
+      [
+        9.85,
+        52.67764929071529,
+        76.10296029295031
+      ],
+      [
+        9.9,
+        52.973909942418736,
+        76.5231085950145
+      ],
+      [
+        9.950000000000001,
+        53.27017059412219,
+        76.9432568970787
+      ],
+      [
+        10,
+        53.56643124582564,
+        77.3634051991429
+      ]
+    ],
+    "elite_residual_firsts": 0.3585314564324209,
+    "elite_residual_log": 0.07665882601538909,
+    "herbert_residual_firsts": -0.1255471479787036,
+    "herbert_residual_log": -0.05152369902495679,
+    "loss": 0.008531267167272028,
+    "p_qb": 1.38,
+    "pack": "2027-20261210T1811Z",
+    "reads": {
+      "elite": [
+        {
+          "gain": 149.13554529991316,
+          "margin": 0,
+          "own_first": 30.69560146666667,
+          "player": "Josh Allen",
+          "receiver": "IND",
+          "reservation_firsts": 4.858531456432421
+        },
+        {
+          "gain": 162.51750569065342,
+          "margin": 0,
+          "own_first": 30.69560146666667,
+          "player": "Joe Burrow",
+          "receiver": "IND",
+          "reservation_firsts": 5.294488393300791
+        },
+        {
+          "gain": 127.38069573591312,
+          "margin": 0,
+          "own_first": 30.69560146666667,
+          "player": "Patrick Mahomes",
+          "receiver": "IND",
+          "reservation_firsts": 4.149802891930294
+        }
+      ],
+      "elite_median": 4.858531456432421,
+      "herbert": {
+        "gain": 70.72951003619144,
+        "margin": 0,
+        "own_first": 29.78770876666667,
+        "player": "Justin Herbert",
+        "receiver": "NYJ",
+        "reservation_firsts": 2.3744528520212964
+      }
+    }
+  }
+}
