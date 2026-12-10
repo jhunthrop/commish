@@ -24,8 +24,8 @@ type index struct {
 	future  map[string]*FuturePick
 	// roster counts the pack's players per team.
 	roster map[string]int
-	// depth is each starter's backup worth by season, by player id.
-	depth map[string][]float64
+	// clubs is each club's holdings at the draft's start (Lane 329).
+	clubs map[string]clubHoldings
 	// need is the pack's need rule, nil when the pack carries none.
 	need    *needRule
 	frames  map[string]frame
@@ -79,7 +79,7 @@ func buildIndex(p *Pack) index {
 		f := &p.FuturePicks[i]
 		ix.future[pickKey(f.Season, f.Round, f.OriginalTeam, 0)] = f
 	}
-	ix.depth = buildDepth(p)
+	ix.clubs = buildClubs(p)
 	ix.need = buildNeedRule(p)
 	ix.frames, ix.neutral = buildFrames(p, &ix)
 	ix.slotCurve = slotCurve(p, ix.neutral)

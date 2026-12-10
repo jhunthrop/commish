@@ -67,24 +67,39 @@ func TestFirstForCollinsIsSane(t *testing.T) {
 	}
 }
 
-// TestHighNeedValuesAStarter: a club receiving a starter at a position of
-// high need credits him above zero, and his own club holds him above what
-// his surplus alone says.
-func TestHighNeedValuesAStarter(t *testing.T) {
+// TestThinEdgeValuesCrosbyMore: the club whose edge starters are weakest
+// values receiving Crosby above the one whose are strongest (Lane 329), and
+// his own club loses on the field without him.
+func TestThinEdgeValuesCrosbyMore(t *testing.T) {
 	p := realPack(t)
 	crosby := p.idx.players[crosbyID]
+	thin, deep := "", ""
 	for _, team := range p.idx.teamOrder {
-		f := p.idx.frames[team]
-		if team == crosby.Team || needLevel(f.needOf(crosby.Position)) != apitypes.NFLDraftNeedLevelHigh {
+		if team == crosby.Team {
 			continue
 		}
-		if v := p.playerValue(f, crosby, true); v <= 0 {
-			t.Errorf("%s, high need at edge, values receiving Crosby at %.1f", team, v)
+		if thin == "" || startersAt(p, team, crosby.Position) < startersAt(p, thin, crosby.Position) {
+			thin = team
+		}
+		if deep == "" || startersAt(p, team, crosby.Position) > startersAt(p, deep, crosby.Position) {
+			deep = team
 		}
 	}
-	f := p.idx.frames[crosby.Team]
-	loss, ok := p.onFieldLoss(f, crosby)
-	if !ok || p.playerValue(f, crosby, false) < loss || loss <= 0 {
-		t.Fatalf("his club holds Crosby at %.1f, his on-field loss %.1f (%v)", p.playerValue(f, crosby, false), loss, ok)
+	vThin, vDeep := p.playerValue(p.idx.frames[thin], crosby, true), p.playerValue(p.idx.frames[deep], crosby, true)
+	t.Logf("receiving Crosby: %s %.1f, %s %.1f", thin, vThin, deep, vDeep)
+	if vThin <= vDeep {
+		t.Errorf("%s values Crosby at %.1f, no more than %s at %.1f", thin, vThin, deep, vDeep)
 	}
+	if loss := -p.onFieldGain(p.idx.frames[crosby.Team], nil, []*Player{crosby}); loss <= 0 {
+		t.Errorf("his club loses %.1f on the field without him", loss)
+	}
+}
+
+// startersAt is a club's league-year starters' total at a position.
+func startersAt(p *Pack, team, pos string) float64 {
+	var held []float64
+	for _, v := range p.idx.clubs[team][pos] {
+		held = append(held, v[0])
+	}
+	return startersTotal(held, pos)
 }

@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any, Final, Protocol
 
 import jsonschema
+import pandas as pd
 from sqlalchemy import Connection, text
 
 from research.draftsim.value.build import (
@@ -42,11 +43,13 @@ from research.draftsim.value.build import (
 from research.draftsim.value.expiring import Resign, ResignChoice
 from research.draftsim.value.gm import GmProfile, profiles
 from research.draftsim.value.load import PackInputs
+from research.draftsim.value.onfield import onfield_values
 from research.draftsim.value.prospects import prospect_worth
 from research.draftsim.value.resign import FEATURE_SETS
 from research.draftsim.value.resign_events import draft_rounds
 from research.draftsim.value.results import GateRecord
 from research.draftsim.value.teams_codes import NFLVERSE_TEAMS, POSITIONS, TEAM_NAMES, current_team_code, pack_position
+from research.draftsim.value.upgrade import fit_rates
 from research.errors import ResearchError
 from research.model.artifacts import publish_artifact
 from research.web_contract import contract_dir
@@ -109,6 +112,9 @@ class PackSources:
     future_owners: Mapping[tuple[int, int, str], str]
     prospects: Sequence[BoardProspect]
     gate: GateRecord
+    # The 2012 to 2022 drafts' picks `r[pos]` is fitted on (Lane 329, `upgrade.read_rate_picks`); None leaves
+    # `upgrade_rate_by_position` out, and the engine reads 1 everywhere.
+    rate_picks: pd.DataFrame | None = None
 
 
 def _money(value: float) -> int:
@@ -152,8 +158,13 @@ def _prospects_json(core: Core, prospects: Sequence[BoardProspect]) -> list[dict
     ]  # fmt: skip
 
 
-def assemble(
-    core: Core, sources: PackSources, gm: Mapping[str, GmProfile], built_at: datetime, caps_known: Mapping[int, float]
+def assemble(  # noqa: PLR0913, PLR0917 - the pack's pieces
+    core: Core,
+    sources: PackSources,
+    gm: Mapping[str, GmProfile],
+    built_at: datetime,
+    caps_known: Mapping[int, float],
+    rates: Mapping[str, float] | None = None,
 ) -> dict[str, Any]:
     fits = core.fits
     seasons = list(fits.seasons)
@@ -177,6 +188,7 @@ def assemble(
                                 for p in sorted(core.pending.values(), key=lambda p: p.player_id)],
         "prospects": _prospects_json(core, sources.prospects),
         **_need_rule_json(core),
+        **({"upgrade_rate_by_position": {pos: rates[pos] for pos in POSITIONS}} if rates else {}),
     }  # fmt: skip
 
 
@@ -252,11 +264,21 @@ def build_from(inputs: PackInputs, sources: PackSources, built_at: datetime) -> 
         raise PackError(f"the {inputs.draft_year} draft order is empty; the pack needs every slot.")
     gate = sources.gate.for_pack()
     sources = replace(sources, gate=gate)
+    core, fits = live_core(inputs, gate, max(p.overall for p in sources.order))
+    gm = profiles(sources.gate.m0, inputs.trades, inputs.draft_picks, sources.gate.overpayments, NFLVERSE_TEAMS)
+    rates = (
+        None
+        if sources.rate_picks is None
+        else fit_rates(core, onfield_values(inputs.seasons), sources.rate_picks).rates()
+    )
+    return assemble(core, sources, gm, built_at, inputs.caps_known, rates), fits
+
+
+def live_core(inputs: PackInputs, gate: GateRecord, last_slot: int) -> tuple[Core, ValueFits]:
+    """The pack's value pieces for `inputs` under a gates record already read `for_pack`."""
     choice = ResignChoice(gate.resign_model, draft_rounds(inputs.draft_picks), FEATURE_SETS[gate.resign_round])
     fits = fit_values(inputs, gate.failed_positions, resign=choice)
-    core = build_core(inputs, fits, max(p.overall for p in sources.order), live=True)
-    gm = profiles(sources.gate.m0, inputs.trades, inputs.draft_picks, sources.gate.overpayments, NFLVERSE_TEAMS)
-    return assemble(core, sources, gm, built_at, inputs.caps_known), fits
+    return build_core(inputs, fits, last_slot, live=True), fits
 
 
 @dataclass(frozen=True)

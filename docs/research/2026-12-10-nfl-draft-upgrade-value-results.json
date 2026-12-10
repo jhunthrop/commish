@@ -1,0 +1,1603 @@
+{
+ "anchors_after": {
+  "cases": {
+   "Dak Prescott": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "DAL",
+    "holder_loss": 18.293021173303003,
+    "neutral_receiving": -31.23695177414878,
+    "player": "Dak Prescott",
+    "receiver": "IND",
+    "receiving_value": -4.55433899304299,
+    "reservation_firsts": 0
+   },
+   "George Karlaftis (EDGE)": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": 47.24967146036645,
+    "neutral_receiving": 37.383807815530105,
+    "player": "George Karlaftis",
+    "receiver": "BAL",
+    "receiving_value": 47.62495166576318,
+    "reservation_firsts": 1.950061636956084
+   },
+   "Jalen Hurts": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "PHI",
+    "holder_loss": -136.28837297709413,
+    "neutral_receiving": -145.37709396261732,
+    "player": "Jalen Hurts",
+    "receiver": "IND",
+    "receiving_value": -128.60540001343736,
+    "reservation_firsts": 0
+   },
+   "Jaxon Smith-Njigba (WR)": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "SEA",
+    "holder_loss": 16.850312658859153,
+    "neutral_receiving": 0.8372978949226422,
+    "player": "Jaxon Smith-Njigba",
+    "receiver": "IND",
+    "receiving_value": -0.6142326266440961,
+    "reservation_firsts": 0
+   },
+   "Joe Burrow": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "CIN",
+    "holder_loss": -25.44870419725551,
+    "neutral_receiving": -73.34035977472507,
+    "player": "Joe Burrow",
+    "receiver": "IND",
+    "receiving_value": -42.10573563391357,
+    "reservation_firsts": 0
+   },
+   "Jordan Love": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "GB",
+    "holder_loss": 2.596462827665988,
+    "neutral_receiving": -43.680381308219005,
+    "player": "Jordan Love",
+    "receiver": "IND",
+    "receiving_value": -10.406546895309774,
+    "reservation_firsts": 0
+   },
+   "Josh Allen": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BUF",
+    "holder_loss": -12.015052817238171,
+    "neutral_receiving": -80.82873943885487,
+    "player": "Josh Allen",
+    "receiver": "IND",
+    "receiving_value": -52.165525662604864,
+    "reservation_firsts": 0
+   },
+   "Justin Herbert": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "LAC",
+    "holder_loss": -139.16805726069745,
+    "neutral_receiving": -154.78756988499998,
+    "player": "Justin Herbert",
+    "receiver": "IND",
+    "receiving_value": -136.5014447949422,
+    "reservation_firsts": 0
+   },
+   "Justin Herbert to NYJ": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "LAC",
+    "holder_loss": -139.16805726069745,
+    "neutral_receiving": -154.78756988499998,
+    "player": "Justin Herbert",
+    "receiver": "NYJ",
+    "receiving_value": -148.97667201030004,
+    "reservation_firsts": 0
+   },
+   "Justin Herbert to the top-8 club": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "LAC",
+    "holder_loss": -139.16805726069745,
+    "neutral_receiving": -154.78756988499998,
+    "player": "Justin Herbert",
+    "receiver": "HOU",
+    "receiving_value": -147.16559209,
+    "reservation_firsts": 0
+   },
+   "Kamari Lassiter (CB)": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "HOU",
+    "holder_loss": 21.018135087299132,
+    "neutral_receiving": 15.198112812382847,
+    "player": "Kamari Lassiter",
+    "receiver": "MIA",
+    "receiving_value": 18.602318616348693,
+    "reservation_firsts": 0.6514713545259112
+   },
+   "Lamar Jackson": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BAL",
+    "holder_loss": -78.35471697960324,
+    "neutral_receiving": -83.864496,
+    "player": "Lamar Jackson",
+    "receiver": "IND",
+    "receiving_value": -65.89324069439999,
+    "reservation_firsts": 0
+   },
+   "Patrick Mahomes": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": -57.15521491546521,
+    "neutral_receiving": -133.76059259876115,
+    "player": "Patrick Mahomes",
+    "receiver": "IND",
+    "receiving_value": -105.01947620035546,
+    "reservation_firsts": 0
+   },
+   "Trevor Lawrence": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "JAX",
+    "holder_loss": -19.3834008700494,
+    "neutral_receiving": -69.51232634958107,
+    "player": "Trevor Lawrence",
+    "receiver": "IND",
+    "receiving_value": -39.15897896077462,
+    "reservation_firsts": 0
+   }
+  },
+  "first_mean_neutral": 25.49213281347656,
+  "gate3a": [
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BUF",
+    "holder_loss": -12.015052817238171,
+    "neutral_receiving": -80.82873943885487,
+    "player": "Josh Allen",
+    "receiver": "IND",
+    "receiving_value": -52.165525662604864,
+    "reservation_firsts": 0
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "CIN",
+    "holder_loss": -25.44870419725551,
+    "neutral_receiving": -73.34035977472507,
+    "player": "Joe Burrow",
+    "receiver": "IND",
+    "receiving_value": -42.10573563391357,
+    "reservation_firsts": 0
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": -57.15521491546521,
+    "neutral_receiving": -133.76059259876115,
+    "player": "Patrick Mahomes",
+    "receiver": "IND",
+    "receiving_value": -105.01947620035546,
+    "reservation_firsts": 0
+   }
+  ],
+  "gate3b": [
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BUF",
+    "holder_loss": -12.015052817238171,
+    "neutral_receiving": -80.82873943885487,
+    "player": "Josh Allen",
+    "receiver": "GB",
+    "receiving_value": -130.88798886234056,
+    "reservation_firsts": 0
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "CIN",
+    "holder_loss": -25.44870419725551,
+    "neutral_receiving": -73.34035977472507,
+    "player": "Joe Burrow",
+    "receiver": "GB",
+    "receiving_value": -120.3004545572068,
+    "reservation_firsts": 0
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": -57.15521491546521,
+    "neutral_receiving": -133.76059259876115,
+    "player": "Patrick Mahomes",
+    "receiver": "GB",
+    "receiving_value": -182.52113332645138,
+    "reservation_firsts": 0
+   }
+  ],
+  "gate3c": [
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": 47.24967146036645,
+    "neutral_receiving": 37.383807815530105,
+    "player": "George Karlaftis",
+    "receiver": "CHI",
+    "receiving_value": 17.77385498671326,
+    "reservation_firsts": 0.8519218743936963
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": 47.24967146036645,
+    "neutral_receiving": 37.383807815530105,
+    "player": "George Karlaftis",
+    "receiver": "BAL",
+    "receiving_value": 47.62495166576318,
+    "reservation_firsts": 1.950061636956084
+   }
+  ],
+  "pack": "2027-20261210T1632Z",
+  "strong_rule_met": true,
+  "verdicts": {
+   "3a": false,
+   "3b Joe Burrow": true,
+   "3b Josh Allen": true,
+   "3b Patrick Mahomes": true,
+   "3c": false
+  }
+ },
+ "anchors_before_main_engine": {
+  "cases": {
+   "Dak Prescott": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "DAL",
+    "holder_loss": 258.85770479999996,
+    "neutral_receiving": 92.8106260625,
+    "player": "Dak Prescott",
+    "receiver": "IND",
+    "receiving_value": 219.27561500000002,
+    "reservation_firsts": 5.393431062379179
+   },
+   "George Karlaftis (EDGE)": {
+    "cost_firsts": 4.751589565348762,
+    "cost_picks": [
+     "the No. 8 pick",
+     "Baltimore's 2028 first-round pick",
+     "the No. 43 pick",
+     "the No. 74 pick",
+     "the No. 105 pick",
+     "Baltimore's 2029 second-round pick"
+    ],
+    "holder": "KC",
+    "holder_loss": 108.22465777585,
+    "neutral_receiving": 59.96023569913094,
+    "player": "George Karlaftis",
+    "receiver": "BAL",
+    "receiving_value": 125.77790868109031,
+    "reservation_firsts": 5.081413507710504
+   },
+   "Jalen Hurts": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "PHI",
+    "holder_loss": 45.13164930788579,
+    "neutral_receiving": -101.9942508125,
+    "player": "Jalen Hurts",
+    "receiver": "IND",
+    "receiving_value": -86.84741781999999,
+    "reservation_firsts": 0
+   },
+   "Jaxon Smith-Njigba (WR)": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "SEA",
+    "holder_loss": 142.2988145,
+    "neutral_receiving": 22.885129156250017,
+    "player": "Jaxon Smith-Njigba",
+    "receiver": "IND",
+    "receiving_value": 95.13258790000002,
+    "reservation_firsts": 3.319297515742476
+   },
+   "Joe Burrow": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "CIN",
+    "holder_loss": 162.7327556,
+    "neutral_receiving": 21.963119835350003,
+    "player": "Joe Burrow",
+    "receiver": "IND",
+    "receiving_value": 122.06320207760004,
+    "reservation_firsts": 4.2027463299721015
+   },
+   "Jordan Love": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "GB",
+    "holder_loss": 152.300706,
+    "neutral_receiving": 25.274612139950015,
+    "player": "Jordan Love",
+    "receiver": "IND",
+    "receiving_value": 99.15213109350003,
+    "reservation_firsts": 3.44593071513462
+   },
+   "Josh Allen": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BUF",
+    "holder_loss": 233.23829569999998,
+    "neutral_receiving": 9.636633581250006,
+    "player": "Josh Allen",
+    "receiver": "IND",
+    "receiving_value": 118.55737472000004,
+    "reservation_firsts": 4.084199515809404
+   },
+   "Justin Herbert": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "LAC",
+    "holder_loss": 51.25787452840295,
+    "neutral_receiving": -117.1751419225,
+    "player": "Justin Herbert",
+    "receiver": "IND",
+    "receiving_value": -99.73192160999999,
+    "reservation_firsts": 0
+   },
+   "Justin Herbert to NYJ": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "LAC",
+    "holder_loss": 51.25787452840295,
+    "neutral_receiving": -117.1751419225,
+    "player": "Justin Herbert",
+    "receiver": "NYJ",
+    "receiving_value": -99.73192160999999,
+    "reservation_firsts": 0
+   },
+   "Justin Herbert to the top-8 club": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "LAC",
+    "holder_loss": 51.25787452840295,
+    "neutral_receiving": -117.1751419225,
+    "player": "Justin Herbert",
+    "receiver": "HOU",
+    "receiving_value": -119.87498316882623,
+    "reservation_firsts": 0
+   },
+   "Kamari Lassiter (CB)": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "HOU",
+    "holder_loss": 21.278775628921874,
+    "neutral_receiving": 18.464236075316272,
+    "player": "Kamari Lassiter",
+    "receiver": "MIA",
+    "receiving_value": 20.972506089724597,
+    "reservation_firsts": 0.7417266419839958
+   },
+   "Lamar Jackson": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BAL",
+    "holder_loss": 56.02102128890392,
+    "neutral_receiving": -47.6520873,
+    "player": "Lamar Jackson",
+    "receiver": "IND",
+    "receiving_value": -22.428966399999997,
+    "reservation_firsts": 0
+   },
+   "Patrick Mahomes": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": 248.33525229999998,
+    "neutral_receiving": -45.64936988749999,
+    "player": "Patrick Mahomes",
+    "receiver": "IND",
+    "receiving_value": 56.23971824000003,
+    "reservation_firsts": 2.0090523120793913
+   },
+   "Trevor Lawrence": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "JAX",
+    "holder_loss": 172.8518816,
+    "neutral_receiving": 22.992806262393756,
+    "player": "Trevor Lawrence",
+    "receiver": "IND",
+    "receiving_value": 140.80738927350004,
+    "reservation_firsts": 4.777466464011053
+   }
+  },
+  "first_mean_neutral": 25.49213281347656,
+  "gate3a": [
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BUF",
+    "holder_loss": 233.23829569999998,
+    "neutral_receiving": 9.636633581250006,
+    "player": "Josh Allen",
+    "receiver": "IND",
+    "receiving_value": 118.55737472000004,
+    "reservation_firsts": 4.084199515809404
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "CIN",
+    "holder_loss": 162.7327556,
+    "neutral_receiving": 21.963119835350003,
+    "player": "Joe Burrow",
+    "receiver": "IND",
+    "receiving_value": 122.06320207760004,
+    "reservation_firsts": 4.2027463299721015
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": 248.33525229999998,
+    "neutral_receiving": -45.64936988749999,
+    "player": "Patrick Mahomes",
+    "receiver": "IND",
+    "receiving_value": 56.23971824000003,
+    "reservation_firsts": 2.0090523120793913
+   }
+  ],
+  "gate3b": [
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BUF",
+    "holder_loss": 233.23829569999998,
+    "neutral_receiving": 9.636633581250006,
+    "player": "Josh Allen",
+    "receiver": "GB",
+    "receiving_value": -33.25210777828916,
+    "reservation_firsts": 0
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "CIN",
+    "holder_loss": 162.7327556,
+    "neutral_receiving": 21.963119835350003,
+    "player": "Joe Burrow",
+    "receiver": "GB",
+    "receiving_value": -21.650773053795884,
+    "reservation_firsts": 0
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": 248.33525229999998,
+    "neutral_receiving": -45.64936988749999,
+    "player": "Patrick Mahomes",
+    "receiver": "GB",
+    "receiving_value": -84.27336026652003,
+    "reservation_firsts": 0
+   }
+  ],
+  "gate3c": [
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": 108.22465777585,
+    "neutral_receiving": 59.96023569913094,
+    "player": "George Karlaftis",
+    "receiver": "CHI",
+    "receiving_value": 37.743225637116595,
+    "reservation_firsts": 1.8042530454017118
+   },
+   {
+    "cost_firsts": 4.751589565348762,
+    "cost_picks": [
+     "the No. 8 pick",
+     "Baltimore's 2028 first-round pick",
+     "the No. 43 pick",
+     "the No. 74 pick",
+     "the No. 105 pick",
+     "Baltimore's 2029 second-round pick"
+    ],
+    "holder": "KC",
+    "holder_loss": 108.22465777585,
+    "neutral_receiving": 59.96023569913094,
+    "player": "George Karlaftis",
+    "receiver": "BAL",
+    "receiving_value": 125.77790868109031,
+    "reservation_firsts": 5.081413507710504
+   }
+  ],
+  "pack": "2027-20261210T1632Z",
+  "strong_rule_met": true,
+  "verdicts": {
+   "3a": false,
+   "3b Joe Burrow": true,
+   "3b Josh Allen": true,
+   "3b Patrick Mahomes": true,
+   "3c": true
+  }
+ },
+ "gate4": {
+  "note": "need_gates_test on the new pack, all position counts in band",
+  "passed": true
+ },
+ "gate5": {
+  "note": "TestStartersAreNotGivenAway fails on the real pack: LV gives Crosby for a sixth (+13.9), HOU gives Collins (+28.7). The suite passes on pack-small.",
+  "passed": false
+ },
+ "gates_python": {
+  "gate1": {
+   "current": {
+    "lopsided_passed": true,
+    "lopsided_rate": 0.955,
+    "m0": 2.75,
+    "m0_found": true,
+    "per_draft": [
+     {
+      "both_accept": 0.0,
+      "draft": 2015,
+      "dropped": 0,
+      "lopsided_declined": 0.84,
+      "offers": 200,
+      "trades": 24
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2016,
+      "dropped": 0,
+      "lopsided_declined": 0.98,
+      "offers": 200,
+      "trades": 26
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2017,
+      "dropped": 0,
+      "lopsided_declined": 0.975,
+      "offers": 200,
+      "trades": 38
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2018,
+      "dropped": 0,
+      "lopsided_declined": 1.0,
+      "offers": 200,
+      "trades": 38
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2019,
+      "dropped": 0,
+      "lopsided_declined": 0.945,
+      "offers": 200,
+      "trades": 41
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2020,
+      "dropped": 1,
+      "lopsided_declined": 0.97,
+      "offers": 200,
+      "trades": 29
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2021,
+      "dropped": 1,
+      "lopsided_declined": 0.955,
+      "offers": 200,
+      "trades": 30
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2022,
+      "dropped": 0,
+      "lopsided_declined": 0.975,
+      "offers": 200,
+      "trades": 30
+     },
+     {
+      "both_accept": 0.022222222222222223,
+      "draft": 2023,
+      "dropped": 0,
+      "lopsided_declined": 0.965,
+      "offers": 200,
+      "trades": 45
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2024,
+      "dropped": 0,
+      "lopsided_declined": 0.935,
+      "offers": 200,
+      "trades": 29
+     },
+     {
+      "both_accept": 0.02857142857142857,
+      "draft": 2025,
+      "dropped": 0,
+      "lopsided_declined": 0.945,
+      "offers": 200,
+      "trades": 35
+     }
+    ],
+    "real_passed": false,
+    "real_rate": 0.011834319526627219
+   },
+   "fallback_rule": true,
+   "first_fit_draft_note": null,
+   "passed": true,
+   "rule": {
+    "lopsided_passed": true,
+    "lopsided_rate": 0.955,
+    "m0": 2.75,
+    "m0_found": true,
+    "per_draft": [
+     {
+      "both_accept": 0.0,
+      "draft": 2015,
+      "dropped": 0,
+      "lopsided_declined": 0.84,
+      "offers": 200,
+      "trades": 24
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2016,
+      "dropped": 0,
+      "lopsided_declined": 0.98,
+      "offers": 200,
+      "trades": 26
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2017,
+      "dropped": 0,
+      "lopsided_declined": 0.975,
+      "offers": 200,
+      "trades": 38
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2018,
+      "dropped": 0,
+      "lopsided_declined": 1.0,
+      "offers": 200,
+      "trades": 38
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2019,
+      "dropped": 0,
+      "lopsided_declined": 0.945,
+      "offers": 200,
+      "trades": 41
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2020,
+      "dropped": 1,
+      "lopsided_declined": 0.97,
+      "offers": 200,
+      "trades": 29
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2021,
+      "dropped": 1,
+      "lopsided_declined": 0.96,
+      "offers": 200,
+      "trades": 30
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2022,
+      "dropped": 0,
+      "lopsided_declined": 0.975,
+      "offers": 200,
+      "trades": 30
+     },
+     {
+      "both_accept": 0.022222222222222223,
+      "draft": 2023,
+      "dropped": 0,
+      "lopsided_declined": 0.965,
+      "offers": 200,
+      "trades": 45
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2024,
+      "dropped": 0,
+      "lopsided_declined": 0.93,
+      "offers": 200,
+      "trades": 29
+     },
+     {
+      "both_accept": 0.02857142857142857,
+      "draft": 2025,
+      "dropped": 0,
+      "lopsided_declined": 0.945,
+      "offers": 200,
+      "trades": 35
+     }
+    ],
+    "real_passed": false,
+    "real_rate": 0.011834319526627219
+   }
+  },
+  "gate2": {
+   "current": {
+    "passed": false,
+    "priced": 7,
+    "receiver_accepts": 1,
+    "sender_accepts": 6
+   },
+   "rule": {
+    "passed": false,
+    "priced": 7,
+    "receiver_accepts": 0,
+    "sender_accepts": 6
+   },
+   "trades": [
+    {
+     "assets": [
+      "MIN to PHI: 2017 round 1 No. 14",
+      "MIN to PHI: 2018 round 4 No. 130",
+      "PHI to MIN: Sam Bradford"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -13.045,
+       "margin": 2.984,
+       "neutral": -14.93
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 21.716,
+       "margin": 2.612,
+       "neutral": 14.93
+      }
+     },
+     "date": "2016-09-03",
+     "picks_given_firsts": 1.175,
+     "picks_given_neutral": 12.62,
+     "priced": true,
+     "quarterbacks": [
+      "Sam Bradford"
+     ],
+     "receiver": "MIN",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -32.435,
+       "margin": 2.984,
+       "neutral": -34.816
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 24.642,
+       "margin": 2.612,
+       "neutral": 34.816
+      }
+     },
+     "sender": "PHI",
+     "trade_id": 1170
+    },
+    {
+     "assets": [
+      "IND to PHI: 2021 round 3 No. 84",
+      "IND to PHI: 2022 round 1 No. 16 (conditional)",
+      "PHI to IND: Carson Wentz"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -60.168,
+       "margin": 2.935,
+       "neutral": -48.331
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 53.09,
+       "margin": 2.155,
+       "neutral": 48.331
+      }
+     },
+     "date": "2021-03-17",
+     "picks_given_firsts": 1.565,
+     "picks_given_neutral": 16.282,
+     "priced": true,
+     "quarterbacks": [
+      "Carson Wentz"
+     ],
+     "receiver": "IND",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -61.263,
+       "margin": 3.079,
+       "neutral": -60.749
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 63.941,
+       "margin": 2.125,
+       "neutral": 60.749
+      }
+     },
+     "sender": "PHI",
+     "trade_id": 1538
+    },
+    {
+     "assets": [
+      "LA to DET: 2021 round 3 No. 101",
+      "LA to DET: 2022 round 1 No. 32",
+      "LA to DET: 2023 round 1 No. 6",
+      "LA to DET: Jared Goff",
+      "DET to LA: Matthew Stafford"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -19.191,
+       "margin": 3.062,
+       "neutral": -20.735
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 20.133,
+       "margin": 2.74,
+       "neutral": 18.431
+      }
+     },
+     "date": "2021-03-18",
+     "picks_given_firsts": 2.147,
+     "picks_given_neutral": 22.329,
+     "priced": true,
+     "quarterbacks": [
+      "Matthew Stafford"
+     ],
+     "receiver": "LA",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -14.303,
+       "margin": 3.116,
+       "neutral": -12.261
+      },
+      "sender": {
+       "accepts": false,
+       "gain": -9.749,
+       "margin": 2.672,
+       "neutral": 9.957
+      }
+     },
+     "sender": "DET",
+     "trade_id": 1537
+    },
+    {
+     "assets": [
+      "DEN to SEA: 2022 round 1 No. 9",
+      "DEN to SEA: 2022 round 2 No. 40 (conditional)",
+      "SEA to DEN: 2022 round 4 No. 116 (conditional)",
+      "DEN to SEA: 2022 round 5 No. 145 (conditional)",
+      "DEN to SEA: 2023 round 1 No. 5",
+      "DEN to SEA: 2023 round 2 No. 37",
+      "DEN to SEA: Noah Fant",
+      "DEN to SEA: Shelby Harris",
+      "DEN to SEA: Drew Lock",
+      "SEA to DEN: Russell Wilson"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -57.676,
+       "margin": 3.005,
+       "neutral": -49.39
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 73.23,
+       "margin": 3.272,
+       "neutral": 47.789
+      }
+     },
+     "date": "2022-03-08",
+     "picks_given_firsts": 4.057,
+     "picks_given_neutral": 50.471,
+     "priced": true,
+     "quarterbacks": [
+      "Russell Wilson"
+     ],
+     "receiver": "DEN",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -68.504,
+       "margin": 2.692,
+       "neutral": -53.21
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 54.955,
+       "margin": 3.419,
+       "neutral": 51.609
+      }
+     },
+     "sender": "SEA",
+     "trade_id": 1630
+    },
+    {
+     "assets": [
+      "WAS to IND: 2022 round 2 No. 42 (conditional)",
+      "IND to WAS: 2022 round 2 No. 47 (conditional)",
+      "WAS to IND: 2022 round 3 No. 73 (conditional)",
+      "IND to WAS: 2022 round 7 No. 240 (conditional)",
+      "WAS to IND: 2023 round 2 (WAS) (conditional)",
+      "IND to WAS: Carson Wentz"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -30.163,
+       "margin": 3.316,
+       "neutral": -27.193
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 29.12,
+       "margin": 2.898,
+       "neutral": 27.193
+      }
+     },
+     "date": "2022-03-09",
+     "picks_given_firsts": 2.127,
+     "picks_given_neutral": 26.459,
+     "priced": true,
+     "quarterbacks": [
+      "Carson Wentz"
+     ],
+     "receiver": "WAS",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -48.103,
+       "margin": 3.325,
+       "neutral": -45.864
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 45.879,
+       "margin": 3.035,
+       "neutral": 45.864
+      }
+     },
+     "sender": "IND",
+     "trade_id": 1631
+    },
+    {
+     "assets": [
+      "CLE to HOU: 2022 round 1 No. 13",
+      "CLE to HOU: 2022 round 4 No. 107 (conditional)",
+      "CLE to HOU: 2023 round 1 No. 12",
+      "CLE to HOU: 2023 round 3 No. 73",
+      "CLE to HOU: 2024 round 1 No. 23",
+      "CLE to HOU: 2024 round 4 No. 123",
+      "HOU to CLE: 2024 round 6 No. 203",
+      "HOU to CLE: Deshaun Watson"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -35.982,
+       "margin": 3.675,
+       "neutral": -36.278
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 36.403,
+       "margin": 2.308,
+       "neutral": -71.635
+      }
+     },
+     "date": "2022-03-18",
+     "picks_given_firsts": 3.954,
+     "picks_given_neutral": 49.188,
+     "priced": true,
+     "quarterbacks": [
+      "Deshaun Watson"
+     ],
+     "receiver": "CLE",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -59.001,
+       "margin": 3.636,
+       "neutral": -45.39
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 8.638,
+       "margin": 2.321,
+       "neutral": -62.523
+      }
+     },
+     "sender": "HOU",
+     "trade_id": 1639
+    },
+    {
+     "assets": [
+      "NYJ to GB: 2023 round 1 No. 13",
+      "GB to NYJ: 2023 round 1 No. 15",
+      "NYJ to GB: 2023 round 2 No. 42",
+      "GB to NYJ: 2023 round 5 No. 170",
+      "NYJ to GB: 2023 round 6 No. 207",
+      "NYJ to GB: 2024 round 1 (NYJ) (conditional)",
+      "GB to NYJ: Aaron Rodgers"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": true,
+       "gain": 4.483,
+       "margin": 3.076,
+       "neutral": 9.013
+      },
+      "sender": {
+       "accepts": false,
+       "gain": -8.418,
+       "margin": 2.429,
+       "neutral": -11.28
+      }
+     },
+     "date": "2023-04-24",
+     "picks_given_firsts": 3.059,
+     "picks_given_neutral": 44.065,
+     "priced": true,
+     "quarterbacks": [
+      "Aaron Rodgers"
+     ],
+     "receiver": "NYJ",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -32.125,
+       "margin": 2.958,
+       "neutral": -22.9
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 8.426,
+       "margin": 2.429,
+       "neutral": 20.633
+      }
+     },
+     "sender": "GB",
+     "trade_id": 1736
+    }
+   ]
+  },
+  "rate_table": {
+   "league_cost_per_point": 2.844394,
+   "positions": {
+    "CB": {
+     "bands": {
+      "1": {
+       "hit_share": 0.6964,
+       "hits": 39,
+       "mean_cost": 28.5933,
+       "picks": 56
+      },
+      "2": {
+       "hit_share": 0.5769,
+       "hits": 30,
+       "mean_cost": 20.2248,
+       "picks": 52
+      },
+      "3": {
+       "hit_share": 0.3548,
+       "hits": 22,
+       "mean_cost": 14.1252,
+       "picks": 62
+      },
+      "4-7": {
+       "hit_share": 0.1577,
+       "hits": 41,
+       "mean_cost": 4.1612,
+       "picks": 260
+      }
+     },
+     "hits": 132,
+     "rate": 1.100187,
+     "raw": 1.1162,
+     "spent": 4610.586,
+     "starter_points": 11.0013,
+     "starter_v": 0.6688
+    },
+    "EDGE": {
+     "bands": {
+      "1": {
+       "hit_share": 0.6042,
+       "hits": 29,
+       "mean_cost": 31.4942,
+       "picks": 48
+      },
+      "2": {
+       "hit_share": 0.3095,
+       "hits": 13,
+       "mean_cost": 20.3133,
+       "picks": 42
+      },
+      "3": {
+       "hit_share": 0.2308,
+       "hits": 12,
+       "mean_cost": 14.3665,
+       "picks": 52
+      },
+      "4-7": {
+       "hit_share": 0.118,
+       "hits": 21,
+       "mean_cost": 4.0094,
+       "picks": 178
+      }
+     },
+     "hits": 75,
+     "rate": 0.987937,
+     "raw": 0.9847,
+     "spent": 3825.616,
+     "starter_points": 18.2107,
+     "starter_v": 0.6079
+    },
+    "IDL": {
+     "bands": {
+      "1": {
+       "hit_share": 0.7812,
+       "hits": 25,
+       "mean_cost": 29.0444,
+       "picks": 32
+      },
+      "2": {
+       "hit_share": 0.3214,
+       "hits": 9,
+       "mean_cost": 20.4121,
+       "picks": 28
+      },
+      "3": {
+       "hit_share": 0.2558,
+       "hits": 11,
+       "mean_cost": 14.2375,
+       "picks": 43
+      },
+      "4-7": {
+       "hit_share": 0.1606,
+       "hits": 22,
+       "mean_cost": 4.2168,
+       "picks": 137
+      }
+     },
+     "hits": 67,
+     "rate": 0.965223,
+     "raw": 0.9551,
+     "spent": 2690.88,
+     "starter_points": 14.784,
+     "starter_v": 0.5549
+    },
+    "IOL": {
+     "bands": {
+      "1": {
+       "hit_share": 0.5806,
+       "hits": 18,
+       "mean_cost": 28.6234,
+       "picks": 31
+      },
+      "2": {
+       "hit_share": 0.8065,
+       "hits": 25,
+       "mean_cost": 20.4803,
+       "picks": 31
+      },
+      "3": {
+       "hit_share": 0.5,
+       "hits": 25,
+       "mean_cost": 14.4862,
+       "picks": 50
+      },
+      "4-7": {
+       "hit_share": 0.1517,
+       "hits": 27,
+       "mean_cost": 4.2523,
+       "picks": 178
+      }
+     },
+     "hits": 95,
+     "rate": 0.906374,
+     "raw": 0.8878,
+     "spent": 3003.428,
+     "starter_points": 12.5194,
+     "starter_v": 0.8428
+    },
+    "K": {
+     "bands": {
+      "1": {
+       "hit_share": 0.0,
+       "hits": 0,
+       "mean_cost": 0.0,
+       "picks": 0
+      },
+      "2": {
+       "hit_share": 0.0,
+       "hits": 0,
+       "mean_cost": 18.0983,
+       "picks": 1
+      },
+      "3": {
+       "hit_share": 0.0,
+       "hits": 0,
+       "mean_cost": 0.0,
+       "picks": 0
+      },
+      "4-7": {
+       "hit_share": 0.6,
+       "hits": 12,
+       "mean_cost": 3.3566,
+       "picks": 20
+      }
+     },
+     "hits": 12,
+     "rate": 0.828509,
+     "raw": 0.6055,
+     "spent": 85.23,
+     "starter_points": 4.1238,
+     "starter_v": 0.9305
+    },
+    "LB": {
+     "bands": {
+      "1": {
+       "hit_share": 0.5938,
+       "hits": 19,
+       "mean_cost": 28.9751,
+       "picks": 32
+      },
+      "2": {
+       "hit_share": 0.4194,
+       "hits": 13,
+       "mean_cost": 20.0303,
+       "picks": 31
+      },
+      "3": {
+       "hit_share": 0.2308,
+       "hits": 9,
+       "mean_cost": 13.9213,
+       "picks": 39
+      },
+      "4-7": {
+       "hit_share": 0.0751,
+       "hits": 13,
+       "mean_cost": 4.1139,
+       "picks": 173
+      }
+     },
+     "hits": 54,
+     "rate": 1.632191,
+     "raw": 1.9569,
+     "spent": 2802.769,
+     "starter_points": 9.3246,
+     "starter_v": 0.8408
+    },
+    "LS": {
+     "bands": {
+      "1": {
+       "hit_share": 0.0,
+       "hits": 0,
+       "mean_cost": 0.0,
+       "picks": 0
+      },
+      "2": {
+       "hit_share": 0.0,
+       "hits": 0,
+       "mean_cost": 0.0,
+       "picks": 0
+      },
+      "3": {
+       "hit_share": 0.0,
+       "hits": 0,
+       "mean_cost": 0.0,
+       "picks": 0
+      },
+      "4-7": {
+       "hit_share": 0.5,
+       "hits": 4,
+       "mean_cost": 1.5889,
+       "picks": 8
+      }
+     },
+     "hits": 4,
+     "rate": 0.957071,
+     "raw": 0.7685,
+     "spent": 12.711,
+     "starter_points": 1.4536,
+     "starter_v": 0.3801
+    },
+    "OT": {
+     "bands": {
+      "1": {
+       "hit_share": 0.7778,
+       "hits": 28,
+       "mean_cost": 31.6612,
+       "picks": 36
+      },
+      "2": {
+       "hit_share": 0.5,
+       "hits": 13,
+       "mean_cost": 20.2519,
+       "picks": 26
+      },
+      "3": {
+       "hit_share": 0.2593,
+       "hits": 7,
+       "mean_cost": 13.8233,
+       "picks": 27
+      },
+      "4-7": {
+       "hit_share": 0.1556,
+       "hits": 14,
+       "mean_cost": 4.0283,
+       "picks": 90
+      }
+     },
+     "hits": 62,
+     "rate": 0.829352,
+     "raw": 0.7808,
+     "spent": 2402.129,
+     "starter_points": 17.4457,
+     "starter_v": 0.827
+    },
+    "P": {
+     "bands": {
+      "1": {
+       "hit_share": 0.0,
+       "hits": 0,
+       "mean_cost": 0.0,
+       "picks": 0
+      },
+      "2": {
+       "hit_share": 0.0,
+       "hits": 0,
+       "mean_cost": 0.0,
+       "picks": 0
+      },
+      "3": {
+       "hit_share": 1.0,
+       "hits": 1,
+       "mean_cost": 16.4115,
+       "picks": 1
+      },
+      "4-7": {
+       "hit_share": 0.4762,
+       "hits": 10,
+       "mean_cost": 3.5658,
+       "picks": 21
+      }
+     },
+     "hits": 11,
+     "rate": 1.016457,
+     "raw": 1.0471,
+     "spent": 91.294,
+     "starter_points": 2.7866,
+     "starter_v": 0.9409
+    },
+    "QB": {
+     "bands": {
+      "1": {
+       "hit_share": 0.5294,
+       "hits": 18,
+       "mean_cost": 37.9815,
+       "picks": 34
+      },
+      "2": {
+       "hit_share": 0.2222,
+       "hits": 2,
+       "mean_cost": 19.7699,
+       "picks": 9
+      },
+      "3": {
+       "hit_share": 0.125,
+       "hits": 2,
+       "mean_cost": 14.0204,
+       "picks": 16
+      },
+      "4-7": {
+       "hit_share": 0.0317,
+       "hits": 2,
+       "mean_cost": 4.2337,
+       "picks": 63
+      }
+     },
+     "hits": 24,
+     "rate": 0.775602,
+     "raw": 0.6276,
+     "spent": 1960.349,
+     "starter_points": 45.7574,
+     "starter_v": 1.0078
+    },
+    "RB": {
+     "bands": {
+      "1": {
+       "hit_share": 0.6,
+       "hits": 9,
+       "mean_cost": 29.2626,
+       "picks": 15
+      },
+      "2": {
+       "hit_share": 0.5172,
+       "hits": 15,
+       "mean_cost": 20.1873,
+       "picks": 29
+      },
+      "3": {
+       "hit_share": 0.2258,
+       "hits": 7,
+       "mean_cost": 14.0209,
+       "picks": 31
+      },
+      "4-7": {
+       "hit_share": 0.0747,
+       "hits": 13,
+       "mean_cost": 4.1988,
+       "picks": 174
+      }
+     },
+     "hits": 44,
+     "rate": 1.290615,
+     "raw": 1.4493,
+     "spent": 2189.617,
+     "starter_points": 12.0717,
+     "starter_v": 0.6085
+    },
+    "S": {
+     "bands": {
+      "1": {
+       "hit_share": 0.8333,
+       "hits": 10,
+       "mean_cost": 28.5445,
+       "picks": 12
+      },
+      "2": {
+       "hit_share": 0.6538,
+       "hits": 17,
+       "mean_cost": 20.0711,
+       "picks": 26
+      },
+      "3": {
+       "hit_share": 0.4444,
+       "hits": 8,
+       "mean_cost": 13.6505,
+       "picks": 18
+      },
+      "4-7": {
+       "hit_share": 0.2195,
+       "hits": 18,
+       "mean_cost": 4.6471,
+       "picks": 82
+      }
+     },
+     "hits": 53,
+     "rate": 0.986965,
+     "raw": 0.9821,
+     "spent": 1491.157,
+     "starter_points": 10.0718,
+     "starter_v": 0.7414
+    },
+    "TE": {
+     "bands": {
+      "1": {
+       "hit_share": 0.8889,
+       "hits": 8,
+       "mean_cost": 28.7172,
+       "picks": 9
+      },
+      "2": {
+       "hit_share": 0.4444,
+       "hits": 8,
+       "mean_cost": 20.5988,
+       "picks": 18
+      },
+      "3": {
+       "hit_share": 0.3103,
+       "hits": 9,
+       "mean_cost": 13.6042,
+       "picks": 29
+      },
+      "4-7": {
+       "hit_share": 0.0707,
+       "hits": 7,
+       "mean_cost": 4.4668,
+       "picks": 99
+      }
+     },
+     "hits": 32,
+     "rate": 1.189678,
+     "raw": 1.3261,
+     "spent": 1465.968,
+     "starter_points": 12.1454,
+     "starter_v": 0.7498
+    },
+    "WR": {
+     "bands": {
+      "1": {
+       "hit_share": 0.587,
+       "hits": 27,
+       "mean_cost": 29.3655,
+       "picks": 46
+      },
+      "2": {
+       "hit_share": 0.5179,
+       "hits": 29,
+       "mean_cost": 20.1773,
+       "picks": 56
+      },
+      "3": {
+       "hit_share": 0.3696,
+       "hits": 17,
+       "mean_cost": 14.0317,
+       "picks": 46
+      },
+      "4-7": {
+       "hit_share": 0.0842,
+       "hits": 17,
+       "mean_cost": 4.1373,
+       "picks": 202
+      }
+     },
+     "hits": 90,
+     "rate": 0.923576,
+     "raw": 0.9074,
+     "spent": 3961.938,
+     "starter_points": 17.0559,
+     "starter_v": 0.667
+    }
+   }
+  },
+  "rates": {
+   "CB": 1.100187,
+   "EDGE": 0.987937,
+   "IDL": 0.965223,
+   "IOL": 0.906374,
+   "K": 0.828509,
+   "LB": 1.632191,
+   "LS": 0.957071,
+   "OT": 0.829352,
+   "P": 1.016457,
+   "QB": 0.775602,
+   "RB": 1.290615,
+   "S": 0.986965,
+   "TE": 1.189678,
+   "WR": 0.923576
+  }
+ },
+ "lane": 329,
+ "pack": "2027-20261210T1632Z (dev)",
+ "verdict": "do not ship: gates 2, 3a, 3c and 5 fail"
+}

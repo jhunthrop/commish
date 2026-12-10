@@ -108,7 +108,7 @@ func (d draft) gradesReady() bool {
 func shortFrame(f frame) frame {
 	w := make([]float64, len(f.weights))
 	copy(w, f.weights[:min(gradeSeasons, len(w))])
-	return frame{weights: w, need: f.need}
+	return frame{weights: w, need: f.need, club: f.club}
 }
 
 // tradeSides measures each side of a trade before it is made.
