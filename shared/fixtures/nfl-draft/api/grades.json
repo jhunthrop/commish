@@ -6,10 +6,10 @@
         "letter": "B+",
         "parts": {
           "cap": 0,
-          "picks": 5.5,
+          "picks": 7,
           "trades": 0
         },
-        "percentile": 66.3,
+        "percentile": 92.3,
         "picks": [
           {
             "board_rank": 1,
@@ -21,16 +21,16 @@
             "value_vs_slot": 1.1
           },
           {
-            "board_rank": 7,
+            "board_rank": 6,
             "letter": "B+",
             "need_fit": "medium",
             "overall": 9,
-            "prospect_id": "cfbd:9900007",
-            "reason": "Ranked 7th, taken 9th, fills a medium need at cornerback",
-            "value_vs_slot": 4.5
+            "prospect_id": "cfbd:9900006",
+            "reason": "Ranked 6th, taken 9th, fills a medium need at edge rusher",
+            "value_vs_slot": 5.9
           }
         ],
-        "roster_value_change": 53.6,
+        "roster_value_change": 61.1,
         "space_after": 69437000,
         "team": "TEN",
         "trades": []
@@ -40,19 +40,19 @@
         "letter": "B",
         "parts": {
           "cap": 0,
-          "picks": 4.2,
+          "picks": 7.3,
           "trades": -4
         },
-        "percentile": 6,
+        "percentile": 11.5,
         "picks": [
           {
-            "board_rank": 6,
-            "letter": "B",
-            "need_fit": "medium",
+            "board_rank": 5,
+            "letter": "B+",
+            "need_fit": "high",
             "overall": 6,
-            "prospect_id": "cfbd:9900006",
-            "reason": "Ranked 6th, taken 6th, fills a medium need at edge rusher",
-            "value_vs_slot": 1.6
+            "prospect_id": "cfbd:9900005",
+            "reason": "Ranked 5th, taken 6th, fills a high need at interior defensive line",
+            "value_vs_slot": 4.7
           },
           {
             "board_rank": 12,
@@ -73,7 +73,7 @@
             "value_vs_slot": 0.6
           }
         ],
-        "roster_value_change": 69.1,
+        "roster_value_change": 65.7,
         "space_after": 42483000,
         "team": "CHI",
         "trades": [

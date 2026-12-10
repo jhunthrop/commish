@@ -66,20 +66,22 @@ func (r *needRule) add(team, pos, id string, held []float64) {
 	r.held[team][pos][id] = held
 }
 
-// heldWorth is the worth a club holds of a player in each need season: all
-// of it in a season his contract covers (a void year does not), his re-sign
-// chance's share in a season his re-signing counts in, none otherwise.
+// heldWorth is the worth a club holds of a player in each horizon season:
+// all of it in a season his contract covers (a void year does not), his
+// re-sign chance's share in a season his re-signing counts in, none
+// otherwise. Need reads the first three; the depth fit reads them all.
 func (p *Pack) heldWorth(worth []float64, contract []ContractYear, resign *Resign) []float64 {
-	return p.heldIn(worth, contract, resign, len(needSeasonWeights))
+	return p.heldIn(worth, contract, resign, len(p.Seasons))
 }
 
-// positionValue is a position's held worth: in each need season the
-// holdings best first, weighted by the depth slots, the seasons weighted.
-func (r *needRule) positionValue(pos string, holdings [][]float64) float64 {
+// positionValue is a position's held worth: in each season weights cover,
+// the holdings best first, weighted by the depth slots, the seasons
+// weighted.
+func (r *needRule) positionValue(pos string, holdings [][]float64, seasonWeights []float64) float64 {
 	slots := r.weights[pos]
 	total := 0.0
 	column := make([]float64, 0, len(holdings))
-	for s, w := range needSeasonWeights {
+	for s, w := range seasonWeights {
 		column = column[:0]
 		for _, h := range holdings {
 			column = append(column, h[s])
@@ -130,7 +132,12 @@ type holdings struct {
 	team   string
 	joined map[string][][]float64
 	left   map[string]map[string]bool
-	values map[string]float64
+	// fitWeights are the club's own season weights, which its depth fit
+	// reads (Lane 334); values and fitValues keep each position's held
+	// worth by the need seasons and by those weights once read.
+	fitWeights []float64
+	values     map[string]float64
+	fitValues  map[string]float64
 }
 
 // holdingsOf is a club's holdings now; nil when the pack carries no rule.
@@ -138,7 +145,7 @@ func (d draft) holdingsOf(team string) *holdings {
 	if d.p.idx.need == nil {
 		return nil
 	}
-	c := &holdings{r: d.p.idx.need, team: team, joined: map[string][][]float64{}, left: map[string]map[string]bool{}}
+	c := &holdings{r: d.p.idx.need, team: team, joined: map[string][][]float64{}, left: map[string]map[string]bool{}, fitWeights: d.p.idx.frames[team].weights}
 	for id, now := range d.st.PlayerTeam {
 		from := ""
 		if base, inPack := d.p.idx.players[id]; inPack {
@@ -177,16 +184,27 @@ func (c *holdings) at(pos string) [][]float64 {
 	return out
 }
 
-// value is the club's held worth at a position now, kept once read.
+// value is the club's held worth at a position now by the need seasons,
+// kept once read.
 func (c *holdings) value(pos string) float64 {
-	if v, ok := c.values[pos]; ok {
+	return c.cached(&c.values, pos, needSeasonWeights)
+}
+
+// fitValue is the club's held worth at a position now by its own season
+// weights, kept once read.
+func (c *holdings) fitValue(pos string) float64 {
+	return c.cached(&c.fitValues, pos, c.fitWeights)
+}
+
+func (c *holdings) cached(values *map[string]float64, pos string, seasonWeights []float64) float64 {
+	if v, ok := (*values)[pos]; ok {
 		return v
 	}
-	if c.values == nil {
-		c.values = map[string]float64{}
+	if *values == nil {
+		*values = map[string]float64{}
 	}
-	v := c.r.positionValue(pos, c.at(pos))
-	c.values[pos] = v
+	v := c.r.positionValue(pos, c.at(pos), seasonWeights)
+	(*values)[pos] = v
 	return v
 }
 
@@ -195,17 +213,24 @@ func (c *holdings) value(pos string) float64 {
 // a starter's slot. A club with a young starter puts a second rookie at
 // the position on the bench, where the depth weights count him little, so
 // it reads near 0 there; a club with nobody reads 1. 1 without a rule.
+//
+// The seasons are weighted by the club's own window (Lane 334), the way its
+// trade frame reads them, not by the need seasons: a rebuild club looks five
+// seasons ahead with the rookie year weighted least, so a rookie who only
+// matches its bridge starter in his first season and passes him after reads
+// as the starter he becomes. Need itself stays on the need seasons, the
+// research rule it shares with the pack.
 func (c *holdings) depthFit(pr *Prospect) float64 {
 	if c == nil {
 		return 1
 	}
-	held := pr.WorthBySeason[:len(needSeasonWeights)]
-	alone := weighted(needSeasonWeights, held)
+	held := pr.WorthBySeason[:len(c.fitWeights)]
+	alone := weighted(c.fitWeights, held)
 	if alone <= 0 {
 		return 1
 	}
-	with := c.r.positionValue(pr.Position, append(c.at(pr.Position), held))
-	return math.Pow(min(1, max(0, (with-c.value(pr.Position))/alone)), depthFitExponent)
+	with := c.r.positionValue(pr.Position, append(c.at(pr.Position), held), c.fitWeights)
+	return math.Pow(min(1, max(0, (with-c.fitValue(pr.Position))/alone)), depthFitExponent)
 }
 
 // liveNeed is a club's need as the session stands: the start's, with each
