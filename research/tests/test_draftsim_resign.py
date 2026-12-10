@@ -226,7 +226,7 @@ def test_pending_free_agents_are_deals_ending_the_season_before_the_draft() -> N
 
 def test_reads_price_the_new_deal_at_the_next_cap_and_skip_ends_past_the_horizon() -> None:
     rows = _synthetic(2000, 10)
-    fits = ResignFits("fallback", fit_fallback(rows), fit_apy(rows), len(rows), SeasonReads.of(_values()))
+    fits = ResignFits("fallback", fit_fallback(rows), fit_apy(rows), len(rows), SeasonReads.of(_values()), {})
     seasons = (2027, 2028, 2029, 2030, 2031)
     caps = {**_CAPS, 2027: 300_000_000.0}
     season_read = SeasonRead(0.8, 0.7, True, 0.2)

@@ -13,7 +13,14 @@ import numpy as np
 import pandas as pd
 
 from research.draftsim.value.depth import DepthTable, depth_seasons, fit_depth
-from research.draftsim.value.expiring import Resign, ResignFits, fit_resign, pending_contracts, read_resigns
+from research.draftsim.value.expiring import (
+    Resign,
+    ResignChoice,
+    ResignFits,
+    fit_resign,
+    pending_contracts,
+    read_resigns,
+)
 from research.draftsim.value.future_picks import (
     Persistence,
     fit_persistence,
@@ -192,11 +199,11 @@ def fit_values(
     curve: Curve | None = None,
     persistence: Persistence | None = None,
     *,
-    resign_model: bool | None = None,
+    resign: ResignChoice | None = None,
 ) -> ValueFits:
     """Every fit a pack for `inputs.draft_year` reads; `curve` and `persistence` given replace their own
-    fits (the trade gate's past packs, amendment A3). `resign_model` chooses the re-sign piece (Lane 318): the
-    model when true, the labeled rates when false, none when None (the trade gate's past packs, judged
+    fits (the trade gate's past packs, amendment A3). `resign` chooses the re-sign piece (Lane 318): the
+    model in a round's features or the labeled rates, none when None (the trade gate's past packs, judged
     without it)."""
     year = inputs.draft_year
     values = onfield_values(inputs.seasons)
@@ -212,14 +219,12 @@ def fit_values(
     depth = fit_depth(inputs.seasons, depth_seasons(year))
     last = values[values["season"] == year - 1]
     observed = {str(p): float(v) for p, v in zip(last["player_id"], last["V"], strict=True)}
-    resign = (
-        None
-        if resign_model is None
-        else fit_resign(inputs.contracts, values, {**inputs.caps_known, **caps}, year, model=resign_model)
+    resign_fits = (
+        None if resign is None else fit_resign(inputs.contracts, values, {**inputs.caps_known, **caps}, year, resign)
     )
     return ValueFits(
         year, ridge, lines, fallback, curve, persistence, caps, growth,
-        project_all(values, ridge, year, HORIZON), depth, observed, resign, failed_positions,
+        project_all(values, ridge, year, HORIZON), depth, observed, resign_fits, failed_positions,
     )  # fmt: skip
 
 
@@ -357,7 +362,7 @@ def _expiry(player: PackPlayer, contract: ContractView, fits: ValueFits, reads: 
         v = projected.v_hat[k] if projected is not None and k < len(projected.v_hat) else 0.0
         pool = pools.get((player.position, k), np.empty(0))
         read = replace(read, rank=scaled_rank(v, pool, player.position))
-    return Expiry(contract, player.position, end, v, player.age + k, read)
+    return Expiry(contract, player.position, end, v, player.age + k, read, known_by=min(end, fits.draft_year - 1))
 
 
 def _roster(
@@ -407,7 +412,11 @@ def _with_resigns(
     pools = projected_pools(fits.projections)
     expiries = [_expiry(p, every[key], fits, fits.resign.reads, pools) for key, p in {**players, **pending}.items()]
     resigns = read_resigns(
-        fits.resign, expiries, ClubBooks(inputs.contracts), {**inputs.caps_known, **fits.caps}, fits.seasons
+        fits.resign,
+        expiries,
+        ClubBooks(inputs.contracts, fits.resign.rounds),
+        {**inputs.caps_known, **fits.caps},
+        fits.seasons,
     )
     return resigns, pending
 

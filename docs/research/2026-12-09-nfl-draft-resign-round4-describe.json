@@ -1,0 +1,319 @@
+{
+  "cases": {
+    "needs": [
+      {
+        "position": "WR",
+        "round3": 1.095,
+        "round4": 1.08,
+        "team": "LAC"
+      },
+      {
+        "position": "QB",
+        "round3": 1.599,
+        "round4": 1.6,
+        "team": "NYJ"
+      }
+    ],
+    "players": [
+      {
+        "name": "Ladd McConkey",
+        "round3": 0.297,
+        "round4": 0.456,
+        "team": "LAC",
+        "worth": 14.6
+      },
+      {
+        "name": "Tre Harris",
+        "round3": 0.297,
+        "round4": 0.456,
+        "team": "LAC",
+        "worth": 12.9
+      },
+      {
+        "name": "Quentin Johnston",
+        "round3": 0.297,
+        "round4": 0.318,
+        "team": "LAC",
+        "worth": 12.6
+      },
+      {
+        "name": "KeAndre Lambert-Smith",
+        "round3": 0.297,
+        "round4": 0.342,
+        "team": "LAC",
+        "worth": 1.9
+      },
+      {
+        "name": "Brenen Thompson",
+        "round3": 0.311,
+        "round4": 0.143,
+        "team": "LAC",
+        "worth": 0.3
+      },
+      {
+        "name": "Caleb Williams",
+        "round3": 0.453,
+        "round4": 0.771,
+        "team": "CHI",
+        "worth": 45.0
+      },
+      {
+        "name": "Jayden Daniels",
+        "round3": 0.343,
+        "round4": 0.672,
+        "team": "WAS",
+        "worth": 25.8
+      },
+      {
+        "name": "Drake Maye",
+        "round3": 0.614,
+        "round4": 0.881,
+        "team": "NE",
+        "worth": 51.5
+      },
+      {
+        "name": "Michael Penix Jr.",
+        "round3": 0.32,
+        "round4": 0.619,
+        "team": "ATL",
+        "worth": 19.9
+      },
+      {
+        "name": "Bo Nix",
+        "round3": 0.405,
+        "round4": 0.714,
+        "team": "DEN",
+        "worth": 37.4
+      }
+    ]
+  },
+  "described_by_option_status": {
+    "declined": {
+      "events": 26,
+      "resigned": 0.3076923076923077
+    },
+    "exercised": {
+      "events": 44,
+      "resigned": 0.5681818181818182
+    },
+    "not_eligible": {
+      "events": 3986,
+      "resigned": 0.3750627195183141
+    },
+    "undecided": {
+      "events": 150,
+      "resigned": 0.6533333333333333
+    }
+  },
+  "events": {
+    "described": 4206,
+    "train": 7374,
+    "window_described": 1386
+  },
+  "round3_ordinary_events": {
+    "gate": {
+      "base_brier": 0.24207159602150832,
+      "brier": 0.21035325867955454,
+      "holdout_rate": 0.43546099290780144,
+      "n_holdout": 2820,
+      "n_train": 4636,
+      "passed": true,
+      "skill": 0.1310287446493127,
+      "slope": 1.1289559041915942
+    },
+    "passed": true,
+    "reliability": [
+      {
+        "events": 48,
+        "high": 0.1,
+        "low": 0.0,
+        "mean_predicted": 0.06469237137481808,
+        "observed": 0.14583333333333334
+      },
+      {
+        "events": 81,
+        "high": 0.2,
+        "low": 0.1,
+        "mean_predicted": 0.15381925948858982,
+        "observed": 0.20987654320987653
+      },
+      {
+        "events": 426,
+        "high": 0.3,
+        "low": 0.2,
+        "mean_predicted": 0.27780034158488054,
+        "observed": 0.28169014084507044
+      },
+      {
+        "events": 1228,
+        "high": 0.4,
+        "low": 0.3,
+        "mean_predicted": 0.3315653876329502,
+        "observed": 0.3314332247557003
+      },
+      {
+        "events": 215,
+        "high": 0.5,
+        "low": 0.4,
+        "mean_predicted": 0.4283547018425211,
+        "observed": 0.42790697674418604
+      },
+      {
+        "events": 469,
+        "high": 0.6,
+        "low": 0.5,
+        "mean_predicted": 0.5432962516611123,
+        "observed": 0.6162046908315565
+      },
+      {
+        "events": 62,
+        "high": 0.7,
+        "low": 0.6,
+        "mean_predicted": 0.6450907534078854,
+        "observed": 0.8064516129032258
+      },
+      {
+        "events": 195,
+        "high": 0.8,
+        "low": 0.7,
+        "mean_predicted": 0.7637090383810675,
+        "observed": 0.8205128205128205
+      },
+      {
+        "events": 96,
+        "high": 0.9,
+        "low": 0.8,
+        "mean_predicted": 0.8548510391912408,
+        "observed": 0.8958333333333334
+      },
+      {
+        "events": 0,
+        "high": 1.0,
+        "low": 0.9,
+        "mean_predicted": null,
+        "observed": null
+      }
+    ],
+    "subgroup": {
+      "bottom_quartile_mean": 0.3331949821038355,
+      "events": 517,
+      "passed": true,
+      "quartile_gap": 0.26999708231925573,
+      "spearman": 0.6019980324871013,
+      "top_quartile_mean": 0.6031920644230913
+    }
+  },
+  "round4_all_events": {
+    "gate": {
+      "base_brier": 0.23422036947803831,
+      "brier": 0.185669716222229,
+      "holdout_rate": 0.38659058487874465,
+      "n_holdout": 4206,
+      "n_train": 7374,
+      "passed": true,
+      "skill": 0.20728621239905298,
+      "slope": 1.0311654796153515
+    },
+    "passed": true,
+    "reliability": [
+      {
+        "events": 565,
+        "high": 0.1,
+        "low": 0.0,
+        "mean_predicted": 0.04584601283211901,
+        "observed": 0.0584070796460177
+      },
+      {
+        "events": 68,
+        "high": 0.2,
+        "low": 0.1,
+        "mean_predicted": 0.15470528186598503,
+        "observed": 0.22058823529411764
+      },
+      {
+        "events": 588,
+        "high": 0.3,
+        "low": 0.2,
+        "mean_predicted": 0.23777983292031032,
+        "observed": 0.2261904761904762
+      },
+      {
+        "events": 1624,
+        "high": 0.4,
+        "low": 0.3,
+        "mean_predicted": 0.3386254193296256,
+        "observed": 0.3435960591133005
+      },
+      {
+        "events": 431,
+        "high": 0.5,
+        "low": 0.4,
+        "mean_predicted": 0.43893315351829054,
+        "observed": 0.44779582366589327
+      },
+      {
+        "events": 241,
+        "high": 0.6,
+        "low": 0.5,
+        "mean_predicted": 0.5486950632296366,
+        "observed": 0.5684647302904564
+      },
+      {
+        "events": 260,
+        "high": 0.7,
+        "low": 0.6,
+        "mean_predicted": 0.6526755952052954,
+        "observed": 0.75
+      },
+      {
+        "events": 115,
+        "high": 0.8,
+        "low": 0.7,
+        "mean_predicted": 0.7834867158791582,
+        "observed": 0.7652173913043478
+      },
+      {
+        "events": 297,
+        "high": 0.9,
+        "low": 0.8,
+        "mean_predicted": 0.8520254178681844,
+        "observed": 0.8720538720538721
+      },
+      {
+        "events": 17,
+        "high": 1.0,
+        "low": 0.9,
+        "mean_predicted": 0.9536334978885386,
+        "observed": 0.8823529411764706
+      }
+    ],
+    "subgroup": {
+      "bottom_quartile_mean": 0.07910501621658737,
+      "events": 1903,
+      "passed": true,
+      "quartile_gap": 0.5223311358050459,
+      "spearman": 0.8646040222224406,
+      "top_quartile_mean": 0.6014361520216333
+    }
+  },
+  "round4_ordinary_events": {
+    "gate": {
+      "base_brier": 0.24369182048944185,
+      "brier": 0.20476193257756004,
+      "holdout_rate": 0.43546099290780144,
+      "n_holdout": 2820,
+      "n_train": 7374,
+      "passed": true,
+      "skill": 0.15975049073741265,
+      "slope": 1.1816364339949748
+    },
+    "subgroup": {
+      "bottom_quartile_mean": 0.36810035758143056,
+      "events": 517,
+      "passed": true,
+      "quartile_gap": 0.2914767586220264,
+      "spearman": 0.6221151407399095,
+      "top_quartile_mean": 0.6595771162034569
+    }
+  }
+}

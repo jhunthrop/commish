@@ -11,22 +11,31 @@ several share them. Schools are compared as College Football Data spells them (`
 `Mississippi` is `Ole Miss`, `USF` is `South Florida`: the spellings the boards disagreed on, 2026-12-09). A
 name and position that match exactly one prospect at another school is a transfer and matches him (Lane 317).
 An entry that matches none becomes a `board:` prospect and is counted as unmatched. Ranks are one row per source, prospect and day: a second read on a day replaces that day's.
+
+A board prospect's position is settled over the day's boards (Lane 326, `settle_positions`): each board that
+lists him votes its label, a generic `OL`, `DL` or `DB` only when no board is specific, and a tie goes to ESPN,
+then Pro Football Network, then PFF. PFF labels a college tackle who projects inside as a tackle, where ESPN and
+PFN call him a guard; before this, the first board read (PFF) named every board prospect's position.
 """
 
 import re
 import unicodedata
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from types import MappingProxyType
 from typing import Final
 
-from sqlalchemy import Connection, delete, select
+from sqlalchemy import Connection, delete, select, update
 
 from research.db.schema import PROSPECT_BOARD_RANKS, PROSPECTS
 from research.draftsim.boards import BoardEntry, BoardSource
+from research.draftsim.boards.espn import ESPN_BOARD
+from research.draftsim.boards.pff import PFF_BOARD
+from research.draftsim.boards.pfn import PFN_BOARD
 from research.draftsim.cfbd import CfbdClient, CfbdPick
-from research.draftsim.positions import position_group
+from research.draftsim.positions import is_generic, position_group
 from research.errors import ConfigurationError
 from research.pipeline.table_writes import insert_rows, upsert_rows
 
@@ -37,6 +46,9 @@ _SUFFIXES: Final = frozenset({"jr", "sr", "ii", "iii", "iv", "v"})
 _NOT_WORD: Final = re.compile(r"[^a-z0-9 ]+")
 # A board's school spelling, normalised, to College Football Data's, normalised.
 _SCHOOL_SPELLINGS: Final = MappingProxyType({"miami fl": "miami", "mississippi": "ole miss", "usf": "south florida"})
+# A tied vote on a prospect's position goes to the first of these boards that lists him: ESPN and PFN label the
+# position he projects to in the league, PFF the one he played in college.
+POSITION_TIEBREAK: Final = (ESPN_BOARD, PFN_BOARD, PFF_BOARD)
 
 # The first day of each NFL draft, as the league held it. A rank read on the eve is the board before picks.
 DRAFT_FIRST_DAYS: Final = MappingProxyType({
@@ -83,6 +95,7 @@ class ProspectIngest:
 class BoardIngest:
     written: int
     unmatched: int
+    labels: Mapping[str, str] = MappingProxyType({})  # each listed prospect's position, as this board spells it
 
 
 def _prospect_row(pick: CfbdPick, draft_year: int, now: datetime) -> dict[str, object] | None:
@@ -198,12 +211,14 @@ def ingest_board(conn: Connection, source: BoardSource, draft_year: int, now: da
     known = _known(conn, draft_year)
     created: dict[str, dict[str, object]] = {}
     ranks: dict[str, dict[str, object]] = {}
+    labels: dict[str, str] = {}
     for entry in entries:
         prospect_id = _match(known, entry)
         if prospect_id is None:
             prospect = _new_prospect(entry, draft_year, now)
             prospect_id = str(prospect["prospect_id"])
             created[prospect_id] = prospect
+        labels.setdefault(prospect_id, entry.position)
         ranks.setdefault(
             prospect_id,
             {
@@ -223,4 +238,33 @@ def ingest_board(conn: Connection, source: BoardSource, draft_year: int, now: da
         )
     )
     insert_rows(conn, PROSPECT_BOARD_RANKS, list(ranks.values()))
-    return BoardIngest(written=len(ranks), unmatched=len(created))
+    return BoardIngest(written=len(ranks), unmatched=len(created), labels=labels)
+
+
+def settled_position(labels: Mapping[str, str]) -> tuple[str, str]:
+    """The position the boards' labels (board name to spelling) settle on, and the spelling that names it."""
+    specific = {board: spelling for board, spelling in labels.items() if not is_generic(spelling)}
+    voting = specific or dict(labels)
+    votes = Counter(position_group(spelling) for spelling in voting.values())
+    top = max(votes.values())
+    leaders = {position for position, n in votes.items() if n == top}
+    order = [*(b for b in POSITION_TIEBREAK if b in voting), *sorted(b for b in voting if b not in POSITION_TIEBREAK)]
+    board = next(b for b in order if position_group(voting[b]) in leaders)
+    return position_group(voting[board]), voting[board]
+
+
+def settle_positions(conn: Connection, labels: Mapping[str, Mapping[str, str]]) -> int:
+    """Each board prospect's position from every board's label for him (prospect to board to spelling); returns
+    how many changed."""
+    changed = 0
+    for prospect_id, by_board in labels.items():
+        if not prospect_id.startswith(BOARD_PREFIX) or not by_board:
+            continue
+        position, spelling = settled_position(by_board)
+        result = conn.execute(
+            update(PROSPECTS)
+            .where(PROSPECTS.c.prospect_id == prospect_id, PROSPECTS.c.position != position)
+            .values(position=position, source_position=spelling)
+        )
+        changed += result.rowcount
+    return changed

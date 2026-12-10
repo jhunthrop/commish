@@ -7,7 +7,9 @@ seasons, then refitted on every event and clipped. `fit_platt` is the named alte
 only. `fit_trees` gives the uncalibrated trees. `reliability` is the 10-bin table. `judge_gate` measures the Brier
 skill against the training positions' base rates and the calibration slope on a holdout. `fit_fallback` is the
 labeled fallback: position group x starter flag x worth rank band, each cell shrunk toward his position's rate
-with three pseudo events. `fit_apy` prices the new deal as a share of the cap.
+with three pseudo events. `fit_apy` prices the new deal as a share of the cap. A `FeatureSet` names a round's inputs: `ROUND3` (the
+default) and `ROUND4` (Lane 326, round 4 preregistration 3 and 4), which adds the rookie-deal reads, worth over the
+position's starters' median and the option status one-hot in place of the exercised flag.
 """
 
 from collections.abc import Mapping, Sequence
@@ -21,7 +23,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LinearRegression, LogisticRegression
 
-from research.draftsim.value.resign_events import DEAL_KINDS, GROUPS
+from research.draftsim.value.resign_events import DEAL_KINDS, GROUPS, OPTION_LEVELS
 
 NUMERIC: Final = (
     "age", "age2", "v", "apy_share", "space_share", "tenure",
@@ -35,6 +37,11 @@ TREE_PARAMS: Final = MappingProxyType({
 })  # fmt: skip
 # Increasing in worth and snap shares, decreasing in the worth rank (a smaller rank is more worth).
 MONOTONE: Final = MappingProxyType({"v": 1, "share": 1, "share_prev": 1, "share_max": 1, "rank": -1})
+NUMERIC_ROUND4: Final = (
+    *(name for name in NUMERIC if name != "option"), "rookie_deal", "draft_round", "seasons_since_draft", "worth_rel",
+    "rookie_window",
+)  # fmt: skip
+MONOTONE_ROUND4: Final = MappingProxyType({**MONOTONE, "worth_rel": 1})
 CALIBRATION_FOLDS: Final = 5
 PROBABILITY_CLIP: Final = (0.01, 0.99)
 RELIABILITY_BINS: Final = 10
@@ -52,10 +59,44 @@ def _one_hot_all(values: pd.Series, levels: Sequence[str]) -> np.ndarray:
     return np.column_stack([(values == level).to_numpy(float) for level in levels])
 
 
-def _numeric(frame: pd.DataFrame) -> np.ndarray:
-    age = frame["age"].to_numpy(float)
-    derived = {"age": age, "age2": age**2}
-    return np.column_stack([derived[name] if name in derived else frame[name].to_numpy(float) for name in NUMERIC])
+@dataclass(frozen=True)
+class FeatureSet:
+    """A round's tree inputs: numeric columns, their monotone constraints, and whether the option status enters
+    as a one-hot."""
+
+    round: int
+    numeric: tuple[str, ...]
+    monotone: Mapping[str, int]
+    option_levels: tuple[str, ...] = ()
+    window_events: bool = False  # its events include round 4's option-window events
+
+    def design(self, frame: pd.DataFrame) -> np.ndarray:
+        age = frame["age"].to_numpy(float)
+        derived = {"age": age, "age2": age**2}
+        numeric = [derived[name] if name in derived else frame[name].to_numpy(float) for name in self.numeric]
+        blocks = [
+            np.column_stack(numeric),
+            _one_hot_all(frame["group"], GROUPS),
+            _one_hot_all(frame["kind"], DEAL_KINDS),
+        ]
+        if self.option_levels:
+            blocks.append(_one_hot_all(frame["option_status"], self.option_levels))
+        return np.column_stack(blocks)
+
+    def constraints(self) -> list[int]:
+        return [self.monotone.get(name, 0) for name in self.numeric] + [0] * (
+            len(GROUPS) + len(DEAL_KINDS) + len(self.option_levels)
+        )
+
+    def payload(self) -> dict[str, Any]:
+        return {"round": self.round, "numeric": list(self.numeric), "monotone": dict(self.monotone),
+                "groups": list(GROUPS), "kinds": list(DEAL_KINDS), "option_levels": list(self.option_levels),
+                "window_events": self.window_events}  # fmt: skip
+
+
+ROUND3: Final = FeatureSet(3, NUMERIC, MONOTONE)
+ROUND4: Final = FeatureSet(4, NUMERIC_ROUND4, MONOTONE_ROUND4, OPTION_LEVELS, window_events=True)
+FEATURE_SETS: Final = MappingProxyType({fs.round: fs for fs in (ROUND3, ROUND4)})
 
 
 def position_rates(train: pd.DataFrame) -> dict[str, float]:
@@ -100,32 +141,22 @@ def judge_gate(predicted: np.ndarray, train: pd.DataFrame, holdout: pd.DataFrame
 
 @dataclass(frozen=True)
 class TreeModel:
-    """Round 2's primary model. Its payload describes it; the pack refits it in every build."""
+    """Round 2's primary model on a round's inputs. Its payload describes it; the pack refits it in every build."""
 
     fit: HistGradientBoostingClassifier
     n: int
-
-    @staticmethod
-    def design(frame: pd.DataFrame) -> np.ndarray:
-        return np.column_stack(
-            [_numeric(frame), _one_hot_all(frame["group"], GROUPS), _one_hot_all(frame["kind"], DEAL_KINDS)]
-        )
-
-    @staticmethod
-    def monotone() -> list[int]:
-        return [MONOTONE.get(name, 0) for name in NUMERIC] + [0] * (len(GROUPS) + len(DEAL_KINDS))
+    features: FeatureSet = ROUND3
 
     def predict(self, frame: pd.DataFrame) -> np.ndarray:
-        return np.asarray(self.fit.predict_proba(self.design(frame))[:, 1], dtype=float)
+        return np.asarray(self.fit.predict_proba(self.features.design(frame))[:, 1], dtype=float)
 
     def payload(self) -> dict[str, Any]:
-        return {"kind": "hist_gradient_boosting", "params": dict(TREE_PARAMS), "numeric": list(NUMERIC),
-                "groups": list(GROUPS), "kinds": list(DEAL_KINDS), "monotone": dict(MONOTONE), "n": self.n}  # fmt: skip
+        return {"kind": "hist_gradient_boosting", "params": dict(TREE_PARAMS), **self.features.payload(), "n": self.n}
 
 
-def fit_trees(train: pd.DataFrame) -> TreeModel:
-    model = HistGradientBoostingClassifier(**TREE_PARAMS, monotonic_cst=TreeModel.monotone())
-    return TreeModel(model.fit(TreeModel.design(train), train["resigned"].to_numpy(int)), len(train))
+def fit_trees(train: pd.DataFrame, features: FeatureSet = ROUND3) -> TreeModel:
+    model = HistGradientBoostingClassifier(**TREE_PARAMS, monotonic_cst=features.constraints())
+    return TreeModel(model.fit(features.design(train), train["resigned"].to_numpy(int)), len(train), features)
 
 
 Folds = tuple[tuple[int, ...], ...]
@@ -139,14 +170,14 @@ def season_blocks(seasons: Sequence[int]) -> Folds:
     return tuple(tuple(int(s) for s in block) for block in np.array_split(ordered, CALIBRATION_FOLDS))
 
 
-def out_of_fold_scores(train: pd.DataFrame) -> tuple[np.ndarray, Folds]:
+def out_of_fold_scores(train: pd.DataFrame, features: FeatureSet = ROUND3) -> tuple[np.ndarray, Folds]:
     """Each event's tree score from trees fitted on the other season blocks."""
     seasons = train["season"].astype(int).to_numpy()
     folds = season_blocks(seasons.tolist())
     scores = np.full(len(train), np.nan)
     for block in folds:
         inside = np.isin(seasons, block)
-        scores[inside] = fit_trees(train[~inside]).predict(train[inside])
+        scores[inside] = fit_trees(train[~inside], features).predict(train[inside])
     return scores, folds
 
 
@@ -174,11 +205,11 @@ class CalibratedTrees:
         return {"trees": self.trees.payload(), "calibrator": calibrator, "folds": _folds_payload(self.folds)}
 
 
-def fit_calibrated_trees(train: pd.DataFrame) -> CalibratedTrees:
-    scores, folds = out_of_fold_scores(train)
+def fit_calibrated_trees(train: pd.DataFrame, features: FeatureSet = ROUND3) -> CalibratedTrees:
+    scores, folds = out_of_fold_scores(train, features)
     calibrator = IsotonicRegression(increasing=True, out_of_bounds="clip", y_min=0.0, y_max=1.0)
     calibrator.fit(scores, train["resigned"].to_numpy(int))
-    return CalibratedTrees(fit_trees(train), calibrator, folds)
+    return CalibratedTrees(fit_trees(train, features), calibrator, folds)
 
 
 @dataclass(frozen=True)

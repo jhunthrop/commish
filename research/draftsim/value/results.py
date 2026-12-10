@@ -27,6 +27,11 @@ REAL_TRADE_LABEL: Final = "Computer teams may turn down some trades real teams m
 WIDE_MARGIN_LABEL: Final = "Computer teams weigh trades with a wide margin this week"
 RESIGN_PIECE: Final = "resign"
 RESIGN_LABEL: Final = "The chance to re-sign uses past rates by position, starting role and play"
+# Round 4 adopted early (round 4 amendment A2.1): its own piece, so `resign` keeps meaning the past rates.
+RESIGN_INTERIM_PIECE: Final = "resign:interim"
+RESIGN_INTERIM_LABEL: Final = (
+    "The chance to re-sign comes from a newer model, adopted early and checked again in March before the draft"
+)
 
 
 @dataclass(frozen=True)
@@ -43,12 +48,15 @@ class GateRecord:
     fallbacks: tuple[FallbackPiece, ...] = field(default_factory=tuple)
     pick_rule: bool = False  # round 3 passed: current picks are worth what the team's pick rule takes there
     resign_model: bool = False  # Lane 318's gate passed: the chance to re-sign comes from the model, not the rates
+    resign_round: int = 3  # the model's round: 3, or 4 once round 4's gate passed (Lane 326)
+    resign_status: str = ""  # how the round got there: "interim, fourth look", "confirmed", ... (amendment A2)
 
     def payload(self) -> dict[str, Any]:
         return {"failed_positions": sorted(self.failed_positions), "m0": self.m0,
                 "overpayments": {t: [round(x, 4) for x in v] for t, v in sorted(self.overpayments.items())},
                 "fallbacks": [{"piece": f.piece, "label": f.label} for f in self.fallbacks],
-                "pick_rule": self.pick_rule, "resign_model": self.resign_model}  # fmt: skip
+                "pick_rule": self.pick_rule, "resign_model": self.resign_model,
+                "resign_round": self.resign_round, "resign_status": self.resign_status}  # fmt: skip
 
     @staticmethod
     def from_payload(payload: Mapping[str, Any]) -> "GateRecord":
@@ -57,6 +65,7 @@ class GateRecord:
             {str(t): [float(x) for x in v] for t, v in payload["overpayments"].items()},
             tuple(FallbackPiece(str(f["piece"]), str(f["label"])) for f in payload["fallbacks"]),
             bool(payload.get("pick_rule", False)), bool(payload.get("resign_model", False)),
+            int(payload.get("resign_round", 3)), str(payload.get("resign_status", "")),
         )  # fmt: skip
 
     def with_fallback(self, piece: FallbackPiece) -> "GateRecord":
@@ -67,6 +76,13 @@ class GateRecord:
         kept = tuple(f for f in self.fallbacks if f.piece != RESIGN_PIECE)
         fallbacks = kept if passed else (*kept, FallbackPiece(RESIGN_PIECE, RESIGN_LABEL))
         return replace(self, fallbacks=fallbacks, resign_model=passed)
+
+    def with_resign_round(self, resign_round: int, status: str, *, interim: bool = False) -> "GateRecord":
+        """The record with the model in `resign_round`'s features; an interim adoption names itself in a fallback
+        piece of its own (amendment A2)."""
+        kept = tuple(f for f in self.fallbacks if f.piece not in (RESIGN_PIECE, RESIGN_INTERIM_PIECE))
+        fallbacks = (*kept, FallbackPiece(RESIGN_INTERIM_PIECE, RESIGN_INTERIM_LABEL)) if interim else kept
+        return replace(self, fallbacks=fallbacks, resign_model=True, resign_round=resign_round, resign_status=status)
 
     def for_pack(self) -> "GateRecord":
         """The record a pack reads: off the model, the `resign` fallback is always named (older records lack it)."""

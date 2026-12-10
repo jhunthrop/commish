@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from research.draftsim.value.expiring import fit_resign
+from research.draftsim.value.expiring import ResignChoice, fit_resign
 from research.draftsim.value.load import ContractLine, ContractView
 from research.draftsim.value.resign import (
     CALIBRATION_FOLDS,
@@ -167,6 +167,6 @@ def _league_events() -> tuple[list[ContractView], pd.DataFrame]:
 
 def test_the_pack_fits_calibrated_trees_on_a_pass() -> None:
     contracts, values = _league_events()
-    fits = fit_resign(contracts, values, _CAPS, 2027, model=True)
+    fits = fit_resign(contracts, values, _CAPS, 2027, ResignChoice(model=True, rounds={}))
     assert isinstance(fits.predictor, CalibratedTrees)
     assert fits.payload()["predictor"]["folds"][0] == [2013, 2014, 2015]

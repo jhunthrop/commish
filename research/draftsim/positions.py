@@ -4,7 +4,8 @@ source spelling folded onto it (Lane 311).
 Calls (recorded in the lane report): an outside linebacker is an edge rusher, a generic defensive back is a
 corner, a generic offensive lineman is interior, a fullback is a running back and a kick returner a
 receiver. A pair such as PFN's `DT/EDGE` is the first position it names (Lane 317). An unknown spelling is
-schema drift and fails loudly.
+schema drift and fails loudly. A generic line or secondary word (`OL`, `DL`, `DB`) says less than a board's
+specific one, and does not vote when the boards settle a prospect's position (Lane 326).
 """
 
 from types import MappingProxyType
@@ -30,6 +31,14 @@ _SPELLINGS: Final = MappingProxyType({
     # the boards' codes (Lane 317): PFF's edge and interior defender, PFN's center and nickel back
     "ed": "EDGE", "di": "IDL", "oc": "IOL", "nb": "CB",
 })  # fmt: skip
+
+
+_GENERIC: Final = frozenset({"ol", "dl", "db"})
+
+
+def is_generic(spelling: str) -> bool:
+    """A generic line or secondary word, folded to a position only for want of a specific one."""
+    return spelling.split(_PAIR, maxsplit=1)[0].strip().lower() in _GENERIC
 
 
 def position_group(spelling: str) -> str:

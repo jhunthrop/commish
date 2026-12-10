@@ -38,7 +38,7 @@ from research.draftsim.cap_league import derive_league_cap
 from research.draftsim.cfbd import CfbdClient, cfbd_api_key
 from research.draftsim.draft_order import draft_order
 from research.draftsim.pick_ownership import compute_ownership
-from research.draftsim.prospects import ingest_board, ingest_cfbd_prospects
+from research.draftsim.prospects import ingest_board, ingest_cfbd_prospects, settle_positions
 from research.draftsim.rookie_scale import fit_rookie_scale
 from research.draftsim.value.run import run_pack
 from research.errors import ConfigurationError, ResearchError
@@ -165,11 +165,16 @@ def _prospects(ctx: TaskContext) -> str:
 
 def _boards(ctx: TaskContext) -> str:
     parts = []
+    labels: dict[str, dict[str, str]] = {}
     for source in board_sources(ctx.fetcher, ctx.draft_year):
         with ctx.engine.begin() as conn:
             result = ingest_board(conn, source, ctx.draft_year, ctx.now)
         parts.append(f"{source.name} {result.written} ranks, {result.unmatched} new prospects")
-    return "; ".join(parts)
+        for prospect_id, spelling in result.labels.items():
+            labels.setdefault(prospect_id, {})[source.name] = spelling
+    with ctx.engine.begin() as conn:
+        moved = settle_positions(conn, labels)
+    return "; ".join(parts) + f"; {moved} positions settled anew over the boards"
 
 
 def _pack(ctx: TaskContext) -> str:
