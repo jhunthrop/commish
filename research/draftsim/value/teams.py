@@ -70,19 +70,31 @@ def need_bounds(position: str) -> tuple[float, float]:
     return NEED_FLOOR, NEED_CEILING
 
 
+def league_medians(
+    players: Sequence[RosterPlayer], teams: Sequence[str], depth: Mapping[str, Sequence[float]]
+) -> dict[str, float]:
+    """Each position's median held worth across the clubs, the typical club a need is read against. The pack
+    carries it (`teams_median_by_position`, Lane 324) so the engine reads need live as picks and trades move
+    players."""
+    values = {team: position_values(players, team, depth) for team in teams}
+    return {pos: median(values[team][pos] for team in teams) for pos in POSITIONS}
+
+
+def need_of(position: str, own: float, typical: float) -> float:
+    """(typical / own) ^ 0.5 inside the position's bounds, the ceiling when the club holds nothing there."""
+    floor, ceiling = need_bounds(position)
+    raw = ceiling if own <= 0 else (typical / own) ** NEED_EXPONENT
+    return round(min(ceiling, max(floor, raw)), 3)
+
+
 def needs(
     players: Sequence[RosterPlayer], teams: Sequence[str], depth: Mapping[str, Sequence[float]]
 ) -> dict[str, dict[str, float]]:
-    values = {team: position_values(players, team, depth) for team in teams}
+    typical = league_medians(players, teams, depth)
     out: dict[str, dict[str, float]] = {}
     for team in teams:
-        out[team] = {}
-        for pos in POSITIONS:
-            typical = median(values[other][pos] for other in teams)
-            own = values[team][pos]
-            floor, ceiling = need_bounds(pos)
-            raw = ceiling if own <= 0 else (typical / own) ** NEED_EXPONENT
-            out[team][pos] = round(min(ceiling, max(floor, raw)), 3)
+        own = position_values(players, team, depth)
+        out[team] = {pos: need_of(pos, own[pos], typical[pos]) for pos in POSITIONS}
     return out
 
 

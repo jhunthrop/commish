@@ -41,6 +41,12 @@ type Pack struct {
 	// chance (contracts §1, Lane 318; optional).
 	PendingFreeAgents []PendingFreeAgent `json:"pending_free_agents"`
 	Prospects         []Prospect         `json:"prospects"`
+	// TeamsMedianByPosition and NeedDepthWeights are the need rule's
+	// league median and depth slot weights by position (contracts §1, Lane
+	// 324; optional). With both the engine reads need live after every
+	// pick and trade; without, need stays the pack's.
+	TeamsMedianByPosition map[string]float64   `json:"teams_median_by_position,omitempty"`
+	NeedDepthWeights      map[string][]float64 `json:"need_depth_weights,omitempty"`
 
 	idx index
 }

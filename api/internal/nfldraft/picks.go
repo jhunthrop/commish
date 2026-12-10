@@ -55,20 +55,20 @@ func placeOf(pr *Prospect) int {
 	return min(pr.BoardRank, specialistFirstSlot+(pr.PositionRank-1)*specialistSlotStep)
 }
 
-// pickScore is a prospect's score for a team at a slot: need, the general
+// pickScore is a prospect's score for a team at a slot: need, the share of
+// his worth that reaches the club's field (depthFit, Lane 324), the general
 // manager's position preference and the weighted rookie-deal worth, times
 // the consensus board's availability prior and, for the top of the board,
 // its pull past his rank.
-func (d draft) pickScore(team string, pr *Prospect, overall int) float64 {
+func (d draft) pickScore(team string, f frame, c *holdings, pr *Prospect, overall int) float64 {
 	t := d.p.team(team)
-	f := d.p.idx.frames[team]
 	pref := 1.0
 	if v, ok := t.GM.PosPref[pr.Position]; ok {
 		pref = v
 	}
 	slack := reachSlack + reachSlackRate*float64(overall)
 	prior := 1 / (1 + math.Exp((float64(placeOf(pr)-overall)-slack)/reachScale))
-	return f.needOf(pr.Position) * pref * d.pickWorth(f, pr, overall) * prior * slidePull(pr, overall)
+	return f.needOf(pr.Position) * c.depthFit(pr) * pref * d.pickWorth(f, pr, overall) * prior * slidePull(pr, overall)
 }
 
 // slidePull is the top of the board's pull past a prospect's rank.
@@ -104,18 +104,19 @@ type candidate struct {
 // before it, wherever the board ranks him.
 func (d draft) candidates(team string, overall int) []candidate {
 	taken := d.taken()
+	f, c := d.frame(team), d.holdingsOf(team)
 	out := make([]candidate, 0, pickCandidates)
 	for _, pr := range d.p.idx.byRank {
 		if len(out) == pickCandidates {
 			break
 		}
 		if !taken[pr.ProspectID] && !isSpecialist(pr.Position) {
-			out = append(out, candidate{pr: pr, score: d.pickScore(team, pr, overall)})
+			out = append(out, candidate{pr: pr, score: d.pickScore(team, f, c, pr, overall)})
 		}
 	}
 	for _, pr := range d.p.idx.specialists {
 		if !taken[pr.ProspectID] && placeOf(pr) <= overall {
-			out = append(out, candidate{pr: pr, score: d.pickScore(team, pr, overall)})
+			out = append(out, candidate{pr: pr, score: d.pickScore(team, f, c, pr, overall)})
 		}
 	}
 	slices.SortStableFunc(out, func(a, b candidate) int { return cmpDesc(a.score, b.score) })
@@ -153,7 +154,8 @@ func (d draft) record(overall int, team string, pr *Prospect) Drafted {
 	if d.p.Order.Picks[overall-1].OwnerTeam != team {
 		via = "trade"
 	}
-	dr := Drafted{Overall: overall, Team: team, ProspectID: pr.ProspectID, Via: via}
+	need := d.frame(team).needOf(pr.Position)
+	dr := Drafted{Overall: overall, Team: team, ProspectID: pr.ProspectID, Via: via, Need: &need}
 	d.st.Drafted = append(d.st.Drafted, dr)
 	d.st.PlayerTeam[prospectPrefix+pr.ProspectID] = team
 	d.st.Made = overall

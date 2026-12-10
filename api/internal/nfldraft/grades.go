@@ -114,7 +114,7 @@ func shortFrame(f frame) frame {
 // tradeSides measures each side of a trade before it is made.
 func (d draft) tradeSides(s sides) []TradeSide {
 	side := func(team string, in, out []asset) TradeSide {
-		f := d.p.idx.frames[team]
+		f := d.frame(team)
 		dead := 0.0
 		for _, a := range out {
 			if a.player != nil {
@@ -164,9 +164,18 @@ type pickPart struct {
 
 func (d draft) pickPart(team string, dr Drafted) pickPart {
 	pr := d.p.idx.prospects[dr.ProspectID]
-	need := needLevel(d.p.idx.frames[team].needOf(pr.Position))
+	need := needLevel(d.needAtPick(team, dr, pr))
 	score := pickGradeScore(pr.BoardRank, dr.Overall, need)
 	return pickPart{pr: pr, need: need, score: score, points: score * d.p.scoreUnit(dr.Overall)}
+}
+
+// needAtPick is the team's need at the prospect's position when the pick
+// was made; a state stored before Lane 324 reads the draft's start.
+func (d draft) needAtPick(team string, dr Drafted, pr *Prospect) float64 {
+	if dr.Need != nil {
+		return *dr.Need
+	}
+	return d.p.idx.frames[team].needOf(pr.Position)
 }
 
 func (d draft) score(team string) teamScore {

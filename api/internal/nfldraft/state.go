@@ -41,6 +41,10 @@ type Drafted struct {
 	Team       string `json:"team"`
 	ProspectID string `json:"prospect_id"`
 	Via        string `json:"via"`
+	// Need is the team's need at his position at the moment of the pick
+	// (Lane 324), what the grade's need fit reads; nil in a state stored
+	// before it.
+	Need *float64 `json:"need,omitempty"`
 }
 
 // TradeRecord is one trade done in the session, before the pick at Overall,

@@ -104,10 +104,10 @@ func (d draft) freeAgentsToBe(team string) *[]apitypes.NFLDraftFreeAgentToBe {
 	return &out
 }
 
-// needsOf is a team's full need profile: every position, highest first,
-// ties in the position list's order, an absent multiplier 1.0.
-func needsOf(t *Team) []apitypes.NFLDraftTeamNeed {
-	f := frame{need: t.Need}
+// needsOf is a frame's full need profile, as the session stands: every
+// position, highest first, ties in the position list's order, an absent
+// multiplier 1.0.
+func needsOf(f frame) []apitypes.NFLDraftTeamNeed {
 	order := slices.Clone(draftPositions)
 	slices.SortStableFunc(order, func(a, b string) int { return cmp.Compare(f.needOf(b), f.needOf(a)) })
 	out := make([]apitypes.NFLDraftTeamNeed, 0, len(order))

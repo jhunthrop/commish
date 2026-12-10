@@ -28,6 +28,9 @@ func buildFrames(p *Pack, ix *index) (map[string]frame, frame) {
 	out := make(map[string]frame, len(p.Teams))
 	for _, t := range p.Teams {
 		f := frame{weights: t.SeasonWeights, need: t.Need}
+		if ix.need != nil {
+			f.need = ix.need.startNeeds(t.Team)
+		}
 		if targetRule {
 			f.pickValue, f.has = pickValues(p, ix.byRank, f)
 		}
