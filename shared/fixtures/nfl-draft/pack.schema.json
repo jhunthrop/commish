@@ -171,6 +171,7 @@
           "position": { "$ref": "#/$defs/position" },
           "age": { "type": "number", "minimum": 18 },
           "worth_by_season": { "$ref": "#/$defs/points" },
+          "trade_worth_by_season": { "$ref": "#/$defs/points", "description": "Lane 332: a veteran's contract-blended worth, what the trade valuation reads. Absent (a rookie deal), worth_by_season." },
           "resign": { "$ref": "#/$defs/resign" },
           "contract": {
             "type": "array",
@@ -205,6 +206,7 @@
           "position": { "$ref": "#/$defs/position" },
           "age": { "type": "number", "minimum": 18 },
           "worth_by_season": { "$ref": "#/$defs/points" },
+          "trade_worth_by_season": { "$ref": "#/$defs/points", "description": "Lane 332: a veteran's contract-blended worth, what the trade valuation reads. Absent (a rookie deal), worth_by_season." },
           "resign": { "$ref": "#/$defs/resign" }
         }
       }
@@ -223,11 +225,17 @@
         "^(QB|RB|WR|TE|OT|IOL|EDGE|IDL|LB|CB|S|K|P|LS)$": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0, "maximum": 1 } }
       }
     },
-    "upgrade_rate_by_position": {
-      "description": "Lane 329: r[pos], the draft capital per starter point found at the position over the league's, shrunk toward 1 by its hits. A player's on-field value in a frame is r[pos] times his upgrade over the club's starters. Absent, the engine reads 1 everywhere.",
+    "position_premium": {
+      "description": "Lane 332: p[pos], the multiplier on worth at a position inside the upgrade rule, measured on the 2016 to 2025 veteran trades that cost a first- or second-round pick. A player's on-field value in a frame is p[pos] times his upgrade over the club's starters. Absent, the engine reads 1 everywhere.",
       "type": "object",
       "additionalProperties": false,
-      "patternProperties": { "^(QB|RB|WR|TE|OT|IOL|EDGE|IDL|LB|CB|S|K|P|LS)$": { "type": "number", "exclusiveMinimum": 0 } }
+      "patternProperties": { "^(QB|RB|WR|TE|OT|IOL|EDGE|IDL|LB|CB|S|K|P|LS)$": { "type": "number", "minimum": 0 } }
+    },
+    "free_agency_share": {
+      "description": "Lanes 331 and 332: the share of the draft-year cap that free agency can still turn into wins after April 1. A club sending a player saves his draft-year cap number at this share only, later seasons in full. Absent, the engine reads 1.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
     },
     "prospects": {
       "type": "array",

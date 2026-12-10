@@ -42,11 +42,12 @@ func resignReference(p *Pack, f frame, pl *Player) float64 {
 		}
 		slices.SortFunc(others, cmpDesc)
 		k := starterSlots[pl.Position]
-		up := pl.WorthBySeason[s]
+		worth := tradeWorth(pl.TradeWorthBySeason, pl.WorthBySeason)[s]
+		up := worth
 		if len(others) >= k {
-			up = max(0, pl.WorthBySeason[s]-others[k-1])
+			up = max(0, worth-others[k-1])
 		}
-		surplus := max(0, p.rateOf(pl.Position)*up-float64(pl.Resign.ExpectedAPY)*pointsPerDollar)
+		surplus := max(0, p.premiumOf(pl.Position)*up-float64(pl.Resign.ExpectedAPY)*pointsPerDollar)
 		total += f.weights[s] * pl.Resign.Probability * surplus
 	}
 	return total

@@ -6,12 +6,12 @@ import (
 	"testing"
 )
 
-// The upgrade rule's hand cases (Lane 329), the same numbers as
+// The upgrade rule's hand cases (Lanes 329 and 332), the same numbers as
 // research/tests/test_draftsim_upgrade.py: a club holding quarterbacks of
-// 30 and 5, season weights 1 and 0.5, r[QB] = 2.
+// 30 and 5, season weights 1 and 0.5, p[QB] = 2.
 
 func upgradePack() *Pack {
-	return &Pack{Seasons: []int{2027, 2028}, UpgradeRateByPosition: map[string]float64{"QB": 2}}
+	return &Pack{Seasons: []int{2027, 2028}, PositionPremium: map[string]float64{"QB": 2}}
 }
 
 func handQB(id string, worth float64, cap, bonus int64) *Player {
@@ -71,14 +71,37 @@ func TestMedianClubTakesEachSlotsMedian(t *testing.T) {
 	}
 }
 
-func TestUpgradeRatesReadAbsentAsOne(t *testing.T) {
+func TestPremiumAndShareReadAbsentAsOne(t *testing.T) {
 	var p Pack
 	if err := json.Unmarshal([]byte(`{"seasons":[2027]}`), &p); err != nil {
 		t.Fatal(err)
 	}
-	if got := p.rateOf("QB"); got != 1 {
-		t.Errorf("an absent rate reads %v, want 1", got)
+	if got := p.premiumOf("QB"); got != 1 {
+		t.Errorf("an absent premium reads %v, want 1", got)
 	}
+	if got := p.freeAgencyShare(); got != 1 {
+		t.Errorf("an absent free-agency share reads %v, want 1", got)
+	}
+}
+
+// TestFreeAgencyShareHandCases: a club sending a player saves his
+// draft-year cap at the share only; receiving is unchanged.
+func TestFreeAgencyShareHandCases(t *testing.T) {
+	p, f := upgradePack(), handFrame(handClub)
+	share := 0.1
+	p.FreeAgencyShare = &share
+	// On the field -2 x (25 + 12.5) = -75, cap saved 0.1 x 20 + 0.5 x 20.
+	near(t, "holding", p.frameGain(f, nil, []asset{{player: handStarter}}), -63)
+	near(t, "receiving", p.frameGain(f, []asset{{player: handIncoming}}, nil), -35)
+}
+
+// TestTheRuleReadsTradeWorth: a veteran's contract-blended worth is what
+// the upgrade reads (Lane 332): 2 x (30 + 0.5 x 30) = 90, cost 65.
+func TestTheRuleReadsTradeWorth(t *testing.T) {
+	p, f := upgradePack(), handFrame(handClub)
+	veteran := handQB("v", 40, 50e6, 10e6)
+	veteran.TradeWorthBySeason = []float64{60, 60}
+	near(t, "receiving at trade worth", p.frameGain(f, []asset{{player: veteran}}, nil), 25)
 }
 
 // TestSessionMovesReachTheClub: a prospect a club drafts joins its

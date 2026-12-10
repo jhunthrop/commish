@@ -25,6 +25,7 @@ const (
 	anchorTopEdges  = 16
 	anchorLowFirsts = 3.5
 	anchorHiFirsts  = 6.0
+	herbertFirsts   = 2.0
 )
 
 var anchorQBs = []string{"Josh Allen", "Joe Burrow", "Patrick Mahomes"}
@@ -39,7 +40,7 @@ var reportedQBs = []string{
 func leagueYearHeld(p *Pack, pl *Player) float64 {
 	for _, c := range pl.Contract {
 		if c.Season == p.Seasons[0] && !c.Void {
-			return pl.WorthBySeason[0]
+			return tradeWorth(pl.TradeWorthBySeason, pl.WorthBySeason)[0]
 		}
 	}
 	return 0
@@ -56,7 +57,7 @@ func startersOf(p *Pack, team, pos string) []float64 {
 	}
 	for i := range p.PendingFreeAgents {
 		if fa := &p.PendingFreeAgents[i]; fa.Team == team && fa.Position == pos && slices.Contains(fa.Resign.Seasons, p.Seasons[0]) {
-			held = append(held, fa.Resign.Probability*fa.WorthBySeason[0])
+			held = append(held, fa.Resign.Probability*tradeWorth(fa.TradeWorthBySeason, fa.WorthBySeason)[0])
 		}
 	}
 	slices.SortFunc(held, cmpDesc)
@@ -346,8 +347,13 @@ func TestUpgradeAnchors(t *testing.T) {
 		reads.Cases[name] = tradeCost(p, pl, needyQBClub(p, pl.Team))
 	}
 	if herbert := playerNamed(p, "Justin Herbert"); herbert != nil {
-		reads.Cases["Justin Herbert to NYJ"] = tradeCost(p, herbert, "NYJ")
+		jets := tradeCost(p, herbert, "NYJ")
+		reads.Cases["Justin Herbert to NYJ"] = jets
 		reads.Cases["Justin Herbert to the top-8 club"] = tradeCost(p, herbert, topQBClub(p, herbert.Team))
+		// Gate 3d (Lane 332): at least 2 firsts, or none while the Jets
+		// would give 2 firsts and the Chargers ask more.
+		reads.Verdicts["3d"] = (jets.Cost != nil && *jets.Cost >= herbertFirsts) ||
+			(jets.Cost == nil && jets.Reservation >= herbertFirsts)
 	}
 	for _, pos := range []string{"EDGE", "WR", "CB"} {
 		pl := topAt(p, pos)

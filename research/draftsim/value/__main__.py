@@ -8,8 +8,9 @@ which supersedes rounds 1 and 2), run once, its verdict recorded in the next `dr
 with a known outcome, run once on or after 2027-03-25, recorded either way; `--task resign-round4-describe
 [--results PATH]`: round 4's descriptive run on 2022 to 2025 and the named cases, recording nothing;
 `--task resign-adopt-round4-interim [--results PATH]`: the fourth look's checks (amendment A2.1), round 4
-recorded as an interim when they pass; `--task upgrade-gates --last-slot N [--results PATH]`: Lane 329's `r[pos]`
-table and gates 1 and 2 of the upgrade rule (`N` the live pack's last overall slot), publishing nothing.
+recorded as an interim when they pass; `--task position-premium [--results PATH]`: Lane 332's `p[pos]` fit on
+the 2016 to 2025 veteran trades, publishing nothing; `--task upgrade-gates [--results PATH]`: gates 1 and 2 of
+the upgrade rule under the shipped premiums, publishing nothing.
 
 Writes RESEARCH_DATABASE_URL. The pack runs through `python -m research.draftsim --task pack`.
 """
@@ -26,6 +27,7 @@ from sqlalchemy import Engine
 
 from research.db.engine import make_engine
 from research.db.url import database_url_from_env
+from research.draftsim.value.premium import run_premium
 from research.draftsim.value.resign_gate import run_resign_gate
 from research.draftsim.value.resign_round4 import run_adopt_interim, run_describe, run_resign_gate_round4
 from research.draftsim.value.round3 import run_round3
@@ -40,19 +42,29 @@ DESCRIBE_TASK: Final = "resign-round4-describe"
 ADOPT_TASK: Final = "resign-adopt-round4-interim"
 ROUND4_TASKS: Final = (GATE_TASK, DESCRIBE_TASK, ADOPT_TASK)
 UPGRADE_TASK: Final = "upgrade-gates"
+PREMIUM_TASK: Final = "position-premium"
 
 
-def _upgrade(engine: Engine, last_slot: int | None, results: Path | None) -> int:
-    if last_slot is None:
-        raise SystemExit("--task upgrade-gates needs --last-slot")
+def _premium(engine: Engine, results: Path | None) -> int:
     try:
         with engine.begin() as conn:
-            summary = run_upgrade_gates(conn, datetime.now(UTC), last_slot, results)
+            summary = run_premium(conn, datetime.now(UTC), results)
+    finally:
+        engine.dispose()
+    table = {pos: (row["n"], row["p"]) for pos, row in summary["table"].items()}
+    sys.stdout.write(f"position premium (n, p): {table}" + chr(10))
+    return 0
+
+
+def _upgrade(engine: Engine, results: Path | None) -> int:
+    try:
+        with engine.begin() as conn:
+            summary = run_upgrade_gates(conn, datetime.now(UTC), results)
     finally:
         engine.dispose()
     one, two = summary["gate1"], summary["gate2"]["rule"]
     sys.stdout.write(
-        f"upgrade gates: r {summary['rates']}; gate 1 real {one['rule']['real_rate']:.3f} (current "
+        f"upgrade gates: p {summary['premiums']}; gate 1 real {one['rule']['real_rate']:.3f} (current "
         f"{one['current']['real_rate']:.3f}), lopsided {one['rule']['lopsided_rate']:.3f}, "
         f"{'PASS' if one['passed'] else 'FAIL'}; gate 2 receivers {two['receiver_accepts']}, senders "
         f"{two['sender_accepts']} of {two['priced']}, {'PASS' if two['passed'] else 'FAIL'}" + chr(10)
@@ -88,13 +100,13 @@ def _parser() -> argparse.ArgumentParser:
         "--task",
         choices=(
             "season-inputs", "gates", "gates-round3", "resign-gate-round3", *ROUND4_TASKS, UPGRADE_TASK,
+            PREMIUM_TASK,
         ),
         required=True,
     )  # fmt: skip
     parser.add_argument("--first", type=int, default=FIRST_SNAP_SEASON)
     parser.add_argument("--last", type=int)
     parser.add_argument("--results", type=Path)
-    parser.add_argument("--last-slot", type=int, help="upgrade-gates only: the live pack's last overall slot")
     return parser
 
 
@@ -103,8 +115,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     engine = make_engine(database_url_from_env())
-    if args.task == UPGRADE_TASK:
-        return _upgrade(engine, args.last_slot, args.results)
+    lane_tasks = {UPGRADE_TASK: _upgrade, PREMIUM_TASK: _premium}
+    if args.task in lane_tasks:
+        return lane_tasks[args.task](engine, args.results)
     if args.task in ROUND4_TASKS:
         return _round4(engine, args.task, args.results)
     if args.task == "resign-gate-round3":

@@ -12,6 +12,7 @@ from typing import Any, Final
 import numpy as np
 import pandas as pd
 
+from research.draftsim.value.contract_worth import contract_worth
 from research.draftsim.value.depth import DepthTable, depth_seasons, fit_depth
 from research.draftsim.value.expiring import (
     Resign,
@@ -98,6 +99,10 @@ class ValueFits:
     observed_v: Mapping[str, float]  # V in the season before the draft, by player
     resign: ResignFits | None  # None: a club holds a player only in the seasons his deal covers
     failed_positions: frozenset[str] = field(default_factory=frozenset)
+    # Lane 332's contract worth: the known caps of the years contracts were signed, and each player's first
+    # season in the store (an undrafted player's veteran deal is read against it).
+    signing_caps: Mapping[int, float] = field(default_factory=dict)
+    first_season: Mapping[str, int] = field(default_factory=dict)
 
     @property
     def seasons(self) -> tuple[int, ...]:
@@ -232,6 +237,7 @@ def fit_values(
     return ValueFits(
         year, ridge, lines, fallback, curve, persistence, caps, growth,
         project_all(values, ridge, year, HORIZON), depth, observed, resign_fits, failed_positions,
+        dict(inputs.caps_known), first_seasons(values),
     )  # fmt: skip
 
 
@@ -245,6 +251,12 @@ class PackPlayer:
     worth_by_season: tuple[float, ...]
     lines: tuple[ContractLine | None, ...]
     bonus_after_horizon: float
+    # Lane 332: a veteran's contract-blended worth, what the trade valuation reads; None for a rookie deal.
+    trade_worth_by_season: tuple[float, ...] | None = None
+
+    @property
+    def trade_worth(self) -> tuple[float, ...]:
+        return self.trade_worth_by_season if self.trade_worth_by_season is not None else self.worth_by_season
 
     @property
     def covered(self) -> tuple[bool, ...]:
@@ -323,7 +335,26 @@ def _player(contract: ContractView, fits: ValueFits, caps: Sequence[float]) -> P
         projected.age if projected and projected.age else UNKNOWN_ROOKIE_AGE + (fits.draft_year - contract.year_signed)
     )
     name = contract.name or (projected.name if projected else contract.key)
-    return PackPlayer(contract.key, name, team, position, round(age, 1), worth, line_tuple, after)
+    trade = _trade_worth(contract, fits, model=worth, position=position, projected=projected)
+    return PackPlayer(contract.key, name, team, position, round(age, 1), worth, line_tuple, after, trade)
+
+
+def _trade_worth(
+    contract: ContractView,
+    fits: ValueFits,
+    *,
+    model: tuple[float, ...],
+    position: str,
+    projected: Projected | None,
+) -> tuple[float, ...] | None:
+    """Lane 332 section 2: a veteran's contract-blended worth, None for a rookie deal."""
+    if not is_veteran(contract, fits.first_season):
+        return None
+    return contract_worth(
+        apy=contract.apy, year_signed=contract.year_signed, draft_year=fits.draft_year,
+        signing_caps=fits.signing_caps, caps=fits.cap_list(), model=model, fit=fits.ridge.get(position),
+        level=projected.v_hat[0] if projected else 0.0, age_now=projected.age if projected else None,
+    )  # fmt: skip
 
 
 def _rookie_caps(inputs: PackInputs, fits: ValueFits, last_slot: int) -> dict[int, tuple[float, ...]]:
@@ -373,7 +404,7 @@ def _expiry(player: PackPlayer, contract: ContractView, fits: ValueFits, reads: 
 
 
 def _roster(
-    core_players: Mapping[str, PackPlayer], resigns: Mapping[str, Resign], fits: ValueFits
+    core_players: Mapping[str, PackPlayer], resigns: Mapping[str, Resign], fits: ValueFits, *, trade: bool = False
 ) -> list[RosterPlayer]:
     roster = []
     for p in core_players.values():
@@ -383,13 +414,15 @@ def _roster(
             if resign is not None
             else tuple(float(c) for c in p.covered)
         )
-        roster.append(RosterPlayer(p.player_id, p.team, p.position, p.worth_by_season, held))
+        worth = p.trade_worth if trade else p.worth_by_season
+        roster.append(RosterPlayer(p.player_id, p.team, p.position, worth, held))
     return roster
 
 
-def core_roster(core: Core) -> list[RosterPlayer]:
-    """The core's players and pending free agents as the team pieces read them (held share by season)."""
-    return _roster({**core.players, **core.pending}, core.resigns, core.fits)
+def core_roster(core: Core, *, trade: bool = False) -> list[RosterPlayer]:
+    """The core's players and pending free agents as the team pieces read them (held share by season); with
+    `trade`, at their trade worth (Lane 332), as the upgrade rule's holdings read them."""
+    return _roster({**core.players, **core.pending}, core.resigns, core.fits, trade=trade)
 
 
 def _resign_costs(resigns: Mapping[str, Resign], teams_of: Mapping[str, str]) -> dict[tuple[str, int], float]:

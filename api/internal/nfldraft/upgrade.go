@@ -9,10 +9,10 @@ import (
 )
 
 // Trade value is the upgrade over the starters (contracts §2, amended by
-// Lane 329; research/draftsim/value/frame.py and upgrade.py are the
+// Lanes 329 and 332; research/draftsim/value/frame.py and upgrade.py are the
 // reference): a player's on-field value to a club is the change in its
-// starters' total worth at his position when he joins or leaves, priced by
-// the pack's upgrade_rate_by_position, the same function both ways.
+// starters' total trade worth at his position when he joins or leaves,
+// times the pack's position_premium, the same function both ways.
 
 // starterSlots is how many starters a club fields at each position.
 var starterSlots = map[string]int{
@@ -28,13 +28,31 @@ const medianPrefix = "median:"
 // moves build a new map for each position they touch.
 type clubHoldings map[string]map[string][]float64
 
-// rateOf is r[pos], the price of an upgrade point at the position; 1 when
-// the pack carries none.
-func (p *Pack) rateOf(pos string) float64 {
-	if r, ok := p.UpgradeRateByPosition[pos]; ok {
+// premiumOf is p[pos], the multiplier on worth at the position; 1 when the
+// pack carries none.
+func (p *Pack) premiumOf(pos string) float64 {
+	if r, ok := p.PositionPremium[pos]; ok {
 		return r
 	}
 	return 1
+}
+
+// freeAgencyShare is the share of a draft-year cap number a club saves by
+// sending a player; 1 when the pack carries none.
+func (p *Pack) freeAgencyShare() float64 {
+	if p.FreeAgencyShare == nil {
+		return 1
+	}
+	return *p.FreeAgencyShare
+}
+
+// tradeWorth is the worth the trade valuation reads: a veteran's
+// contract-blended worth, else his model worth (Lane 332).
+func tradeWorth(trade, model []float64) []float64 {
+	if trade != nil {
+		return trade
+	}
+	return model
 }
 
 // heldIn is the worth a club holds of a player in each of the first n
@@ -58,7 +76,7 @@ func (p *Pack) heldIn(worth []float64, contract []ContractYear, resign *Resign, 
 }
 
 func (p *Pack) heldOver(pl *Player) []float64 {
-	return p.heldIn(pl.WorthBySeason, pl.Contract, pl.Resign, len(p.Seasons))
+	return p.heldIn(tradeWorth(pl.TradeWorthBySeason, pl.WorthBySeason), pl.Contract, pl.Resign, len(p.Seasons))
 }
 
 // buildClubs is every club's holdings at the draft's start: its players and
@@ -80,7 +98,8 @@ func buildClubs(p *Pack) map[string]clubHoldings {
 	}
 	for i := range p.PendingFreeAgents {
 		fa := &p.PendingFreeAgents[i]
-		add(fa.Team, fa.Position, fa.PlayerID, p.heldIn(fa.WorthBySeason, nil, &fa.Resign, len(p.Seasons)))
+		worth := tradeWorth(fa.TradeWorthBySeason, fa.WorthBySeason)
+		add(fa.Team, fa.Position, fa.PlayerID, p.heldIn(worth, nil, &fa.Resign, len(p.Seasons)))
 	}
 	return out
 }
@@ -202,15 +221,15 @@ func startersTotal(values []float64, pos string) float64 {
 	return total
 }
 
-// onField is what a player adds to a club's holdings: his worth in each
-// season his contract covers that is not a void year.
+// onField is what a player adds to a club's holdings: his trade worth in
+// each season his contract covers that is not a void year.
 func (p *Pack) onField(pl *Player) []float64 {
-	return p.heldIn(pl.WorthBySeason, pl.Contract, nil, len(p.Seasons))
+	return p.heldIn(tradeWorth(pl.TradeWorthBySeason, pl.WorthBySeason), pl.Contract, nil, len(p.Seasons))
 }
 
 // onFieldGain is a club's on-field gain from a trade's players: at each
 // position they play, the starters' total after the trade less before,
-// season weighted and priced by r[pos]. A player sent counts at his
+// season weighted and times p[pos]. A player sent counts at his
 // contract seasons only (his re-sign seasons are his rights, resignValue),
 // added first when the club does not hold him (the neutral club), so a
 // single player's gain is his upgrade over the club without him, either way.
@@ -244,7 +263,7 @@ func (p *Pack) onFieldGain(f frame, receives, sends []*Player) float64 {
 				after = append(after, p.onField(pl))
 			}
 		}
-		rate := p.rateOf(pos)
+		rate := p.premiumOf(pos)
 		for s, w := range f.weights {
 			total += w * rate * (startersTotal(column(after, s), pos) - startersTotal(column(slices.Collect(maps.Values(before)), s), pos))
 		}

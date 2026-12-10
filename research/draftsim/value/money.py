@@ -9,6 +9,7 @@ position's 10th percentile share; a thin position takes its group's line and kee
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from statistics import median
+from types import MappingProxyType
 from typing import Any, Final
 
 import numpy as np
@@ -20,6 +21,15 @@ GROWTH_EXCLUDED: Final = frozenset({2021, 2022})
 MIN_CONTRACTS: Final = 15
 FLOOR_QUANTILE: Final = 0.10
 POINT: Final = 1_000_000.0
+# The share of a draft-year season's cap that free agency can still turn into wins after April 1: the 2016 to 2025
+# veteran signings dated April 1 to September 30 (ESPN's transactions) over the clubs' April 1 cap space. Fit by
+# Lane 331 (`lane-331-wins-worth`, its preregistration 2.5 and results doc), reused as a constant by Lane 332.
+FREE_AGENCY_SHARE: Final = 0.1085
+# p[pos], the position premium the upgrade rule multiplies worth by (Lane 332, its preregistration section 3):
+# measured on the 2016 to 2025 veteran trades that cost a first- or second-round pick, each the multiplier that
+# zeroes the receiving club's neutral balance, the median per position shrunk toward 1 by n / (n + 5), 1 under 3
+# trades. Fit by `python -m research.draftsim.value --task position-premium`; a position absent reads 1.
+POSITION_PREMIUM: Final[Mapping[str, float]] = MappingProxyType({})
 _LINE_POINTS: Final = 2
 
 

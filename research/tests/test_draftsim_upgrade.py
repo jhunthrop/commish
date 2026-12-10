@@ -1,18 +1,16 @@
-"""Lane 329: trade value is the upgrade over the starters (frame.py's rule and upgrade.py's pieces).
+"""Lanes 329 and 332: trade value is the upgrade over the starters on `p[pos] x` trade worth (frame.py's rule and
+upgrade.py's pieces), a sent player's draft-year cap saved at the free-agency share.
 
 The hand cases here are mirrored in api/internal/nfldraft/upgrade_test.go, so the engine and the reference
 agree on the same numbers."""
 
-import math
-
-import pandas as pd
 import pytest
 
 from research.draftsim.value.frame import Club, Frame, PickAsset, PlayerAsset, frame_gain, upgrade
-from research.draftsim.value.upgrade import median_club, shrink, starter_levels
+from research.draftsim.value.upgrade import median_club
 
 WEIGHTS = (1.0, 0.5)
-RATES = {"QB": 2.0}
+RATES = {"QB": 2.0}  # p[QB]
 
 
 def _qb(pid: str, worth: float, cap: float, bonus: float = 0.0, **resign: object) -> PlayerAsset:
@@ -78,20 +76,21 @@ def test_median_club_takes_each_slot_s_median() -> None:
     assert wide == {"median:WR:1": (7.0,), "median:WR:2": (1.5,), "median:WR:3": (0.0,)}
 
 
-def test_shrink_goes_halfway_in_logs_at_twenty_hits() -> None:
-    assert shrink(4.0, 20) == pytest.approx(2.0)
-    assert shrink(4.0, 0) == 1.0
-    assert shrink(1000.0, 1_000_000) == pytest.approx(10.0, rel=1e-3)
-    assert math.isclose(shrink(0.25, 20), 0.5)
+def test_holding_saves_the_draft_year_cap_at_the_free_agency_share() -> None:
+    frame = Frame(WEIGHTS, {}, club=Club({"QB": CLUB}, RATES, free_agency_share=0.1))
+    # on-field -2 x (25 + 12.5) = -75, cap saved 0.1 x 20 + 0.5 x 20 = 12.
+    assert frame_gain(frame, [], [STARTER]) == pytest.approx(-63.0)
 
 
-def test_starter_levels_read_each_club_seasons_k_best() -> None:
-    values = pd.DataFrame(
-        [
-            {"season": 2020, "team": "A", "pos": "QB", "V": 1.0},
-            {"season": 2020, "team": "A", "pos": "QB", "V": 0.2},
-            {"season": 2020, "team": "B", "pos": "QB", "V": 0.6},
-            {"season": 2020, "team": "C", "pos": "QB", "V": 0.4},
-        ]
-    )
-    assert starter_levels(values)["QB"] == pytest.approx(0.6)
+def test_receiving_is_unchanged_by_the_free_agency_share() -> None:
+    frame = Frame(WEIGHTS, {}, club=Club({"QB": CLUB}, RATES, free_agency_share=0.1))
+    assert frame_gain(frame, [INCOMING], []) == pytest.approx(-35.0)
+
+
+def test_the_rule_reads_trade_worth_and_the_reference_model_worth() -> None:
+    veteran = PlayerAsset("v", "QB", (40.0, 40.0), (50e6, 50e6), (10e6, 0.0), (True, True),
+                          trade_worth_by_season=(60.0, 60.0))  # fmt: skip
+    # Rule: 2 x (30 + 0.5 x 30) = 90 on the field, cost 65.
+    assert frame_gain(_frame(CLUB), [veteran], []) == pytest.approx(25.0)
+    # Reference: 1.5 x ((40 - 40) + 0.5 x (40 - 50)), model worth as before.
+    assert frame_gain(Frame(WEIGHTS, {"QB": 1.5}), [veteran], []) == pytest.approx(-7.5)

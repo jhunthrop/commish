@@ -1,8 +1,11 @@
-"""THE VETERAN QUARTERBACK TRADES THE PREMIUM IS MEASURED ON (Lane 328, preregistration part A).
+"""THE VETERAN TRADES THE POSITION PREMIUM IS MEASURED ON (Lane 328, preregistration part A; Lane 332,
+docs/research/2026-12-10-nfl-draft-contract-worth-preregistration.md section 3).
 
-Every trade in the store dated 2016 through 2025 in which a quarterback on a veteran contract (preregistration
-1.5, `build.is_veteran`) moved and the club receiving him gave at least one first- or second-round pick of the
-current or a later draft. Conditional assets count as the store records them. A pick the store records as the
+Every trade in the store dated 2016 through 2025 between two clubs in which a player on a veteran contract
+(preregistration 1.5, `build.is_veteran`) moved and the club receiving him gave at least one first- or
+second-round pick of the current or a later draft. The trade's position is that of the veteran the receiving
+club took with the largest APY; Lane 328's quarterback list is the trades in which it took a veteran
+quarterback. Conditional assets count as the store records them. A pick the store records as the
 player drafted with it (a draft held after the trade date) is read back as that pick: its season, round and
 overall number, the club that gave it as its original club.
 """
@@ -49,12 +52,14 @@ class TradeItem:
 
 
 @dataclass(frozen=True)
-class QbTrade:
+class VeteranTrade:
     trade_id: int
     trade_date: date
     receiver: str
     sender: str
-    quarterbacks: tuple[str, ...]  # the veteran quarterbacks the receiver took, by name
+    position: str  # the position of the veteran the receiver took with the largest APY
+    veterans: tuple[str, ...]  # the veterans the receiver took, by name
+    positions: frozenset[str]  # every position among them
     items: tuple[TradeItem, ...]
 
     @property
@@ -64,7 +69,7 @@ class QbTrade:
 
     def payload(self) -> dict[str, Any]:
         return {"trade_id": self.trade_id, "date": self.trade_date.isoformat(), "receiver": self.receiver,
-                "sender": self.sender, "quarterbacks": list(self.quarterbacks),
+                "sender": self.sender, "position": self.position, "veterans": list(self.veterans),
                 "assets": [describe(i) for i in self.items]}  # fmt: skip
 
 
@@ -126,17 +131,24 @@ def read_trades(conn: Connection) -> dict[int, tuple[date, list[TradeItem]]]:
     return out
 
 
-def _veteran_quarterbacks(
+@dataclass(frozen=True)
+class _Taken:
+    name: str
+    position: str
+    apy: float
+
+
+def _veterans(
     items: Sequence[TradeItem], contracts: Mapping[str, ContractView], first: Mapping[str, int]
-) -> dict[str, list[str]]:
-    """Receiving club to the names of the veteran quarterbacks it took."""
-    out: dict[str, list[str]] = defaultdict(list)
+) -> dict[str, list[_Taken]]:
+    """Receiving club to the veterans it took."""
+    out: dict[str, list[_Taken]] = defaultdict(list)
     for item in items:
         if item.is_pick or item.player_id is None:
             continue
         contract = contracts.get(item.player_id)
-        if contract is not None and contract.position == QB and is_veteran(contract, first):
-            out[item.received].append(item.label)
+        if contract is not None and contract.position is not None and is_veteran(contract, first):
+            out[item.received].append(_Taken(item.label, contract.position, contract.apy))
     return out
 
 
@@ -146,13 +158,13 @@ def _gave_top_pick(items: Sequence[TradeItem], club: str, year: int) -> bool:
     )
 
 
-def select_trades(conn: Connection) -> list[QbTrade]:
-    """Part A's trades, in date order."""
+def select_trades(conn: Connection) -> list[VeteranTrade]:
+    """Every receiving club's veteran trade of the window, in date order."""
     trades = read_trades(conn)
     by_year: dict[int, list[int]] = defaultdict(list)
     for trade_id, (day, _items) in trades.items():
         by_year[day.year].append(trade_id)
-    selected: list[QbTrade] = []
+    selected: list[VeteranTrade] = []
     for year, ids in sorted(by_year.items()):
         inputs = load_inputs(conn, year, datetime(year, 12, 31, tzinfo=UTC))
         contracts = rostered(inputs.contracts, year, live=False)
@@ -160,8 +172,17 @@ def select_trades(conn: Connection) -> list[QbTrade]:
         for trade_id in ids:
             day, items = trades[trade_id]
             clubs = {i.gave for i in items} | {i.received for i in items}
-            for receiver, names in _veteran_quarterbacks(items, contracts, first).items():
+            for receiver, taken in _veterans(items, contracts, first).items():
                 if len(clubs) == TWO_CLUBS and _gave_top_pick(items, receiver, year):
                     sender = next(iter(clubs - {receiver}))
-                    selected.append(QbTrade(trade_id, day, receiver, sender, tuple(names), tuple(items)))
+                    lead = max(taken, key=lambda t: t.apy)
+                    selected.append(VeteranTrade(
+                        trade_id, day, receiver, sender, lead.position, tuple(t.name for t in taken),
+                        frozenset(t.position for t in taken), tuple(items),
+                    ))  # fmt: skip
     return sorted(selected, key=lambda t: (t.trade_date, t.trade_id))
+
+
+def quarterback_trades(trades: Sequence[VeteranTrade]) -> list[VeteranTrade]:
+    """Lane 328's list: the trades in which the receiving club took a veteran quarterback."""
+    return [t for t in trades if QB in t.positions]

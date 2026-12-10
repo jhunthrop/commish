@@ -75,6 +75,7 @@ def player_asset(player: PackPlayer) -> PlayerAsset:
         tuple(line.prorated_bonus if line else 0.0 for line in lines),
         tuple(line is not None for line in lines),
         player.bonus_after_horizon,
+        trade_worth_by_season=player.trade_worth_by_season,
     )
 
 

@@ -29,7 +29,6 @@ from pathlib import Path
 from typing import Any, Final, Protocol
 
 import jsonschema
-import pandas as pd
 from sqlalchemy import Connection, text
 
 from research.draftsim.value.build import (
@@ -43,13 +42,12 @@ from research.draftsim.value.build import (
 from research.draftsim.value.expiring import Resign, ResignChoice
 from research.draftsim.value.gm import GmProfile, profiles
 from research.draftsim.value.load import PackInputs
-from research.draftsim.value.onfield import onfield_values
+from research.draftsim.value.money import FREE_AGENCY_SHARE, POSITION_PREMIUM
 from research.draftsim.value.prospects import prospect_worth
 from research.draftsim.value.resign import FEATURE_SETS
 from research.draftsim.value.resign_events import draft_rounds
 from research.draftsim.value.results import GateRecord
 from research.draftsim.value.teams_codes import NFLVERSE_TEAMS, POSITIONS, TEAM_NAMES, current_team_code, pack_position
-from research.draftsim.value.upgrade import fit_rates
 from research.errors import ResearchError
 from research.model.artifacts import publish_artifact
 from research.web_contract import contract_dir
@@ -112,9 +110,6 @@ class PackSources:
     future_owners: Mapping[tuple[int, int, str], str]
     prospects: Sequence[BoardProspect]
     gate: GateRecord
-    # The 2012 to 2022 drafts' picks `r[pos]` is fitted on (Lane 329, `upgrade.read_rate_picks`); None leaves
-    # `upgrade_rate_by_position` out, and the engine reads 1 everywhere.
-    rate_picks: pd.DataFrame | None = None
 
 
 def _money(value: float) -> int:
@@ -130,13 +125,21 @@ def _player_json(player: PackPlayer, seasons: Sequence[int], resign: Resign | No
         if line is not None
     ]  # fmt: skip
     out = {"player_id": player.player_id, "name": player.name, "team": player.team, "position": player.position,
-           "age": player.age, "worth_by_season": list(player.worth_by_season), "contract": contract}  # fmt: skip
+           "age": player.age, "worth_by_season": list(player.worth_by_season), "contract": contract,
+           **_trade_worth_json(player)}  # fmt: skip
     return out if resign is None else {**out, "resign": resign.payload()}
+
+
+def _trade_worth_json(player: PackPlayer) -> dict[str, Any]:
+    """A veteran's contract-blended worth (Lane 332), absent for a rookie deal."""
+    if player.trade_worth_by_season is None:
+        return {}
+    return {"trade_worth_by_season": list(player.trade_worth_by_season)}
 
 
 def _pending_json(player: PackPlayer, resign: Resign | None) -> dict[str, Any]:
     out = {"player_id": player.player_id, "name": player.name, "team": player.team, "position": player.position,
-           "age": player.age, "worth_by_season": list(player.worth_by_season)}  # fmt: skip
+           "age": player.age, "worth_by_season": list(player.worth_by_season), **_trade_worth_json(player)}  # fmt: skip
     return out if resign is None else {**out, "resign": resign.payload()}
 
 
@@ -158,13 +161,8 @@ def _prospects_json(core: Core, prospects: Sequence[BoardProspect]) -> list[dict
     ]  # fmt: skip
 
 
-def assemble(  # noqa: PLR0913, PLR0917 - the pack's pieces
-    core: Core,
-    sources: PackSources,
-    gm: Mapping[str, GmProfile],
-    built_at: datetime,
-    caps_known: Mapping[int, float],
-    rates: Mapping[str, float] | None = None,
+def assemble(
+    core: Core, sources: PackSources, gm: Mapping[str, GmProfile], built_at: datetime, caps_known: Mapping[int, float]
 ) -> dict[str, Any]:
     fits = core.fits
     seasons = list(fits.seasons)
@@ -188,7 +186,8 @@ def assemble(  # noqa: PLR0913, PLR0917 - the pack's pieces
                                 for p in sorted(core.pending.values(), key=lambda p: p.player_id)],
         "prospects": _prospects_json(core, sources.prospects),
         **_need_rule_json(core),
-        **({"upgrade_rate_by_position": {pos: rates[pos] for pos in POSITIONS}} if rates else {}),
+        "position_premium": {pos: POSITION_PREMIUM.get(pos, 1.0) for pos in POSITIONS},
+        "free_agency_share": FREE_AGENCY_SHARE,
     }  # fmt: skip
 
 
@@ -266,12 +265,7 @@ def build_from(inputs: PackInputs, sources: PackSources, built_at: datetime) -> 
     sources = replace(sources, gate=gate)
     core, fits = live_core(inputs, gate, max(p.overall for p in sources.order))
     gm = profiles(sources.gate.m0, inputs.trades, inputs.draft_picks, sources.gate.overpayments, NFLVERSE_TEAMS)
-    rates = (
-        None
-        if sources.rate_picks is None
-        else fit_rates(core, onfield_values(inputs.seasons), sources.rate_picks).rates()
-    )
-    return assemble(core, sources, gm, built_at, inputs.caps_known, rates), fits
+    return assemble(core, sources, gm, built_at, inputs.caps_known), fits
 
 
 def live_core(inputs: PackInputs, gate: GateRecord, last_slot: int) -> tuple[Core, ValueFits]:
