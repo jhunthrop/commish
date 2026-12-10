@@ -144,7 +144,14 @@ def project_all(values: pd.DataFrame, ridge: Mapping[str, RidgeFit], start: int,
     return out
 
 
-def _is_veteran(contract: ContractView, first_season: Mapping[str, int]) -> bool:
+def first_seasons(values: pd.DataFrame) -> dict[str, int]:
+    """Each player's first season in the store, what an undrafted player's veteran deal is read against."""
+    return {str(k): int(v) for k, v in values.groupby("player_id")["season"].min().items()}
+
+
+def is_veteran(contract: ContractView, first_season: Mapping[str, int]) -> bool:
+    """Preregistration 1.5's veteran contract: signed after his rookie deal's year, or, undrafted, after his
+    first season in the store."""
     if contract.draft_year is not None:
         return contract.year_signed > contract.draft_year
     first = first_season.get(contract.key)
@@ -160,13 +167,13 @@ def _priced(  # noqa: PLR0913 - the window's contracts and the reads that price 
     *,
     by_share: bool,
 ) -> list[PricedContract]:
-    first_season = {str(k): int(v) for k, v in values.groupby("player_id")["season"].min().items()}
+    first_season = first_seasons(values)
     projections = {year: project_all(values[values["season"] < year], ridge, year, 1) for year in years}
     out: list[PricedContract] = []
     for contract in contracts:
         if contract.year_signed not in projections or contract.apy <= 0 or contract.position is None:
             continue
-        if not _is_veteran(contract, first_season) or contract.year_signed not in caps:
+        if not is_veteran(contract, first_season) or contract.year_signed not in caps:
             continue
         projected = projections[contract.year_signed].get(contract.key)
         if projected is None:
@@ -378,6 +385,11 @@ def _roster(
         )
         roster.append(RosterPlayer(p.player_id, p.team, p.position, p.worth_by_season, held))
     return roster
+
+
+def core_roster(core: Core) -> list[RosterPlayer]:
+    """The core's players and pending free agents as the team pieces read them (held share by season)."""
+    return _roster({**core.players, **core.pending}, core.resigns, core.fits)
 
 
 def _resign_costs(resigns: Mapping[str, Resign], teams_of: Mapping[str, str]) -> dict[tuple[str, int], float]:
