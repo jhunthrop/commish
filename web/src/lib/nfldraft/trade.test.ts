@@ -40,7 +40,7 @@ void test('the sheet leads with the clubs that want the pick, each once, with wh
 	assert.ok(first);
 	assert.equal(first.team, 'DAL');
 	assert.equal(first.pick, 7);
-	assert.equal(first.why, 'Needs a defensive tackle, Cole Easterly is on the board');
+	assert.equal(first.why, 'Needs an edge rusher, Keon Fairbanks is on the board');
 	assert.equal(defaultPartner(session(), 'CHI', lead), 'DAL');
 });
 

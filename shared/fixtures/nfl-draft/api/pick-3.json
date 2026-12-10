@@ -506,10 +506,10 @@
           "via": "pick"
         },
         {
-          "name": "Elijah Draycott",
+          "name": "Landry Calloway",
           "overall": 2,
-          "position": "CB",
-          "prospect_id": "cfbd:9900004",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "CLE",
           "via": "pick"
         },
@@ -522,26 +522,26 @@
           "via": "pick"
         },
         {
-          "name": "Keon Fairbanks",
+          "name": "Elijah Draycott",
           "overall": 4,
-          "position": "EDGE",
-          "prospect_id": "cfbd:9900006",
+          "position": "CB",
+          "prospect_id": "cfbd:9900004",
           "team": "LV",
           "via": "pick"
         },
         {
-          "name": "Landry Calloway",
+          "name": "Cole Easterly",
           "overall": 5,
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
+          "position": "IDL",
+          "prospect_id": "cfbd:9900005",
           "team": "NYJ",
           "via": "pick"
         },
         {
-          "name": "Cole Easterly",
+          "name": "Keon Fairbanks",
           "overall": 6,
-          "position": "IDL",
-          "prospect_id": "cfbd:9900005",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900006",
           "team": "CHI",
           "via": "pick"
         },

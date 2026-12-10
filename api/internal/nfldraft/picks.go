@@ -29,6 +29,22 @@ const (
 	// 6th) still goes near where the consensus has him.
 	slidePullTop  = 32
 	slidePullRate = 0.08
+	// pickWorthExponent compresses the rookie-deal worth in the score
+	// (Lane 330). A quarterback's worth is 1.3 to 1.6 times another
+	// position's at the same board rank (the 7th prospect, a quarterback,
+	// 37 against 23 for the 8th), and the board's prior already prices
+	// that premium, so at full weight worth counted it twice: 4.30
+	// first-round quarterbacks a draft on the 2027 pack against history's
+	// 3.13. A per-position scale cannot remove it, quarterbacks (1.39)
+	// and receivers (1.35) fit alike.
+	pickWorthExponent = 0.1
+	// boardOrderExponent keeps the top of the board in order once worth
+	// is compressed. The availability prior is flat for every prospect
+	// ranked near or before the slot, so at No. 1 worth alone ranked
+	// Jeremiah Smith over the prospect ranked 2nd or 6th. At
+	// 0.4 Smith is back (91.6% of seeds, main 94%) with 3.84
+	// first-round quarterbacks a draft.
+	boardOrderExponent = 0.4
 )
 
 // The specialists' rule (Lane 319). Public boards rank kickers, punters
@@ -61,7 +77,7 @@ func placeOf(pr *Prospect) int {
 // manager's position preference and the weighted rookie-deal worth, times
 // the consensus board's availability prior and, for the top of the board,
 // its pull past his rank.
-func (d draft) pickScore(team string, f frame, c *holdings, pr *Prospect, overall int) float64 {
+func (d draft) pickScore(team string, f frame, c *holdings, pr *Prospect, overall, best int) float64 {
 	t := d.p.team(team)
 	pref := 1.0
 	if v, ok := t.GM.PosPref[pr.Position]; ok {
@@ -69,7 +85,14 @@ func (d draft) pickScore(team string, f frame, c *holdings, pr *Prospect, overal
 	}
 	slack := reachSlack + reachSlackRate*float64(overall)
 	prior := 1 / (1 + math.Exp((float64(placeOf(pr)-overall)-slack)/reachScale))
-	return f.needOf(pr.Position) * c.depthFit(pr) * pref * d.pickWorth(f, pr, overall) * prior * slidePull(pr, overall)
+	return f.needOf(pr.Position) * c.depthFit(pr) * pref * math.Pow(d.pickWorth(f, pr, overall), pickWorthExponent) * prior * slidePull(pr, overall) * boardOrder(pr, best)
+}
+
+// boardOrder is the consensus order's pull (Lane 330): a prospect ranked
+// k times as deep as the best one left scores k^-boardOrderExponent as
+// much, so the order stands where worth no longer carries it.
+func boardOrder(pr *Prospect, best int) float64 {
+	return math.Pow(float64(max(pr.BoardRank, best))/float64(best), -boardOrderExponent)
 }
 
 // slidePull is the top of the board's pull past a prospect's rank.
@@ -107,17 +130,21 @@ func (d draft) candidates(team string, overall int) []candidate {
 	taken := d.taken()
 	f, c := d.frame(team), d.holdingsOf(team)
 	out := make([]candidate, 0, pickCandidates)
+	best := 0
 	for _, pr := range d.p.idx.byRank {
 		if len(out) == pickCandidates {
 			break
 		}
 		if !taken[pr.ProspectID] && !isSpecialist(pr.Position) {
-			out = append(out, candidate{pr: pr, score: d.pickScore(team, f, c, pr, overall)})
+			if best == 0 {
+				best = pr.BoardRank
+			}
+			out = append(out, candidate{pr: pr, score: d.pickScore(team, f, c, pr, overall, best)})
 		}
 	}
 	for _, pr := range d.p.idx.specialists {
 		if !taken[pr.ProspectID] && placeOf(pr) <= overall {
-			out = append(out, candidate{pr: pr, score: d.pickScore(team, f, c, pr, overall)})
+			out = append(out, candidate{pr: pr, score: d.pickScore(team, f, c, pr, overall, max(best, 1))})
 		}
 	}
 	slices.SortStableFunc(out, func(a, b candidate) int { return cmpDesc(a.score, b.score) })

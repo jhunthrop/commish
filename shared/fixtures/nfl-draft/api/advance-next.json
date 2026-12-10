@@ -4,7 +4,7 @@
       {
         "kind": "pick",
         "overall": 2,
-        "prospect_id": "cfbd:9900004",
+        "prospect_id": "cfbd:9900003",
         "team": "CLE"
       }
     ],
@@ -18,11 +18,11 @@
           "school": "Oregon"
         },
         {
-          "board_rank": 3,
-          "name": "Landry Calloway",
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
-          "school": "Clemson"
+          "board_rank": 4,
+          "name": "Elijah Draycott",
+          "position": "CB",
+          "prospect_id": "cfbd:9900004",
+          "school": "Miami"
         },
         {
           "board_rank": 5,
@@ -555,10 +555,10 @@
           "via": "pick"
         },
         {
-          "name": "Elijah Draycott",
+          "name": "Landry Calloway",
           "overall": 2,
-          "position": "CB",
-          "prospect_id": "cfbd:9900004",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "CLE",
           "via": "pick"
         }
