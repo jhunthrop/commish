@@ -133,5 +133,13 @@ worth moves most. Then a dev pack with Herbert's 2027 worth and his value to a r
 
 ## Amendments
 
-None yet. An amendment is dated, says what was read before it, and never loosens a gate after a number
-was read.
+An amendment is dated, says what was read before it, and never loosens a gate after a number was read.
+
+**A1 (2026-12-10, after the dev re-read of 2013 to 2026, before Part A or any fit).** Read: each season's
+largest `games` and its sack and sack-yard totals. The largest `games` in a season is 17 in 2013 and 18
+in 2023 to 2025: a player traded in season counts the games of both clubs. So a club's games are not the
+largest `games` among its rows. They are the most common `games` among the club's rows (ties to the
+larger), at most the schedule (16 through 2020, 17 since). The in-progress rule is unchanged (a season is
+complete when some player has a full schedule's games, which the trades only make easier to reach; 2026
+reads 13 on dev, in progress). The sack yards on dev match the play-by-play's yards lost exactly where
+both exist (2016: 7,225).
