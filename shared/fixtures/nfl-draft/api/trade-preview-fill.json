@@ -35,27 +35,27 @@
     "problems": [],
     "suitors": [
       {
-        "name": "Keon Fairbanks",
+        "name": "Cole Easterly",
         "need": "medium",
         "pick": 7,
-        "position": "EDGE",
-        "prospect_id": "cfbd:9900006",
+        "position": "IDL",
+        "prospect_id": "cfbd:9900005",
         "team": "DAL"
       },
       {
-        "name": "Xavier Hightower",
-        "need": "high",
+        "name": "Cole Easterly",
+        "need": "medium",
         "pick": 10,
-        "position": "WR",
-        "prospect_id": "cfbd:9900008",
+        "position": "IDL",
+        "prospect_id": "cfbd:9900005",
         "team": "CLE"
       },
       {
-        "name": "Jonah Ingraham",
-        "need": "high",
+        "name": "Cole Easterly",
+        "need": "medium",
         "pick": 11,
-        "position": "OT",
-        "prospect_id": "cfbd:9900009",
+        "position": "IDL",
+        "prospect_id": "cfbd:9900005",
         "team": "NYG"
       },
       {
@@ -67,11 +67,11 @@
         "team": "LV"
       },
       {
-        "name": "Keon Fairbanks",
+        "name": "Cole Easterly",
         "need": "medium",
         "pick": 13,
-        "position": "EDGE",
-        "prospect_id": "cfbd:9900006",
+        "position": "IDL",
+        "prospect_id": "cfbd:9900005",
         "team": "NYJ"
       }
     ],

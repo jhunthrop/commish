@@ -117,31 +117,58 @@ func TestOneFirstRoundQuarterback(t *testing.T) {
 	}
 }
 
-// Quarterbacks in round 1 a draft (Lane 330): history's 3.13 (47 in 2012 to
-// 2026) within the position gate's quarter, 2.35 to 3.92. The upper bound
-// is 4.0 by a founder ruling (Lane 333 amendment A3): the excess over 3.92
-// is the 2027 board, which carries six quarterbacks in its top 32.
-const (
-	firstRoundQBLow  = 2.35
-	firstRoundQBHigh = 4.0
-)
+// Quarterbacks in round 1 a draft, conditioned on the class (Lane 334,
+// founder ruling A2): history's chance that a quarterback the board ranks
+// in each band goes in round 1 (2012 to 2026, research.prospect_board_ranks
+// cfbd_predraft against research.nfl_draft_outcomes), summed over the
+// pack's board quarterbacks, plus or minus the leave-one-year-out residual
+// standard deviation of that prediction (0.728 a draft). It replaces the
+// fixed 2.35 to 3.92 band, which history reads as too few for a class
+// with six quarterbacks in the board's top 32.
+var firstRoundQBChance = []struct {
+	lastRank int
+	chance   float64
+}{
+	{10, 23.0 / 23}, {20, 8.0 / 9}, {32, 8.0 / 12}, {50, 5.0 / 17}, {75, 1.0 / 19}, {100, 1.0 / 12},
+}
+
+const firstRoundQBSpread = 0.728
+
+// expectedFirstRoundQBs is history's round-1 quarterbacks for a class with
+// this pack's board.
+func expectedFirstRoundQBs(p *Pack) float64 {
+	total := 0.0
+	for _, pr := range p.idx.byRank {
+		if pr.Position != quarterback {
+			continue
+		}
+		for _, band := range firstRoundQBChance {
+			if pr.BoardRank <= band.lastRank {
+				total += band.chance
+				break
+			}
+		}
+	}
+	return total
+}
 
 // TestFirstRoundQuarterbacksMatchHistory: the computer's drafts take about
-// as many quarterbacks in round 1 as the drafts of 2012 to 2026 did.
+// as many quarterbacks in round 1 as history took from a class like this.
 func TestFirstRoundQuarterbacksMatchHistory(t *testing.T) {
 	p := livePack(t)
 	taken := 0
 	for i := range gradeRuns {
 		for _, dr := range computerDraft(p, p.rounds(), i).st.Drafted {
-			if p.idx.prospects[dr.ProspectID].Position == "QB" && p.Order.Picks[dr.Overall-1].Round == 1 {
+			if p.idx.prospects[dr.ProspectID].Position == quarterback && p.Order.Picks[dr.Overall-1].Round == 1 {
 				taken++
 			}
 		}
 	}
-	mean := float64(taken) / gradeRuns
-	t.Logf("first-round quarterbacks a draft: %.2f (history 3.13)", mean)
-	if mean < firstRoundQBLow || mean > firstRoundQBHigh {
-		t.Errorf("%.2f first-round quarterbacks a draft, want %.2f to %.2f", mean, firstRoundQBLow, firstRoundQBHigh)
+	mean, want := float64(taken)/gradeRuns, expectedFirstRoundQBs(p)
+	low, high := want-firstRoundQBSpread, want+firstRoundQBSpread
+	t.Logf("first-round quarterbacks a draft: %.2f (history for this class %.2f, band %.2f to %.2f)", mean, want, low, high)
+	if mean < low || mean > high {
+		t.Errorf("%.2f first-round quarterbacks a draft, want %.2f to %.2f", mean, low, high)
 	}
 }
 

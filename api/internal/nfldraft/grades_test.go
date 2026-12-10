@@ -162,21 +162,23 @@ func TestBoardOrderLandsMidPack(t *testing.T) {
 
 // TestComputerPicksVary: with noise the computer's pick at a slot varies
 // across seeds among the top few and never strays past them, and without
-// noise it is the best score.
+// noise it is the best score. The Giants at No. 3 hold a starter at the
+// median, so the quarterback taker stands aside and the score decides.
 func TestComputerPicksVary(t *testing.T) {
+	const team, overall = "NYG", 3
 	p := testPack(t, nil)
 	d := newDraft(p, 1)
-	cs := d.candidates("TEN", 1)
+	cs := d.candidates(team, overall)
 	allowed := map[string]bool{}
 	for _, c := range cs[:pickChoiceDepth] {
 		allowed[c.pr.ProspectID] = true
 	}
-	if got := d.choose("TEN", 1, nil); got != cs[0].pr {
+	if got := d.choose(team, overall, nil); got != cs[0].pr {
 		t.Fatalf("the noiseless pick is %s, want the best score %s", got.ProspectID, cs[0].pr.ProspectID)
 	}
 	seen := map[string]int{}
 	for seed := range uint64(400) {
-		pr := d.choose("TEN", 1, rng(seed, "pick", 1))
+		pr := d.choose(team, overall, rng(seed, "pick", overall))
 		if !allowed[pr.ProspectID] {
 			t.Fatalf("seed %d took %s, outside the top %d scores", seed, pr.ProspectID, pickChoiceDepth)
 		}

@@ -47,6 +47,13 @@
     "session": {
       "board": [
         {
+          "board_rank": 5,
+          "name": "Cole Easterly",
+          "position": "IDL",
+          "prospect_id": "cfbd:9900005",
+          "school": "Iowa"
+        },
+        {
           "board_rank": 6,
           "name": "Keon Fairbanks",
           "position": "EDGE",
@@ -108,13 +115,6 @@
           "position": "TE",
           "prospect_id": "cfbd:9900014",
           "school": "USC"
-        },
-        {
-          "board_rank": 15,
-          "name": "Garrett Okonkwo-Hale",
-          "position": "QB",
-          "prospect_id": "cfbd:9900015",
-          "school": "Tennessee"
         },
         {
           "board_rank": 16,
@@ -561,22 +561,22 @@
       "pack_version": "2027-20261209T0500Z",
       "pending_offers": [
         {
-          "need_position": "OT",
+          "need_position": "IDL",
           "offer": {
             "from_team": "CHI",
             "get": [
               {
                 "comp_seq": 0,
                 "kind": "pick",
-                "original_team": "NYG",
-                "overall": 11,
+                "original_team": "NYJ",
+                "overall": 13,
                 "round": 2,
                 "season": 2027
               },
               {
                 "comp_seq": 0,
                 "kind": "pick",
-                "original_team": "NYG",
+                "original_team": "NYJ",
                 "round": 2,
                 "season": 2029
               }
@@ -591,21 +591,21 @@
                 "season": 2027
               }
             ],
-            "with_team": "NYG"
+            "with_team": "NYJ"
           },
           "offer_id": "o3",
           "reasons": [
             {
               "amount": null,
               "code": "frame_gain",
-              "team": "NYG",
-              "text": "New York Giants needs an offensive tackle and wants No. 6 for Jonah Ingraham."
+              "team": "NYJ",
+              "text": "New York Jets needs a defensive tackle and wants No. 6 for Cole Easterly."
             },
             {
-              "amount": 1.8,
+              "amount": 2.3,
               "code": "frame_gain",
               "team": "CHI",
-              "text": "You get the No. 11 pick and New York Giants's 2029 second-round pick for No. 6, 1.8 points more than you give."
+              "text": "You get the No. 13 pick and New York Jets's 2029 second-round pick for No. 6, 2.3 points more than you give."
             }
           ]
         }
@@ -620,10 +620,10 @@
           "via": "pick"
         },
         {
-          "name": "Landry Calloway",
+          "name": "Garrett Okonkwo-Hale",
           "overall": 2,
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
+          "position": "QB",
+          "prospect_id": "cfbd:9900015",
           "team": "CLE",
           "via": "pick"
         },
@@ -636,18 +636,18 @@
           "via": "pick"
         },
         {
-          "name": "Elijah Draycott",
+          "name": "Landry Calloway",
           "overall": 4,
-          "position": "CB",
-          "prospect_id": "cfbd:9900004",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "LV",
           "via": "pick"
         },
         {
-          "name": "Cole Easterly",
+          "name": "Elijah Draycott",
           "overall": 5,
-          "position": "IDL",
-          "prospect_id": "cfbd:9900005",
+          "position": "CB",
+          "prospect_id": "cfbd:9900004",
           "team": "NYJ",
           "via": "pick"
         }

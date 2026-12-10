@@ -4,25 +4,32 @@
       {
         "kind": "pick",
         "overall": 9,
-        "prospect_id": "cfbd:9900007",
+        "prospect_id": "cfbd:9900006",
         "team": "TEN"
       }
     ],
     "session": {
       "board": [
         {
+          "board_rank": 8,
+          "name": "Xavier Hightower",
+          "position": "WR",
+          "prospect_id": "cfbd:9900008",
+          "school": "Notre Dame"
+        },
+        {
+          "board_rank": 9,
+          "name": "Jonah Ingraham",
+          "position": "OT",
+          "prospect_id": "cfbd:9900009",
+          "school": "Florida State"
+        },
+        {
           "board_rank": 10,
           "name": "Marquis Jessup",
           "position": "IOL",
           "prospect_id": "cfbd:9900010",
           "school": "Utah"
-        },
-        {
-          "board_rank": 11,
-          "name": "Bryce Kingsley",
-          "position": "WR",
-          "prospect_id": "cfbd:9900011",
-          "school": "Ohio State"
         },
         {
           "board_rank": 12,
@@ -44,13 +51,6 @@
           "position": "TE",
           "prospect_id": "cfbd:9900014",
           "school": "USC"
-        },
-        {
-          "board_rank": 15,
-          "name": "Garrett Okonkwo-Hale",
-          "position": "QB",
-          "prospect_id": "cfbd:9900015",
-          "school": "Tennessee"
         },
         {
           "board_rank": 16,
@@ -506,10 +506,10 @@
           "via": "pick"
         },
         {
-          "name": "Landry Calloway",
+          "name": "Garrett Okonkwo-Hale",
           "overall": 2,
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
+          "position": "QB",
+          "prospect_id": "cfbd:9900015",
           "team": "CLE",
           "via": "pick"
         },
@@ -522,50 +522,50 @@
           "via": "pick"
         },
         {
-          "name": "Elijah Draycott",
+          "name": "Landry Calloway",
           "overall": 4,
-          "position": "CB",
-          "prospect_id": "cfbd:9900004",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "LV",
           "via": "pick"
         },
         {
-          "name": "Cole Easterly",
+          "name": "Elijah Draycott",
           "overall": 5,
-          "position": "IDL",
-          "prospect_id": "cfbd:9900005",
+          "position": "CB",
+          "prospect_id": "cfbd:9900004",
           "team": "NYJ",
           "via": "pick"
         },
         {
-          "name": "Keon Fairbanks",
+          "name": "Cole Easterly",
           "overall": 6,
-          "position": "EDGE",
-          "prospect_id": "cfbd:9900006",
+          "position": "IDL",
+          "prospect_id": "cfbd:9900005",
           "team": "CHI",
           "via": "pick"
         },
         {
-          "name": "Xavier Hightower",
+          "name": "Dorian Gladwell",
           "overall": 7,
-          "position": "WR",
-          "prospect_id": "cfbd:9900008",
+          "position": "CB",
+          "prospect_id": "cfbd:9900007",
           "team": "DAL",
           "via": "pick"
         },
         {
-          "name": "Jonah Ingraham",
+          "name": "Bryce Kingsley",
           "overall": 8,
-          "position": "OT",
-          "prospect_id": "cfbd:9900009",
+          "position": "WR",
+          "prospect_id": "cfbd:9900011",
           "team": "KC",
           "via": "pick"
         },
         {
-          "name": "Dorian Gladwell",
+          "name": "Keon Fairbanks",
           "overall": 9,
-          "position": "CB",
-          "prospect_id": "cfbd:9900007",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900006",
           "team": "TEN",
           "via": "pick"
         }

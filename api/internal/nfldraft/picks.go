@@ -45,6 +45,14 @@ const (
 	// 0.4 Smith is back (91.6% of seeds, main 94%) with 3.84
 	// first-round quarterbacks a draft.
 	boardOrderExponent = 0.4
+	// qbNeedyReach is how far ahead of the board a club whose quarterback
+	// holding is below the league median takes a quarterback (Lane 334),
+	// fitted on 2012 to 2026 history alone: board top-64 quarterbacks went
+	// at a geometric mean board rank / pick of 1.645 to such clubs (42
+	// picks) against 0.889 for every other position (838), so 1.85 times
+	// as early. A club with a good starter showed no reach (0.882, 19
+	// picks), so the place moves only for a needy club.
+	qbNeedyReach = 1.85
 )
 
 // The specialists' rule (Lane 319). Public boards rank kickers, punters
@@ -84,15 +92,26 @@ func (d draft) pickScore(team string, f frame, c *holdings, pr *Prospect, overal
 		pref = v
 	}
 	slack := reachSlack + reachSlackRate*float64(overall)
-	prior := 1 / (1 + math.Exp((float64(placeOf(pr)-overall)-slack)/reachScale))
-	return f.needOf(pr.Position) * c.depthFit(pr) * pref * math.Pow(d.pickWorth(f, pr, overall), pickWorthExponent) * prior * slidePull(pr, overall) * boardOrder(pr, best)
+	reach := boardReach(f, pr)
+	prior := 1 / (1 + math.Exp((float64(placeOf(pr))/reach-float64(overall)-slack)/reachScale))
+	return f.needOf(pr.Position) * c.depthFit(pr) * pref * math.Pow(d.pickWorth(f, pr, overall), pickWorthExponent) * prior * slidePull(pr, overall) * boardOrder(float64(pr.BoardRank)/reach, best)
+}
+
+// boardReach is how many times ahead of the board a team's pick rule reads
+// a prospect: qbNeedyReach for a quarterback when the club's quarterback
+// need is above neutral (its holding below the league median), else 1.
+func boardReach(f frame, pr *Prospect) float64 {
+	if pr.Position == quarterback && f.needOf(quarterback) > 1 {
+		return qbNeedyReach
+	}
+	return 1
 }
 
 // boardOrder is the consensus order's pull (Lane 330): a prospect ranked
 // k times as deep as the best one left scores k^-boardOrderExponent as
 // much, so the order stands where worth no longer carries it.
-func boardOrder(pr *Prospect, best int) float64 {
-	return math.Pow(float64(max(pr.BoardRank, best))/float64(best), -boardOrderExponent)
+func boardOrder(rank float64, best int) float64 {
+	return math.Pow(max(rank, float64(best))/float64(best), -boardOrderExponent)
 }
 
 // slidePull is the top of the board's pull past a prospect's rank.
@@ -160,6 +179,9 @@ func (d draft) candidates(team string, overall int) []candidate {
 // whatever the size of the scores. A prospect scored at or below zero is
 // never chosen over one scored above it.
 func (d draft) choose(team string, overall int, r *rand.Rand) *Prospect {
+	if qb := d.qbTaker(team, overall, r); qb != nil {
+		return qb
+	}
 	cs := d.candidates(team, overall)
 	if len(cs) == 0 {
 		return nil

@@ -34,6 +34,9 @@ type index struct {
 	going map[string]float64
 	// slotCurve is the neutral expected value at each slot, never rising.
 	slotCurve []float64
+	// qbMedian is the league's median starting quarterback quality (Lane
+	// 334): the quarterback taker's line.
+	qbMedian float64
 }
 
 // pickKey names a pick: season, round, original team and compensatory
@@ -86,6 +89,7 @@ func buildIndex(p *Pack) index {
 	ix.frames, ix.neutral = buildFrames(p, &ix)
 	ix.going = goingRates(p, &ix)
 	ix.slotCurve = slotCurve(p, ix.neutral)
+	_, ix.qbMedian = qbStarters(p)
 	return ix
 }
 

@@ -4,7 +4,7 @@
       {
         "kind": "pick",
         "overall": 2,
-        "prospect_id": "cfbd:9900003",
+        "prospect_id": "cfbd:9900015",
         "team": "CLE"
       }
     ],
@@ -16,6 +16,13 @@
           "position": "OT",
           "prospect_id": "cfbd:9900002",
           "school": "Oregon"
+        },
+        {
+          "board_rank": 3,
+          "name": "Landry Calloway",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
+          "school": "Clemson"
         },
         {
           "board_rank": 4,
@@ -93,13 +100,6 @@
           "position": "TE",
           "prospect_id": "cfbd:9900014",
           "school": "USC"
-        },
-        {
-          "board_rank": 15,
-          "name": "Garrett Okonkwo-Hale",
-          "position": "QB",
-          "prospect_id": "cfbd:9900015",
-          "school": "Tennessee"
         },
         {
           "board_rank": 16,
@@ -555,10 +555,10 @@
           "via": "pick"
         },
         {
-          "name": "Landry Calloway",
+          "name": "Garrett Okonkwo-Hale",
           "overall": 2,
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
+          "position": "QB",
+          "prospect_id": "cfbd:9900015",
           "team": "CLE",
           "via": "pick"
         }

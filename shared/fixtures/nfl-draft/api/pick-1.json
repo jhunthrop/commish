@@ -4,12 +4,19 @@
       {
         "kind": "pick",
         "overall": 6,
-        "prospect_id": "cfbd:9900006",
+        "prospect_id": "cfbd:9900005",
         "team": "CHI"
       }
     ],
     "session": {
       "board": [
+        {
+          "board_rank": 6,
+          "name": "Keon Fairbanks",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900006",
+          "school": "Georgia"
+        },
         {
           "board_rank": 7,
           "name": "Dorian Gladwell",
@@ -65,13 +72,6 @@
           "position": "TE",
           "prospect_id": "cfbd:9900014",
           "school": "USC"
-        },
-        {
-          "board_rank": 15,
-          "name": "Garrett Okonkwo-Hale",
-          "position": "QB",
-          "prospect_id": "cfbd:9900015",
-          "school": "Tennessee"
         },
         {
           "board_rank": 16,
@@ -527,10 +527,10 @@
           "via": "pick"
         },
         {
-          "name": "Landry Calloway",
+          "name": "Garrett Okonkwo-Hale",
           "overall": 2,
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
+          "position": "QB",
+          "prospect_id": "cfbd:9900015",
           "team": "CLE",
           "via": "pick"
         },
@@ -543,26 +543,26 @@
           "via": "pick"
         },
         {
-          "name": "Elijah Draycott",
+          "name": "Landry Calloway",
           "overall": 4,
-          "position": "CB",
-          "prospect_id": "cfbd:9900004",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "LV",
           "via": "pick"
         },
         {
-          "name": "Cole Easterly",
+          "name": "Elijah Draycott",
           "overall": 5,
-          "position": "IDL",
-          "prospect_id": "cfbd:9900005",
+          "position": "CB",
+          "prospect_id": "cfbd:9900004",
           "team": "NYJ",
           "via": "pick"
         },
         {
-          "name": "Keon Fairbanks",
+          "name": "Cole Easterly",
           "overall": 6,
-          "position": "EDGE",
-          "prospect_id": "cfbd:9900006",
+          "position": "IDL",
+          "prospect_id": "cfbd:9900005",
           "team": "CHI",
           "via": "pick"
         }
