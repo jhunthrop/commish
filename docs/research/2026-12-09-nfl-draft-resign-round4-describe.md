@@ -71,3 +71,24 @@ the Chargers' young receivers at full worth under either round. Their need stays
 Round 3 ships. Round 4's gate (`--task resign-gate-round4`) runs once on or after 2027-09-10, on the expiries
 after the 2026 season, trained on 2013 to 2025. A pass records `resign_round: 4` and the pack switches. If the
 coordinator rules a different holdout, that ruling is an amendment committed before the run.
+
+## Amendment A2: adopted as an interim (2026-12-10)
+
+The coordinator ruled that this run is a declared fourth look and that round 4 (A1) goes into the pack as an
+interim if it passes three checks.
+
+- Skill gain over round 3 on round 3's events: 0.029, against the required 0.02.
+- Slope on round 3's events: 1.182, inside 0.8 to 1.2.
+- Rookie-deal checks: passed, on round 3's events and on all of round 4's.
+
+`--task resign-adopt-round4-interim` reran the same computation on dev and recorded `draftsim/gates` version 6
+with `resign_round: 4` and `resign_status: "interim, fourth look"`. It also recorded the `resign:interim`
+fallback piece: "The chance to re-sign comes from a newer model, adopted early and checked again in March before
+the draft".
+
+The dev pack rebuilt on that record (`2027-20261210T0544Z`) reads the A1 column of the case table above. Its
+Chargers wide receiver need is 1.080 and its Jets quarterback need is 1.600.
+
+The confirmatory gate (`--task resign-gate-round4`) runs on or after 2027-03-25. It judges the expiries after the
+2026 season whose outcome is known by then, and reports how many it excludes. A failure returns the pack to
+round 3 through the gate artifact.
