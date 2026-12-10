@@ -11,8 +11,9 @@ import (
 // Trade value is the upgrade over the starters (contracts §2, amended by
 // Lane 329; research/draftsim/value/frame.py and upgrade.py are the
 // reference): a player's on-field value to a club is the change in its
-// starters' total worth at his position when he joins or leaves, priced by
-// the pack's upgrade_rate_by_position, the same function both ways.
+// starters' total worth at his position when he joins or leaves, the same
+// function both ways. Worth is in wins (Lane 331), so an upgrade point is
+// priced at 1 at every position: wins per V carries position importance.
 
 // starterSlots is how many starters a club fields at each position.
 var starterSlots = map[string]int{
@@ -28,13 +29,13 @@ const medianPrefix = "median:"
 // moves build a new map for each position they touch.
 type clubHoldings map[string]map[string][]float64
 
-// rateOf is r[pos], the price of an upgrade point at the position; 1 when
-// the pack carries none.
-func (p *Pack) rateOf(pos string) float64 {
-	if r, ok := p.UpgradeRateByPosition[pos]; ok {
-		return r
+// freeAgencyShare is the share of a draft-year cap number a club saves by
+// sending a player (Lane 331); 1 when the pack carries none.
+func (p *Pack) freeAgencyShare() float64 {
+	if p.FreeAgencyShare == nil {
+		return 1
 	}
-	return 1
+	return *p.FreeAgencyShare
 }
 
 // heldIn is the worth a club holds of a player in each of the first n
@@ -210,7 +211,7 @@ func (p *Pack) onField(pl *Player) []float64 {
 
 // onFieldGain is a club's on-field gain from a trade's players: at each
 // position they play, the starters' total after the trade less before,
-// season weighted and priced by r[pos]. A player sent counts at his
+// season weighted. A player sent counts at his
 // contract seasons only (his re-sign seasons are his rights, resignValue),
 // added first when the club does not hold him (the neutral club), so a
 // single player's gain is his upgrade over the club without him, either way.
@@ -244,9 +245,8 @@ func (p *Pack) onFieldGain(f frame, receives, sends []*Player) float64 {
 				after = append(after, p.onField(pl))
 			}
 		}
-		rate := p.rateOf(pos)
 		for s, w := range f.weights {
-			total += w * rate * (startersTotal(column(after, s), pos) - startersTotal(column(slices.Collect(maps.Values(before)), s), pos))
+			total += w * (startersTotal(column(after, s), pos) - startersTotal(column(slices.Collect(maps.Values(before)), s), pos))
 		}
 	}
 	return total

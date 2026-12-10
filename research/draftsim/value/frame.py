@@ -10,9 +10,13 @@ pick values, one weighted value per overall slot of the current draft, from the 
 (`target.pick_values`). A current pick, sent or received, is then worth that value in place of its slot value.
 
 Lane 329 (docs/research/2026-12-10-nfl-draft-upgrade-value-preregistration.md): a frame with a `club` values a
-player's on-field part as the upgrade over the club's starters at his position, priced by `r[pos]`, the same
-function receiving or holding, computed jointly per position across a trade. A frame without one is the
-reference as it stood before (need multiplies a player's surplus), what the trade gate compares against.
+player's on-field part as the upgrade over the club's starters at his position, the same function receiving or
+holding, computed jointly per position across a trade. A frame without one is the reference as it stood before
+(need multiplies a player's surplus), what the trade gate compares against.
+
+Lane 331 (docs/research/2026-12-10-nfl-draft-wins-worth-preregistration.md 2.4, 2.5): worth is in wins, so an
+upgrade point is priced at 1 everywhere (Lane 329's `r[pos]` is dropped), and a club sending a player saves his
+draft-year cap number at the free-agency share `φ` only, later seasons in full.
 """
 
 from collections.abc import Mapping, Sequence
@@ -59,13 +63,11 @@ Asset = PlayerAsset | PickAsset
 
 @dataclass(frozen=True)
 class Club:
-    """What a frame's club holds by position (Lane 329 rule 2.1), and the price of an upgrade point there."""
+    """What a frame's club holds by position (Lane 329 rule 2.1), and the share of a draft-year cap number it
+    saves by sending a player (Lane 331's `φ`, 1 for no asymmetry)."""
 
     holdings: Holdings = _NO_HOLDINGS
-    rates: Mapping[str, float] = field(default_factory=dict)
-
-    def rate_of(self, position: str) -> float:
-        return self.rates.get(position, 1.0)
+    free_agency_share: float = 1.0
 
     def at(self, position: str) -> Mapping[str, tuple[float, ...]]:
         return self.holdings.get(position, {})
@@ -114,29 +116,30 @@ def _legacy_player_value(frame: Frame, player: PlayerAsset, *, receiving: bool) 
 
 
 def _cost(frame: Frame, player: PlayerAsset, *, receiving: bool) -> float:
-    """His weighted cap cost over every season his deal carries a line, void years included."""
+    """His weighted cap cost over every season his deal carries a line, void years included. A club holding him
+    saves his draft-year (season 0) cap number at its club's `φ` only (Lane 331 2.5)."""
+    saved_now = 1.0 if receiving or frame.club is None else frame.club.free_agency_share
     return sum(
-        weight * (cap - (bonus if receiving else 0.0)) / POINT
-        for weight, cap, bonus in zip(frame.weights, player.cap_by_season, player.bonus_by_season, strict=True)
+        weight * (saved_now if s == 0 else 1.0) * (cap - (bonus if receiving else 0.0)) / POINT
+        for s, (weight, cap, bonus) in enumerate(
+            zip(frame.weights, player.cap_by_season, player.bonus_by_season, strict=True)
+        )
     )
 
 
 def resign_value(frame: Frame, club: Club, player: PlayerAsset) -> float:
-    """Rule 2.3's re-sign value: in each re-sign season, chance x max(0, r x upgrade - the new deal's APY)."""
+    """Rule 2.3's re-sign value: in each re-sign season, chance x max(0, upgrade - the new deal's APY)."""
     if player.resign_probability <= 0 or not player.resign_seasons:
         return 0.0
     ups = upgrade(club.at(player.position), player.position, player.player_id, player.worth_by_season)
-    rate, apy = club.rate_of(player.position), player.resign_apy / POINT
-    return sum(
-        frame.weights[s] * player.resign_probability * max(0.0, rate * ups[s] - apy) for s in player.resign_seasons
-    )
+    apy = player.resign_apy / POINT
+    return sum(frame.weights[s] * player.resign_probability * max(0.0, ups[s] - apy) for s in player.resign_seasons)
 
 
 def onfield_gain(
     club: Club, weights: Sequence[float], receives: Sequence[PlayerAsset], sends: Sequence[PlayerAsset]
 ) -> float:
-    """Rule 2.2's joint on-field gain: per position, the starters' total after the trade less before, priced by
-    `r[pos]`. A player sent counts at his contract seasons only (his re-sign seasons are his rights), added first
+    """Rule 2.2's joint on-field gain: per position, the starters' total after the trade less before. A player sent counts at his contract seasons only (his re-sign seasons are his rights), added first
     when the club does not hold him (the neutral club)."""
     total = 0.0
     for position in sorted({p.position for p in (*receives, *sends)}):
@@ -147,12 +150,11 @@ def onfield_gain(
         gone = {p.player_id for p in sent}
         after = [v for pid, v in before.items() if pid not in gone]
         after += [p.on_field() for p in receives if p.position == position]
-        rate = club.rate_of(position)
         for s, weight in enumerate(weights):
             change = starters_total([v[s] for v in after], position) - starters_total(
                 [v[s] for v in before.values()], position
             )
-            total += weight * rate * change
+            total += weight * change
     return total
 
 

@@ -23,6 +23,7 @@ from research.draftsim.value.load import PackInputs
 from research.draftsim.value.prospects import Curve
 from research.draftsim.value.target import BoardPlace, team_frames
 from research.draftsim.value.teams_codes import NFLVERSE_TEAMS
+from research.draftsim.value.wins import WinsFit
 
 GATE_DRAFTS: Final = tuple(range(2016, 2026))
 WINDOW_OPENS: Final = (4, 15)
@@ -279,9 +280,10 @@ class GateLens:
     board: Sequence[BoardPlace] | None = None
 
 
-def gate_core(inputs: PackInputs, lens: GateLens) -> Core:
-    """A past pack's value pieces: the inputs' own fits but the lens's curve and persistence (amendment A3)."""
-    fits = fit_values(inputs, curve=lens.curve, persistence=lens.persistence)
+def gate_core(inputs: PackInputs, lens: GateLens, wins: WinsFit | None = None) -> Core:
+    """A past pack's value pieces: the inputs' own fits but the lens's curve and persistence (amendment A3), and
+    worth in the held live wins fit when `wins` is given (Lane 331 2.6)."""
+    fits = fit_values(inputs, curve=lens.curve, persistence=lens.persistence, wins=wins)
     return build_core(inputs, fits, LAST_SLOT, live=False)
 
 

@@ -20,6 +20,10 @@ GROWTH_EXCLUDED: Final = frozenset({2021, 2022})
 MIN_CONTRACTS: Final = 15
 FLOOR_QUANTILE: Final = 0.10
 POINT: Final = 1_000_000.0
+# φ, the share of a draft-year season's cap that free agency can still turn into wins after April 1 (Lane 331,
+# its preregistration 2.5): the 2016 to 2025 veteran signings dated April 1 to September 30 over the clubs' April 1
+# cap space, fit once by `python -m research.draftsim.value --task free-agency-share` (results doc of Lane 331).
+FREE_AGENCY_SHARE: Final = 0.1085
 _LINE_POINTS: Final = 2
 
 

@@ -6,12 +6,15 @@ import (
 	"testing"
 )
 
-// The upgrade rule's hand cases (Lane 329), the same numbers as
+// The upgrade rule's hand cases (Lanes 329 and 331), the same numbers as
 // research/tests/test_draftsim_upgrade.py: a club holding quarterbacks of
-// 30 and 5, season weights 1 and 0.5, r[QB] = 2.
+// 30 and 5, season weights 1 and 0.5, the free-agency share 0.5.
+
+const handShare = 0.5
 
 func upgradePack() *Pack {
-	return &Pack{Seasons: []int{2027, 2028}, UpgradeRateByPosition: map[string]float64{"QB": 2}}
+	share := handShare
+	return &Pack{Seasons: []int{2027, 2028}, FreeAgencyShare: &share}
 }
 
 func handQB(id string, worth float64, cap, bonus int64) *Player {
@@ -39,24 +42,39 @@ func near(t *testing.T, what string, got, want float64) {
 func TestUpgradeHandCases(t *testing.T) {
 	p, f := upgradePack(), handFrame(handClub)
 	in, out := asset{player: handIncoming}, asset{player: handStarter}
-	// On the field 2 x (10 + 5) = 30, cost 40 + 25 = 65; need does not multiply.
-	near(t, "receiving", p.frameGain(f, []asset{in}, nil), -35)
-	near(t, "receiving, one asset", p.playerValue(f, handIncoming, true), -35)
-	// On the field -2 x (25 + 12.5) = -75, cap saved 20 + 10.
-	near(t, "holding", p.frameGain(f, nil, []asset{out}), -45)
-	near(t, "holding, one asset", -p.playerValue(f, handStarter, false), -45)
-	// Jointly the starter goes from 30 to 40: +30, then -65 + 30.
-	near(t, "one position, jointly", p.frameGain(f, []asset{in}, []asset{out}), -5)
+	// On the field 10 + 5 = 15, cost 40 + 25 = 65; need does not multiply,
+	// and the receiving side has no asymmetry.
+	near(t, "receiving", p.frameGain(f, []asset{in}, nil), -50)
+	near(t, "receiving, one asset", p.playerValue(f, handIncoming, true), -50)
+	// On the field -(25 + 12.5) = -37.5, cap saved 0.5 x 20 this season (at
+	// the share) and 0.5 x 20 next season (in full).
+	near(t, "holding", p.frameGain(f, nil, []asset{out}), -17.5)
+	near(t, "holding, one asset", -p.playerValue(f, handStarter, false), -17.5)
+	// Jointly the starter goes from 30 to 40: +15, then -65 + 20.
+	near(t, "one position, jointly", p.frameGain(f, []asset{in}, []asset{out}), -30)
 	// A club that does not hold him (the neutral one) loses his upgrade over
-	// it: 2 x -(20 + 10), cap 75 saved, 10 of bonus dead.
+	// it: -(20 + 10), cap 0.5 x 50 + 0.5 x 50 saved, 10 of bonus dead.
 	neutral := handFrame(map[string][]float64{"m": {20, 20}})
-	near(t, "sent by a club that does not hold him", p.frameGain(neutral, nil, []asset{in}), -60+75-10)
-	// Re-sign rights follow the upgrade: 30 on the field at no cost, then
-	// 0.5 x 0.5 x max(0, 2 x 10 - 15).
+	near(t, "sent by a club that does not hold him", p.frameGain(neutral, nil, []asset{in}), -30+50-10)
+	// Re-sign rights follow the upgrade: 15 on the field at no cost, then
+	// 0.5 x 0.5 x max(0, 10 - 5).
 	rights := handQB("r", 40, 0, 0)
-	rights.Resign = &Resign{Probability: 0.5, ExpectedAPY: 15e6, Seasons: []int{2028}}
+	rights.Resign = &Resign{Probability: 0.5, ExpectedAPY: 5e6, Seasons: []int{2028}}
 	rights.Contract = []ContractYear{{Season: 2027}, {Season: 2028}}
-	near(t, "re-sign rights", p.frameGain(f, []asset{{player: rights}}, nil), 31.25)
+	near(t, "re-sign rights", p.frameGain(f, []asset{{player: rights}}, nil), 16.25)
+}
+
+// TestFreeAgencyShareReadsAbsentAsOne: a pack without the share saves a
+// sent player's cap in full.
+func TestFreeAgencyShareReadsAbsentAsOne(t *testing.T) {
+	var p Pack
+	if err := json.Unmarshal([]byte(`{"seasons":[2027,2028]}`), &p); err != nil {
+		t.Fatal(err)
+	}
+	if got := p.freeAgencyShare(); got != 1 {
+		t.Errorf("an absent share reads %v, want 1", got)
+	}
+	near(t, "holding without a share", p.frameGain(handFrame(handClub), nil, []asset{{player: handStarter}}), -37.5+20+10)
 }
 
 func TestMedianClubTakesEachSlotsMedian(t *testing.T) {
@@ -68,16 +86,6 @@ func TestMedianClubTakesEachSlotsMedian(t *testing.T) {
 	got := medianClub(p, clubs)["WR"]
 	for slot, want := range map[string]float64{"median:WR:1": 7, "median:WR:2": 1.5, "median:WR:3": 0} {
 		near(t, slot, got[slot][0], want)
-	}
-}
-
-func TestUpgradeRatesReadAbsentAsOne(t *testing.T) {
-	var p Pack
-	if err := json.Unmarshal([]byte(`{"seasons":[2027]}`), &p); err != nil {
-		t.Fatal(err)
-	}
-	if got := p.rateOf("QB"); got != 1 {
-		t.Errorf("an absent rate reads %v, want 1", got)
 	}
 }
 

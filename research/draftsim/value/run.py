@@ -51,7 +51,6 @@ from research.draftsim.value.trade_gate import (
     round_one_split,
     window,
 )
-from research.draftsim.value.upgrade import read_rate_picks
 
 LOG: Final = logging.getLogger(__name__)
 LAST_GATE_SEASON: Final = 2025
@@ -125,7 +124,7 @@ def run_pack(
             "one prospect: ingest a board (python -m research.draftsim --task boards) before building its pack."
         )
     order, final = _order(order_reader, conn, draft_year, now)
-    sources = PackSources(order, final, read_future_owners(conn, draft_year), board, record, read_rate_picks(conn))
+    sources = PackSources(order, final, read_future_owners(conn, draft_year), board, record)
     pack, fits = build_from(load_inputs(conn, draft_year, now), sources, now)
     validate_pack(pack, pack_schema_path())
     publish_pack(conn, store, pack, fits)

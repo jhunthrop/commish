@@ -127,7 +127,7 @@ func weighted(weights, values []float64) float64 {
 // playerValue is a player's value to a team holding (receiving false) or
 // receiving him (contracts §2, amended by Lane 329): his upgrade over the
 // club's starters at his position in each season his contract covers,
-// priced by r[pos], less his cost, the season weighted. A receiving team
+// less his cost, the season weighted. A receiving team
 // pays cap_number less the prorated bonus, which stays behind; a holding
 // team saves its cap_number. His re-sign rights add on top.
 func (p *Pack) playerValue(f frame, pl *Player, receiving bool) float64 {
@@ -140,7 +140,9 @@ func (p *Pack) playerValue(f frame, pl *Player, receiving bool) float64 {
 
 // playerCost is a player's weighted cap cost to a team receiving him (the
 // prorated bonus stays behind) or holding him, over every season his
-// contract carries.
+// contract carries. A team holding him saves his draft-year cap number at
+// the pack's free-agency share only (Lane 331): after April its free
+// agency can no longer turn that cap into wins.
 func (p *Pack) playerCost(f frame, pl *Player, receiving bool) float64 {
 	total := 0.0
 	for _, c := range pl.Contract {
@@ -148,18 +150,20 @@ func (p *Pack) playerCost(f frame, pl *Player, receiving bool) float64 {
 		if s < 0 || s >= len(f.weights) {
 			continue
 		}
-		cost := c.CapNumber
+		cost := float64(c.CapNumber)
 		if receiving {
-			cost -= c.ProratedBonus
+			cost -= float64(c.ProratedBonus)
+		} else if s == 0 {
+			cost *= p.freeAgencyShare()
 		}
-		total += f.weights[s] * float64(cost) * pointsPerDollar
+		total += f.weights[s] * cost * pointsPerDollar
 	}
 	return total
 }
 
 // resignValue is what holding a player's re-sign rights is worth to a team
 // (contracts §2, amended by Lanes 319 and 329): in each of his re-sign
-// seasons, the chance his club re-signs him times his priced upgrade over
+// seasons, the chance his club re-signs him times his upgrade over
 // the new deal's APY, times the season's weight. A season where the new
 // deal costs more than he adds adds nothing: the club holding his rights
 // can let him go. The rights move with him in a trade.
@@ -168,7 +172,6 @@ func (p *Pack) resignValue(f frame, pl *Player) float64 {
 	if r == nil || r.Probability == 0 {
 		return 0
 	}
-	rate := p.rateOf(pl.Position)
 	cost := float64(r.ExpectedAPY) * pointsPerDollar
 	total := 0.0
 	for _, season := range r.Seasons {
@@ -176,7 +179,7 @@ func (p *Pack) resignValue(f frame, pl *Player) float64 {
 		if s < 0 || s >= len(f.weights) {
 			continue
 		}
-		total += f.weights[s] * r.Probability * max(0, rate*p.upgradeIn(f, pl, s, pl.WorthBySeason[s])-cost)
+		total += f.weights[s] * r.Probability * max(0, p.upgradeIn(f, pl, s, pl.WorthBySeason[s])-cost)
 	}
 	return total
 }

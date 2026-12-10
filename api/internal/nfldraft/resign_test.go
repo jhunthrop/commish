@@ -27,7 +27,7 @@ func withResign(id string, r *Resign) func(*Pack) {
 var cheapResign = withResign(finalYearSafety, &Resign{Probability: 0.61, ExpectedAPY: 3000000, Seasons: []int{2028, 2029, 2030}})
 
 // resignReference is the amended §2 term written out plainly (Lanes 319 and
-// 329): in each of his re-sign seasons, probability x (r x his upgrade over
+// 329): in each of his re-sign seasons, probability x (his upgrade over
 // the frame's club without him - expected APY in points), none when the new
 // deal would cost more than he adds, times the season's weight.
 func resignReference(p *Pack, f frame, pl *Player) float64 {
@@ -46,7 +46,7 @@ func resignReference(p *Pack, f frame, pl *Player) float64 {
 		if len(others) >= k {
 			up = max(0, pl.WorthBySeason[s]-others[k-1])
 		}
-		surplus := max(0, p.rateOf(pl.Position)*up-float64(pl.Resign.ExpectedAPY)*pointsPerDollar)
+		surplus := max(0, up-float64(pl.Resign.ExpectedAPY)*pointsPerDollar)
 		total += f.weights[s] * pl.Resign.Probability * surplus
 	}
 	return total
