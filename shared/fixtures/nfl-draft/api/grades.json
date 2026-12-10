@@ -3,13 +3,13 @@
     "teams": [
       {
         "cap_change": 0,
-        "letter": "B",
+        "letter": "B+",
         "parts": {
           "cap": 0,
-          "picks": 4.2,
+          "picks": 5.5,
           "trades": 0
         },
-        "percentile": 54,
+        "percentile": 69.5,
         "picks": [
           {
             "board_rank": 1,
@@ -21,16 +21,16 @@
             "value_vs_slot": 1.1
           },
           {
-            "board_rank": 9,
+            "board_rank": 7,
             "letter": "B+",
-            "need_fit": "high",
+            "need_fit": "medium",
             "overall": 9,
-            "prospect_id": "cfbd:9900009",
-            "reason": "Ranked 9th, taken 9th, fills a high need at offensive tackle",
-            "value_vs_slot": 3.2
+            "prospect_id": "cfbd:9900007",
+            "reason": "Ranked 7th, taken 9th, fills a medium need at cornerback",
+            "value_vs_slot": 4.5
           }
         ],
-        "roster_value_change": 60.5,
+        "roster_value_change": 61.5,
         "space_after": 69437000,
         "team": "TEN",
         "trades": []
@@ -40,40 +40,40 @@
         "letter": "B",
         "parts": {
           "cap": 0,
-          "picks": 4.2,
+          "picks": 5.4,
           "trades": -4
         },
-        "percentile": 11.5,
+        "percentile": 15,
         "picks": [
           {
-            "board_rank": 6,
-            "letter": "B",
-            "need_fit": "medium",
-            "overall": 6,
-            "prospect_id": "cfbd:9900006",
-            "reason": "Ranked 6th, taken 6th, fills a medium need at edge rusher",
-            "value_vs_slot": 1.6
-          },
-          {
-            "board_rank": 12,
+            "board_rank": 5,
             "letter": "B+",
-            "need_fit": "medium",
-            "overall": 14,
-            "prospect_id": "cfbd:9900012",
-            "reason": "Ranked 12th, taken 14th, fills a medium need at linebacker",
-            "value_vs_slot": 2
+            "need_fit": "high",
+            "overall": 6,
+            "prospect_id": "cfbd:9900005",
+            "reason": "Ranked 5th, taken 6th, fills a high need at interior defensive line",
+            "value_vs_slot": 4.7
           },
           {
             "board_rank": 14,
             "letter": "B",
             "need_fit": "medium",
-            "overall": 15,
+            "overall": 14,
             "prospect_id": "cfbd:9900014",
-            "reason": "Ranked 14th, taken 15th, fills a medium need at tight end",
-            "value_vs_slot": 0.6
+            "reason": "Ranked 14th, taken 14th, fills a medium need at tight end",
+            "value_vs_slot": 0.7
+          },
+          {
+            "board_rank": 15,
+            "letter": "B",
+            "need_fit": "low",
+            "overall": 15,
+            "prospect_id": "cfbd:9900015",
+            "reason": "Ranked 15th, taken 15th, a low need at quarterback",
+            "value_vs_slot": 0
           }
         ],
-        "roster_value_change": 78.8,
+        "roster_value_change": 78.2,
         "space_after": 42483000,
         "team": "CHI",
         "trades": [

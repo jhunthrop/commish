@@ -22,25 +22,25 @@
       {
         "kind": "pick",
         "overall": 13,
-        "prospect_id": "cfbd:9900015",
+        "prospect_id": "cfbd:9900012",
         "team": "NYJ"
       }
     ],
     "session": {
       "board": [
         {
-          "board_rank": 12,
-          "name": "Isaac Lockridge",
-          "position": "LB",
-          "prospect_id": "cfbd:9900012",
-          "school": "Texas"
-        },
-        {
           "board_rank": 14,
           "name": "Malik Northcutt",
           "position": "TE",
           "prospect_id": "cfbd:9900014",
           "school": "USC"
+        },
+        {
+          "board_rank": 15,
+          "name": "Garrett Okonkwo-Hale",
+          "position": "QB",
+          "prospect_id": "cfbd:9900015",
+          "school": "Tennessee"
         },
         {
           "board_rank": 16,
@@ -512,26 +512,26 @@
           "via": "pick"
         },
         {
-          "name": "Landry Calloway",
+          "name": "Keon Fairbanks",
           "overall": 4,
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900006",
           "team": "LV",
           "via": "pick"
         },
         {
-          "name": "Cole Easterly",
+          "name": "Landry Calloway",
           "overall": 5,
-          "position": "IDL",
-          "prospect_id": "cfbd:9900005",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "NYJ",
           "via": "pick"
         },
         {
-          "name": "Keon Fairbanks",
+          "name": "Cole Easterly",
           "overall": 6,
-          "position": "EDGE",
-          "prospect_id": "cfbd:9900006",
+          "position": "IDL",
+          "prospect_id": "cfbd:9900005",
           "team": "CHI",
           "via": "pick"
         },
@@ -544,18 +544,18 @@
           "via": "pick"
         },
         {
-          "name": "Dorian Gladwell",
+          "name": "Jonah Ingraham",
           "overall": 8,
-          "position": "CB",
-          "prospect_id": "cfbd:9900007",
+          "position": "OT",
+          "prospect_id": "cfbd:9900009",
           "team": "KC",
           "via": "pick"
         },
         {
-          "name": "Jonah Ingraham",
+          "name": "Dorian Gladwell",
           "overall": 9,
-          "position": "OT",
-          "prospect_id": "cfbd:9900009",
+          "position": "CB",
+          "prospect_id": "cfbd:9900007",
           "team": "TEN",
           "via": "pick"
         },
@@ -584,10 +584,10 @@
           "via": "pick"
         },
         {
-          "name": "Garrett Okonkwo-Hale",
+          "name": "Isaac Lockridge",
           "overall": 13,
-          "position": "QB",
-          "prospect_id": "cfbd:9900015",
+          "position": "LB",
+          "prospect_id": "cfbd:9900012",
           "team": "NYJ",
           "via": "pick"
         }
