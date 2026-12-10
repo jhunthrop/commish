@@ -47,6 +47,11 @@ type Pack struct {
 	// pick and trade; without, need stays the pack's.
 	TeamsMedianByPosition map[string]float64   `json:"teams_median_by_position,omitempty"`
 	NeedDepthWeights      map[string][]float64 `json:"need_depth_weights,omitempty"`
+	// FreeAgencyShare is the share of the draft-year cap a club still turns
+	// into wins after April (contracts §1, Lane 331; optional, 1 when
+	// absent): the cap a club saves by sending a player in the draft window
+	// counts at it.
+	FreeAgencyShare *float64 `json:"free_agency_share,omitempty"`
 
 	idx index
 }

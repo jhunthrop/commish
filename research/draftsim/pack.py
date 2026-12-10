@@ -38,10 +38,13 @@ from research.draftsim.value.build import (
     build_core,
     fit_values,
     future_picks,
+    lines_for,
+    wins_fit,
 )
 from research.draftsim.value.expiring import Resign, ResignChoice
 from research.draftsim.value.gm import GmProfile, profiles
 from research.draftsim.value.load import PackInputs
+from research.draftsim.value.money import FREE_AGENCY_SHARE
 from research.draftsim.value.prospects import prospect_worth
 from research.draftsim.value.resign import FEATURE_SETS
 from research.draftsim.value.resign_events import draft_rounds
@@ -143,7 +146,7 @@ def _team_json(core: Core, team: str, gm: GmProfile) -> dict[str, Any]:
 
 def _prospects_json(core: Core, prospects: Sequence[BoardProspect]) -> list[dict[str, Any]]:
     fits, caps = core.fits, core.fits.cap_list()
-    lines = {pos: fits.fallback_lines[pos] if pos in fits.failed_positions else fits.lines[pos] for pos in POSITIONS}
+    lines = lines_for(fits)
     return [
         {"prospect_id": p.prospect_id, "name": p.name, "position": p.position, "school": p.school,
          "board_rank": p.board_rank, "position_rank": p.position_rank,
@@ -177,6 +180,7 @@ def assemble(
                                 for p in sorted(core.pending.values(), key=lambda p: p.player_id)],
         "prospects": _prospects_json(core, sources.prospects),
         **_need_rule_json(core),
+        **({"free_agency_share": FREE_AGENCY_SHARE} if fits.wins is not None else {}),
     }  # fmt: skip
 
 
@@ -252,11 +256,16 @@ def build_from(inputs: PackInputs, sources: PackSources, built_at: datetime) -> 
         raise PackError(f"the {inputs.draft_year} draft order is empty; the pack needs every slot.")
     gate = sources.gate.for_pack()
     sources = replace(sources, gate=gate)
-    choice = ResignChoice(gate.resign_model, draft_rounds(inputs.draft_picks), FEATURE_SETS[gate.resign_round])
-    fits = fit_values(inputs, gate.failed_positions, resign=choice)
-    core = build_core(inputs, fits, max(p.overall for p in sources.order), live=True)
+    core, fits = live_core(inputs, gate, max(p.overall for p in sources.order))
     gm = profiles(sources.gate.m0, inputs.trades, inputs.draft_picks, sources.gate.overpayments, NFLVERSE_TEAMS)
     return assemble(core, sources, gm, built_at, inputs.caps_known), fits
+
+
+def live_core(inputs: PackInputs, gate: GateRecord, last_slot: int) -> tuple[Core, ValueFits]:
+    """The pack's value pieces for `inputs` under a gates record already read `for_pack`."""
+    choice = ResignChoice(gate.resign_model, draft_rounds(inputs.draft_picks), FEATURE_SETS[gate.resign_round])
+    fits = fit_values(inputs, gate.failed_positions, resign=choice, wins=wins_fit(inputs))
+    return build_core(inputs, fits, last_slot, live=True), fits
 
 
 @dataclass(frozen=True)

@@ -223,6 +223,12 @@
         "^(QB|RB|WR|TE|OT|IOL|EDGE|IDL|LB|CB|S|K|P|LS)$": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0, "maximum": 1 } }
       }
     },
+    "free_agency_share": {
+      "description": "Lane 331: the share of the draft-year cap that free agency can still turn into wins after April 1. A club sending a player saves his draft-year cap number at this share only, later seasons in full. Absent, the engine reads 1.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
     "prospects": {
       "type": "array",
       "minItems": 1,

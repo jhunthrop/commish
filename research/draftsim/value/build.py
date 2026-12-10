@@ -54,6 +54,7 @@ from research.draftsim.value.teams import (
     windows,
 )
 from research.draftsim.value.teams_codes import NFLVERSE_TEAMS, POSITIONS, pack_position
+from research.draftsim.value.wins import WinsFit, fit_wins
 
 HORIZON: Final = 5
 FIRST_TRAIN_TARGET: Final = 2014
@@ -98,6 +99,9 @@ class ValueFits:
     observed_v: Mapping[str, float]  # V in the season before the draft, by player
     resign: ResignFits | None  # None: a club holds a player only in the seasons his deal covers
     failed_positions: frozenset[str] = field(default_factory=frozenset)
+    # Worth in wins (Lane 331): when set, `lines` are its lines and a failed position reads them at its last
+    # observed V; None is the value preregistration's dollar line (the trade gate's current reference).
+    wins: WinsFit | None = None
 
     @property
     def seasons(self) -> tuple[int, ...]:
@@ -123,6 +127,7 @@ class ValueFits:
             "failed_positions": sorted(self.failed_positions),
             "depth": self.depth.payload(),
             "resign": self.resign.payload() if self.resign is not None else None,
+            "wins": self.wins.payload() if self.wins is not None else None,
         }
 
 
@@ -144,7 +149,14 @@ def project_all(values: pd.DataFrame, ridge: Mapping[str, RidgeFit], start: int,
     return out
 
 
-def _is_veteran(contract: ContractView, first_season: Mapping[str, int]) -> bool:
+def first_seasons(values: pd.DataFrame) -> dict[str, int]:
+    """Each player's first season in the store, what an undrafted player's veteran deal is read against."""
+    return {str(k): int(v) for k, v in values.groupby("player_id")["season"].min().items()}
+
+
+def is_veteran(contract: ContractView, first_season: Mapping[str, int]) -> bool:
+    """Preregistration 1.5's veteran contract: signed after his rookie deal's year, or, undrafted, after his
+    first season in the store."""
     if contract.draft_year is not None:
         return contract.year_signed > contract.draft_year
     first = first_season.get(contract.key)
@@ -160,13 +172,13 @@ def _priced(  # noqa: PLR0913 - the window's contracts and the reads that price 
     *,
     by_share: bool,
 ) -> list[PricedContract]:
-    first_season = {str(k): int(v) for k, v in values.groupby("player_id")["season"].min().items()}
+    first_season = first_seasons(values)
     projections = {year: project_all(values[values["season"] < year], ridge, year, 1) for year in years}
     out: list[PricedContract] = []
     for contract in contracts:
         if contract.year_signed not in projections or contract.apy <= 0 or contract.position is None:
             continue
-        if not _is_veteran(contract, first_season) or contract.year_signed not in caps:
+        if not is_veteran(contract, first_season) or contract.year_signed not in caps:
             continue
         projected = projections[contract.year_signed].get(contract.key)
         if projected is None:
@@ -193,18 +205,19 @@ def fit_persistence_from(games: pd.DataFrame) -> Persistence:
     return fit_persistence(win_percentages(games[games["season"].isin(complete)]))
 
 
-def fit_values(
+def fit_values(  # noqa: PLR0913 - the inputs and the pieces a caller may hold fixed
     inputs: PackInputs,
     failed_positions: frozenset[str] = frozenset(),
     curve: Curve | None = None,
     persistence: Persistence | None = None,
     *,
     resign: ResignChoice | None = None,
+    wins: WinsFit | None = None,
 ) -> ValueFits:
     """Every fit a pack for `inputs.draft_year` reads; `curve` and `persistence` given replace their own
     fits (the trade gate's past packs, amendment A3). `resign` chooses the re-sign piece (Lane 318): the
     model in a round's features or the labeled rates, none when None (the trade gate's past packs, judged
-    without it)."""
+    without it). `wins` given puts worth in wins (Lane 331, `wins_fit`); None keeps the dollar line."""
     year = inputs.draft_year
     values = onfield_values(inputs.seasons)
     targets = range(FIRST_TRAIN_TARGET, min(LAST_TRAIN_TARGET, year - 1) + 1)
@@ -212,8 +225,11 @@ def fit_values(
     seasons = range(year - DOLLAR_WINDOW - 1, year + HORIZON)
     caps, growth = project_caps(inputs.caps_known, list(seasons))
     window = [y for y in range(year - DOLLAR_WINDOW, year) if y in inputs.caps_known]
-    lines = fit_dollar_lines(_priced(inputs.contracts, values, ridge, caps, window, by_share=False))
-    fallback = fit_dollar_lines(_priced(inputs.contracts, values, ridge, caps, window, by_share=True))
+    if wins is None:
+        lines = fit_dollar_lines(_priced(inputs.contracts, values, ridge, caps, window, by_share=False))
+        fallback = fit_dollar_lines(_priced(inputs.contracts, values, ridge, caps, window, by_share=True))
+    else:
+        lines, fallback = wins.lines(), {}
     curve = curve or fit_curve_from(inputs.draft_picks, values, year)
     persistence = persistence or fit_persistence_from(inputs.games)
     depth = fit_depth(inputs.seasons, depth_seasons(year))
@@ -224,8 +240,14 @@ def fit_values(
     )
     return ValueFits(
         year, ridge, lines, fallback, curve, persistence, caps, growth,
-        project_all(values, ridge, year, HORIZON), depth, observed, resign_fits, failed_positions,
+        project_all(values, ridge, year, HORIZON), depth, observed, resign_fits, failed_positions, wins,
     )  # fmt: skip
+
+
+def wins_fit(inputs: PackInputs) -> WinsFit:
+    """Lane 331's worth in wins from a pack's inputs (the live pack's, held by the gates' past packs)."""
+    return fit_wins(onfield_values(inputs.seasons), inputs.games, inputs.contracts, inputs.caps_known,
+                    inputs.draft_year)  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -304,7 +326,9 @@ def _player(contract: ContractView, fits: ValueFits, caps: Sequence[float]) -> P
     seasons = fits.seasons
     line_tuple = tuple(lines_by_season.get(s) for s in seasons)
     team = lines_by_season[seasons[0]].team if seasons[0] in lines_by_season else contract.team
-    if position in fits.failed_positions:
+    if position in fits.failed_positions and fits.wins is not None:
+        shares = [fits.lines[position].share(fits.observed_v.get(contract.key, 0.0))] * HORIZON
+    elif position in fits.failed_positions:
         share = projected.last_share if projected else 0.0
         shares = [fits.fallback_lines[position].share(share)] * HORIZON
     else:
@@ -378,6 +402,11 @@ def _roster(
         )
         roster.append(RosterPlayer(p.player_id, p.team, p.position, p.worth_by_season, held))
     return roster
+
+
+def core_roster(core: Core) -> list[RosterPlayer]:
+    """The core's players and pending free agents as the team pieces read them (held share by season)."""
+    return _roster({**core.players, **core.pending}, core.resigns, core.fits)
 
 
 def _resign_costs(resigns: Mapping[str, Resign], teams_of: Mapping[str, str]) -> dict[tuple[str, int], float]:
@@ -458,6 +487,8 @@ def build_core(inputs: PackInputs, fits: ValueFits, last_slot: int, *, live: boo
 
 
 def lines_for(fits: ValueFits) -> dict[str, DollarLine]:
+    if fits.wins is not None:
+        return dict(fits.lines)
     return {pos: fits.fallback_lines[pos] if pos in fits.failed_positions else fits.lines[pos] for pos in POSITIONS}
 
 
