@@ -1,10 +1,9 @@
 <script lang="ts">
 	import Panel from '#lib/ui/Panel.svelte';
-	import PanelHead from '#lib/ui/PanelHead.svelte';
 	import PosTag from './PosTag.svelte';
 	import { holds, type Side } from './model.ts';
-	import { splitPicks } from './trade.ts';
-	import { DRAFT, assetNote, assetWords, millions, money } from './words.ts';
+	import { bestValue, pointsFigure, sideTotal, splitPicks, valueOf, type Values } from './trade.ts';
+	import { DASH, DRAFT, assetNote, assetWords, millions, money } from './words.ts';
 	import type {
 		Asset,
 		DraftSession,
@@ -26,11 +25,23 @@
 		sheetError: string | null;
 		session: DraftSession;
 		offer: Offer;
+		/** Every asset's points, from the preview (Lane 325); empty until it is read. */
+		values: Values;
 		playerName: (id: string) => string;
 		ontoggle: (side: Side, asset: Asset) => void;
 	}
 
-	let { side, team, sheet, sheetError, session, offer, playerName, ontoggle }: Props = $props();
+	let { side, team, sheet, sheetError, session, offer, values, playerName, ontoggle }: Props =
+		$props();
+
+	const figure = (value: number | null): string => (value === null ? DASH : pointsFigure(value));
+	const rowPoints = (asset: Asset): string => figure(valueOf(values, team.team, asset));
+	const total = $derived(pointsFigure(sideTotal(values, offer, side)));
+	/** A collapsed list's count and its best item's points. */
+	const bestOf = (assets: readonly Asset[], words: (value: string) => string): string => {
+		const best = bestValue(values, team.team, assets);
+		return best === null ? '' : words(pointsFigure(best));
+	};
 
 	const playerAsset = (player: RosterPlayer): Asset => ({
 		kind: 'player',
@@ -39,6 +50,7 @@
 	const playerMeta = (player: RosterPlayer): string =>
 		player.drafted_in_session || player.age === null ? DRAFT.draftedHere : DRAFT.age(player.age);
 	const picks = $derived(splitPicks(team.picks, session));
+	const rosterAssets = $derived((sheet?.roster ?? []).map(playerAsset));
 	/** A list holding a ticked asset opens, so a counter that names one shows it. */
 	const laterHeld = $derived(picks.later.some((asset) => holds(offer, side, asset)));
 	const playerHeld = $derived(offer[side].some((asset) => asset.kind === 'player'));
@@ -75,10 +87,11 @@
 							onchange={() => ontoggle(side, asset)}
 						/>
 					</td>
-					<td>
+					<td class="what">
 						<span class="who">{words}</span>
 						<span class="meta">{assetNote(asset, session, team.team)}</span>
 					</td>
+					<td class="n pts">{rowPoints(asset)}</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -86,27 +99,34 @@
 {/snippet}
 
 <Panel padding="none" as="section" label={DRAFT.sends(team.team)}>
-	<div class="pad">
-		<PanelHead
-			title={DRAFT.sends(team.team)}
-			aside={`${DRAFT.capSpace(session.draft_year)} ${money(team.cap_space)}`}
-		/>
-	</div>
+	<h3 class="head">
+		<span class="title">{DRAFT.sends(team.team)}</span>
+		<span class="cap">{DRAFT.capSpace(session.draft_year)} {money(team.cap_space)}</span>
+		<span class="total" class:none={offer[side].length === 0}>{total}</span>
+	</h3>
 	{@render pickRows(picks.now, 'now')}
 	{#if picks.later.length > 0}
 		<details bind:open={laterOpen}>
-			<summary>{DRAFT.futurePicks(picks.later.length)}</summary>
+			<summary
+				><span>{DRAFT.futurePicks(picks.later.length)}</span><span class="best"
+					>{bestOf(picks.later, DRAFT.topPick)}</span
+				></summary
+			>
 			{@render pickRows(picks.later, 'later')}
 		</details>
 	{/if}
 	{#if sheet}
 		<details bind:open={playersOpen}>
-			<summary>{DRAFT.playersOf(sheet.roster.length)}</summary>
+			<summary
+				><span>{DRAFT.playersOf(sheet.roster.length)}</span><span class="best"
+					>{bestOf(rosterAssets, DRAFT.topPlayer)}</span
+				></summary
+			>
 			<div class="across">
 				<table class="nd-table">
 					<thead>
 						<tr>
-							<th></th><th>{DRAFT.players}</th>
+							<th></th><th>{DRAFT.players}</th><th class="n">{DRAFT.pointsHead}</th>
 							{#each session.seasons as season, i (season)}
 								<th class="n" class:wide={i >= PHONE_SEASONS}>{season}</th>
 							{/each}
@@ -133,6 +153,7 @@
 									<span class="who">{player.name}</span>
 									<span class="meta">{playerMeta(player)}</span>
 								</td>
+								<td class="n pts">{rowPoints(asset)}</td>
 								{#each player.cap_by_season as hit, i (i)}
 									<td class="n" class:wide={i >= PHONE_SEASONS} class:dim={hit === 0}
 										>{millions(hit)}</td
@@ -153,8 +174,54 @@
 </Panel>
 
 <style>
-	.pad {
-		padding: var(--s-3) var(--s-4) 0;
+	.head {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 4px var(--s-3);
+		margin: 0;
+		padding: var(--s-3) var(--s-4);
+		border-bottom: 1px solid var(--line-strong);
+		font-size: var(--t-md);
+	}
+
+	.cap {
+		color: var(--ink-3);
+		font-size: var(--t-xs);
+		font-weight: 500;
+	}
+
+	.total {
+		margin-left: auto;
+		font-family: var(--font-num);
+		font-size: var(--t-xl);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+	}
+
+	.total.none {
+		color: var(--ink-3);
+	}
+
+	/* Rows at the room's density: the number and its round on one line, points at the right edge. */
+	.nd-table td {
+		height: 38px;
+	}
+
+	.what .meta {
+		margin-left: 6px;
+	}
+
+	.pts {
+		width: 64px;
+		font-weight: 600;
+	}
+
+	@media (max-width: 760px) {
+		.what .meta {
+			display: inline;
+		}
 	}
 
 	.hit {
@@ -177,8 +244,15 @@
 
 	summary {
 		cursor: pointer;
-		padding: 12px var(--s-4);
+		padding: 10px var(--s-4);
 		font-weight: 600;
+	}
+
+	.best {
+		float: right;
+		color: var(--ink-3);
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.across {

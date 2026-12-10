@@ -3,7 +3,7 @@
  * from teams.ts. Points are the pack's unit: 1 point is $1M of on-field value (contracts, units). */
 import { overallOf } from './model.ts';
 import { teamName } from './teams.ts';
-import type { Asset, DraftSession, NeedLevel, Position } from './types.ts';
+import type { Asset, DraftSession, NeedLevel, Outlook, Position } from './types.ts';
 
 const MILLION = 1_000_000;
 const ONE_DECIMAL = 1;
@@ -104,21 +104,35 @@ export const DRAFT = {
 		`${String(count)} ${count === 1 ? 'offer' : 'offers'}${overall === null ? '' : ` for No. ${String(overall)}`}`,
 	partnerPick: (team: string, overall: number | null) =>
 		overall === null ? teamName(team) : `${teamName(team)}, No. ${String(overall)}`,
-	partnerFacts: (space: string, needs: string) => (needs === '' ? space : `${space}, ${needs}`),
+	wantPick: (overall: number) => `Teams that want No. ${String(overall)}`,
+	pickingNext: 'Teams picking next',
+	suitorWhy: (position: Position, name: string) =>
+		`Needs ${POSITION_ARTICLE[position]}, ${name} is on the board`,
+	needsWhy: (needs: string) => (needs === '' ? 'No top need' : `Needs ${needs}`),
+	noPicksLeft: 'No picks left in this draft',
+	anotherTeam: 'Another team',
+	findTeam: 'Find a team',
+	noTeamFound: 'No team by that name',
 	futurePicks: (count: number) => `Future picks (${String(count)})`,
 	playersOf: (count: number) => `Players (${String(count)})`,
+	topPick: (value: string) => `top pick ${value}`,
+	topPlayer: (value: string) => `top player ${value}`,
+	pointsHead: 'Points',
 	tradeDone: (got: string, gave: string) => `Done. You now have ${got}. You gave up ${gave}.`,
 	sends: (team: string) => `${teamName(team)} sends`,
 	asset: 'Asset',
-	legal: 'Legal',
-	yes: 'Yes',
-	no: 'No',
-	evenRead: (team: string) => `Value to everyone, for ${teamName(team)}`,
 	pickBothSides: 'Tick something on each side to read the trade.',
+	youGain: (value: string) => `You gain ${value}`,
+	youGiveUp: (value: string) => `You give up ${value}`,
+	even: 'Even',
+	outlookOf: (team: string) => `${possessive(teamName(team))} answer`,
+	makeItWork: 'Make it work',
+	filling: 'Finding it',
+	cannotFill: (team: string) => `Nothing from your side gets ${teamName(team)} to yes.`,
+	filled: (team: string) => `Added the least ${teamName(team)} would take. Check it, then send.`,
 	send: (team: string) => `Send to ${teamName(team)}`,
 	backToBoard: 'Back to the board',
-	tradeBasis: (team: string, other: string) =>
-		`Value to everyone is the points ${teamName(team)} gains with no team's needs or timeline, 1 point for $1M of on-field value. It leaves out what ${teamName(other)} needs, so ${teamName(other)} can still say no: it answers with its own value only when you send. Computer teams may turn down some trades real teams made.`,
+	tradeBasis: 'Points are on-field value, 1 point for $1M. Each team also weighs its own needs.',
 	saysYes: (team: string) => `${teamName(team)} says yes`,
 	saysNo: (team: string) => `${teamName(team)} says no`,
 	counterLead: (team: string) => `${teamName(team)} would take this instead.`,
@@ -222,6 +236,25 @@ export const POSITION_WORDS: Readonly<Record<Position, string>> = {
 	LS: 'long snapper'
 };
 
+/** Each position with its article, as a need reads: "a quarterback", "an edge rusher" (the
+ * engine's words, api/internal/nfldraft/words.go). */
+export const POSITION_ARTICLE: Readonly<Record<Position, string>> = {
+	QB: 'a quarterback',
+	RB: 'a running back',
+	WR: 'a wide receiver',
+	TE: 'a tight end',
+	OT: 'an offensive tackle',
+	IOL: 'an interior lineman',
+	EDGE: 'an edge rusher',
+	IDL: 'a defensive tackle',
+	LB: 'a linebacker',
+	CB: 'a cornerback',
+	S: 'a safety',
+	K: 'a kicker',
+	P: 'a punter',
+	LS: 'a long snapper'
+};
+
 /** The positions a list shows, each code with its words, in one line: "EDGE edge rusher, IOL
  * interior offensive line". Codes that are a word already (QB) still read out. */
 export function positionLegend(positions: readonly Position[]): string {
@@ -240,6 +273,13 @@ export const DASH = '–';
 export function problemWords(error: unknown): string {
 	return error instanceof Error && error.message !== '' ? error.message : DRAFT.wentWrong;
 }
+
+/** The outlook bands the preview answers (contracts §3, Lane 325), in words. */
+export const OUTLOOK_WORDS: Readonly<Record<Outlook, string>> = {
+	likely_yes: 'Likely yes',
+	close: 'Close',
+	unlikely: 'Unlikely'
+};
 
 /** A need level as a word. */
 export const NEED_WORDS: Readonly<Record<NeedLevel, string>> = {
@@ -314,7 +354,7 @@ export function tone(value: number): 'gain' | 'loss' | null {
 	return null;
 }
 
-/** An asset in words: "Pick 6" for one of this draft with its place known, "2028 round 2" for a
+/** An asset in words: "No. 6" for one of this draft with its place known, "2028 round 2" for a
  * later one (with the club it came from when that is not the holder), a player by name. */
 export function assetWords(
 	asset: Asset,
@@ -324,7 +364,7 @@ export function assetWords(
 ): string {
 	if (asset.kind === 'player') return playerName(asset.player_id ?? '');
 	const overall = overallOf(asset, session);
-	if (overall !== null) return `Pick ${String(overall)}`;
+	if (overall !== null) return `No. ${String(overall)}`;
 	const via =
 		asset.original_team && asset.original_team !== holder
 			? `, from ${teamName(asset.original_team)}`
@@ -332,7 +372,8 @@ export function assetWords(
 	return `${String(asset.season)} round ${String(asset.round)}${via}`;
 }
 
-/** What an asset is under its name: "2027 round 1, from Dallas" for this draft's picks. */
+/** What a pick of this draft is beside its number: "round 2, from Dallas", the club named once and
+ * only when the pick came from it. Empty for a later year's pick or a player. */
 export function assetNote(asset: Asset, session: DraftSession, holder: string): string {
 	if (overallOf(asset, session) === null) return '';
 	const via =
@@ -340,7 +381,7 @@ export function assetNote(asset: Asset, session: DraftSession, holder: string): 
 			? `, from ${teamName(asset.original_team)}`
 			: '';
 	const comp = (asset.comp_seq ?? 0) > 0 ? ', compensatory' : '';
-	return `${String(asset.season)} round ${String(asset.round)}${comp}${via}`;
+	return `round ${String(asset.round)}${comp}${via}`;
 }
 
 /** A club's picks grouped by year, one line each: "2027: 4, 34, 65" for this draft by overall,

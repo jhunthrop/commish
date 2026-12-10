@@ -149,16 +149,8 @@ func (d draft) margin(team string) float64 {
 // neutralShort is how far past the neutral tolerance the receiving team
 // (with_team) would give up value; 0 when within it.
 func (d draft) neutralShort(s sides) float64 {
-	n := d.p.idx.neutral
-	in, out := 0.0, 0.0
-	for _, a := range s.gives {
-		in += d.p.assetValue(n, a, true)
-	}
-	for _, a := range s.gets {
-		out += d.p.assetValue(n, a, false)
-	}
-	gain := d.p.frameGain(n, s.gives, s.gets)
-	allowed := neutralTolerance * math.Max(math.Abs(in), math.Abs(out))
+	gain := d.p.frameGain(d.p.idx.neutral, s.gives, s.gets)
+	allowed := neutralTolerance * d.neutralSize(s)
 	return math.Max(0, -gain-allowed)
 }
 

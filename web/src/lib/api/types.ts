@@ -2101,7 +2101,7 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Whether an offer is legal (cap, ownership, roster) and its balance in a neutral frame. Never the other team's answer, so previews cannot be used to search for what it accepts. */
+		/** Whether an offer is legal (cap, ownership, roster), its balance in a neutral frame, the neutral points of every asset either club holds, the clubs that want to move up when from_team is on the clock, and the other club's outlook as a coarse band (Lane 325). Never the other club's own numbers: answers are deterministic, so the band tells a member nothing sending would not. An offer may be empty on both sides (values and suitors only). With fill, also the smallest addition from from_team's side that moves the outlook to likely_yes, by the counter's search (contracts §2). */
 		post: operations['previewNFLDraftTrade'];
 		delete?: never;
 		options?: never;
@@ -6173,6 +6173,37 @@ export interface components {
 			 * @description points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more
 			 */
 			neutral_balance: number;
+			outlook?: components['schemas']['NFLDraftOutlook'];
+			/** @description Lane 325: every pick and player from_team and with_team hold, each in neutral points as its side of the trade counts it; absent from an older engine */
+			values?: components['schemas']['NFLDraftAssetValue'][];
+			/** @description Lane 325: when from_team is on the clock, the computer clubs behind the pick that want a prospect available there (the clubs the computer's offers come from, before the draw), nearest pick first; empty otherwise */
+			suitors?: components['schemas']['NFLDraftSuitor'][];
+			/** @description Lane 325: only when fill was asked: the offer with the fewest additions from from_team's side that with_team takes (the offer itself when it already does); absent when none within reach does */
+			fill?: components['schemas']['NFLDraftOffer'];
+		};
+		/**
+		 * @description Lane 325: with_team's outlook on a legal offer by its own frame, a band only: likely_yes when it takes it, close when its shortfall is within max(3, 15% of the larger side) points, else unlikely; absent for an empty or illegal offer
+		 * @enum {string}
+		 */
+		NFLDraftOutlook: 'likely_yes' | 'close' | 'unlikely';
+		NFLDraftAssetValue: {
+			team: components['schemas']['NFLDraftTeamCode'];
+			asset: components['schemas']['NFLDraftAsset'];
+			/**
+			 * Format: double
+			 * @description neutral points: as received for with_team's assets, as sent (dead money included) for from_team's, so the get side less the give side is neutral_balance
+			 */
+			points: number;
+		};
+		NFLDraftSuitor: {
+			team: components['schemas']['NFLDraftTeamCode'];
+			/** @description the suitor's own next pick behind the one on the clock */
+			pick: number;
+			prospect_id: string;
+			/** @description the prospect it wants at the pick on the clock */
+			name: string;
+			position: components['schemas']['NFLDraftPosition'];
+			need: components['schemas']['NFLDraftNeedLevel'];
 		};
 		NFLDraftTradeAnswer: {
 			accepted: boolean;
@@ -9908,7 +9939,10 @@ export interface operations {
 	};
 	previewNFLDraftTrade: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description Lane 325: true asks for fill, the offer with the smallest addition from from_team's side the other club takes */
+				fill?: boolean;
+			};
 			header?: never;
 			path: {
 				id: components['parameters']['ID'];

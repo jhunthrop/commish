@@ -161,7 +161,14 @@ func (rec *recorder) script() {
 	rec.do("session.json", http.MethodGet, rec.path(""), nil, true)
 	short := apitypes.NFLDraftOffer{WithTeam: "DAL", FromTeam: "CHI",
 		Give: []apitypes.NFLDraftAsset{pickRef(2028, 2, "CHI")}, Get: []apitypes.NFLDraftAsset{pickRef(2028, 1, "DAL")}}
+	rec.openSheet()
 	rec.do("trade-preview.json", http.MethodPost, rec.path("/trades/preview"), short, true)
+	filled := rec.do("trade-preview-fill.json", http.MethodPost, rec.path("/trades/preview?fill=true"), short, true)
+	if fill, ok := filled["fill"].(map[string]any); ok {
+		rec.do("trade-preview-filled.json", http.MethodPost, rec.path("/trades/preview"), fill, true)
+	} else {
+		rec.t.Fatal("the recorded fill carries no offer")
+	}
 	declined := rec.do("trade-declined.json", http.MethodPost, rec.path("/trades"), short, true)
 	illegal := apitypes.NFLDraftOffer{WithTeam: "DAL", FromTeam: "CHI",
 		Give: []apitypes.NFLDraftAsset{pickRef(2027, 1, "TEN")}, Get: []apitypes.NFLDraftAsset{pickRef(2028, 2, "DAL")}}
@@ -182,6 +189,24 @@ func (rec *recorder) script() {
 	}
 	rec.do("grades.json", http.MethodGet, rec.path("/grades"), nil, true)
 	rec.do("sessions.json", http.MethodGet, "/nfl-draft/sessions", nil, true)
+}
+
+// openSheet records the trade sheet's first read with Chicago on the clock:
+// an empty offer to Dallas (the values and the suitors), and one to the
+// first suitor the sheet opens on, when that is another club (Lane 325).
+func (rec *recorder) openSheet() {
+	empty := func(with string) apitypes.NFLDraftOffer {
+		return apitypes.NFLDraftOffer{WithTeam: with, FromTeam: "CHI", Give: []apitypes.NFLDraftAsset{}, Get: []apitypes.NFLDraftAsset{}}
+	}
+	opened := rec.do("trade-preview-open.json", http.MethodPost, rec.path("/trades/preview"), empty("DAL"), true)
+	suitors, _ := opened["suitors"].([]any)
+	if len(suitors) == 0 {
+		rec.t.Fatal("the recorded sheet opens with no suitor for Chicago's pick")
+	}
+	first, _ := suitors[0].(map[string]any)
+	if team, _ := first["team"].(string); team != "DAL" {
+		rec.do("trade-preview-open-suitor.json", http.MethodPost, rec.path("/trades/preview"), empty(team), true)
+	}
 }
 
 // teamSheets records each member team's sheet mid-draft (a prospect drafted,

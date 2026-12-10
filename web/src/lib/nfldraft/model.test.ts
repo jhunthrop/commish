@@ -127,6 +127,6 @@ void test('a pack version reads as its instant, and the clock counts down to zer
 
 void test('the even read bar runs to its ends and no further', () => {
 	assert.equal(balanceShare(0), 0);
-	assert.equal(balanceShare(5), 0.5);
+	assert.equal(balanceShare(10), 0.25);
 	assert.equal(balanceShare(-40), -1);
 });

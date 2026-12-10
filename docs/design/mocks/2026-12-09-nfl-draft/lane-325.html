@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NFL mock draft, Lane 325 trade screen (mock)</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Outfit:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="draft.css" />
+    <style>
+      .demo {
+        margin: var(--s-5) 0 var(--s-3);
+        color: var(--ink-3);
+        font-size: var(--t-sm);
+        text-transform: uppercase;
+        letter-spacing: var(--track-label);
+      }
+      .lead-k {
+        font-size: var(--t-xs);
+        letter-spacing: var(--track-label);
+        text-transform: uppercase;
+        color: var(--ink-3);
+        margin: 0 0 6px;
+      }
+      .suitors {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 6px;
+        margin-bottom: var(--s-3);
+      }
+      .suitor {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+        gap: 2px;
+        padding: 8px 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--r-md);
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+      }
+      .suitor.on {
+        border-color: var(--accent);
+        background: var(--accent-wash);
+      }
+      .suitor b {
+        font-weight: 600;
+      }
+      .suitor small {
+        color: var(--ink-2);
+        font-size: var(--t-sm);
+      }
+      .another {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: var(--s-4);
+      }
+      .another input {
+        font: inherit;
+        padding: 6px 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--r-md);
+        background: var(--surface);
+        color: var(--ink);
+        width: 220px;
+      }
+      .side h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .side h2 .tot {
+        margin-left: auto;
+        font-family: var(--font-num);
+        font-size: 22px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .rows {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .rows td {
+        height: 36px;
+        padding: 0 10px;
+        border-top: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      .rows .tick {
+        width: 28px;
+      }
+      .rows .pts {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        width: 64px;
+      }
+      .rows .meta {
+        color: var(--ink-3);
+        font-size: var(--t-sm);
+        margin-left: 6px;
+      }
+      .rows tr.on td {
+        background: var(--accent-wash);
+      }
+      details.more > summary {
+        display: flex;
+        padding: 8px 10px;
+        border-top: 1px solid var(--line-strong);
+        font-weight: 600;
+      }
+      details.more > summary span {
+        margin-left: auto;
+        color: var(--ink-3);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+      .dock {
+        position: sticky;
+        bottom: 0;
+        background: var(--surface);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--r-md);
+        padding: 10px 14px;
+        display: grid;
+        grid-template-columns: 1fr auto auto auto;
+        gap: var(--s-4);
+        align-items: center;
+        margin-top: var(--s-3);
+      }
+      .meter {
+        display: grid;
+        gap: 4px;
+      }
+      .meter .say {
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .meter .track {
+        height: 8px;
+        background: var(--surface-2);
+        border-radius: 4px;
+        position: relative;
+      }
+      .meter .track::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: -3px;
+        bottom: -3px;
+        width: 1px;
+        background: var(--ink-3);
+      }
+      .meter .track i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-radius: 4px;
+      }
+      .outlook {
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid currentColor;
+        white-space: nowrap;
+      }
+      .outlook.yes {
+        color: var(--gain-ink);
+      }
+      .outlook.close {
+        color: var(--ink-2);
+      }
+      .outlook.no {
+        color: var(--loss-ink);
+      }
+      .dock .why {
+        grid-column: 1 / -1;
+        margin: 0;
+        color: var(--ink-2);
+        font-size: var(--t-sm);
+      }
+      @media (max-width: 760px) {
+        .dock {
+          grid-template-columns: 1fr auto;
+        }
+        .dock .meter {
+          grid-column: 1 / -1;
+        }
+        .another input {
+          width: 100%;
+        }
+        .another {
+          display: flex;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <nav class="rail">
+        <span class="mark">C</span><a href="#">Board</a><a href="#">Players</a
+        ><a class="on" href="#">NFL mock draft</a><a href="#">Our record</a>
+      </nav>
+      <div>
+        <header class="top">
+          <h1>NFL mock draft</h1>
+        </header>
+        <main>
+          <p class="demo">Trade from No. 2, Miami on the clock, the Jets chosen</p>
+          <div class="head">
+            <h2 class="title">Trade from No. 2</h2>
+            <button class="btn" style="margin-left: auto">Back to the board</button>
+          </div>
+
+          <p class="lead-k">Teams that want No. 2</p>
+          <div class="suitors">
+            <button class="suitor"><b>Las Vegas, No. 6</b><small>Needs an edge rusher, Colin Simmons is on the board</small></button>
+            <button class="suitor"><b>New Orleans, No. 9</b><small>Needs a quarterback, Ty Mestemaker is on the board</small></button>
+            <button class="suitor on"><b>New York Jets, No. 11</b><small>Needs a quarterback, Ty Mestemaker is on the board</small></button>
+          </div>
+          <div class="another">
+            <input placeholder="Another team" aria-label="Another team" />
+          </div>
+
+          <div class="sheet">
+            <section class="panel side">
+              <h2>Miami sends <small>Cap space $41.0M</small><span class="tot">68.4</span></h2>
+              <table class="rows">
+                <tbody>
+                  <tr class="on"><td class="tick"><input type="checkbox" checked /></td><td><b>No. 2</b><span class="meta">round 1</span></td><td class="pts">68.4</td></tr>
+                  <tr><td class="tick"><input type="checkbox" /></td><td><b>No. 34</b><span class="meta">round 2</span></td><td class="pts">18.2</td></tr>
+                  <tr><td class="tick"><input type="checkbox" /></td><td><b>No. 66</b><span class="meta">round 3</span></td><td class="pts">9.1</td></tr>
+                  <tr><td class="tick"><input type="checkbox" /></td><td><b>No. 98</b><span class="meta">round 4, from Dallas</span></td><td class="pts">5.4</td></tr>
+                  <tr><td class="tick"><input type="checkbox" /></td><td><b>No. 135</b><span class="meta">round 5</span></td><td class="pts">3.0</td></tr>
+                </tbody>
+              </table>
+              <details class="more"><summary>Future picks (14)<span>best 31.6</span></summary></details>
+              <details class="more"><summary>Players (51)<span>best 44.0</span></summary></details>
+            </section>
+            <section class="panel side">
+              <h2>New York Jets send <small>Cap space $22.7M</small><span class="tot">81.6</span></h2>
+              <table class="rows">
+                <tbody>
+                  <tr class="on"><td class="tick"><input type="checkbox" checked /></td><td><b>No. 11</b><span class="meta">round 1</span></td><td class="pts">44.8</td></tr>
+                  <tr class="on"><td class="tick"><input type="checkbox" checked /></td><td><b>No. 42</b><span class="meta">round 2</span></td><td class="pts">15.9</td></tr>
+                  <tr><td class="tick"><input type="checkbox" /></td><td><b>No. 73</b><span class="meta">round 3</span></td><td class="pts">8.0</td></tr>
+                  <tr><td class="tick"><input type="checkbox" /></td><td><b>No. 104</b><span class="meta">round 4</span></td><td class="pts">4.9</td></tr>
+                  <tr><td class="tick"><input type="checkbox" /></td><td><b>No. 139</b><span class="meta">round 5</span></td><td class="pts">2.8</td></tr>
+                </tbody>
+              </table>
+              <details class="more" open><summary>Future picks (14)<span>best 38.2</span></summary>
+                <table class="rows"><tbody>
+                  <tr class="on"><td class="tick"><input type="checkbox" checked /></td><td><b>2028 round 1</b></td><td class="pts">20.9</td></tr>
+                  <tr><td class="tick"><input type="checkbox" /></td><td><b>2028 round 2</b></td><td class="pts">9.8</td></tr>
+                </tbody></table>
+              </details>
+              <details class="more"><summary>Players (49)<span>best 52.3</span></summary></details>
+            </section>
+          </div>
+
+          <div class="dock">
+            <div class="meter">
+              <span class="say gain">You gain 13.2</span>
+              <span class="track"><i style="left: 50%; width: 33%; background: var(--gain-ink)"></i></span>
+            </div>
+            <span class="outlook close">Close</span>
+            <button class="btn">Make it work</button>
+            <button class="btn verb">Send to the Jets</button>
+            <p class="why">Points are on-field value, 1 point for $1M. Each team also weighs its own needs.</p>
+          </div>
+
+          <p class="demo">After Make it work: the smallest addition from Miami, ready to review</p>
+          <div class="dock" style="position: static">
+            <div class="meter">
+              <span class="say loss">You give up 2.1</span>
+              <span class="track"><i style="right: 50%; width: 5%; background: var(--loss-ink)"></i></span>
+            </div>
+            <span class="outlook yes">Likely yes</span>
+            <button class="btn verb">Send to the Jets</button>
+            <p class="why">Points are on-field value, 1 point for $1M. Each team also weighs its own needs.</p>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
