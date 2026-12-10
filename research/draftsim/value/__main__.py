@@ -8,7 +8,8 @@ which supersedes rounds 1 and 2), run once, its verdict recorded in the next `dr
 with a known outcome, run once on or after 2027-03-25, recorded either way; `--task resign-round4-describe
 [--results PATH]`: round 4's descriptive run on 2022 to 2025 and the named cases, recording nothing;
 `--task resign-adopt-round4-interim [--results PATH]`: the fourth look's checks (amendment A2.1), round 4
-recorded as an interim when they pass.
+recorded as an interim when they pass; `--task qb-worth-round2 [--results PATH]`: Lane 327's QB worth round 2
+(Part A, the three-column QB gate), run once, a passing candidate recorded in the next `draftsim/gates` version.
 
 Writes RESEARCH_DATABASE_URL. The pack runs through `python -m research.draftsim --task pack`.
 """
@@ -25,6 +26,7 @@ from sqlalchemy import Engine
 
 from research.db.engine import make_engine
 from research.db.url import database_url_from_env
+from research.draftsim.value.qb_round2 import run_qb_round2
 from research.draftsim.value.resign_gate import run_resign_gate
 from research.draftsim.value.resign_round4 import run_adopt_interim, run_describe, run_resign_gate_round4
 from research.draftsim.value.round3 import run_round3
@@ -37,6 +39,7 @@ GATE_TASK: Final = "resign-gate-round4"
 DESCRIBE_TASK: Final = "resign-round4-describe"
 ADOPT_TASK: Final = "resign-adopt-round4-interim"
 ROUND4_TASKS: Final = (GATE_TASK, DESCRIBE_TASK, ADOPT_TASK)
+QB_TASK: Final = "qb-worth-round2"
 
 
 def _round4(engine: Engine, task: str, results: Path | None) -> int:
@@ -61,12 +64,27 @@ def _round4(engine: Engine, task: str, results: Path | None) -> int:
     return 0
 
 
+def _qb_round2(engine: Engine, results: Path | None) -> int:
+    try:
+        with engine.begin() as conn:
+            summary = run_qb_round2(conn, datetime.now(UTC), results)
+    finally:
+        engine.dispose()
+    gate = summary["gate"]
+    columns = ", ".join(f"{name} {c['pooled_rmse']:.4f}" for name, c in gate.items())
+    sys.stdout.write(
+        f"{QB_TASK}: w {summary['part_a']['w']:.3f}, QB pooled RMSE {columns}, shipped {summary['shipped']}, "
+        f"gates v{summary['gates_version']}" + chr(10)
+    )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m research.draftsim.value")
     parser.add_argument(
         "--task",
         choices=(
-            "season-inputs", "gates", "gates-round3", "resign-gate-round3", *ROUND4_TASKS,
+            "season-inputs", "gates", "gates-round3", "resign-gate-round3", *ROUND4_TASKS, QB_TASK,
         ),
         required=True,
     )  # fmt: skip
@@ -78,6 +96,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     engine = make_engine(database_url_from_env())
     if args.task in ROUND4_TASKS:
         return _round4(engine, args.task, args.results)
+    if args.task == QB_TASK:
+        return _qb_round2(engine, args.results)
     if args.task == "resign-gate-round3":
         try:
             with engine.begin() as conn:

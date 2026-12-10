@@ -29,6 +29,9 @@ QUALIFYING_GAMES: Final = 8
 SHRINK_PLAYS: Final = 100.0
 SHRINK_SNAPS: Final = 300.0
 SHRINK_KICKS: Final = 10.0
+SHORT_SCHEDULE: Final = 16
+LONG_SCHEDULE: Final = 17
+LONG_SCHEDULE_FROM: Final = 2021
 # Age at September 1 of the season; a missing birth date counts from this age in his first season.
 SEASON_AGE_MONTH_DAY: Final = (9, 1)
 FIRST_SEASON_AGE: Final = 22.0
@@ -51,6 +54,7 @@ class Rate:
     denominator: Callable[[pd.DataFrame], pd.Series]
     shrink: float
     sign: float = 1.0
+    weight: float = 1.0  # its weight in Q's weighted mean (1 for every rate of round 1)
 
 
 def _col(name: str) -> Callable[[pd.DataFrame], pd.Series]:
@@ -196,13 +200,14 @@ def _rate_z(group: pd.DataFrame, rate: Rate) -> pd.Series:
     return rate.sign * (shrunk - float(reference.mean())) / spread
 
 
-def _quality(frame: pd.DataFrame) -> pd.Series:
+def _quality(frame: pd.DataFrame, rates_by_position: Mapping[str, tuple[Rate, ...]]) -> pd.Series:
     quality = pd.Series(1.0, index=frame.index)
     for (pos, _season), group in frame.groupby(["pos", "season"]):
-        rates = RATES[str(pos)]
+        rates = rates_by_position[str(pos)]
         if not rates:
             continue
-        q = sum((_rate_z(group, rate) for rate in rates), start=pd.Series(0.0, index=group.index)) / len(rates)
+        weighted = (rate.weight * _rate_z(group, rate) for rate in rates)
+        q = sum(weighted, start=pd.Series(0.0, index=group.index)) / sum(rate.weight for rate in rates)
         quality.loc[group.index] = (1.0 + QUALITY_SLOPE * q).clip(QUALITY_FLOOR, QUALITY_CEILING)
     return quality
 
@@ -218,15 +223,40 @@ def _ages(frame: pd.DataFrame) -> pd.Series:
     return pd.Series(ages, index=frame.index, dtype=float).fillna(fallback)
 
 
-def onfield_values(seasons: pd.DataFrame) -> pd.DataFrame:
-    """Each player-season with `pos`, `share`, `quality`, `V`, `age` and `qualifies`; rows whose position
-    maps to none of the pack's are left out."""
+def full_schedule(season: int) -> int:
+    """A complete regular season's games per club: 16 through 2020, 17 since."""
+    return LONG_SCHEDULE if season >= LONG_SCHEDULE_FROM else SHORT_SCHEDULE
+
+
+def _club_games(frame: pd.DataFrame) -> pd.Series:
+    """Each row's club games that season: the most common `games` among the club's rows (ties to the larger),
+    at most the schedule (QB worth round 2, amendment A1)."""
+    counts = frame.groupby(["season", "team"])["games"].agg(lambda g: max(g.mode()))
+    schedule = pd.Series([full_schedule(int(s)) for s, _ in counts.index], index=counts.index)
+    club = counts.clip(upper=schedule).rename("club_games")
+    return frame.join(club, on=["season", "team"])["club_games"]
+
+
+def _with_availability(frame: pd.DataFrame) -> pd.DataFrame:
+    """`games_share` (games over the club's games, in [0, 1]) and `in_progress` (no player has a full
+    schedule's games that season) on every row."""
+    club = _club_games(frame).astype(float)
+    share = (frame["games"] / club.where(club > 0)).fillna(0.0).clip(0.0, 1.0)
+    most = frame.groupby("season")["games"].transform("max")
+    schedule = frame["season"].map(lambda s: full_schedule(int(s)))
+    return frame.assign(games_share=share, in_progress=most < schedule)
+
+
+def onfield_values(seasons: pd.DataFrame, rates: Mapping[str, tuple[Rate, ...]] = RATES) -> pd.DataFrame:
+    """Each player-season with `pos`, `share`, `quality`, `V`, `age`, `qualifies`, `games_share` and
+    `in_progress`; rows whose position maps to none of the pack's are left out. `rates` replaces round 1's
+    rates (QB worth round 2's Candidate 1 replaces the QB's)."""
     frame = seasons.assign(pos=seasons["position"].map(pack_position)).dropna(subset=["pos"])
     frame = _with_kicks(_with_team_rates(frame.reset_index(drop=True)))
     frame["phase_amount"] = _phase_amount(frame)
     frame["share"] = _shares(frame)
     frame["qualifies"] = _qualifies(frame)
-    frame["quality"] = _quality(frame)
+    frame["quality"] = _quality(frame, rates)
     frame["V"] = frame["share"] * frame["quality"]
     frame["age"] = _ages(frame)
-    return frame
+    return _with_availability(frame)

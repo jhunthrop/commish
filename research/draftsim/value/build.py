@@ -31,7 +31,15 @@ from research.draftsim.value.future_picks import (
 from research.draftsim.value.load import ContractLine, ContractView, PackInputs
 from research.draftsim.value.money import POINT, DollarLine, PricedContract, fit_dollar_lines, project_caps
 from research.draftsim.value.onfield import onfield_values
-from research.draftsim.value.projection import RidgeFit, fit_positions, pairs, project_forward
+from research.draftsim.value.projection import (
+    HISTORY,
+    RidgeFit,
+    fit_positions,
+    history_of,
+    pairs,
+    project_forward,
+    season_lookup,
+)
 from research.draftsim.value.prospects import (
     Curve,
     drafted_outcomes,
@@ -40,6 +48,7 @@ from research.draftsim.value.prospects import (
     rookie_cap_by_season,
     slot_surplus,
 )
+from research.draftsim.value.qb_worth import QbWorth, availability_for, rates_for, require_sack_yards
 from research.draftsim.value.resign_events import ClubBooks, Expiry, club_at, contract_end, held_after
 from research.draftsim.value.resign_reads import SeasonReads, scaled_rank
 from research.draftsim.value.teams import (
@@ -62,7 +71,6 @@ CURVE_FIRST_DRAFT: Final = 2013
 CURVE_LAST_DRAFT: Final = 2021
 CURVE_OBSERVED_SEASONS: Final = 4
 DOLLAR_WINDOW: Final = 3
-HISTORY: Final = 3
 ROUNDS: Final = 7
 FUTURE_DRAFTS: Final = 2
 UNKNOWN_ROOKIE_AGE: Final = 22.5
@@ -129,16 +137,15 @@ class ValueFits:
 def project_all(values: pd.DataFrame, ridge: Mapping[str, RidgeFit], start: int, horizon: int) -> dict[str, Projected]:
     """Every player with a season in the three before `start`, projected from `start` on."""
     recent = values[values["season"].between(start - HISTORY, start - 1)]
-    by_key = recent.set_index(["player_id", "season"])["V"].to_dict()
+    lookup, progress = season_lookup(recent)
     out: dict[str, Projected] = {}
     for record in recent.sort_values("season").groupby("player_id").tail(1).to_dict("records"):
         player = str(record["player_id"])
         fit = ridge.get(str(record["pos"]))
         if fit is None:
             continue
-        history = [float(by_key.get((player, start - k), 0.0)) for k in range(1, HISTORY + 1)]
         age = float(record["age"]) + (start - int(record["season"]))
-        v_hat = project_forward(fit, history, age, horizon)
+        v_hat = project_forward(fit, history_of(lookup, record["player_id"], start, progress), age, horizon)
         last_share = float(record["share"]) if int(record["season"]) == start - 1 else 0.0
         out[player] = Projected(tuple(v_hat), str(record["pos"]), last_share, age, str(record["name"]))
     return out
@@ -193,22 +200,25 @@ def fit_persistence_from(games: pd.DataFrame) -> Persistence:
     return fit_persistence(win_percentages(games[games["season"].isin(complete)]))
 
 
-def fit_values(
+def fit_values(  # noqa: PLR0913 - the inputs and each choice the gates record makes
     inputs: PackInputs,
     failed_positions: frozenset[str] = frozenset(),
     curve: Curve | None = None,
     persistence: Persistence | None = None,
     *,
     resign: ResignChoice | None = None,
+    qb_worth: QbWorth = QbWorth.ROUND1,
 ) -> ValueFits:
     """Every fit a pack for `inputs.draft_year` reads; `curve` and `persistence` given replace their own
     fits (the trade gate's past packs, amendment A3). `resign` chooses the re-sign piece (Lane 318): the
     model in a round's features or the labeled rates, none when None (the trade gate's past packs, judged
-    without it)."""
+    without it). `qb_worth` chooses the QB model (QB worth round 2, Lane 327): round 1's, or a candidate."""
     year = inputs.draft_year
-    values = onfield_values(inputs.seasons)
+    if qb_worth is QbWorth.FULL:
+        require_sack_yards(inputs.seasons)
+    values = onfield_values(inputs.seasons, rates_for(qb_worth))
     targets = range(FIRST_TRAIN_TARGET, min(LAST_TRAIN_TARGET, year - 1) + 1)
-    ridge = fit_positions(pairs(values, targets))
+    ridge = fit_positions(pairs(values, targets), availability_for(qb_worth))
     seasons = range(year - DOLLAR_WINDOW - 1, year + HORIZON)
     caps, growth = project_caps(inputs.caps_known, list(seasons))
     window = [y for y in range(year - DOLLAR_WINDOW, year) if y in inputs.caps_known]

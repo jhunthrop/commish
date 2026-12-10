@@ -50,13 +50,15 @@ class GateRecord:
     resign_model: bool = False  # Lane 318's gate passed: the chance to re-sign comes from the model, not the rates
     resign_round: int = 3  # the model's round: 3, or 4 once round 4's gate passed (Lane 326)
     resign_status: str = ""  # how the round got there: "interim, fourth look", "confirmed", ... (amendment A2)
+    qb_worth: int = 0  # the QB model: 0 round 1's, 1 or 2 the QB worth round 2 candidate that passed (Lane 327)
 
     def payload(self) -> dict[str, Any]:
         return {"failed_positions": sorted(self.failed_positions), "m0": self.m0,
                 "overpayments": {t: [round(x, 4) for x in v] for t, v in sorted(self.overpayments.items())},
                 "fallbacks": [{"piece": f.piece, "label": f.label} for f in self.fallbacks],
                 "pick_rule": self.pick_rule, "resign_model": self.resign_model,
-                "resign_round": self.resign_round, "resign_status": self.resign_status}  # fmt: skip
+                "resign_round": self.resign_round, "resign_status": self.resign_status,
+                "qb_worth": self.qb_worth}  # fmt: skip
 
     @staticmethod
     def from_payload(payload: Mapping[str, Any]) -> "GateRecord":
@@ -66,6 +68,7 @@ class GateRecord:
             tuple(FallbackPiece(str(f["piece"]), str(f["label"])) for f in payload["fallbacks"]),
             bool(payload.get("pick_rule", False)), bool(payload.get("resign_model", False)),
             int(payload.get("resign_round", 3)), str(payload.get("resign_status", "")),
+            int(payload.get("qb_worth", 0)),
         )  # fmt: skip
 
     def with_fallback(self, piece: FallbackPiece) -> "GateRecord":

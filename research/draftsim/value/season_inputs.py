@@ -33,6 +33,7 @@ UNMAPPED_PREFIX: Final = "pfr:"
 STAT_COLUMNS: Final = (
     "attempts",
     "sacks_suffered",
+    "sack_yards_lost",
     "carries",
     "targets",
     "passing_epa",
