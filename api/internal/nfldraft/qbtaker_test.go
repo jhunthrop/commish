@@ -106,3 +106,79 @@ func TestBridgeClubTakesTheQuarterback(t *testing.T) {
 		t.Errorf("%s took a quarterback in %.1f%% of drafts at No. 2, want at least %.0f%%", team, 100*share, 100*bridgeClubMinShare)
 	}
 }
+
+// TestRookieDealReadsFromTradeWorth: a player without trade worth in a
+// pack that carries it is on his rookie deal, whatever his cap number; a
+// veteran is not, nor is anyone in a pack without trade worth.
+func TestRookieDealReadsFromTradeWorth(t *testing.T) {
+	p := testPack(t, func(p *Pack) {
+		for i := range p.Players {
+			if p.Players[i].Position != quarterback {
+				p.Players[i].TradeWorthBySeason = p.Players[i].WorthBySeason
+			}
+		}
+	})
+	veteran := &Player{Position: quarterback, TradeWorthBySeason: []float64{1}}
+	cases := []struct {
+		name string
+		pack *Pack
+		pl   *Player
+		want bool
+	}{
+		{"a rookie deal", p, &Player{Position: quarterback}, true},
+		{"a veteran", p, veteran, false},
+		{"no starter", p, nil, false},
+		{"a pack without trade worth", testPack(t, nil), &Player{Position: quarterback}, false},
+	}
+	for _, c := range cases {
+		if got := c.pack.onRookieDeal(c.pl); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+// A club starting a quarterback on his rookie deal (Lane 334, amendments
+// A5 and A6) takes a quarterback at its top-5 pick in no more than this
+// share of drafts, by any path: the taker stands aside and the score
+// decides.
+const youngStarterMaxShare = 0.15
+
+// youngStarterSlots are the real pack's top-5 clubs starting a rookie-deal
+// quarterback: Tennessee at No. 3 (Cam Ward, 2025 first round) and New
+// Orleans at No. 5 (Tyler Shough, 2025 second round).
+var youngStarterSlots = []int{3, 5}
+
+// TestYoungStarterClubsPassOnTheQuarterback: on the real pack each club at
+// those slots seldom takes a quarterback there.
+func TestYoungStarterClubsPassOnTheQuarterback(t *testing.T) {
+	p := realPack(t)
+	drafts := make([]draft, gradeRuns)
+	for i := range drafts {
+		drafts[i] = computerDraft(p, 1, i)
+	}
+	for _, overall := range youngStarterSlots {
+		team := p.Order.Picks[overall-1].OwnerTeam
+		quality, starter := newDraft(p, 1).qbStarterNow(team)
+		if !p.onRookieDeal(starter) {
+			t.Errorf("%s's starter at No. %d is not on his rookie deal on pack %s", team, overall, p.Version)
+			continue
+		}
+		held, took := 0, 0
+		for _, d := range drafts {
+			for _, dr := range d.st.Drafted {
+				if dr.Overall != overall || dr.Team != team {
+					continue
+				}
+				held++
+				if p.idx.prospects[dr.ProspectID].Position == quarterback {
+					took++
+				}
+			}
+		}
+		share := float64(took) / float64(max(1, held))
+		t.Logf("%s at No. %d (%s, quality %.1f, median %.1f): a quarterback in %d of %d drafts (%.1f%%)", team, overall, starter.Name, quality, p.idx.qbMedian, took, held, 100*share)
+		if share > youngStarterMaxShare {
+			t.Errorf("%s took a quarterback in %.1f%% of drafts at No. %d, want at most %.0f%%", team, 100*share, overall, 100*youngStarterMaxShare)
+		}
+	}
+}

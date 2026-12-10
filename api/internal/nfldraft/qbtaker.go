@@ -53,10 +53,13 @@ func qbStarters(p *Pack) (map[string]float64, float64) {
 	return best, median(values)
 }
 
-// qbStarterNow is a club's starting quarterback quality as the session
-// stands: its pending free agents' and the pack quarterbacks it holds now.
-func (d draft) qbStarterNow(team string) float64 {
+// qbStarterNow is a club's starting quarterback as the session stands, the
+// best by quality among its pending free agents and the pack quarterbacks
+// it holds now: his quality, and the pack player when he is one (nil for a
+// pending free agent or no quarterback).
+func (d draft) qbStarterNow(team string) (float64, *Player) {
 	best := 0.0
+	var starter *Player
 	for i := range d.p.PendingFreeAgents {
 		if fa := &d.p.PendingFreeAgents[i]; fa.Position == quarterback && fa.Team == team {
 			best = max(best, qbQuality(fa.TradeWorthBySeason, fa.WorthBySeason))
@@ -71,23 +74,41 @@ func (d draft) qbStarterNow(team string) float64 {
 		if now, moved := d.st.PlayerTeam[pl.PlayerID]; moved {
 			holder = now
 		}
-		if holder == team {
-			best = max(best, qbQuality(pl.TradeWorthBySeason, pl.WorthBySeason))
+		if q := qbQuality(pl.TradeWorthBySeason, pl.WorthBySeason); holder == team && q > best {
+			best, starter = q, pl
 		}
 	}
-	return best
+	return best, starter
+}
+
+// onRookieDeal reports a player still on his rookie deal, from any round,
+// fifth-year option included (Lane 334, amendments A5 and A6): a club that
+// drafted its starter and still has him on the rookie scale is committed to
+// him, though his contract-blended quality reads cheap pay as low quality.
+// The pack carries no draft round; it marks a rookie deal by giving it no
+// trade worth (Lane 332, an option year included, Lane 333). A pack that
+// carries no trade worth at all (before Lane 332) cannot tell a rookie deal,
+// and reads none.
+func (p *Pack) onRookieDeal(pl *Player) bool {
+	return pl != nil && pl.TradeWorthBySeason == nil && p.carriesTradeWorth()
+}
+
+// carriesTradeWorth reports a pack whose veterans carry trade worth.
+func (p *Pack) carriesTradeWorth() bool {
+	return slices.ContainsFunc(p.Players, func(pl Player) bool { return pl.TradeWorthBySeason != nil })
 }
 
 // qbTaker is the quarterback the taker rule makes a team take at overall,
 // nil when the rule does not apply or its draw misses. A club that has
-// drafted a quarterback in the session has found him. Without r (a
+// drafted a quarterback in the session has found him, and one starting a
+// quarterback on his rookie deal is committed to him. Without r (a
 // suitor's read of its target) the rule applies whenever it can, its
 // likelier outcome.
 func (d draft) qbTaker(team string, overall int, r *rand.Rand) *Prospect {
 	if overall > qbTakerLastSlot || d.draftedAt(team, quarterback) {
 		return nil
 	}
-	if d.qbStarterNow(team) >= d.p.idx.qbMedian {
+	if quality, starter := d.qbStarterNow(team); quality >= d.p.idx.qbMedian || d.p.onRookieDeal(starter) {
 		return nil
 	}
 	qb := d.bestLeftAt(quarterback)
