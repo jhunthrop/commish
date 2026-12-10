@@ -18,7 +18,25 @@ export type DraftStep = Schemas['NFLDraftStep'];
 export type TradePreview = Schemas['NFLDraftTradePreview'];
 export type TradeAnswer = Schemas['NFLDraftTradeAnswer'];
 export type Grades = Schemas['NFLDraftGrades'];
-export type TeamGrade = Schemas['NFLDraftTeamGrade'];
+/** Lane 322 adds these fields as optional in the schema; until its types land on main they are
+ * typed here, each optional, and every reader renders nothing when one is absent (Lane 323). */
+interface PickGradeAdds {
+	board_rank?: number | null;
+	reason?: string;
+}
+interface TradeGradeAdds {
+	reason?: string;
+}
+export type PickGrade = Schemas['NFLDraftPickGrade'] & PickGradeAdds;
+export type TradeGrade = Schemas['NFLDraftTradeGrade'] & TradeGradeAdds;
+export type TeamGrade = Omit<Schemas['NFLDraftTeamGrade'], 'picks' | 'trades'> & {
+	picks: PickGrade[];
+	trades: TradeGrade[];
+	space_after?: number;
+};
+export type PendingOffer = Schemas['NFLDraftPendingOffer'] & {
+	need_position?: Position;
+};
 export type Speed = SessionCreate['speed'];
 export type SessionPick = Schemas['NFLDraftSessionPick'];
 export type TeamSheet = Schemas['NFLDraftTeamSheet'];

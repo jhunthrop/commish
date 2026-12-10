@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import Chip from '#lib/ui/Chip.svelte';
 	import ChipGroup from '#lib/ui/ChipGroup.svelte';
 	import DisplayTitle from '#lib/ui/DisplayTitle.svelte';
@@ -8,16 +9,19 @@
 	import Quiet from '#lib/ui/Quiet.svelte';
 	import Verb from '#lib/ui/Verb.svelte';
 	import { nflDraft } from './api.ts';
-	import { balanceShare, PREVIEW_WAIT_MS } from './trade.ts';
 	import { emptyOffer, offerReady, toggleAsset, type Side } from './model.ts';
+	import OfferCard from './OfferCard.svelte';
 	import { namer, playerNames } from './players.ts';
-	import { teamName } from './teams.ts';
+	import { topNeeds } from './stream.ts';
+	import { balanceShare, defaultPartner, partners, PREVIEW_WAIT_MS } from './trade.ts';
 	import TradeSide from './TradeSide.svelte';
-	import { DRAFT, assetWords, points, problemWords, tone } from './words.ts';
+	import { DRAFT, assetWords, capFigure, points, problemWords, tone } from './words.ts';
 	import type {
 		Asset,
 		DraftSession,
 		Offer,
+		PendingOffer,
+		Reason,
 		TeamSheet,
 		TradeAnswer,
 		TradePreview
@@ -27,16 +31,20 @@
 		session: DraftSession;
 		/** The member's club the offer is from. */
 		from: string;
-		/** The session after a trade the other club took. */
-		onsession: (session: DraftSession) => void;
+		/** The computer's open offers for the member's pick: the trade down shortcut. */
+		offers: readonly PendingOffer[];
+		busy: boolean;
+		onanswer: (offerId: string, accept: boolean) => void;
+		/** The session after a trade the other club took, with the offer it took. */
+		onsession: (session: DraftSession, taken: Offer) => void;
 		onclose: () => void;
 	}
 
-	let { session, from, onsession, onclose }: Props = $props();
+	let { session, from, offers, busy, onanswer, onsession, onclose }: Props = $props();
 
-	const others = $derived(session.teams.filter((team) => team.team !== from));
+	const clubs = $derived(partners(session, from));
 	let partner = $state<string | null>(null);
-	const withTeam = $derived(partner ?? others[0]?.team ?? from);
+	const withTeam = $derived(partner ?? defaultPartner(session, from) ?? from);
 	let offer = $state<Offer>(emptyOffer('', ''));
 	let preview = $state<TradePreview | null>(null);
 	let previewFailed = $state(false);
@@ -45,8 +53,10 @@
 	let failed = $state<string | null>(null);
 	let sheets = $state<Readonly<Record<string, TeamSheet>>>({});
 	let unread = $state<readonly string[]>([]);
+	let answerBox = $state<HTMLDivElement | undefined>();
 	let previewSeq = 0;
 
+	const onClock = $derived(session.on_clock?.is_member ? session.on_clock.overall : null);
 	const playerName = $derived(namer(playerNames(session.picks, Object.values(sheets))));
 	const sides = $derived(
 		[
@@ -84,7 +94,7 @@
 
 	$effect(() => readSheets(session, [from, withTeam]));
 
-	// The live read: legality and the even read, never the other club's verdict (spec §10).
+	// The live read: legality and the value to everyone, never the other club's verdict (spec §10).
 	$effect(() => {
 		const current = offer;
 		preview = null;
@@ -109,6 +119,13 @@
 		answer = null;
 	}
 
+	/** The answer scrolls into view the moment it lands (Lane 323): it sat below the fold. */
+	async function showAnswer(): Promise<void> {
+		await tick();
+		const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		answerBox?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+	}
+
 	async function send(sent: Offer): Promise<void> {
 		if (sending) return;
 		sending = true;
@@ -116,13 +133,19 @@
 		try {
 			const reply = await nflDraft.propose(session.id, sent);
 			answer = reply;
-			if (reply.accepted) onsession(reply.session);
+			if (reply.accepted) onsession(reply.session, sent);
+			else await showAnswer();
 		} catch (error) {
 			failed = problemWords(error);
 		} finally {
 			sending = false;
 		}
 	}
+
+	/** A reason's figure is coloured only when it is the member's own: good or bad for the member,
+	 * never for the other club (Lane 323). */
+	const reasonTone = (reason: Reason): string =>
+		reason.team === from && reason.amount !== null ? (tone(reason.amount) ?? '') : '';
 
 	const balance = $derived(preview?.neutral_balance ?? null);
 	const share = $derived(balance === null ? 0 : balanceShare(balance));
@@ -138,15 +161,40 @@
 
 <LiveRegion words={said} />
 <div class="head">
-	<DisplayTitle size="page">{DRAFT.tradeWith(from)}</DisplayTitle>
+	<DisplayTitle size="page"
+		>{onClock === null ? DRAFT.tradeWith(from) : DRAFT.tradeFrom(onClock)}</DisplayTitle
+	>
+	<span class="end"><Quiet onclick={onclose}>{DRAFT.backToBoard}</Quiet></span>
+</div>
+
+{#if offers.length > 0}
+	<section class="down" aria-label={DRAFT.tradeDown}>
+		<DisplayTitle size="section" note={DRAFT.offersFor(offers.length, onClock)}
+			>{DRAFT.tradeDown}</DisplayTitle
+		>
+		<div class="offers">
+			{#each offers as pending (pending.offer_id)}
+				<OfferCard {pending} {session} {playerName} {busy} {onanswer} />
+			{/each}
+		</div>
+	</section>
+{/if}
+
+<div class="partners">
 	<ChipGroup label={DRAFT.with} variant="loose">
-		{#each others as team (team.team)}
-			<Chip pressed={team.team === withTeam} onclick={() => (partner = team.team)}
-				>{teamName(team.team)}</Chip
+		{#each clubs as club (club.team.team)}
+			<Chip pressed={club.team.team === withTeam} onclick={() => (partner = club.team.team)}
+				><span class="club"
+					><span>{DRAFT.partnerPick(club.team.team, club.next)}</span><small
+						>{DRAFT.partnerFacts(
+							capFigure(club.team.cap_space),
+							topNeeds(club.team).join(' ')
+						)}</small
+					></span
+				></Chip
 			>
 		{/each}
 	</ChipGroup>
-	<span class="end"><Quiet onclick={onclose}>{DRAFT.backToBoard}</Quiet></span>
 </div>
 
 <div class="sheet">
@@ -165,7 +213,35 @@
 </div>
 <p class="basis">{DRAFT.rosterBasis(session.draft_year)}</p>
 
-<Panel padding="sm" as="section" label={DRAFT.legal}>
+{#if answer}
+	<div class="answer" bind:this={answerBox}>
+		<Panel padding="sm" edge={answer.accepted ? 'accent' : 'loss'} as="section" label={said}>
+			<PanelHead title={said} />
+			<ul class="reasons">
+				{#each answer.reasons as reason (reason.code + reason.text)}
+					<li>
+						<span>{reason.text}</span>
+						{#if reason.amount !== null && reason.code !== 'over_cap'}
+							<span class={reasonTone(reason)}>{points(reason.amount)}</span>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+			{#if !answer.accepted && answer.counter}
+				{@const counter = answer.counter}
+				<div class="counter">
+					<span>{DRAFT.counterLead(withTeam)} {counterWords}</span>
+					<Quiet size="sm" disabled={sending} onclick={() => send(counter)}
+						>{DRAFT.takeCounter}</Quiet
+					>
+				</div>
+			{/if}
+		</Panel>
+	</div>
+{/if}
+
+<p class="basis phone-why">{DRAFT.tradeBasis(from, withTeam)}</p>
+<div class="dock">
 	<div class="read">
 		{#if !offerReady(offer)}
 			<p class="quiet">{DRAFT.pickBothSides}</p>
@@ -199,32 +275,8 @@
 		</ul>
 	{/if}
 	{#if previewFailed || failed}<p class="problems">{failed ?? DRAFT.previewFailed}</p>{/if}
-</Panel>
-<p class="basis">{DRAFT.tradeBasis(from, withTeam)}</p>
-
-{#if answer}
-	<Panel padding="sm" edge={answer.accepted ? 'accent' : 'loss'} as="section" label={said}>
-		<PanelHead title={said} />
-		<ul class="reasons">
-			{#each answer.reasons as reason (reason.code + reason.text)}
-				<li>
-					<span>{reason.text}</span>
-					{#if reason.amount !== null && reason.code !== 'over_cap'}
-						<span class={tone(reason.amount) ?? ''}>{points(reason.amount)}</span>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-		{#if !answer.accepted && answer.counter}
-			{@const counter = answer.counter}
-			<div class="counter">
-				<span>{DRAFT.counterLead(withTeam)} {counterWords}</span>
-				<Quiet size="sm" disabled={sending} onclick={() => send(counter)}>{DRAFT.takeCounter}</Quiet
-				>
-			</div>
-		{/if}
-	</Panel>
-{/if}
+	<p class="why">{DRAFT.tradeBasis(from, withTeam)}</p>
+</div>
 
 <style>
 	.head {
@@ -239,10 +291,55 @@
 		margin-left: auto;
 	}
 
+	.down {
+		margin-bottom: var(--s-5);
+	}
+
+	.offers {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		gap: var(--s-3);
+		margin-top: var(--s-2);
+	}
+
+	.partners {
+		margin-bottom: var(--s-4);
+	}
+
+	.club {
+		display: inline-flex;
+		flex-direction: column;
+		align-items: flex-start;
+		line-height: 1.2;
+		padding-block: 2px;
+	}
+
+	.club small {
+		font-size: var(--t-xs);
+		opacity: 0.75;
+	}
+
 	.sheet {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		gap: var(--s-4);
+		align-items: start;
+	}
+
+	.answer {
+		margin-bottom: var(--s-4);
+	}
+
+	/* The legality, the value and Send stay in view while the lists scroll (Lane 323). */
+	.dock {
+		position: sticky;
+		bottom: 0;
+		z-index: 2;
+		background: var(--surface);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--r-md);
+		padding: var(--s-3) var(--s-4);
+		box-shadow: 0 -6px 18px rgb(0 0 0 / 0.08);
 	}
 
 	.read {
@@ -332,6 +429,17 @@
 		font-size: var(--t-sm);
 	}
 
+	.why {
+		margin: var(--s-2) 0 0;
+		color: var(--ink-2);
+		font-size: var(--t-sm);
+		max-width: 110ch;
+	}
+
+	.phone-why {
+		display: none;
+	}
+
 	.basis {
 		color: var(--ink-2);
 		font-size: var(--t-sm);
@@ -367,13 +475,27 @@
 			grid-template-columns: 1fr;
 		}
 
+		.dock {
+			bottom: calc(var(--tab-bar-h) + env(safe-area-inset-bottom, 0px));
+			padding: var(--s-2) var(--s-3);
+		}
+
 		.read {
 			grid-template-columns: 1fr 1fr;
+			gap: var(--s-2) var(--s-4);
 		}
 
 		.read .bar,
 		.read .quiet {
 			grid-column: 1 / -1;
+		}
+
+		.why {
+			display: none;
+		}
+
+		.phone-why {
+			display: block;
 		}
 	}
 </style>

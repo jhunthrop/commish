@@ -3,6 +3,7 @@
 	import PanelHead from '#lib/ui/PanelHead.svelte';
 	import PosTag from './PosTag.svelte';
 	import { holds, type Side } from './model.ts';
+	import { splitPicks } from './trade.ts';
 	import { DRAFT, assetNote, assetWords, millions, money } from './words.ts';
 	import type {
 		Asset,
@@ -37,22 +38,35 @@
 	});
 	const playerMeta = (player: RosterPlayer): string =>
 		player.drafted_in_session || player.age === null ? DRAFT.draftedHere : DRAFT.age(player.age);
+	const picks = $derived(splitPicks(team.picks, session));
+	/** A list holding a ticked asset opens, so a counter that names one shows it. */
+	const laterHeld = $derived(picks.later.some((asset) => holds(offer, side, asset)));
+	const playerHeld = $derived(offer[side].some((asset) => asset.kind === 'player'));
+	let laterOpen = $state(false);
+	let playersOpen = $state(false);
+	// A held asset opens its list; closing stays the member's own.
+	$effect(() => {
+		if (laterHeld) laterOpen = true;
+	});
+	$effect(() => {
+		if (playerHeld) playersOpen = true;
+	});
+
+	/** A tap anywhere on a row ticks its box; a tap on the box itself is the box's own. */
+	function rowTap(event: MouseEvent, asset: Asset): void {
+		if (event.target instanceof HTMLInputElement) return;
+		ontoggle(side, asset);
+	}
 </script>
 
-<Panel padding="none" as="section" label={DRAFT.sends(team.team)}>
-	<div class="pad">
-		<PanelHead
-			title={DRAFT.sends(team.team)}
-			aside={`${DRAFT.capSpace(session.draft_year)} ${money(team.cap_space)}`}
-		/>
-	</div>
+{#snippet pickRows(assets: readonly Asset[], kind: string)}
 	<table class="nd-table">
-		<thead><tr><th></th><th>{DRAFT.picks}</th></tr></thead>
 		<tbody>
-			{#each team.picks as asset, i (`${side}-pick-${String(i)}`)}
+			{#each assets as asset, i (`${side}-${kind}-${String(i)}`)}
 				{@const on = holds(offer, side, asset)}
 				{@const words = assetWords(asset, session, team.team, playerName)}
-				<tr class:mine={on}>
+				<!-- The box is the keyboard's way in; the row widens the pointer's target (Lane 323). -->
+				<tr class="hit" class:mine={on} onclick={(event) => rowTap(event, asset)}>
 					<td class="tick">
 						<input
 							type="checkbox"
@@ -69,49 +83,70 @@
 			{/each}
 		</tbody>
 	</table>
+{/snippet}
+
+<Panel padding="none" as="section" label={DRAFT.sends(team.team)}>
+	<div class="pad">
+		<PanelHead
+			title={DRAFT.sends(team.team)}
+			aside={`${DRAFT.capSpace(session.draft_year)} ${money(team.cap_space)}`}
+		/>
+	</div>
+	{@render pickRows(picks.now, 'now')}
+	{#if picks.later.length > 0}
+		<details bind:open={laterOpen}>
+			<summary>{DRAFT.futurePicks(picks.later.length)}</summary>
+			{@render pickRows(picks.later, 'later')}
+		</details>
+	{/if}
 	{#if sheet}
-		<div class="across">
-			<table class="nd-table">
-				<thead>
-					<tr>
-						<th></th><th>{DRAFT.players}</th>
-						{#each session.seasons as season, i (season)}
-							<th class="n" class:wide={i >= PHONE_SEASONS}>{season}</th>
-						{/each}
-						<th class="n dead">{DRAFT.deadIfTraded}</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each sheet.roster as player (player.player_id)}
-						{@const asset = playerAsset(player)}
-						{@const on = holds(offer, side, asset)}
-						<tr class:mine={on}>
-							<td class="tick">
-								<input
-									type="checkbox"
-									checked={on}
-									aria-label={player.name}
-									onchange={() => ontoggle(side, asset)}
-								/>
-							</td>
-							<td class="player">
-								<PosTag position={player.position} />
-								<span class="who">{player.name}</span>
-								<span class="meta">{playerMeta(player)}</span>
-							</td>
-							{#each player.cap_by_season as hit, i (i)}
-								<td class="n" class:wide={i >= PHONE_SEASONS} class:dim={hit === 0}
-									>{millions(hit)}</td
-								>
+		<details bind:open={playersOpen}>
+			<summary>{DRAFT.playersOf(sheet.roster.length)}</summary>
+			<div class="across">
+				<table class="nd-table">
+					<thead>
+						<tr>
+							<th></th><th>{DRAFT.players}</th>
+							{#each session.seasons as season, i (season)}
+								<th class="n" class:wide={i >= PHONE_SEASONS}>{season}</th>
 							{/each}
-							<td class="n" class:dim={player.prorated_bonus_remaining === 0}
-								>{millions(player.prorated_bonus_remaining)}</td
+							<th class="n dead"
+								>{DRAFT.deadIfTraded}<span class="means">{DRAFT.deadMeans}</span></th
 							>
 						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+					</thead>
+					<tbody>
+						{#each sheet.roster as player (player.player_id)}
+							{@const asset = playerAsset(player)}
+							{@const on = holds(offer, side, asset)}
+							<tr class="hit" class:mine={on} onclick={(event) => rowTap(event, asset)}>
+								<td class="tick">
+									<input
+										type="checkbox"
+										checked={on}
+										aria-label={player.name}
+										onchange={() => ontoggle(side, asset)}
+									/>
+								</td>
+								<td class="player">
+									<PosTag position={player.position} />
+									<span class="who">{player.name}</span>
+									<span class="meta">{playerMeta(player)}</span>
+								</td>
+								{#each player.cap_by_season as hit, i (i)}
+									<td class="n" class:wide={i >= PHONE_SEASONS} class:dim={hit === 0}
+										>{millions(hit)}</td
+									>
+								{/each}
+								<td class="n" class:dim={player.prorated_bonus_remaining === 0}
+									>{millions(player.prorated_bonus_remaining)}</td
+								>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</details>
 	{:else}
 		<p class="note">{sheetError ?? DRAFT.rosterLoading}</p>
 	{/if}
@@ -122,19 +157,32 @@
 		padding: var(--s-3) var(--s-4) 0;
 	}
 
+	.hit {
+		cursor: pointer;
+	}
+
 	.tick {
-		width: 28px;
+		width: 36px;
 	}
 
 	.tick input {
 		accent-color: var(--accent);
-		width: 16px;
-		height: 16px;
+		width: 20px;
+		height: 20px;
+	}
+
+	details {
+		border-top: 1px solid var(--line-strong);
+	}
+
+	summary {
+		cursor: pointer;
+		padding: 12px var(--s-4);
+		font-weight: 600;
 	}
 
 	.across {
 		overflow-x: auto;
-		border-top: 1px solid var(--line-strong);
 	}
 
 	.player {
@@ -144,8 +192,15 @@
 
 	.dead {
 		white-space: normal;
-		width: 64px;
+		width: 124px;
 		line-height: 1.2;
+	}
+
+	.means {
+		display: block;
+		text-transform: none;
+		letter-spacing: 0;
+		font-size: 11px;
 	}
 
 	.note {

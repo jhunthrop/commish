@@ -54,6 +54,12 @@
 		 * and structured data as the server built them. Left out by a page the browser draws, whose
 		 * head the Worker answers with (hooks.server.ts), and which sets only its title as it reads. */
 		head?: ShellHead;
+		/** The page has no fantasy format to switch (the NFL mock draft, Lane 323): the bar draws no
+		 * league or scoring switch. */
+		formatFree?: boolean;
+		/** The lit rail item's own name and door on this page, where the section's name would mislead:
+		 * the NFL mock draft lights the mock item and names it for itself (Lane 323). */
+		railOwn?: { label: string; href: string };
 		children: Snippet;
 	}
 
@@ -67,6 +73,8 @@
 		weekLabel,
 		holdWeek = false,
 		head,
+		formatFree = false,
+		railOwn,
 		children
 	}: Props = $props();
 	// The week's order: the page's own name for it, else on a page the Worker draws the context's week
@@ -84,6 +92,9 @@
 		(holdWeek || siteContext.seasonPending);
 
 	const current = $derived(active === undefined ? sectionOf(page.url.pathname) : active);
+	/** The lit item a page names for itself (railOwn). */
+	const own = (item: RailItem): boolean =>
+		railOwn !== undefined && item.section === current && !item.screen;
 	// The site's context: the session's copy at once, then /me. The rail's Board (/board, which
 	// names no format) opens in the context's format by itself (follow.svelte.ts).
 	onMount(() => void siteContext.load());
@@ -107,13 +118,15 @@
 		class="item"
 		class:foot
 		data-k={foot ? undefined : item.key}
-		href={railHref(item, leagueId, every)}
+		href={own(item) ? (railOwn?.href ?? '') : railHref(item, leagueId, every)}
 		aria-current={item.section === current ? 'page' : undefined}
 	>
 		<RailIcon name={item.icon} />
 		<!-- Held, the label keeps the room of the longest in-season form (nav.ts HELD_WEEK_LABEL), so
 		     nothing below it moves when the season names it (Lane 143 fix round 1). -->
-		<span class:held={held(item)}>{held(item) ? HELD_WEEK_LABEL : labelOf(item)}</span>
+		<span class:held={held(item)}
+			>{held(item) ? HELD_WEEK_LABEL : own(item) ? (railOwn?.label ?? '') : labelOf(item)}</span
+		>
 	</a>
 {/snippet}
 
@@ -153,7 +166,7 @@
 			<div class="tail">
 				{@render tail?.()}
 			</div>
-			<div class="league"><LeagueSwitch page={league} /></div>
+			{#if !formatFree}<div class="league"><LeagueSwitch page={league} /></div>{/if}
 		</header>
 		{@render children()}
 		<SiteFooter />

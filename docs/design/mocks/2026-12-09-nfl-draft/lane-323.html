@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NFL mock draft, Lane 323 changes (mock)</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Outfit:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="draft.css" />
+    <style>
+      .bug .strip {
+        flex-basis: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s-4);
+        padding: 6px 16px;
+        border-top: 1px solid var(--scoreboard-line);
+        font-size: var(--t-sm);
+      }
+      .bug {
+        flex-wrap: wrap;
+      }
+      .stream td {
+        white-space: normal;
+      }
+      .stream .new td {
+        background: var(--accent-wash);
+      }
+      .tag {
+        font-size: var(--t-xs);
+        font-weight: 700;
+        letter-spacing: var(--track-label);
+        text-transform: uppercase;
+      }
+      .tag.steal {
+        color: var(--gain-ink);
+      }
+      .tag.reach {
+        color: var(--loss-ink);
+      }
+      .legend {
+        color: var(--ink-3);
+        font-size: var(--t-sm);
+        margin: 0 0 var(--s-2);
+      }
+      .tabs {
+        display: none;
+        gap: var(--s-2);
+        margin-bottom: var(--s-3);
+      }
+      .offers {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: var(--s-3);
+        margin-bottom: var(--s-4);
+      }
+      .dock {
+        position: sticky;
+        bottom: 0;
+        background: var(--surface);
+        border-top: 1px solid var(--line-strong);
+        padding: var(--s-3) var(--s-4);
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s-5);
+        align-items: center;
+      }
+      .dock .why {
+        flex-basis: 100%;
+        color: var(--ink-2);
+        font-size: var(--t-sm);
+      }
+      details > summary {
+        cursor: pointer;
+        padding: 10px 16px;
+        font-weight: 600;
+      }
+      .partners .chip small {
+        display: block;
+        color: var(--ink-3);
+        font-size: var(--t-xs);
+      }
+      .shelf {
+        max-width: 420px;
+        margin-left: auto;
+      }
+      .cap {
+        color: var(--ink-3);
+        font-size: var(--t-xs);
+      }
+      .demo {
+        margin: var(--s-6) 0 var(--s-3);
+        color: var(--ink-3);
+        font-size: var(--t-sm);
+        text-transform: uppercase;
+        letter-spacing: var(--track-label);
+      }
+      @media (max-width: 760px) {
+        .tabs {
+          display: flex;
+        }
+        .phone-hide-side {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <nav class="rail">
+        <span class="mark">C</span><a href="#">Board</a><a href="#">Players</a
+        ><a class="on" href="#">NFL mock draft</a><a href="#">Our record</a>
+      </nav>
+      <div>
+        <header class="top">
+          <h1>NFL mock draft</h1>
+          <div class="end">
+            <button class="btn">Trade</button
+            ><button class="btn">Turn clock off</button>
+          </div>
+        </header>
+        <main>
+          <p class="demo">1. Room, member on the clock with offers</p>
+          <div class="bug">
+            <div class="clock">
+              <div class="k">Pick</div>
+              <div class="v">4</div>
+            </div>
+            <div class="team">
+              <div class="k">On the clock</div>
+              <div class="v">Los Angeles Chargers</div>
+            </div>
+            <div>
+              <div class="k">Round</div>
+              <div class="v">1</div>
+            </div>
+            <div>
+              <div class="k">Clock</div>
+              <div class="v">2:41</div>
+            </div>
+            <div class="strip">
+              <span>Chargers need: OT, LB, IOL</span
+              ><span>Your next pick: 34</span>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="chip on">Board</button
+            ><button class="chip">The draft so far</button>
+          </div>
+
+          <div class="room">
+            <section>
+              <div class="offers">
+                <div class="panel offer">
+                  <h2>Miami wants No. 4</h2>
+                  <div class="body">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>You send</th>
+                          <th>You get</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Pick 4</td>
+                          <td>Pick 9 and Pick 41</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <p class="basis">
+                      Miami needs an edge rusher and wants No. 4 for Colin
+                      Simmons.
+                    </p>
+                    <div class="row">
+                      <button class="btn verb small">Accept</button
+                      ><button class="btn small">Decline</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="panel offer">
+                  <h2>Arizona wants No. 4</h2>
+                  <div class="body">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>You send</th>
+                          <th>You get</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Pick 4</td>
+                          <td>Pick 7 and Pick 39</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <p class="basis">
+                      Arizona needs a tackle and wants No. 4 for Jordan Seaton.
+                    </p>
+                    <div class="row">
+                      <button class="btn verb small">Accept</button
+                      ><button class="btn small">Decline</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="sect">Board <small>496 left</small></div>
+              <p class="legend">
+                EDGE pass rusher, IDL interior lineman, IOL interior offensive
+                lineman, OT tackle, LB linebacker, CB cornerback, S safety
+              </p>
+              <div class="filters" style="margin-bottom: var(--s-2)">
+                <button class="chip on">All</button
+                ><button class="chip">Top needs</button
+                ><button class="chip">QB</button><button class="chip">OT</button
+                ><button class="chip">EDGE</button>
+              </div>
+              <div class="panel">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="n">Rank</th>
+                      <th>Prospect</th>
+                      <th>Pos</th>
+                      <th class="hide-phone">School</th>
+                      <th>Need</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="call">
+                      <td class="num">4</td>
+                      <td>
+                        <a href="#shelf" class="who">Dylan Stewart</a>
+                        <div class="meta">South Carolina</div>
+                      </td>
+                      <td><span class="pos">EDGE</span></td>
+                      <td class="hide-phone">South Carolina</td>
+                      <td><span class="need medium">Medium</span></td>
+                      <td class="n">
+                        <button class="btn verb">
+                          Draft <span class="key">Enter</span>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="num">6</td>
+                      <td>
+                        <a href="#shelf" class="who">Chris Cole</a>
+                        <div class="meta">Georgia</div>
+                      </td>
+                      <td><span class="pos">LB</span></td>
+                      <td class="hide-phone">Georgia</td>
+                      <td><span class="need high">High</span></td>
+                      <td class="n">
+                        <button class="btn small">Draft</button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <aside class="side phone-hide-side">
+              <div class="panel">
+                <h2>Los Angeles Chargers</h2>
+                <ul class="lines">
+                  <li>
+                    <span
+                      >Cap space, 2027
+                      <div class="cap">
+                        what the team can still spend this season
+                      </div></span
+                    ><span class="r">$56.2M</span>
+                  </li>
+                  <li>
+                    <span>Picks</span
+                    ><span class="r"
+                      >2027: 4, 34, 65<br />2028: rounds 1 to 7<br />2029:
+                      rounds 1 to 7</span
+                    >
+                  </li>
+                  <li>
+                    <span>Top needs</span
+                    ><span class="needs"
+                      ><span class="need high">OT</span
+                      ><span class="need high">LB</span
+                      ><span class="need high">IOL</span></span
+                    >
+                  </li>
+                </ul>
+              </div>
+              <div class="panel">
+                <h2>The draft so far <small>3 of 224</small></h2>
+                <table class="stream">
+                  <thead>
+                    <tr>
+                      <th class="n">Pick</th>
+                      <th>Player</th>
+                      <th>Pos</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="num">1</td>
+                      <td>
+                        <span class="who">Jeremiah Smith</span>
+                        <div class="meta">Tennessee</div>
+                      </td>
+                      <td><span class="pos">WR</span></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td class="num">2</td>
+                      <td>
+                        <span class="who">Colin Simmons</span>
+                        <div class="meta">Miami</div>
+                      </td>
+                      <td><span class="pos">EDGE</span></td>
+                      <td></td>
+                    </tr>
+                    <tr class="new">
+                      <td class="num">3</td>
+                      <td>
+                        <span class="who">Austin Simmons</span>
+                        <div class="meta">New York Jets</div>
+                      </td>
+                      <td><span class="pos">QB</span></td>
+                      <td><span class="tag reach">Reach 8</span></td>
+                    </tr>
+                    <tr class="mine">
+                      <td class="num">4</td>
+                      <td>
+                        <span class="dim">On the clock</span>
+                        <div class="meta">Los Angeles Chargers</div>
+                      </td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p class="basis pad">
+                  Reach or steal is the board rank against the pick, shown at 5
+                  spots or more.
+                </p>
+              </div>
+            </aside>
+          </div>
+
+          <p class="demo">2. At once: the stream plays in, Skip lands it</p>
+          <div class="head" style="align-items: center">
+            <span class="dim">The other teams are picking: pick 17 of 33</span>
+            <button class="btn small">Skip</button>
+          </div>
+
+          <p class="demo" id="shelf">3. Prospect shelf</p>
+          <div class="panel shelf">
+            <h2>Chris Cole <small>Georgia</small></h2>
+            <ul class="lines">
+              <li><span>Position</span><span class="r">Linebacker</span></li>
+              <li><span>School</span><span class="r">Georgia</span></li>
+              <li><span>Consensus board</span><span class="r">6th</span></li>
+              <li>
+                <span>For the Chargers</span
+                ><span class="r">Fills a high need at linebacker</span>
+              </li>
+            </ul>
+            <div class="row pad">
+              <button class="btn verb">Draft Chris Cole</button>
+            </div>
+          </div>
+
+          <p class="demo">4. Trade: offers first, picks only, bar pinned</p>
+          <div class="head">
+            <h2 class="title">Trade from No. 4</h2>
+            <button class="btn" style="margin-left: auto">
+              Back to the board
+            </button>
+          </div>
+          <div class="panel">
+            <h2>Trade down <small>2 offers for No. 4</small></h2>
+            <div class="body pad">
+              Miami: Pick 9 and Pick 41 for Pick 4.
+              <button class="btn small verb">Accept</button>
+              <button class="btn small">Decline</button>
+            </div>
+          </div>
+          <div class="filters partners" style="margin: var(--s-4) 0">
+            <button class="chip on">
+              Miami, No. 9<small>$41.0M, EDGE OT</small></button
+            ><button class="chip">
+              Arizona, No. 7<small>$105.6M, OT CB</small></button
+            ><button class="chip">
+              Atlanta, No. 6<small>-$3.1M, QB</small>
+            </button>
+          </div>
+          <div class="sheet">
+            <div class="panel">
+              <h2>Chargers send <small>Cap space $56.2M</small></h2>
+              <table>
+                <tbody>
+                  <tr class="mine">
+                    <td><input type="checkbox" checked /> Pick 4</td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" /> Pick 34</td>
+                  </tr>
+                </tbody>
+              </table>
+              <details>
+                <summary>Future picks (14)</summary>
+              </details>
+              <details>
+                <summary>Players (51)</summary>
+              </details>
+            </div>
+            <div class="panel">
+              <h2>Miami sends <small>Cap space $41.0M</small></h2>
+              <table>
+                <tbody>
+                  <tr class="mine">
+                    <td><input type="checkbox" checked /> Pick 9</td>
+                  </tr>
+                  <tr class="mine">
+                    <td><input type="checkbox" checked /> Pick 41</td>
+                  </tr>
+                </tbody>
+              </table>
+              <details>
+                <summary>Future picks (14)</summary>
+              </details>
+              <details>
+                <summary>Players (49)</summary>
+              </details>
+            </div>
+          </div>
+          <div class="dock">
+            <div class="fact">
+              <div class="k">Legal</div>
+              <div class="v text">Yes</div>
+            </div>
+            <div class="fact">
+              <div class="k">Value to everyone, for the Chargers</div>
+              <div class="v gain">+1.6</div>
+            </div>
+            <button class="btn verb" style="margin-left: auto">
+              Send to Miami
+            </button>
+            <span class="why"
+              >The value to everyone leaves out what Miami needs. Miami answers
+              with its own value when you send.</span
+            >
+          </div>
+          <div class="panel answer">
+            <h2>Done. You now have No. 9 and No. 41. You gave up No. 4.</h2>
+          </div>
+
+          <p class="demo">5. Setup</p>
+          <h2 class="title">Pick your teams</h2>
+          <p>
+            Pick the team you run. You make its picks, the computer makes
+            everyone else's.
+          </p>
+          <div class="panel">
+            <table>
+              <tbody>
+                <tr class="mine">
+                  <td>
+                    <label
+                      ><input type="checkbox" checked /> Los Angeles
+                      Chargers</label
+                    >
+                  </td>
+                  <td class="num">1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dock">
+            <div class="fact">
+              <div class="k">How many rounds</div>
+              <div class="filters">
+                <button class="chip on">1</button><button class="chip">2</button
+                ><button class="chip">7</button>
+              </div>
+            </div>
+            <div class="fact">
+              <div class="k">Speed</div>
+              <div class="filters">
+                <button class="chip on">Instant</button
+                ><button class="chip">Watch each pick</button>
+              </div>
+            </div>
+            <button class="btn small">Select all teams</button>
+            <button class="btn verb" style="margin-left: auto">
+              Start the draft, 1 team
+            </button>
+            <span class="why"
+              >Not final: games are still to play, so the order can still
+              change.</span
+            >
+          </div>
+
+          <p class="demo">6. Results</p>
+          <div class="panel">
+            <div class="grade body pad">
+              <div class="letter">B</div>
+              <div class="facts">
+                <div class="fact">
+                  <div class="k">Better than</div>
+                  <div class="v text">61% of 200 drafts</div>
+                </div>
+                <div class="fact">
+                  <div class="k">Cap space after the draft</div>
+                  <div class="v">$47.6M</div>
+                </div>
+                <div class="fact">
+                  <div class="k">Cap space change</div>
+                  <div class="v">-$8.6M</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="basis">
+            The letter measures value over the slot and need filled, against 200
+            drafts the computer ran for the Chargers from the same order.
+          </p>
+          <div class="panel">
+            <table>
+              <thead>
+                <tr>
+                  <th class="n">Pick</th>
+                  <th>Prospect</th>
+                  <th class="n">Board rank</th>
+                  <th class="n">Grade</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num">4</td>
+                  <td>
+                    <span class="who">Chris Cole</span>
+                    <div class="meta">
+                      Ranked 6th, taken 4th, fills a high need at linebacker.
+                    </div>
+                  </td>
+                  <td class="num">6</td>
+                  <td class="num">B</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="sect">All picks <small>224</small></div>
+          <div class="filters" style="margin-bottom: var(--s-2)">
+            <button class="chip on">All rounds</button
+            ><button class="chip">Round 1</button
+            ><button class="chip">Round 2</button>
+          </div>
+          <div class="panel">
+            <table>
+              <thead>
+                <tr>
+                  <th class="n">Pick</th>
+                  <th>Team</th>
+                  <th>Player</th>
+                  <th>Pos</th>
+                  <th class="n">Board rank</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num">1</td>
+                  <td>Tennessee</td>
+                  <td><span class="who">Jeremiah Smith</span></td>
+                  <td><span class="pos">WR</span></td>
+                  <td class="num">1</td>
+                </tr>
+                <tr class="mine">
+                  <td class="num">4</td>
+                  <td>Los Angeles Chargers</td>
+                  <td><span class="who">Chris Cole</span></td>
+                  <td><span class="pos">LB</span></td>
+                  <td class="num">6</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note">
+            Lane 323 mock, from the persona panel of Lane 322. The pick stream
+            plays on both speeds, offers lead the room, the trade bar is pinned,
+            setup reads in one sentence, results carry every pick.
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

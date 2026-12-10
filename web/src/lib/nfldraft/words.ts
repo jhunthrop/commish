@@ -3,7 +3,7 @@
  * from teams.ts. Points are the pack's unit: 1 point is $1M of on-field value (contracts, units). */
 import { overallOf } from './model.ts';
 import { teamName } from './teams.ts';
-import type { Asset, DraftSession, NeedLevel } from './types.ts';
+import type { Asset, DraftSession, NeedLevel, Position } from './types.ts';
 
 const MILLION = 1_000_000;
 const ONE_DECIMAL = 1;
@@ -16,31 +16,38 @@ export const DRAFT = {
 	orderTitle: 'The draft order',
 	start: 'Start the draft',
 	starting: 'Starting',
-	rounds: 'Rounds',
-	speed: 'The other teams pick',
-	speedInstant: 'At once',
-	speedPaced: 'One at a time',
-	allTeams: (count: number) => `All ${String(count)}`,
+	setupLead: "Pick the team you run. You make its picks, the computer makes everyone else's.",
+	rounds: 'How many rounds',
+	speed: 'Speed',
+	speedInstant: 'Instant',
+	speedPaced: 'Watch each pick',
+	selectAll: 'Select all teams',
+	clearAll: 'Clear all teams',
+	teamsPicked: (count: number) => `${String(count)} ${count === 1 ? 'team' : 'teams'}`,
 	teamsCount: 'Teams',
 	asOf: 'Order as of',
 	orderState: 'Order',
 	final: 'Final',
 	notFinal: 'Not final',
 	pickNone: 'Pick at least one team.',
+	notFinalWhy:
+		'Not final means games are still to be played, so the order can still change before the draft.',
 	setupBasis:
 		"The order is this season's standings with the league's tiebreaks, and every traded pick.",
 	onClock: 'On the clock',
 	pick: 'Pick',
 	round: 'Round',
 	yourNext: 'Your next',
+	yourNextPick: (overall: number) => `Your next pick: ${String(overall)}`,
+	teamNeeds: (team: string, positions: string) => `${teamName(team)} need: ${positions}`,
 	clock: 'Clock',
-	clockOff: 'Clock off',
-	clockOn: 'Clock on',
+	clockOff: 'Turn clock off',
+	clockOn: 'Turn clock on',
 	trade: 'Trade',
 	board: 'Board',
 	left: (count: number) => `${String(count)} left`,
 	all: 'All',
-	yourNeeds: 'Your needs',
+	yourNeeds: 'Top needs',
 	rank: 'Rank',
 	prospect: 'Prospect',
 	position: 'Pos',
@@ -48,8 +55,9 @@ export const DRAFT = {
 	need: 'Need',
 	draft: 'Draft',
 	boardBasis: (team: string) =>
-		`Rank is the consensus board of public big boards. Need is ${teamName(team)}'s, from its roster over the next three seasons.`,
+		`Rank is the consensus board of public big boards. Need is ${possessive(teamName(team))}, from its roster over the next three seasons.`,
 	capSpace: (season: number) => `Cap space, ${String(season)}`,
+	capSpaceMeans: 'What the team can still spend this season',
 	roomAfterResigns: (season: number) => `Room after re-signs, ${String(season)}`,
 	contracts: (team: string) => `${teamName(team)} contracts`,
 	inMillions: '$M',
@@ -65,65 +73,92 @@ export const DRAFT = {
 	contractsBasis:
 		'Re-signs is each chance to re-sign times the new salary a year. Room after re-signs is the space left once they are paid.',
 	contractsLoading: 'Reading the contracts',
-	contractsFailed: (team: string) => `${teamName(team)}'s contracts did not load.`,
+	contractsFailed: (team: string) => `${possessive(teamName(team))} contracts did not load.`,
 	picks: 'Picks',
 	needs: 'Needs',
 	soFar: 'The draft so far',
 	ofPicks: (made: number, total: number) => `${String(made)} of ${String(total)}`,
 	theirTurn: 'The other teams are picking',
+	playing: (shown: number, total: number) =>
+		`The other teams are picking: ${String(shown)} of ${String(total)} in`,
+	skip: 'Skip',
+	reach: (spots: number) => `Reach ${String(spots)}`,
+	steal: (spots: number) => `Steal ${String(spots)}`,
+	streamBasis: (spots: number) =>
+		`Reach or steal is the board rank against the pick, shown at ${String(spots)} spots or more.`,
+	player: 'Player',
 	offerFrom: (team: string, overall: number | null) =>
 		overall === null
 			? `${teamName(team)} wants to trade`
-			: `${teamName(team)} wants to move up to ${String(overall)}`,
-	offerOpen: 'An offer, open until you pick',
+			: `${teamName(team)} wants No. ${String(overall)}`,
+	offerOpen: 'Open until you pick',
+	offersLead: 'Offers for your pick',
 	youSend: 'You send',
 	youGet: 'You get',
-	takeIt: 'Take it',
-	noThanks: 'No thanks',
-	tradeWith: (team: string) => `${teamName(team)} and`,
+	takeIt: 'Accept',
+	noThanks: 'Decline',
+	tradeWith: (team: string) => `${teamName(team)} trades`,
+	tradeFrom: (overall: number) => `Trade from No. ${String(overall)}`,
+	tradeDown: 'Trade down',
+	offersFor: (count: number, overall: number | null) =>
+		`${String(count)} ${count === 1 ? 'offer' : 'offers'}${overall === null ? '' : ` for No. ${String(overall)}`}`,
+	partnerPick: (team: string, overall: number | null) =>
+		overall === null ? teamName(team) : `${teamName(team)}, No. ${String(overall)}`,
+	partnerFacts: (space: string, needs: string) => (needs === '' ? space : `${space}, ${needs}`),
+	futurePicks: (count: number) => `Future picks (${String(count)})`,
+	playersOf: (count: number) => `Players (${String(count)})`,
+	tradeDone: (got: string, gave: string) => `Done. You now have ${got}. You gave up ${gave}.`,
 	sends: (team: string) => `${teamName(team)} sends`,
 	asset: 'Asset',
 	legal: 'Legal',
 	yes: 'Yes',
 	no: 'No',
-	evenRead: (team: string) => `Even read, to ${teamName(team)}`,
+	evenRead: (team: string) => `Value to everyone, for ${teamName(team)}`,
 	pickBothSides: 'Tick something on each side to read the trade.',
 	send: (team: string) => `Send to ${teamName(team)}`,
 	backToBoard: 'Back to the board',
 	tradeBasis: (team: string, other: string) =>
-		`The even read is the points ${teamName(team)} gains with no team's needs or timeline, 1 point for $1M of on-field value. ${teamName(other)} answers in its own read only when you send.`,
+		`Value to everyone is the points ${teamName(team)} gains with no team's needs or timeline, 1 point for $1M of on-field value. It leaves out what ${teamName(other)} needs, so ${teamName(other)} can still say no: it answers with its own value only when you send. Computer teams may turn down some trades real teams made.`,
 	saysYes: (team: string) => `${teamName(team)} says yes`,
 	saysNo: (team: string) => `${teamName(team)} says no`,
 	counterLead: (team: string) => `${teamName(team)} would take this instead.`,
 	takeCounter: 'Send their terms',
 	players: 'Players, $M',
 	deadIfTraded: 'Dead if traded',
+	deadMeans: "bonus left, lands on the sender's cap",
 	age: (years: number) => `age ${String(Math.floor(years))}`,
 	draftedHere: 'Drafted in this mock',
 	rosterLoading: 'Reading the roster',
 	rosterFailed: (team: string) =>
-		`${teamName(team)}'s roster did not load. Its picks can still move.`,
+		`${possessive(teamName(team))} roster did not load. Its picks can still move.`,
 	rosterBasis: (draftYear: number) =>
 		`Cap hits by season in $M, top 51. Dead if traded is the signing bonus still to count, and it lands on the sending club's ${String(draftYear)} cap the moment he moves.`,
 	results: 'Results',
 	copyLink: 'Copy the link',
 	copied: 'Copied',
-	betterThan: 'Better than, of 200 drafts',
+	betterThan: 'Better than',
+	ofDrafts: (percentile: number, drafts: number) =>
+		`${String(Math.round(percentile))}% of ${String(drafts)} drafts`,
 	rosterValue: 'Roster value',
 	partPicks: 'Picks',
 	partTrades: 'Trades',
-	partCap: 'Cap',
-	capSpaceChange: 'Cap space',
+	partCap: 'Cap room gained',
+	capAfter: 'Cap space after the draft',
+	capSpaceChange: 'Change in cap space',
 	gradeBasis: (team: string) =>
-		`The letter is where this draft sits among 200 drafts the computer ran for ${teamName(team)} from the same order. Values are points over three seasons, 1 point for $1M of on-field value.`,
+		`The letter measures each pick's value against its slot and the need it fills, with the trades and the cap room, against 200 drafts the computer ran for ${teamName(team)} from the same order. Values are points over three seasons, 1 point for $1M of on-field value.`,
+	boardRank: 'Board rank',
+	allPicks: 'All picks',
+	allRounds: 'All rounds',
+	roundN: (round: number) => `Round ${String(round)}`,
 	vsSlot: 'Vs slot',
 	grade: 'Grade',
 	trades: 'Trades',
 	with: 'With',
 	sent: 'Sent',
 	got: 'Got',
-	ownRead: 'Own read',
-	neutral: 'Neutral',
+	ownRead: 'Value to your team',
+	neutral: 'Value to everyone',
 	noTrades: 'No trades.',
 	gradesWaiting: 'The grades are being worked out.',
 	finishing: 'The other teams are finishing the draft',
@@ -138,8 +173,68 @@ export const DRAFT = {
 	wentWrong: 'Something went wrong. Try again.',
 	firstPick: 'First pick',
 	retry: 'Try again',
-	loading: 'Loading the draft'
+	loading: 'Loading the draft',
+	shelfPosition: 'Position',
+	consensus: 'Consensus board',
+	forTeam: (team: string) => `For ${teamName(team)}`,
+	draftHim: (name: string) => `Draft ${name}`,
+	close: 'Close',
+	tabs: 'The room',
+	yourTeam: 'Your team',
+	shown: (count: number, taken: number) => `${String(count)} shown, ${String(taken)} taken`
 } as const;
+
+/** A place in words: 1st, 2nd, 3rd, 11th, 22nd. */
+export function ordinal(n: number): string {
+	const tens = n % 100;
+	const suffix =
+		tens >= 11 && tens <= 13 ? 'th' : (({ 1: 'st', 2: 'nd', 3: 'rd' } as const)[n % 10] ?? 'th');
+	return `${String(n)}${suffix}`;
+}
+
+/** What a prospect fills for a club: "Fills a high need at linebacker". */
+export function needFillWords(level: NeedLevel | null, position: Position): string {
+	return level === null
+		? `No need named at ${POSITION_WORDS[position]}`
+		: `Fills a ${NEED_WORDS[level].toLowerCase()} need at ${POSITION_WORDS[position]}`;
+}
+
+/** A name with its possessive: "Miami's", "Los Angeles Chargers'". */
+export function possessive(name: string): string {
+	return name.endsWith('s') ? `${name}'` : `${name}'s`;
+}
+
+/** Each position spelled out, lower case, for the shelf and the legend. */
+export const POSITION_WORDS: Readonly<Record<Position, string>> = {
+	QB: 'quarterback',
+	RB: 'running back',
+	WR: 'wide receiver',
+	TE: 'tight end',
+	OT: 'tackle',
+	IOL: 'interior offensive line',
+	EDGE: 'edge rusher',
+	IDL: 'interior defensive line',
+	LB: 'linebacker',
+	CB: 'cornerback',
+	S: 'safety',
+	K: 'kicker',
+	P: 'punter',
+	LS: 'long snapper'
+};
+
+/** The positions a list shows, each code with its words, in one line: "EDGE edge rusher, IOL
+ * interior offensive line". Codes that are a word already (QB) still read out. */
+export function positionLegend(positions: readonly Position[]): string {
+	return positions.map((position) => `${position} ${POSITION_WORDS[position]}`).join(', ');
+}
+
+/** Dollars of cap space for a tile: signed, a dash for none at all rather than $0.0M. */
+export function capFigure(dollars: number): string {
+	return Math.round(dollars / (MILLION / 10)) === 0 ? DASH : money(dollars);
+}
+
+/** The mark for a figure that is not there: a dash, never 0.0. */
+export const DASH = '–';
 
 /** What went wrong, in the API's own sentence when it sent one. */
 export function problemWords(error: unknown): string {
@@ -246,6 +341,33 @@ export function assetNote(asset: Asset, session: DraftSession, holder: string): 
 			: '';
 	const comp = (asset.comp_seq ?? 0) > 0 ? ', compensatory' : '';
 	return `${String(asset.season)} round ${String(asset.round)}${comp}${via}`;
+}
+
+/** A club's picks grouped by year, one line each: "2027: 4, 34, 65" for this draft by overall,
+ * "2028: rounds 1, 2, 3 from Dallas" for a later year by round, the club named where it came from. */
+export function picksByYear(
+	picks: readonly Asset[],
+	session: DraftSession,
+	holder: string
+): string[] {
+	const seasons = [...new Set(picks.map((asset) => asset.season ?? session.draft_year))].sort();
+	return seasons.map((season) => {
+		const items = picks
+			.filter((asset) => (asset.season ?? session.draft_year) === season)
+			.map((asset) => {
+				const overall = overallOf(asset, session);
+				if (overall !== null) return { at: overall, words: String(overall) };
+				const via =
+					asset.original_team && asset.original_team !== holder
+						? ` from ${teamName(asset.original_team)}`
+						: '';
+				return { at: asset.round ?? 0, words: `${String(asset.round ?? '')}${via}` };
+			})
+			.sort((a, b) => a.at - b.at)
+			.map((item) => item.words);
+		const lead = season === session.draft_year ? '' : items.length === 1 ? 'round ' : 'rounds ';
+		return `${String(season)}: ${lead}${items.join(', ')}`;
+	});
 }
 
 /** A list of assets in words, joined with commas and a final "and". */

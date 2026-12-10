@@ -3,7 +3,7 @@
 	import PanelHead from '#lib/ui/PanelHead.svelte';
 	import NeedBadge from './NeedBadge.svelte';
 	import { teamName } from './teams.ts';
-	import { DRAFT, assetWords, money } from './words.ts';
+	import { DRAFT, money, picksByYear } from './words.ts';
 	import type { DraftSession, SessionTeam } from './types.ts';
 
 	interface Props {
@@ -13,9 +13,7 @@
 
 	let { team, session }: Props = $props();
 
-	const picks = $derived(
-		team.picks.map((asset) => assetWords(asset, session, team.team, (id) => id)).join(', ')
-	);
+	const picks = $derived(picksByYear(team.picks, session, team.team));
 	/** The full need profile, every position high to low (the API sends all 14). */
 	const needs = $derived(team.needs);
 </script>
@@ -24,7 +22,10 @@
 	<PanelHead title={teamName(team.team)} />
 	<dl class="lines">
 		<div>
-			<dt>{DRAFT.capSpace(session.draft_year)}</dt>
+			<dt>
+				{DRAFT.capSpace(session.draft_year)}
+				<span class="means">{DRAFT.capSpaceMeans}</span>
+			</dt>
 			<dd class:loss={team.cap_space < 0}>{money(team.cap_space)}</dd>
 		</div>
 		{#if team.room_after_resigns !== undefined}
@@ -35,7 +36,9 @@
 		{/if}
 		<div>
 			<dt>{DRAFT.picks}</dt>
-			<dd>{picks}</dd>
+			<dd>
+				{#each picks as line (line)}<span class="year">{line}</span>{/each}
+			</dd>
 		</div>
 		{#if needs.length > 0}
 			<div>
@@ -70,6 +73,16 @@
 		text-align: right;
 		font-variant-numeric: tabular-nums;
 		color: var(--ink-2);
+	}
+
+	.means {
+		display: block;
+		color: var(--ink-3);
+		font-size: var(--t-xs);
+	}
+
+	.year {
+		display: block;
 	}
 
 	.needs {
