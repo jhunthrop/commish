@@ -115,7 +115,9 @@ func TestFuturePicksAndPlayersAgree(t *testing.T) {
 }
 
 // TestNeedMultipliesPlayersNotPicks: doubling a team's need at a position
-// doubles a player's surplus there and leaves its future picks alone.
+// doubles the on-field worth a receiving team credits a player there with,
+// his cap cost unchanged (contracts §2, Lane 322), and leaves its future
+// picks alone.
 func TestNeedMultipliesPlayersNotPicks(t *testing.T) {
 	base := testPack(t, withTradeMargin)
 	doubled := testPack(t, func(p *Pack) {
@@ -128,8 +130,13 @@ func TestNeedMultipliesPlayersNotPicks(t *testing.T) {
 	})
 	pl := base.idx.players["00-0099001"]
 	fb, fd := base.idx.frames["TEN"], doubled.idx.frames["TEN"]
-	if x, y := base.playerValue(fb, pl, false), doubled.playerValue(fd, pl, false); math.Abs(y-2*x) > 1e-9 {
-		t.Fatalf("WR surplus %.6f with need doubled, want %.6f", y, 2*x)
+	worth := 0.0
+	for _, c := range pl.Contract {
+		worth += fb.weights[c.Season-base.Seasons[0]] * pl.WorthBySeason[c.Season-base.Seasons[0]]
+	}
+	x, y := base.playerValue(fb, pl, true), doubled.playerValue(fd, pl, true)
+	if want := x + fb.needOf("WR")*worth; math.Abs(y-want) > 1e-9 {
+		t.Fatalf("WR value %.6f with need doubled, want %.6f (%.6f plus the added need's worth)", y, want, x)
 	}
 	d := newDraft(base, 1)
 	for _, a := range d.teamPicks("TEN") {

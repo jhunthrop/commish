@@ -9,19 +9,23 @@ does); its outcomes are the games played. Clubs are today's codes (a 2019 `OAK` 
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from fractions import Fraction
 from typing import Final
 
 from sqlalchemy import Connection, select
 
 from research.db.schema import NFLVERSE_GAMES
+from research.errors import StaleDataError
 from research.pipeline.nflverse.franchises import DIVISION_OF, conference_of, current_team_code
 
 REGULAR_SEASON: Final = "REG"
 WIN: Final = Fraction(1)
 TIE: Final = Fraction(1, 2)
 LOSS: Final = Fraction(0)
+# The longest a regular season goes between game days is a week (Thursday to Monday aside); past this many
+# days without a new score the stored games are behind (Lane 322: a pack once ordered the draft from them).
+STALE_GAMES_DAYS: Final = 9
 
 
 @dataclass(frozen=True)
@@ -176,6 +180,30 @@ def load_games(conn: Connection, season: int) -> list[GameResult]:
         )
         for r in rows
     ]
+
+
+def check_games_fresh(games: Sequence[GameResult], season: int, now: datetime) -> None:
+    """Fails when, during `season`'s regular season, the latest scored regular-season game is more than
+    STALE_GAMES_DAYS before `now`. The regular season runs from its first scheduled game day to
+    STALE_GAMES_DAYS past its last; outside it, or with no schedule stored, there is nothing to check."""
+    days = [game.gameday for game in games if game.season == season and game.game_type == REGULAR_SEASON]
+    if not days:
+        return
+    today, first, last = now.date(), min(days), max(days)
+    if not first <= today <= last + timedelta(days=STALE_GAMES_DAYS):
+        return
+    scored = [
+        game.gameday
+        for game in games
+        if game.season == season and game.game_type == REGULAR_SEASON and game.played_by(now)
+    ]
+    latest = max(scored, default=first)
+    if (today - latest).days > STALE_GAMES_DAYS:
+        raise StaleDataError(
+            f"the latest scored {season} regular-season game is {latest.isoformat()}, "
+            f"{(today - latest).days} days before {today.isoformat()} (at most {STALE_GAMES_DAYS}): "
+            "run the games ingest (research.draftsim --task games) before the order or the pack"
+        )
 
 
 def team_records(conn: Connection, season: int, now: datetime) -> dict[str, TeamRecord]:

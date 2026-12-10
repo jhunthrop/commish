@@ -4499,19 +4499,28 @@ type NFLDraftOrderPick struct {
 
 // NFLDraftPendingOffer defines model for NFLDraftPendingOffer.
 type NFLDraftPendingOffer struct {
-	Offer   NFLDraftOffer    `json:"offer"`
-	OfferId string           `json:"offer_id"`
+	// NeedPosition Lane 322: the position of the prospect the team moving up wants; absent on an offer made before it
+	NeedPosition *NFLDraftPosition `json:"need_position,omitempty"`
+	Offer        NFLDraftOffer     `json:"offer"`
+	OfferId      string            `json:"offer_id"`
+
+	// Reasons Lane 322: the first names the team, its need and the prospect it wants, the second the member's gain
 	Reasons []NFLDraftReason `json:"reasons"`
 }
 
 // NFLDraftPickGrade defines model for NFLDraftPickGrade.
 type NFLDraftPickGrade struct {
+	// BoardRank Lane 322: the prospect's consensus board rank
+	BoardRank  *int              `json:"board_rank,omitempty"`
 	Letter     NFLDraftLetter    `json:"letter"`
 	NeedFit    NFLDraftNeedLevel `json:"need_fit"`
 	Overall    int               `json:"overall"`
 	ProspectId string            `json:"prospect_id"`
 
-	// ValueVsSlot points over the slot's expected value
+	// Reason Lane 322: one plain sentence, rank against slot and the need filled
+	Reason *string `json:"reason,omitempty"`
+
+	// ValueVsSlot Lane 322: points the pick adds to the team's draft, from his consensus rank against the slot and the need he fills; the picks part is their sum
 	ValueVsSlot float64 `json:"value_vs_slot"`
 }
 
@@ -4718,6 +4727,9 @@ type NFLDraftTeamGrade struct {
 	// RosterValueChange points over three seasons
 	RosterValueChange float64 `json:"roster_value_change"`
 
+	// SpaceAfter Lane 322: dollars of league-year cap space after the draft, rookies and trades included, negative when over
+	SpaceAfter *int64 `json:"space_after,omitempty"`
+
 	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
 	Team   NFLDraftTeamCode     `json:"team"`
 	Trades []NFLDraftTradeGrade `json:"trades"`
@@ -4770,6 +4782,9 @@ type NFLDraftTradeGrade struct {
 	// NeutralGain points it gained in a neutral frame
 	NeutralGain float64       `json:"neutral_gain"`
 	Offer       NFLDraftOffer `json:"offer"`
+
+	// Reason Lane 322: one plain sentence, what the team gave, what it got and its gain
+	Reason *string `json:"reason,omitempty"`
 }
 
 // NFLDraftTradePreview defines model for NFLDraftTradePreview.

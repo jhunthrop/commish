@@ -23,9 +23,13 @@ type index struct {
 	overall map[string]int
 	future  map[string]*FuturePick
 	// roster counts the pack's players per team.
-	roster  map[string]int
+	roster map[string]int
+	// depth is each starter's backup worth by season, by player id.
+	depth   map[string][]float64
 	frames  map[string]frame
 	neutral frame
+	// slotCurve is the neutral expected value at each slot, never rising.
+	slotCurve []float64
 }
 
 // pickKey names a pick: season, round, original team and compensatory
@@ -73,7 +77,9 @@ func buildIndex(p *Pack) index {
 		f := &p.FuturePicks[i]
 		ix.future[pickKey(f.Season, f.Round, f.OriginalTeam, 0)] = f
 	}
+	ix.depth = buildDepth(p)
 	ix.frames, ix.neutral = buildFrames(p, &ix)
+	ix.slotCurve = slotCurve(p, ix.neutral)
 	return ix
 }
 

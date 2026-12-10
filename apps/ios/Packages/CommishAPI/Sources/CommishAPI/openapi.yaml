@@ -13045,6 +13045,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/NFLDraftReason"
+          description: "Lane 322: the first names the team, its need and the prospect it wants, the second the member's gain"
+        need_position:
+          allOf:
+            - $ref: "#/components/schemas/NFLDraftPosition"
+          description: "Lane 322: the position of the prospect the team moving up wants; absent on an offer made before it"
     NFLDraftNeedLevelKnown:
       type: string
       enum:
@@ -13424,11 +13429,18 @@ components:
         value_vs_slot:
           type: number
           format: double
-          description: points over the slot's expected value
+          description: "Lane 322: points the pick adds to the team's draft, from his consensus rank against the slot and the need he fills; the picks part is their sum"
         need_fit:
           $ref: "#/components/schemas/NFLDraftNeedLevel"
         letter:
           $ref: "#/components/schemas/NFLDraftLetter"
+        board_rank:
+          type: integer
+          nullable: true
+          description: "Lane 322: the prospect's consensus board rank"
+        reason:
+          type: string
+          description: "Lane 322: one plain sentence, rank against slot and the need filled"
     NFLDraftTradeGrade:
       type: object
       required:
@@ -13449,6 +13461,9 @@ components:
           description: points it gained in a neutral frame
         letter:
           $ref: "#/components/schemas/NFLDraftLetter"
+        reason:
+          type: string
+          description: "Lane 322: one plain sentence, what the team gave, what it got and its gain"
     NFLDraftGradeParts:
       type: object
       required:
@@ -13503,6 +13518,10 @@ components:
           type: integer
           format: int64
           description: dollars of league-year cap space, after against before
+        space_after:
+          type: integer
+          format: int64
+          description: "Lane 322: dollars of league-year cap space after the draft, rookies and trades included, negative when over"
         parts:
           $ref: "#/components/schemas/NFLDraftGradeParts"
     NFLDraftGrades:

@@ -3,66 +3,78 @@
     "teams": [
       {
         "cap_change": 0,
-        "letter": "B-",
+        "letter": "B+",
         "parts": {
           "cap": 0,
-          "picks": 86,
+          "picks": 5.5,
           "trades": 0
         },
-        "percentile": 55.8,
+        "percentile": 74.3,
         "picks": [
           {
-            "letter": "F",
+            "board_rank": 1,
+            "letter": "B",
             "need_fit": "medium",
             "overall": 1,
             "prospect_id": "cfbd:9900001",
-            "value_vs_slot": -13.6
+            "reason": "Ranked 1st, taken 1st, fills a medium need at safety",
+            "value_vs_slot": 1.1
           },
           {
-            "letter": "A-",
-            "need_fit": "high",
+            "board_rank": 7,
+            "letter": "B+",
+            "need_fit": "medium",
             "overall": 9,
-            "prospect_id": "cfbd:9900009",
-            "value_vs_slot": 2.5
+            "prospect_id": "cfbd:9900007",
+            "reason": "Ranked 7th, taken 9th, fills a medium need at cornerback",
+            "value_vs_slot": 4.5
           }
         ],
-        "roster_value_change": 57.8,
+        "roster_value_change": 61.5,
+        "space_after": 69437000,
         "team": "TEN",
         "trades": []
       },
       {
         "cap_change": 0,
-        "letter": "C+",
+        "letter": "B-",
         "parts": {
           "cap": 0,
-          "picks": 101.4,
+          "picks": 2.3,
           "trades": -4
         },
-        "percentile": 42,
+        "percentile": 25.5,
         "picks": [
           {
-            "letter": "A+",
+            "board_rank": 6,
+            "letter": "B",
             "need_fit": "medium",
             "overall": 6,
             "prospect_id": "cfbd:9900006",
-            "value_vs_slot": 6.2
+            "reason": "Ranked 6th, taken 6th, fills a medium need at edge rusher",
+            "value_vs_slot": 1.6
           },
           {
-            "letter": "D-",
+            "board_rank": 14,
+            "letter": "B",
             "need_fit": "medium",
             "overall": 14,
             "prospect_id": "cfbd:9900014",
-            "value_vs_slot": -5.3
+            "reason": "Ranked 14th, taken 14th, fills a medium need at tight end",
+            "value_vs_slot": 0.7
           },
           {
-            "letter": "A+",
+            "board_rank": 15,
+            "letter": "B",
             "need_fit": "low",
             "overall": 15,
             "prospect_id": "cfbd:9900015",
-            "value_vs_slot": 8.1
+            "reason": "Ranked 15th, taken 15th, a low need at quarterback",
+            "value_vs_slot": 0
           }
         ],
-        "roster_value_change": 71.9,
+        "roster_value_change": 73.4,
+        "space_after": 42483000,
         "team": "CHI",
         "trades": [
           {
@@ -97,7 +109,8 @@
                 }
               ],
               "with_team": "DAL"
-            }
+            },
+            "reason": "You gave up Chicago's 2028 second-round pick and Chicago's 2029 second-round pick and got Dallas's 2028 first-round pick, worth 4 fewer points to your team"
           }
         ]
       }

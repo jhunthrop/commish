@@ -164,11 +164,11 @@ func (g *Grader) grades(ctx context.Context, d draft) (apitypes.NFLDraftGrades, 
 	out := apitypes.NFLDraftGrades{Teams: []apitypes.NFLDraftTeamGrade{}}
 	for _, team := range d.st.Members {
 		sc := d.score(team)
-		pct := percentile(dist[team], sc.total())
+		space := d.capSpace(team)
 		out.Teams = append(out.Teams, apitypes.NFLDraftTeamGrade{
-			Team: team, Letter: letterFor(percentileBands, pct), Percentile: pct,
+			Team: team, Letter: letterFor(scoreBands, sc.total()), Percentile: percentile(dist[team], sc.total()),
 			Picks: d.pickGrades(team), Trades: d.tradeGrades(team),
-			RosterValueChange: points(sc.roster), CapChange: d.capSpace(team) - before.capSpace(team),
+			RosterValueChange: points(sc.roster), CapChange: space - before.capSpace(team), SpaceAfter: &space,
 			Parts: apitypes.NFLDraftGradeParts{Picks: points(sc.picks), Trades: points(sc.trades), Cap: points(sc.cap)},
 		})
 	}

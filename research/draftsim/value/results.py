@@ -26,7 +26,7 @@ POSITION_WORDS: Final = {
 REAL_TRADE_LABEL: Final = "Computer teams may turn down some trades real teams made"
 WIDE_MARGIN_LABEL: Final = "Computer teams weigh trades with a wide margin this week"
 RESIGN_PIECE: Final = "resign"
-RESIGN_LABEL: Final = "Re-signing odds use past rates by position, starting role and play"
+RESIGN_LABEL: Final = "The chance to re-sign uses past rates by position, starting role and play"
 
 
 @dataclass(frozen=True)
@@ -42,7 +42,7 @@ class GateRecord:
     overpayments: Mapping[str, Sequence[float]]
     fallbacks: tuple[FallbackPiece, ...] = field(default_factory=tuple)
     pick_rule: bool = False  # round 3 passed: current picks are worth what the team's pick rule takes there
-    resign_model: bool = False  # Lane 318's gate passed: re-signing odds come from the model, not the rates
+    resign_model: bool = False  # Lane 318's gate passed: the chance to re-sign comes from the model, not the rates
 
     def payload(self) -> dict[str, Any]:
         return {"failed_positions": sorted(self.failed_positions), "m0": self.m0,

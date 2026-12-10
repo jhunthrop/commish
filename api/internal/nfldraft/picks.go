@@ -21,6 +21,13 @@ const (
 	reachSlack     = 8.0
 	reachSlackRate = 0.15
 	reachScale     = 4.0
+	// slidePullTop and slidePullRate keep the top of the board from
+	// sliding (Lane 322): a prospect the board ranks in its top
+	// slidePullTop scores slidePullRate more for each spot past his rank,
+	// so a player the worth model reads low (an off-ball linebacker ranked
+	// 6th) still goes near where the consensus has him.
+	slidePullTop  = 32
+	slidePullRate = 0.08
 )
 
 // The specialists' rule (Lane 319). Public boards rank kickers, punters
@@ -50,7 +57,8 @@ func placeOf(pr *Prospect) int {
 
 // pickScore is a prospect's score for a team at a slot: need, the general
 // manager's position preference and the weighted rookie-deal worth, times
-// the consensus board's availability prior.
+// the consensus board's availability prior and, for the top of the board,
+// its pull past his rank.
 func (d draft) pickScore(team string, pr *Prospect, overall int) float64 {
 	t := d.p.team(team)
 	f := d.p.idx.frames[team]
@@ -60,7 +68,15 @@ func (d draft) pickScore(team string, pr *Prospect, overall int) float64 {
 	}
 	slack := reachSlack + reachSlackRate*float64(overall)
 	prior := 1 / (1 + math.Exp((float64(placeOf(pr)-overall)-slack)/reachScale))
-	return f.needOf(pr.Position) * pref * d.pickWorth(f, pr, overall) * prior
+	return f.needOf(pr.Position) * pref * d.pickWorth(f, pr, overall) * prior * slidePull(pr, overall)
+}
+
+// slidePull is the top of the board's pull past a prospect's rank.
+func slidePull(pr *Prospect, overall int) float64 {
+	if pr.BoardRank > slidePullTop {
+		return 1
+	}
+	return 1 + slidePullRate*float64(max(0, overall-pr.BoardRank))
 }
 
 // pickWorth is the worth a team's pick rule weighs a prospect by: his

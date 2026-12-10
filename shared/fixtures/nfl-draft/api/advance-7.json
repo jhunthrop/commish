@@ -501,18 +501,18 @@
           "via": "pick"
         },
         {
-          "name": "Dorian Gladwell",
+          "name": "Jonah Ingraham",
           "overall": 8,
-          "position": "CB",
-          "prospect_id": "cfbd:9900007",
+          "position": "OT",
+          "prospect_id": "cfbd:9900009",
           "team": "KC",
           "via": "pick"
         },
         {
-          "name": "Jonah Ingraham",
+          "name": "Dorian Gladwell",
           "overall": 9,
-          "position": "OT",
-          "prospect_id": "cfbd:9900009",
+          "position": "CB",
+          "prospect_id": "cfbd:9900007",
           "team": "TEN",
           "via": "pick"
         },

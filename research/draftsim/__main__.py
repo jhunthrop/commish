@@ -2,7 +2,8 @@
 
     uv run python -m research.draftsim --task all [--draft-year 2027]
 
-Tasks, in the order `all` runs them: `contracts`, `draft-outcomes`, `combine`, `trades` (nflverse),
+Tasks, in the order `all` runs them: `games` (the season before the draft's games and scores, first so the
+order never reads stale standings, Lane 322), `contracts`, `draft-outcomes`, `combine`, `trades` (nflverse),
 `cap` (the league cap per season), `rookie-scale` (every draft from 2011, the current scale's first),
 `ownership` (the coming draft and the two after it), `order` (the coming draft's order from the standings,
 written nowhere: phase 3's pack reads it), `prospects` (College Football Data's picks and pre-draft ranks,
@@ -48,9 +49,11 @@ from research.pipeline.nflverse.combine import ingest_combine
 from research.pipeline.nflverse.config import ByteCaps
 from research.pipeline.nflverse.contracts import ingest_contracts
 from research.pipeline.nflverse.draft_outcomes import ingest_draft_outcomes
+from research.pipeline.nflverse.games import ingest_games
 from research.pipeline.nflverse.trades import ingest_trades
 
 TASKS: Final = (
+    "games",
     "contracts",
     "draft-outcomes",
     "combine",
@@ -86,6 +89,11 @@ class TaskContext:
     @property
     def nflverse(self) -> NflverseClient:
         return NflverseClient(self.fetcher, max_bytes=ByteCaps.CONTRACTS)
+
+
+def _games(ctx: TaskContext) -> str:
+    with ctx.engine.begin() as conn:
+        return ingest_games(conn, NflverseClient(ctx.fetcher), [ctx.draft_year - 1], ctx.now).line()
 
 
 def _contracts(ctx: TaskContext) -> str:
@@ -171,6 +179,7 @@ def _pack(ctx: TaskContext) -> str:
 
 
 RUNNERS: Final[dict[str, Callable[[TaskContext], str]]] = {
+    "games": _games,
     "contracts": _contracts,
     "draft-outcomes": _draft_outcomes,
     "combine": _combine,
