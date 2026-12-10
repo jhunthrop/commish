@@ -7,6 +7,7 @@ import type { Asset, DraftSession, NeedLevel } from './types.ts';
 
 const MILLION = 1_000_000;
 const ONE_DECIMAL = 1;
+const PERCENT = 100;
 
 export const DRAFT = {
 	section: 'NFL mock draft',
@@ -49,6 +50,22 @@ export const DRAFT = {
 	boardBasis: (team: string) =>
 		`Rank is the consensus board of public big boards. Need is ${teamName(team)}'s, from its roster over the next three seasons.`,
 	capSpace: (season: number) => `Cap space, ${String(season)}`,
+	roomAfterResigns: (season: number) => `Room after re-signs, ${String(season)}`,
+	contracts: (team: string) => `${teamName(team)} contracts`,
+	inMillions: '$M',
+	season: 'Season',
+	space: 'Space',
+	resigns: 'Re-signs',
+	roomAfter: 'Room after re-signs',
+	contractsEnding: 'Contracts ending',
+	freeAgentsToBe: 'Free agents to be',
+	chanceToResign: 'Chance to re-sign',
+	newSalary: 'New salary, $M',
+	ends: (season: number) => `ends ${String(season)}`,
+	contractsBasis:
+		'Re-signs is each chance to re-sign times the new salary a year. Room after re-signs is the space left once they are paid.',
+	contractsLoading: 'Reading the contracts',
+	contractsFailed: (team: string) => `${teamName(team)}'s contracts did not load.`,
 	picks: 'Picks',
 	needs: 'Needs',
 	soFar: 'The draft so far',
@@ -135,6 +152,48 @@ export const NEED_WORDS: Readonly<Record<NeedLevel, string>> = {
 	medium: 'Medium',
 	low: 'Low'
 };
+
+/** The fallback piece the re-sign chances run on (contracts §1, Lane 318). */
+export const RESIGN_PIECE = 'resign';
+
+/** The re-sign fallback in the draft's own words: the pack's label says "odds", a word the site
+ * never prints, so this piece reads in ours wherever a fallback is shown. */
+const RESIGN_FALLBACK_WORDS =
+	'Chances to re-sign use past rates by position, starting role and play this week.';
+
+/** A fallback's words: the pack's label, or ours for a piece whose label we replace. */
+export function fallbackWords(fallback: { piece: string; label: string }): string {
+	return fallback.piece === RESIGN_PIECE ? RESIGN_FALLBACK_WORDS : fallback.label;
+}
+
+/** A chance from 0 to 1 as a whole percent: 0.61 reads 61%. */
+export function percent(chance: number): string {
+	return `${String(Math.round(chance * PERCENT))}%`;
+}
+
+/** Each tiebreak the order can name (research/draftsim/draft_order.py), in words. */
+export const TIEBREAK_WORDS: Readonly<Record<string, string>> = {
+	strength_of_schedule: 'Strength of schedule',
+	head_to_head: 'Head to head',
+	division_record: 'Division record',
+	common_games: 'Common games',
+	conference_record: 'Conference record',
+	strength_of_victory: 'Strength of victory',
+	coin: 'Coin toss'
+};
+
+/** A tiebreak in words: the table's, or a code it does not hold with its underscores read as spaces
+ * and the first letter raised, so no code ever prints. */
+export function tiebreakWords(code: string): string {
+	const key = code
+		.trim()
+		.toLowerCase()
+		.replaceAll(/[\s_]+/gu, '_');
+	const known = TIEBREAK_WORDS[key];
+	if (known) return known;
+	const plain = key.replaceAll('_', ' ');
+	return plain.charAt(0).toUpperCase() + plain.slice(1);
+}
 
 /** Dollars as millions with one decimal: $81.0M, -$3.0M. */
 export function money(dollars: number): string {

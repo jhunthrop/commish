@@ -577,6 +577,46 @@
               "position": "CB"
             },
             {
+              "level": "medium",
+              "position": "RB"
+            },
+            {
+              "level": "medium",
+              "position": "TE"
+            },
+            {
+              "level": "medium",
+              "position": "IOL"
+            },
+            {
+              "level": "medium",
+              "position": "EDGE"
+            },
+            {
+              "level": "medium",
+              "position": "IDL"
+            },
+            {
+              "level": "medium",
+              "position": "LB"
+            },
+            {
+              "level": "medium",
+              "position": "S"
+            },
+            {
+              "level": "medium",
+              "position": "K"
+            },
+            {
+              "level": "medium",
+              "position": "P"
+            },
+            {
+              "level": "medium",
+              "position": "LS"
+            },
+            {
               "level": "low",
               "position": "WR"
             }
@@ -634,6 +674,7 @@
               "season": 2029
             }
           ],
+          "room_after_resigns": 63927000,
           "team": "TEN"
         },
         {
@@ -646,6 +687,50 @@
             {
               "level": "high",
               "position": "WR"
+            },
+            {
+              "level": "medium",
+              "position": "RB"
+            },
+            {
+              "level": "medium",
+              "position": "TE"
+            },
+            {
+              "level": "medium",
+              "position": "OT"
+            },
+            {
+              "level": "medium",
+              "position": "IOL"
+            },
+            {
+              "level": "medium",
+              "position": "IDL"
+            },
+            {
+              "level": "medium",
+              "position": "LB"
+            },
+            {
+              "level": "medium",
+              "position": "CB"
+            },
+            {
+              "level": "medium",
+              "position": "S"
+            },
+            {
+              "level": "medium",
+              "position": "K"
+            },
+            {
+              "level": "medium",
+              "position": "P"
+            },
+            {
+              "level": "medium",
+              "position": "LS"
             },
             {
               "level": "low",
@@ -698,6 +783,7 @@
               "season": 2029
             }
           ],
+          "room_after_resigns": 6056000,
           "team": "CLE"
         },
         {
@@ -714,6 +800,46 @@
             {
               "level": "medium",
               "position": "S"
+            },
+            {
+              "level": "medium",
+              "position": "RB"
+            },
+            {
+              "level": "medium",
+              "position": "WR"
+            },
+            {
+              "level": "medium",
+              "position": "TE"
+            },
+            {
+              "level": "medium",
+              "position": "EDGE"
+            },
+            {
+              "level": "medium",
+              "position": "IDL"
+            },
+            {
+              "level": "medium",
+              "position": "LB"
+            },
+            {
+              "level": "medium",
+              "position": "CB"
+            },
+            {
+              "level": "medium",
+              "position": "K"
+            },
+            {
+              "level": "medium",
+              "position": "P"
+            },
+            {
+              "level": "medium",
+              "position": "LS"
             },
             {
               "level": "low",
@@ -766,6 +892,7 @@
               "season": 2029
             }
           ],
+          "room_after_resigns": 57448000,
           "team": "NYG"
         },
         {
@@ -778,6 +905,50 @@
             {
               "level": "high",
               "position": "EDGE"
+            },
+            {
+              "level": "medium",
+              "position": "QB"
+            },
+            {
+              "level": "medium",
+              "position": "WR"
+            },
+            {
+              "level": "medium",
+              "position": "TE"
+            },
+            {
+              "level": "medium",
+              "position": "OT"
+            },
+            {
+              "level": "medium",
+              "position": "IOL"
+            },
+            {
+              "level": "medium",
+              "position": "IDL"
+            },
+            {
+              "level": "medium",
+              "position": "LB"
+            },
+            {
+              "level": "medium",
+              "position": "S"
+            },
+            {
+              "level": "medium",
+              "position": "K"
+            },
+            {
+              "level": "medium",
+              "position": "P"
+            },
+            {
+              "level": "medium",
+              "position": "LS"
             },
             {
               "level": "low",
@@ -830,6 +1001,7 @@
               "season": 2029
             }
           ],
+          "room_after_resigns": 32645000,
           "team": "LV"
         },
         {
@@ -846,6 +1018,50 @@
             {
               "level": "medium",
               "position": "IDL"
+            },
+            {
+              "level": "medium",
+              "position": "QB"
+            },
+            {
+              "level": "medium",
+              "position": "RB"
+            },
+            {
+              "level": "medium",
+              "position": "OT"
+            },
+            {
+              "level": "medium",
+              "position": "IOL"
+            },
+            {
+              "level": "medium",
+              "position": "EDGE"
+            },
+            {
+              "level": "medium",
+              "position": "LB"
+            },
+            {
+              "level": "medium",
+              "position": "CB"
+            },
+            {
+              "level": "medium",
+              "position": "S"
+            },
+            {
+              "level": "medium",
+              "position": "K"
+            },
+            {
+              "level": "medium",
+              "position": "P"
+            },
+            {
+              "level": "medium",
+              "position": "LS"
             }
           ],
           "picks": [
@@ -887,6 +1103,7 @@
               "season": 2029
             }
           ],
+          "room_after_resigns": 35675000,
           "team": "NYJ"
         },
         {
@@ -899,6 +1116,50 @@
             {
               "level": "medium",
               "position": "EDGE"
+            },
+            {
+              "level": "medium",
+              "position": "RB"
+            },
+            {
+              "level": "medium",
+              "position": "WR"
+            },
+            {
+              "level": "medium",
+              "position": "TE"
+            },
+            {
+              "level": "medium",
+              "position": "OT"
+            },
+            {
+              "level": "medium",
+              "position": "IOL"
+            },
+            {
+              "level": "medium",
+              "position": "LB"
+            },
+            {
+              "level": "medium",
+              "position": "CB"
+            },
+            {
+              "level": "medium",
+              "position": "S"
+            },
+            {
+              "level": "medium",
+              "position": "K"
+            },
+            {
+              "level": "medium",
+              "position": "P"
+            },
+            {
+              "level": "medium",
+              "position": "LS"
             },
             {
               "level": "low",
@@ -959,6 +1220,7 @@
               "season": 2029
             }
           ],
+          "room_after_resigns": 42021000,
           "team": "CHI"
         },
         {
@@ -975,6 +1237,50 @@
             {
               "level": "medium",
               "position": "RB"
+            },
+            {
+              "level": "medium",
+              "position": "QB"
+            },
+            {
+              "level": "medium",
+              "position": "WR"
+            },
+            {
+              "level": "medium",
+              "position": "TE"
+            },
+            {
+              "level": "medium",
+              "position": "OT"
+            },
+            {
+              "level": "medium",
+              "position": "IOL"
+            },
+            {
+              "level": "medium",
+              "position": "EDGE"
+            },
+            {
+              "level": "medium",
+              "position": "IDL"
+            },
+            {
+              "level": "medium",
+              "position": "CB"
+            },
+            {
+              "level": "medium",
+              "position": "K"
+            },
+            {
+              "level": "medium",
+              "position": "P"
+            },
+            {
+              "level": "medium",
+              "position": "LS"
             }
           ],
           "picks": [
@@ -1015,6 +1321,7 @@
               "season": 2029
             }
           ],
+          "room_after_resigns": 3399000,
           "team": "DAL"
         },
         {
@@ -1027,6 +1334,50 @@
             {
               "level": "medium",
               "position": "OT"
+            },
+            {
+              "level": "medium",
+              "position": "RB"
+            },
+            {
+              "level": "medium",
+              "position": "TE"
+            },
+            {
+              "level": "medium",
+              "position": "IOL"
+            },
+            {
+              "level": "medium",
+              "position": "EDGE"
+            },
+            {
+              "level": "medium",
+              "position": "IDL"
+            },
+            {
+              "level": "medium",
+              "position": "LB"
+            },
+            {
+              "level": "medium",
+              "position": "CB"
+            },
+            {
+              "level": "medium",
+              "position": "S"
+            },
+            {
+              "level": "medium",
+              "position": "K"
+            },
+            {
+              "level": "medium",
+              "position": "P"
+            },
+            {
+              "level": "medium",
+              "position": "LS"
             },
             {
               "level": "low",
@@ -1079,6 +1430,7 @@
               "season": 2029
             }
           ],
+          "room_after_resigns": -17106000,
           "team": "KC"
         }
       ]

@@ -15,6 +15,8 @@ type index struct {
 	players   map[string]*Player
 	prospects map[string]*Prospect
 	byRank    []*Prospect
+	// specialists are the kickers, punters and long snappers, by board rank.
+	specialists []*Prospect
 	// pickKeys is each current pick's key, by overall - 1.
 	pickKeys []string
 	// overall is each current pick's overall, by key.
@@ -50,6 +52,11 @@ func buildIndex(p *Pack) index {
 		ix.byRank = append(ix.byRank, &p.Prospects[i])
 	}
 	slices.SortStableFunc(ix.byRank, func(a, b *Prospect) int { return a.BoardRank - b.BoardRank })
+	for _, pr := range ix.byRank {
+		if isSpecialist(pr.Position) {
+			ix.specialists = append(ix.specialists, pr)
+		}
+	}
 	comps := map[string]int{}
 	for _, pick := range p.Order.Picks {
 		seq := 0

@@ -6023,9 +6023,15 @@ export interface components {
 			 * @description dollars under the league year's cap, negative when over
 			 */
 			cap_space: number;
+			/** @description every position, highest need first (an absent multiplier is 1.0, medium) */
 			needs: components['schemas']['NFLDraftTeamNeed'][];
 			/** @description the picks the team holds */
 			picks: components['schemas']['NFLDraftAsset'][];
+			/**
+			 * Format: int64
+			 * @description Lane 319: dollars of league-year cap_space less the expected cost of the club's re-signings that season; absent when the pack carries no re-sign figures
+			 */
+			room_after_resigns?: number;
 		};
 		NFLDraftProspect: {
 			prospect_id: string;
@@ -6071,6 +6077,33 @@ export interface components {
 			 * @description dollars under the season's cap, negative when over; the league year's also holds back the rookie pool for the picks still held, so it equals the session's cap_space
 			 */
 			space: number;
+			/**
+			 * Format: int64
+			 * @description Lane 319: dollars, the expected cost of the club's re-signings this season (each player's chance times his expected APY), following players traded in the session; absent when the pack carries no re-sign figures
+			 */
+			expected_resigns?: number;
+			/**
+			 * Format: int64
+			 * @description Lane 319: dollars, space less expected_resigns; absent with it
+			 */
+			room_after_resigns?: number;
+		};
+		NFLDraftFreeAgentToBe: {
+			player_id: string;
+			name: string;
+			position: components['schemas']['NFLDraftPosition'];
+			/** Format: double */
+			age: number;
+			/**
+			 * Format: double
+			 * @description the chance his club re-signs him before free agency
+			 */
+			resign_probability: number;
+			/**
+			 * Format: int64
+			 * @description dollars a year of the new deal if he is re-signed
+			 */
+			resign_expected_apy: number;
 		};
 		NFLDraftRosterPlayer: {
 			/** @description the id an offer names him by (prospect:<prospect_id> for one drafted in the session) */
@@ -6095,8 +6128,24 @@ export interface components {
 			 */
 			prorated_bonus_remaining: number;
 			drafted_in_session: boolean;
+			/** @description Lane 319: the last season of his deal, present when it ends inside the session's seasons and his club may re-sign him */
+			contract_ends?: number;
+			/**
+			 * Format: double
+			 * @description Lane 319: the chance his club re-signs him when his deal ends; present with contract_ends
+			 */
+			resign_probability?: number;
+			/**
+			 * Format: int64
+			 * @description Lane 319: dollars a year of the new deal if he is re-signed; present with contract_ends
+			 */
+			resign_expected_apy?: number;
 		};
 		NFLDraftTeamSheet: {
+			/** @description Lane 319: the club's players whose deal ended before the draft's league year, each with the chance it re-signs him, likeliest first; absent in a pack without them */
+			free_agents_to_be?: components['schemas']['NFLDraftFreeAgentToBe'][];
+			/** @description Lane 319: the words shown once beside the re-sign figures when they run on a fallback; absent otherwise */
+			resign_fallback?: string;
 			team: components['schemas']['NFLDraftTeamCode'];
 			/** @description one per season of the session's seasons */
 			cap: components['schemas']['NFLDraftSeasonCap'][];

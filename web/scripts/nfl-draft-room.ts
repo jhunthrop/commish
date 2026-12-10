@@ -13,7 +13,8 @@
 //   that turns dead, reads legality and the even read live, the answer only on send, a decline
 //   brings a counter, and sending the counter closes the sheet;
 //   picks 6, 9, 14 and 15 land the results, with every pick named and the trade in words;
-//   no page says a banned word, an em dash or a semicolon, and none scrolls sideways.
+//   no page says a banned word, an em dash, a semicolon or an underscore (a raw code), and none
+//   scrolls sideways.
 // Shots land in screenshots/nfl-draft/. With the site built against the replay's origin and the
 // Worker served on a private port:
 //   PUBLIC_RUN_BASE_URL=../shared/fixtures/build-run PUBLIC_API_URL=http://localhost:8714 \
@@ -24,7 +25,7 @@ import { mkdir } from 'node:fs/promises';
 import { chromium, type BrowserContext, type Page, type Route } from 'playwright';
 import { BANNED_WORDS } from '../src/lib/format/copy-guard.ts';
 import { TEAM_NAMES } from '../src/lib/nfldraft/teams.ts';
-import { DRAFT, millions } from '../src/lib/nfldraft/words.ts';
+import { DRAFT, millions, tiebreakWords } from '../src/lib/nfldraft/words.ts';
 import { Replay, readRecorded } from '../src/lib/testing/nfl-draft-recorded.ts';
 import { THEME_STORAGE_KEY } from '../src/lib/ui/theme.ts';
 
@@ -89,6 +90,11 @@ async function guard(page: Page, where: string): Promise<void> {
 		`a banned word in "${BANNED_WORDS.exec(text)?.[0] ?? ''}"`
 	);
 	check(where, !/—|;/u.test(text), 'an em dash or a semicolon');
+	check(
+		where,
+		!text.includes('_'),
+		`a raw code with an underscore in "${/\S*_\S*/u.exec(text)?.[0] ?? ''}"`
+	);
 	const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 	check(where, over <= 0, `scrolls sideways by ${String(over)} px`);
 }
@@ -141,6 +147,11 @@ async function orderPage(page: Page, tag: string): Promise<void> {
 		'the fallback label'
 	);
 	check(`order ${tag}`, (await page.getByText('Dec 9').count()) > 0, 'the as of day');
+	check(
+		`order ${tag}`,
+		(await page.getByText(tiebreakWords('strength_of_schedule')).count()) > 0,
+		'a round one tiebreak in words'
+	);
 	await guard(page, `order ${tag}`);
 	await shot(page, `order-${tag}.png`);
 }
@@ -236,7 +247,8 @@ async function finish(page: Page, tag: string): Promise<void> {
 		await page.locator('body').press('Enter');
 	}
 	await page.waitForURL(/\/results$/, { timeout: READY_MS });
-	await page.getByText('Landry Calloway').first().waitFor({ timeout: READY_MS });
+	// Tennessee's first pick in the recorded grades (Lane 313's realistic baseline re-recorded them).
+	await page.getByText('Trent Abernathy').first().waitFor({ timeout: READY_MS });
 	check(
 		`results ${tag}`,
 		(await page.getByText(DRAFT.unnamed).count()) === 0,

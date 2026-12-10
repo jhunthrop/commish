@@ -40,6 +40,10 @@
   ],
   "fallbacks": [
     {
+      "piece": "resign",
+      "label": "Chances to re-sign use past rates by position, starting role and play"
+    },
+    {
       "piece": "value:LS",
       "label": "Long snapper values use contracts only this week"
     }

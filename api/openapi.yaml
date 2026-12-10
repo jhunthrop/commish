@@ -8370,8 +8370,12 @@ components:
       properties:
         team: { $ref: "#/components/schemas/NFLDraftTeamCode" }
         cap_space: { type: integer, format: int64, description: "dollars under the league year's cap, negative when over" }
-        needs: { type: array, items: { $ref: "#/components/schemas/NFLDraftTeamNeed" } }
+        needs: { type: array, items: { $ref: "#/components/schemas/NFLDraftTeamNeed" }, description: "every position, highest need first (an absent multiplier is 1.0, medium)" }
         picks: { type: array, items: { $ref: "#/components/schemas/NFLDraftAsset" }, description: the picks the team holds, this draft and the next two }
+        room_after_resigns:
+          type: integer
+          format: int64
+          description: "Lane 319: dollars of league-year cap_space less the expected cost of the club's re-signings that season; absent when the pack carries no re-sign figures"
     NFLDraftProspect:
       type: object
       required: [prospect_id, name, position, school, board_rank]
@@ -8412,6 +8416,24 @@ components:
         committed_top51: { type: integer, format: int64, description: "dollars committed, players moved and drafted in the session included" }
         dead: { type: integer, format: int64, description: "dollars of dead money, a traded player's accelerated bonus landing in the league year" }
         space: { type: integer, format: int64, description: "dollars under the season's cap, negative when over; the league year's also holds back the rookie pool for the picks still held, so it equals the session's cap_space" }
+        expected_resigns:
+          type: integer
+          format: int64
+          description: "Lane 319: dollars, the expected cost of the club's re-signings this season (each player's chance times his expected APY), following players traded in the session; absent when the pack carries no re-sign figures"
+        room_after_resigns:
+          type: integer
+          format: int64
+          description: "Lane 319: dollars, space less expected_resigns; absent with it"
+    NFLDraftFreeAgentToBe:
+      type: object
+      required: [player_id, name, position, age, resign_probability, resign_expected_apy]
+      properties:
+        player_id: { type: string }
+        name: { type: string }
+        position: { $ref: "#/components/schemas/NFLDraftPosition" }
+        age: { type: number, format: double }
+        resign_probability: { type: number, format: double, minimum: 0, maximum: 1, description: the chance his club re-signs him before free agency }
+        resign_expected_apy: { type: integer, format: int64, description: "dollars a year of the new deal if he is re-signed" }
     NFLDraftRosterPlayer:
       type: object
       required: [player_id, name, position, age, worth_now, cap_by_season, prorated_bonus_remaining, drafted_in_session]
@@ -8424,10 +8446,30 @@ components:
         cap_by_season: { type: array, items: { type: integer, format: int64 }, description: "dollars, one per season of the session's seasons, 0 where no contract year" }
         prorated_bonus_remaining: { type: integer, format: int64, description: "dollars of prorated bonus left, void years included: what accelerates onto this team's league year if it trades him" }
         drafted_in_session: { type: boolean }
+        contract_ends:
+          type: integer
+          description: "Lane 319: the last season of his deal, present when it ends inside the session's seasons and his club may re-sign him"
+        resign_probability:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: "Lane 319: the chance his club re-signs him when his deal ends; present with contract_ends"
+        resign_expected_apy:
+          type: integer
+          format: int64
+          description: "Lane 319: dollars a year of the new deal if he is re-signed; present with contract_ends"
     NFLDraftTeamSheet:
       type: object
       required: [team, cap, needs, picks, roster]
       properties:
+        free_agents_to_be:
+          type: array
+          items: { $ref: "#/components/schemas/NFLDraftFreeAgentToBe" }
+          description: "Lane 319: the club's players whose deal ended before the draft's league year, each with the chance it re-signs him, likeliest first; absent in a pack without them"
+        resign_fallback:
+          type: string
+          description: "Lane 319: the words shown once beside the re-sign figures when they run on a fallback; absent otherwise"
         team: { $ref: "#/components/schemas/NFLDraftTeamCode" }
         cap: { type: array, items: { $ref: "#/components/schemas/NFLDraftSeasonCap" }, description: one per season of the session's seasons }
         needs: { type: array, items: { $ref: "#/components/schemas/NFLDraftTeamNeed" } }

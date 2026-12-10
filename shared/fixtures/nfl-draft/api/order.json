@@ -3,6 +3,10 @@
     "draft_year": 2027,
     "fallbacks": [
       {
+        "label": "Chances to re-sign use past rates by position, starting role and play",
+        "piece": "resign"
+      },
+      {
         "label": "Long snapper values use contracts only this week",
         "piece": "value:LS"
       }

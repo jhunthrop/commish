@@ -36,7 +36,11 @@ type Pack struct {
 	RookieScale []RookieScale `json:"rookie_scale"`
 	Teams       []Team        `json:"teams"`
 	Players     []Player      `json:"players"`
-	Prospects   []Prospect    `json:"prospects"`
+	// PendingFreeAgents are players whose deal ended the season before the
+	// draft: on no cap and not tradeable, each with his club's re-sign
+	// chance (contracts §1, Lane 318; optional).
+	PendingFreeAgents []PendingFreeAgent `json:"pending_free_agents"`
+	Prospects         []Prospect         `json:"prospects"`
 
 	idx index
 }
@@ -110,6 +114,9 @@ type TeamCap struct {
 	CommittedTop51 int64 `json:"committed_top51"`
 	Dead           int64 `json:"dead"`
 	Space          int64 `json:"space"`
+	// ExpectedResigns is the expected cap cost of the club's re-signings in
+	// the season (Lane 318; nil in a pack without it). Not taken off Space.
+	ExpectedResigns *int64 `json:"expected_resigns,omitempty"`
 }
 
 // GM is a team's general manager profile, fitted from its past trades.
@@ -129,6 +136,29 @@ type Player struct {
 	Age           float64        `json:"age"`
 	WorthBySeason []float64      `json:"worth_by_season"`
 	Contract      []ContractYear `json:"contract"`
+	// Resign is his club's chance to re-sign him when his deal ends inside
+	// the horizon (Lane 318; nil otherwise).
+	Resign *Resign `json:"resign,omitempty"`
+}
+
+// Resign is a club's chance to re-sign a player whose deal ends, the new
+// deal's APY in whole dollars, and the horizon seasons it counts in.
+type Resign struct {
+	Probability float64 `json:"probability"`
+	ExpectedAPY int64   `json:"expected_apy"`
+	Seasons     []int   `json:"seasons"`
+}
+
+// PendingFreeAgent is a player whose deal ended before the draft's league
+// year, with his club's chance to re-sign him.
+type PendingFreeAgent struct {
+	PlayerID      string    `json:"player_id"`
+	Name          string    `json:"name"`
+	Team          string    `json:"team"`
+	Position      string    `json:"position"`
+	Age           float64   `json:"age"`
+	WorthBySeason []float64 `json:"worth_by_season"`
+	Resign        Resign    `json:"resign"`
 }
 
 // ContractYear is one season of a player's contract.

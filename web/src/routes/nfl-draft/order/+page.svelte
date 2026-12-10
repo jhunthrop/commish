@@ -8,14 +8,15 @@
 	import Shell from '#lib/ui/Shell.svelte';
 	import Verb from '#lib/ui/Verb.svelte';
 	import { nflDraft } from '#lib/nfldraft/api.ts';
-	import { orderFacts } from '#lib/nfldraft/order-facts.ts';
+	import { orderFacts, showsTiebreaks, tiebreakOf } from '#lib/nfldraft/order-facts.ts';
 	import { teamName } from '#lib/nfldraft/teams.ts';
-	import { DRAFT, problemWords } from '#lib/nfldraft/words.ts';
+	import { DRAFT, fallbackWords, problemWords } from '#lib/nfldraft/words.ts';
 	import type { DraftOrder } from '#lib/nfldraft/types.ts';
 	import '#lib/nfldraft/table.css';
 
 	let order = $state<DraftOrder | null>(null);
 	let error = $state<unknown>(null);
+	const tiebreaks = $derived(order ? showsTiebreaks(order) : false);
 
 	onMount(async () => {
 		try {
@@ -43,7 +44,9 @@
 			{#if order.fallbacks.length > 0}
 				<Panel padding="sm" edge="quiet" as="section" label={DRAFT.fallbacks}>
 					<ul class="fallbacks">
-						{#each order.fallbacks as fallback (fallback.piece)}<li>{fallback.label}</li>{/each}
+						{#each order.fallbacks as fallback (fallback.piece)}<li>
+								{fallbackWords(fallback)}
+							</li>{/each}
 					</ul>
 				</Panel>
 			{/if}
@@ -55,7 +58,7 @@
 							<th class="n">{DRAFT.round}</th>
 							<th>{DRAFT.team}</th>
 							<th>{DRAFT.from}</th>
-							<th class="wide">{DRAFT.tiebreak}</th>
+							{#if tiebreaks}<th class="wide">{DRAFT.tiebreak}</th>{/if}
 						</tr>
 					</thead>
 					<tbody>
@@ -70,7 +73,7 @@
 								<td class="dim">
 									{pick.original_team === pick.owner_team ? '' : teamName(pick.original_team)}
 								</td>
-								<td class="wide dim">{pick.tie_broken_by ?? ''}</td>
+								{#if tiebreaks}<td class="wide dim">{tiebreakOf(pick)}</td>{/if}
 							</tr>
 						{/each}
 					</tbody>
