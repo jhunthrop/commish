@@ -1,4 +1,4 @@
-"""WHO EACH CLUB RE-SIGNS, IN THE PACK (Lane 318, re-sign preregistration section 8).
+"""WHO EACH CLUB RE-SIGNS, IN THE PACK (Lane 318, re-sign preregistration section 8; Lane 321, round 3's 5 and 6).
 
 `fit_resign` fits the gated choice (the model or the labeled rates) and the new deal's cost on every event the
 pack can label. `read_resigns` gives each deal ending from the season before the draft through the horizon's
@@ -14,7 +14,14 @@ import numpy as np
 import pandas as pd
 
 from research.draftsim.value.load import ContractView
-from research.draftsim.value.resign import ApyModel, FallbackTable, TreeModel, fit_apy, fit_fallback, fit_trees
+from research.draftsim.value.resign import (
+    ApyModel,
+    CalibratedTrees,
+    FallbackTable,
+    fit_apy,
+    fit_calibrated_trees,
+    fit_fallback,
+)
 from research.draftsim.value.resign_events import (
     PRACTICE,
     SEASONS_PAST_END,
@@ -37,7 +44,7 @@ Choice = Literal["model", "fallback"]
 @dataclass(frozen=True)
 class ResignFits:
     choice: Choice
-    predictor: TreeModel | FallbackTable
+    predictor: CalibratedTrees | FallbackTable
     apy: ApyModel
     events: int
     reads: SeasonReads  # every player's season reads, for the expiring players (round 2)
@@ -56,7 +63,7 @@ def fit_resign(
     events = labeled_events(contracts, values, caps, range(FIRST_EVENT_END, draft_year - LABEL_LAG + 1))
     if events.empty:
         raise ValueError(f"no re-sign events end from {FIRST_EVENT_END} to {draft_year - LABEL_LAG}.")
-    predictor: TreeModel | FallbackTable = fit_trees(events) if model else fit_fallback(events)
+    predictor: CalibratedTrees | FallbackTable = fit_calibrated_trees(events) if model else fit_fallback(events)
     return ResignFits("model" if model else "fallback", predictor, fit_apy(events), len(events), SeasonReads.of(values))
 
 

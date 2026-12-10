@@ -1,9 +1,10 @@
 """THE RE-SIGN MODELS, THE GATE, THE FALLBACK AND THE NEW DEAL'S COST (Lane 318, re-sign preregistration 4 to 7;
-Lane 320, round 2 preregistration 2 to 6).
+Lane 320, round 2 preregistration 2 to 6; Lane 321, round 3 preregistration 2 to 6).
 
-`fit_trees` is round 2's primary model: fixed gradient-boosted trees, monotone in worth, snap shares and worth
-rank. `fit_model` is round 1's L2 logistic regression (C = 1) on standardized numeric features and one-hot
-position group and deal kind, now on round 2's features and descriptive only. `judge_gate` measures the Brier
+`fit_calibrated_trees` is round 3's primary model: round 2's fixed gradient-boosted trees (monotone in worth, snap
+shares and worth rank), recalibrated by isotonic regression on out-of-fold scores over contiguous blocks of expiry
+seasons, then refitted on every event and clipped. `fit_platt` is the named alternative calibrator, descriptive
+only. `fit_trees` gives the uncalibrated trees. `reliability` is the 10-bin table. `judge_gate` measures the Brier
 skill against the training positions' base rates and the calibration slope on a holdout. `fit_fallback` is the
 labeled fallback: position group x starter flag x worth rank band, each cell shrunk toward his position's rate
 with three pseudo events. `fit_apy` prices the new deal as a share of the cap.
@@ -17,15 +18,15 @@ from typing import Any, Final
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LinearRegression, LogisticRegression
 
 from research.draftsim.value.resign_events import DEAL_KINDS, GROUPS
 
 NUMERIC: Final = (
     "age", "age2", "v", "apy_share", "space_share", "tenure",
-    "share", "share_prev", "starter", "guarantee_share", "first_round", "option", "rank",
+    "share", "share_prev", "share_max", "starter", "guarantee_share", "first_round", "option", "rank",
 )  # fmt: skip
-LOGISTIC_C: Final = 1.0
 MIN_SKILL: Final = 0.10
 SLOPE_BAND: Final = (0.8, 1.2)
 TREE_PARAMS: Final = MappingProxyType({
@@ -33,7 +34,10 @@ TREE_PARAMS: Final = MappingProxyType({
     "l2_regularization": 1.0, "early_stopping": False, "random_state": 0,
 })  # fmt: skip
 # Increasing in worth and snap shares, decreasing in the worth rank (a smaller rank is more worth).
-MONOTONE: Final = MappingProxyType({"v": 1, "share": 1, "share_prev": 1, "rank": -1})
+MONOTONE: Final = MappingProxyType({"v": 1, "share": 1, "share_prev": 1, "share_max": 1, "rank": -1})
+CALIBRATION_FOLDS: Final = 5
+PROBABILITY_CLIP: Final = (0.01, 0.99)
+RELIABILITY_BINS: Final = 10
 FALLBACK_PSEUDO_EVENTS: Final = 3.0
 # Scaled worth rank band edges: top 10 x starters, then through 32 x starters, then the rest.
 RANK_BAND_EDGES: Final = (10 / 32, 1.0)
@@ -54,48 +58,6 @@ def _numeric(frame: pd.DataFrame) -> np.ndarray:
     return np.column_stack([derived[name] if name in derived else frame[name].to_numpy(float) for name in NUMERIC])
 
 
-@dataclass(frozen=True)
-class ResignModel:
-    means: tuple[float, ...]
-    scales: tuple[float, ...]
-    coefficients: tuple[float, ...]
-    intercept: float
-    n: int
-
-    @staticmethod
-    def design(
-        frame: pd.DataFrame, means: Sequence[float] | np.ndarray, scales: Sequence[float] | np.ndarray
-    ) -> np.ndarray:
-        numeric = (_numeric(frame) - np.asarray(means)) / np.asarray(scales)
-        return np.column_stack([numeric, _one_hot(frame["group"], GROUPS), _one_hot(frame["kind"], DEAL_KINDS)])
-
-    def predict(self, frame: pd.DataFrame) -> np.ndarray:
-        logit = self.design(frame, self.means, self.scales) @ np.asarray(self.coefficients) + self.intercept
-        return np.asarray(1.0 / (1.0 + np.exp(-logit)), dtype=float)
-
-    def payload(self) -> dict[str, Any]:
-        return {"numeric": list(NUMERIC), "groups": list(GROUPS), "kinds": list(DEAL_KINDS), "means": list(self.means),
-                "scales": list(self.scales), "coefficients": list(self.coefficients), "intercept": self.intercept,
-                "n": self.n}  # fmt: skip
-
-    @staticmethod
-    def from_payload(payload: Mapping[str, Any]) -> "ResignModel":
-        return ResignModel(tuple(payload["means"]), tuple(payload["scales"]), tuple(payload["coefficients"]),
-                           float(payload["intercept"]), int(payload["n"]))  # fmt: skip
-
-
-def fit_model(train: pd.DataFrame) -> ResignModel:
-    numeric = _numeric(train)
-    means = numeric.mean(axis=0)
-    scales = np.where(numeric.std(axis=0) > 0, numeric.std(axis=0), 1.0)
-    x = ResignModel.design(train, means, scales)
-    fit = LogisticRegression(C=LOGISTIC_C, solver="lbfgs", max_iter=5000).fit(x, train["resigned"].to_numpy(int))
-    return ResignModel(
-        tuple(float(m) for m in means), tuple(float(s) for s in scales),
-        tuple(float(c) for c in fit.coef_[0]), float(fit.intercept_[0]), len(train),
-    )  # fmt: skip
-
-
 def position_rates(train: pd.DataFrame) -> dict[str, float]:
     return {str(pos): float(rate) for pos, rate in train.groupby("position")["resigned"].mean().items()}
 
@@ -112,9 +74,13 @@ class GateResult:
     passed: bool
 
 
-def calibration_slope(p: np.ndarray, y: np.ndarray) -> float:
+def _logit(p: np.ndarray) -> np.ndarray:
     clipped = np.clip(p, _EPSILON, 1 - _EPSILON)
-    logit = np.log(clipped / (1 - clipped)).reshape(-1, 1)
+    return np.asarray(np.log(clipped / (1 - clipped)), dtype=float)
+
+
+def calibration_slope(p: np.ndarray, y: np.ndarray) -> float:
+    logit = _logit(p).reshape(-1, 1)
     return float(LogisticRegression(C=np.inf, max_iter=5000).fit(logit, y).coef_[0][0])
 
 
@@ -160,6 +126,102 @@ class TreeModel:
 def fit_trees(train: pd.DataFrame) -> TreeModel:
     model = HistGradientBoostingClassifier(**TREE_PARAMS, monotonic_cst=TreeModel.monotone())
     return TreeModel(model.fit(TreeModel.design(train), train["resigned"].to_numpy(int)), len(train))
+
+
+Folds = tuple[tuple[int, ...], ...]
+
+
+def season_blocks(seasons: Sequence[int]) -> Folds:
+    """The distinct expiry seasons in order, split into `CALIBRATION_FOLDS` contiguous blocks."""
+    ordered = np.array(sorted(set(seasons)))
+    if len(ordered) < CALIBRATION_FOLDS:
+        raise ValueError(f"{len(ordered)} expiry seasons cannot make {CALIBRATION_FOLDS} calibration blocks.")
+    return tuple(tuple(int(s) for s in block) for block in np.array_split(ordered, CALIBRATION_FOLDS))
+
+
+def out_of_fold_scores(train: pd.DataFrame) -> tuple[np.ndarray, Folds]:
+    """Each event's tree score from trees fitted on the other season blocks."""
+    seasons = train["season"].astype(int).to_numpy()
+    folds = season_blocks(seasons.tolist())
+    scores = np.full(len(train), np.nan)
+    for block in folds:
+        inside = np.isin(seasons, block)
+        scores[inside] = fit_trees(train[~inside]).predict(train[inside])
+    return scores, folds
+
+
+def _folds_payload(folds: Folds) -> list[list[int]]:
+    return [list(block) for block in folds]
+
+
+@dataclass(frozen=True)
+class CalibratedTrees:
+    """Round 3's primary model: the trees refitted on every event, their score through the isotonic calibrator
+    fitted out of fold, clipped."""
+
+    trees: TreeModel
+    calibrator: IsotonicRegression
+    folds: Folds
+
+    def predict(self, frame: pd.DataFrame) -> np.ndarray:
+        calibrated = self.calibrator.predict(self.trees.predict(frame))
+        return np.asarray(np.clip(calibrated, *PROBABILITY_CLIP), dtype=float)
+
+    def payload(self) -> dict[str, Any]:
+        calibrator = {"kind": "isotonic", "clip": list(PROBABILITY_CLIP),
+                      "x": [float(x) for x in self.calibrator.X_thresholds_],
+                      "y": [float(y) for y in self.calibrator.y_thresholds_]}  # fmt: skip
+        return {"trees": self.trees.payload(), "calibrator": calibrator, "folds": _folds_payload(self.folds)}
+
+
+def fit_calibrated_trees(train: pd.DataFrame) -> CalibratedTrees:
+    scores, folds = out_of_fold_scores(train)
+    calibrator = IsotonicRegression(increasing=True, out_of_bounds="clip", y_min=0.0, y_max=1.0)
+    calibrator.fit(scores, train["resigned"].to_numpy(int))
+    return CalibratedTrees(fit_trees(train), calibrator, folds)
+
+
+@dataclass(frozen=True)
+class PlattTrees:
+    """The named alternative calibrator (descriptive only): a logistic on the logit of the out-of-fold scores."""
+
+    trees: TreeModel
+    coefficient: float
+    intercept: float
+    folds: Folds
+
+    def predict(self, frame: pd.DataFrame) -> np.ndarray:
+        logit = self.coefficient * _logit(self.trees.predict(frame)) + self.intercept
+        return np.asarray(1.0 / (1.0 + np.exp(-logit)), dtype=float)
+
+    def payload(self) -> dict[str, Any]:
+        calibrator = {"kind": "platt", "coefficient": self.coefficient, "intercept": self.intercept}
+        return {"trees": self.trees.payload(), "calibrator": calibrator, "folds": _folds_payload(self.folds)}
+
+
+def fit_platt(train: pd.DataFrame) -> PlattTrees:
+    scores, folds = out_of_fold_scores(train)
+    x = _logit(scores).reshape(-1, 1)
+    fit = LogisticRegression(C=np.inf, max_iter=5000).fit(x, train["resigned"].to_numpy(int))
+    return PlattTrees(fit_trees(train), float(fit.coef_[0][0]), float(fit.intercept_[0]), folds)
+
+
+Bin = dict[str, float | int | None]
+
+
+def reliability(p: np.ndarray, y: np.ndarray) -> list[Bin]:
+    """`RELIABILITY_BINS` equal-width bins of the prediction, the last closed: events, mean prediction, observed."""
+    index = np.minimum((np.asarray(p) * RELIABILITY_BINS).astype(int), RELIABILITY_BINS - 1)
+    table: list[Bin] = []
+    for k in range(RELIABILITY_BINS):
+        inside = index == k
+        n = int(inside.sum())
+        table.append({
+            "low": k / RELIABILITY_BINS, "high": (k + 1) / RELIABILITY_BINS, "events": n,
+            "mean_predicted": float(np.mean(p[inside])) if n else None,
+            "observed": float(np.mean(y[inside])) if n else None,
+        })  # fmt: skip
+    return table
 
 
 Cell = tuple[str, int, int]  # position group, starter flag, worth rank band

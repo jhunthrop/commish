@@ -5,7 +5,8 @@ An event is a non-practice contract that ran out or was replaced while the playe
 player has another non-practice deal with the same club signed by league year `E + 1`. The features are what
 was known at the end of `E`. The same feature reads serve the pack's expiring players (`feature_row`). Round 2
 adds his snap shares, starter flag and worth rank (`resign_reads`), the guarantee at signing, a first-round pick
-and an exercised fifth-year option.
+and an exercised fifth-year option. Round 3 reads the starter flag over the last two seasons and adds the larger
+of the two snap shares (`share_max`).
 """
 
 from collections import defaultdict
@@ -160,7 +161,8 @@ def feature_row(expiry: Expiry, books: ClubBooks, caps: Mapping[int, float], sig
         "apy_share": contract.apy / cap_of(caps, contract.year_signed),
         "space_share": books.space_share(team, end + 1, signed_by, cap_of(caps, end + 1)),
         "tenure": books.tenure(contract.key, team, end),
-        "share": expiry.read.share, "share_prev": expiry.read.share_prev, "starter": float(expiry.read.starter),
+        "share": expiry.read.share, "share_prev": expiry.read.share_prev, "share_max": expiry.read.share_max,
+        "starter": float(expiry.read.starter),
         "rank": expiry.read.rank, "guarantee_share": contract.guaranteed / cap_of(caps, contract.year_signed),
         "first_round": float(contract.key in books.first_round), "option": float(option_exercised(contract, end)),
     }  # fmt: skip
