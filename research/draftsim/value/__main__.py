@@ -4,9 +4,11 @@
 rule), run once; a pass records
 the next `draftsim/gates` version; `--task resign-gate-round3 [--results PATH]`: Lane 321's re-sign gate (round 3,
 which supersedes rounds 1 and 2), run once, its verdict recorded in the next `draftsim/gates` version;
-`--task resign-gate-round4 [--results PATH]`: Lane 326's round 4 gate on the expiries after the 2026 season, run
-once on or after 2027-09-10, a pass recorded; `--task resign-round4-describe [--results PATH]`: round 4's
-descriptive run on 2022 to 2025 and the named cases, recording nothing.
+`--task resign-gate-round4 [--results PATH]`: Lane 326's confirmatory gate on the expiries after the 2026 season
+with a known outcome, run once on or after 2027-03-25, recorded either way; `--task resign-round4-describe
+[--results PATH]`: round 4's descriptive run on 2022 to 2025 and the named cases, recording nothing;
+`--task resign-adopt-round4-interim [--results PATH]`: the fourth look's checks (amendment A2.1), round 4
+recorded as an interim when they pass.
 
 Writes RESEARCH_DATABASE_URL. The pack runs through `python -m research.draftsim --task pack`.
 """
@@ -17,34 +19,44 @@ import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Final
 
 from sqlalchemy import Engine
 
 from research.db.engine import make_engine
 from research.db.url import database_url_from_env
 from research.draftsim.value.resign_gate import run_resign_gate
-from research.draftsim.value.resign_round4 import run_describe, run_resign_gate_round4
+from research.draftsim.value.resign_round4 import run_adopt_interim, run_describe, run_resign_gate_round4
 from research.draftsim.value.round3 import run_round3
 from research.draftsim.value.run import run_gates
 from research.draftsim.value.season_inputs import FIRST_SNAP_SEASON, ingest_player_seasons
 from research.pipeline.http import LiveFetcher
 from research.pipeline.nflverse.client import NflverseClient
 
+GATE_TASK: Final = "resign-gate-round4"
+DESCRIBE_TASK: Final = "resign-round4-describe"
+ADOPT_TASK: Final = "resign-adopt-round4-interim"
+ROUND4_TASKS: Final = (GATE_TASK, DESCRIBE_TASK, ADOPT_TASK)
+
 
 def _round4(engine: Engine, task: str, results: Path | None) -> int:
-    run = run_resign_gate_round4 if task == "resign-gate-round4" else run_describe
+    run = {GATE_TASK: run_resign_gate_round4, DESCRIBE_TASK: run_describe, ADOPT_TASK: run_adopt_interim}[task]
     try:
         with engine.begin() as conn:
             summary = run(conn, datetime.now(UTC), results)
     finally:
         engine.dispose()
     judged = summary.get("round4_all_events", summary)
-    verdict = ("PASS" if judged["passed"] else "FAIL") if task == "resign-gate-round4" else "descriptive, not a gate"
+    verdict = {
+        GATE_TASK: "PASS" if judged["passed"] else "FAIL",
+        DESCRIBE_TASK: "descriptive, not a gate",
+        ADOPT_TASK: f"interim {'ADOPTED' if summary.get('interim', {}).get('passed') else 'NOT ADOPTED'}",
+    }[task]
     gate, subgroup = judged["gate"], judged["subgroup"]
     sys.stdout.write(
         f"{task}: skill {gate['skill']:.3f}, slope {gate['slope']:.3f}, rookie-deal spearman "
         f"{subgroup['spearman']}, quartile gap {subgroup['quartile_gap']} on {gate['n_holdout']} events, "
-        f"{verdict}" + chr(10)
+        f"{verdict}, gates v{summary.get('gates_version')}" + chr(10)
     )
     return 0
 
@@ -54,8 +66,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--task",
         choices=(
-            "season-inputs", "gates", "gates-round3", "resign-gate-round3", "resign-gate-round4",
-            "resign-round4-describe",
+            "season-inputs", "gates", "gates-round3", "resign-gate-round3", *ROUND4_TASKS,
         ),
         required=True,
     )  # fmt: skip
@@ -65,7 +76,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     engine = make_engine(database_url_from_env())
-    if args.task in ("resign-gate-round4", "resign-round4-describe"):
+    if args.task in ROUND4_TASKS:
         return _round4(engine, args.task, args.results)
     if args.task == "resign-gate-round3":
         try:

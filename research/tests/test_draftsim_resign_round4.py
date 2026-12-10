@@ -23,13 +23,16 @@ from research.draftsim.value.resign_events import (
 )
 from research.draftsim.value.resign_reads import SeasonReads, starters_median
 from research.draftsim.value.resign_round4 import (
+    INTERIM_STATUS,
     LABELS_COMPLETE,
     MIN_QUARTILE_GAP,
+    confirmed_record,
+    interim_checks,
     judge_round4,
     rookie_subgroup,
     run_resign_gate_round4,
 )
-from research.draftsim.value.results import GateRecord
+from research.draftsim.value.results import RESIGN_INTERIM_PIECE, GateRecord
 
 _CAPS = dict.fromkeys(range(2010, 2032), 200_000_000.0)
 _STARTER_WORTH = 0.6
@@ -178,9 +181,22 @@ def test_judge_round4_needs_the_gate_and_the_subgroup_and_bootstraps_a_small_hol
 
 
 def test_the_gate_refuses_before_the_fresh_holdout_is_labeled() -> None:
-    with pytest.raises(ValueError, match="not labeled until 2027-09-10"):
-        run_resign_gate_round4(cast("Any", None), datetime(2026, 12, 10, tzinfo=UTC))
-    assert datetime(2027, 9, 10, tzinfo=UTC) == LABELS_COMPLETE
+    with pytest.raises(ValueError, match="not labeled until 2027-03-25"):
+        run_resign_gate_round4(cast("Any", None), datetime(2027, 3, 24, tzinfo=UTC))
+    assert datetime(2027, 3, 25, tzinfo=UTC) == LABELS_COMPLETE  # amendment A2.2
+
+
+def test_an_outcome_is_known_when_held_signed_elsewhere_or_retired() -> None:
+    """Amendment A2.2: a pending free agent with no deal anywhere is unknown and leaves the confirmatory holdout."""
+    walked = _deal("a", 2022, range(2022, 2026), overall=50)
+    elsewhere = _deal("b", 2026, range(2026, 2028), kind="UFA", overall=50, status="Active", team="BUF")
+    pending = _deal("c", 2022, range(2022, 2026), player="00-2", overall=50)
+    retired = _deal("d", 2022, range(2022, 2026), player="00-3", overall=50, status="Retired")
+    league = pd.DataFrame([_row(p, s, 0.5) for p in ("00-1", "00-2", "00-3") for s in range(2022, 2026)])
+    events = labeled_events([walked, elsewhere, pending, retired], league, _CAPS, [2025], round4=Round4Events({}))
+    ordinary = events[events["window"] == 0].set_index("player_id")
+    assert ordinary["outcome_known"].to_dict() == {"00-1": True, "00-2": False, "00-3": True}
+    assert ordinary["resigned"].to_dict() == {"00-1": 0, "00-2": 0, "00-3": 0}
 
 
 def test_the_gates_record_carries_the_round() -> None:
@@ -189,5 +205,30 @@ def test_the_gates_record_carries_the_round() -> None:
     assert GateRecord.from_payload({**record.payload(), "resign_round": 4}).resign_round == 4  # noqa: PLR2004
     older = {k: v for k, v in record.payload().items() if k != "resign_round"}
     assert GateRecord.from_payload(older).resign_round == 3  # noqa: PLR2004
-    passed = record.with_resign_round(4)
-    assert (passed.resign_model, passed.resign_round, passed.fallbacks) == (True, 4, ())
+    rates = record.with_resign(passed=False)
+    interim = rates.with_resign_round(4, INTERIM_STATUS, interim=True)
+    assert (interim.resign_model, interim.resign_round, interim.resign_status) == (True, 4, "interim, fourth look")
+    assert [f.piece for f in interim.fallbacks] == [RESIGN_INTERIM_PIECE]  # the past-rates piece drops
+    assert "odds" not in interim.fallbacks[0].label
+    assert GateRecord.from_payload(interim.payload()) == interim
+    confirmed = confirmed_record(interim, passed=True)
+    assert (confirmed.resign_round, confirmed.resign_status, confirmed.fallbacks) == (4, "confirmed", ())
+    failed = confirmed_record(interim, passed=False)
+    assert (failed.resign_model, failed.resign_round, failed.fallbacks) == (True, 3, ())
+    assert failed.resign_status == "round 4 failed its confirmatory gate"
+
+
+def _described(round4_skill: float, slope: float, *, subgroup: bool = True) -> dict[str, Any]:
+    def judged(skill: float, slope: float) -> dict[str, Any]:
+        return {"gate": {"skill": skill, "slope": slope}, "subgroup": {"passed": subgroup}}
+
+    return {"round4_ordinary_events": judged(round4_skill, slope), "round3_ordinary_events": judged(0.131, 1.129),
+            "round4_all_events": judged(0.207, 1.031)}  # fmt: skip
+
+
+def test_the_interim_needs_the_skill_margin_the_slope_band_and_the_subgroup() -> None:
+    """Amendment A2.1, on the fourth look's numbers (0.160 against 0.131, slope 1.182)."""
+    assert interim_checks(_described(0.160, 1.182))["passed"]
+    assert not interim_checks(_described(0.145, 1.182))["passed"]  # a gain under 0.02
+    assert not interim_checks(_described(0.160, 1.21))["passed"]
+    assert not interim_checks(_described(0.160, 1.182, subgroup=False))["passed"]

@@ -1,10 +1,11 @@
 """THE RE-SIGN GATE, ROUND 4 (Lane 326, round 4 preregistration): round 3's calibrated trees on the rookie-deal reads.
 
 `judge_round4` is pure: round 4 events in, the primary model's verdict on a holdout (skill, slope and the rookie-deal
-subgroup) out. `run_resign_gate_round4` runs once on the fresh holdout, the expiries after the 2026 season, and
-refuses before their labels are in (`LABELS_COMPLETE`); a pass records `resign_round: 4` in the next
-`draftsim/gates` version, a failure records nothing. `run_describe` is today's descriptive run on 2022 to 2025:
-round 4 and round 3 side by side and the named cases as a 2027 pack reads them. It records nothing.
+subgroup) out. `run_describe` is the descriptive run on 2022 to 2025: round 4 and round 3 side by side and the named
+cases as a 2027 pack reads them. It records nothing. Amendment A2: `run_adopt_interim` reruns that run as the
+declared fourth look and, when its checks pass, records round 4 as an interim in the next `draftsim/gates` version.
+`run_resign_gate_round4` is the confirmatory gate on the expiries after the 2026 season whose outcome is known,
+refused before `LABELS_COMPLETE`. A pass records round 4 as confirmed, a failure returns the pack to round 3.
 """
 
 import json
@@ -25,6 +26,7 @@ from research.draftsim.value.onfield import onfield_values
 from research.draftsim.value.resign import (
     ROUND3,
     ROUND4,
+    SLOPE_BAND,
     FeatureSet,
     fit_calibrated_trees,
     judge_gate,
@@ -37,7 +39,7 @@ from research.draftsim.value.results import GateRecord, latest_record, publish_r
 GATE_TRAIN_ENDS: Final = range(2013, 2026)
 GATE_HOLDOUT_ENDS: Final = range(2026, 2027)
 GATE_DRAFT_YEAR: Final = 2028
-LABELS_COMPLETE: Final = datetime(2027, 9, 10, tzinfo=UTC)
+LABELS_COMPLETE: Final = datetime(2027, 3, 25, tzinfo=UTC)  # amendment A2.2
 SMALL_HOLDOUT: Final = 300
 BOOTSTRAP_RESAMPLES: Final = 1000
 BOOTSTRAP_LEVEL: Final = 0.90
@@ -57,6 +59,12 @@ CASES: Final = (
 )  # fmt: skip
 CASE_NEEDS: Final = (("LAC", "WR"), ("NYJ", "QB"))
 FITTED_ON: Final = "lane 326 re-sign gate round 4, preregistration 2026-12-10"
+# Amendment A2.1: the interim adoption's checks on the fourth look, and the statuses the gates record carries.
+INTERIM_MIN_SKILL_GAIN: Final = 0.02
+INTERIM_STATUS: Final = "interim, fourth look"
+CONFIRMED_STATUS: Final = "confirmed"
+FAILED_STATUS: Final = "round 4 failed its confirmatory gate"
+INTERIM_FITTED_ON: Final = "lane 326 re-sign round 4 interim adoption, amendment A2.1"
 
 
 def rookie_subgroup(predicted: np.ndarray, frame: pd.DataFrame) -> dict[str, Any]:
@@ -122,11 +130,46 @@ def run_resign_gate_round4(conn: Connection, now: datetime, results_path: Path |
     if record is None:
         raise ValueError("no gates record (draftsim/gates) is published; run `--task gates` first.")
     events = _events(load_inputs(conn, GATE_DRAFT_YEAR, now), [*GATE_TRAIN_ENDS, *GATE_HOLDOUT_ENDS])
-    summary = judge_round4(
-        events[events["season"].isin(GATE_TRAIN_ENDS)], events[events["season"].isin(GATE_HOLDOUT_ENDS)]
-    )
+    holdout = events[events["season"].isin(GATE_HOLDOUT_ENDS)]
+    summary = judge_round4(events[events["season"].isin(GATE_TRAIN_ENDS)], holdout[holdout["outcome_known"]])
+    summary["excluded_unknown_outcome"] = int((~holdout["outcome_known"].astype(bool)).sum())
+    summary["gates_version"] = publish_record(conn, confirmed_record(record, passed=summary["passed"]), now, FITTED_ON)
+    _write(summary, results_path)
+    return summary
+
+
+def confirmed_record(record: GateRecord, *, passed: bool) -> GateRecord:
+    """Amendment A2.2: round 4 confirmed, or round 3 back in the pack; either way the interim piece drops."""
+    if passed:
+        return record.with_resign_round(ROUND4.round, CONFIRMED_STATUS)
+    return record.with_resign_round(ROUND3.round, FAILED_STATUS)
+
+
+def interim_checks(described: Mapping[str, Any]) -> dict[str, Any]:
+    """Amendment A2.1 on the descriptive run: round 4 beats round 3 on round 3's events by the skill margin, keeps
+    the slope in its band there, and passes the rookie-deal checks on round 3's events and on all of its own."""
+    round4, round3 = described["round4_ordinary_events"], described["round3_ordinary_events"]
+    gain = float(round4["gate"]["skill"]) - float(round3["gate"]["skill"])
+    slope = float(round4["gate"]["slope"])
+    checks = {
+        "skill_gain": gain, "skill_gain_passed": gain >= INTERIM_MIN_SKILL_GAIN,
+        "slope": slope, "slope_passed": SLOPE_BAND[0] <= slope <= SLOPE_BAND[1],
+        "subgroup_passed": bool(round4["subgroup"]["passed"])
+        and bool(described["round4_all_events"]["subgroup"]["passed"]),
+    }  # fmt: skip
+    return {**checks, "passed": checks["skill_gain_passed"] and checks["slope_passed"] and checks["subgroup_passed"]}
+
+
+def run_adopt_interim(conn: Connection, now: datetime, results_path: Path | None = None) -> dict[str, Any]:
+    record = latest_record(conn)
+    if record is None:
+        raise ValueError("no gates record (draftsim/gates) is published; run `--task gates` first.")
+    inputs = load_inputs(conn, DESCRIBE_DRAFT_YEAR, now)
+    described = describe(_events(inputs, [*DESCRIBE_TRAIN_ENDS, *DESCRIBE_ENDS]))
+    summary = {**described, "interim": interim_checks(described)}
+    adopted = record.with_resign_round(ROUND4.round, INTERIM_STATUS, interim=True)
     summary["gates_version"] = (
-        publish_record(conn, record.with_resign_round(ROUND4.round), now, FITTED_ON) if summary["passed"] else None
+        publish_record(conn, adopted, now, INTERIM_FITTED_ON) if summary["interim"]["passed"] else None
     )
     _write(summary, results_path)
     return summary

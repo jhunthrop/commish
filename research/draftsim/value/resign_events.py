@@ -46,6 +46,7 @@ OPTION_SEASON_OFFSET: Final = 4
 OPTION_DECISION_OFFSET: Final = 3
 OPTION_LEVELS: Final = ("not_eligible", "exercised", "undecided", "declined")
 EXTENDED: Final = "Extended"
+RETIRED: Final = "Retired"
 UNDRAFTED_ROUND: Final = 8
 _NO_ROUNDS: Final[Mapping[str, int]] = MappingProxyType({})
 
@@ -275,6 +276,12 @@ class _EventReads:
         return Expiry(contract, position, season, v, age, self.reads.read(player, position, season), known_by)
 
 
+def _outcome_known(contract: ContractView, later: Sequence[ContractView], season: int, *, held: bool) -> bool:
+    """Amendment A2.2: held or re-signed, on any other deal signed by league year `season + 1`, or retired."""
+    moved = any(o is not contract and contract.year_signed < o.year_signed <= season + 1 for o in later)
+    return held or moved or contract.status == RETIRED
+
+
 def _ordinary_row(
     contract: ContractView, position: str, deals: Sequence[ContractView], ctx: _EventReads
 ) -> dict[str, Any]:
@@ -282,7 +289,8 @@ def _ordinary_row(
     row = feature_row(ctx.expiry(contract, position, end), ctx.books, ctx.caps, end)
     following = _next_deal(contract, deals, end)
     share = following.apy / cap_of(ctx.caps, following.year_signed) if following is not None else np.nan
-    return {**row, "resigned": int(following is not None), "next_apy_share": share}
+    known = _outcome_known(contract, deals, end, held=following is not None)
+    return {**row, "resigned": int(following is not None), "next_apy_share": share, "outcome_known": known}
 
 
 def _window_row(
@@ -291,12 +299,9 @@ def _window_row(
     """Round 4's window event (amendment A1.1): read at the window season, known a season before it, labeled held."""
     season = window_season(contract)
     row = feature_row(ctx.expiry(contract, position, season, known_by=season - 1), ctx.books, ctx.caps, season)
-    return {
-        **row,
-        "window": 1.0,
-        "resigned": int(_held_after_window(contract, deals, season)),
-        "next_apy_share": np.nan,
-    }
+    held = _held_after_window(contract, deals, season)
+    known = _outcome_known(contract, deals, season, held=held)
+    return {**row, "window": 1.0, "resigned": int(held), "next_apy_share": np.nan, "outcome_known": known}
 
 
 def _in_window(contract: ContractView, wanted: set[int]) -> bool:
