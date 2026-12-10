@@ -12,9 +12,11 @@
 		playerName: (id: string) => string;
 		busy: boolean;
 		onanswer: (offerId: string, accept: boolean) => void;
+		/** One row, for the trade screen where the sides need the height (Lane 325). */
+		compact?: boolean;
 	}
 
-	let { pending, session, playerName, busy, onanswer }: Props = $props();
+	let { pending, session, playerName, busy, onanswer, compact = false }: Props = $props();
 
 	// The offer is the member's side of the trade, as the engine records it: from_team is the member's
 	// club and gives, with_team is the computer club that proposed it and moves up to the best pick
@@ -36,31 +38,95 @@
 	const reasons = $derived(pending.reasons.map((reason: Reason) => reason.text));
 </script>
 
-<Panel padding="sm" edge="accent" as="section" label={title}>
-	<PanelHead {title} />
-	<dl class="sides">
-		<div>
-			<dt>{DRAFT.youSend}</dt>
-			<dd>{send}</dd>
-		</div>
-		<div>
-			<dt>{DRAFT.youGet}</dt>
-			<dd>{receive}</dd>
-		</div>
-	</dl>
-	{#each reasons as text (text)}<p class="reason">{text}</p>{/each}
-	<div class="acts">
-		<Quiet size="sm" disabled={busy} onclick={() => onanswer(pending.offer_id, true)}
-			>{DRAFT.takeIt}</Quiet
+{#snippet acts()}
+	<Quiet size="sm" disabled={busy} onclick={() => onanswer(pending.offer_id, true)}
+		>{DRAFT.takeIt}</Quiet
+	>
+	<Quiet size="sm" disabled={busy} onclick={() => onanswer(pending.offer_id, false)}
+		>{DRAFT.noThanks}</Quiet
+	>
+{/snippet}
+
+{#if compact}
+	<section class="row" aria-label={title}>
+		<span class="what"
+			><b>{title}</b>
+			<span class="terms">{DRAFT.youGet}: {receive}</span>
+			{#if reasons[0]}<small>{reasons[0]}</small>{/if}</span
 		>
-		<Quiet size="sm" disabled={busy} onclick={() => onanswer(pending.offer_id, false)}
-			>{DRAFT.noThanks}</Quiet
-		>
-		<span class="open">{DRAFT.offerOpen}</span>
-	</div>
-</Panel>
+		<span class="row-acts">{@render acts()}</span>
+	</section>
+{:else}
+	<Panel padding="sm" edge="accent" as="section" label={title}>
+		<PanelHead {title} />
+		<dl class="sides">
+			<div>
+				<dt>{DRAFT.youSend}</dt>
+				<dd>{send}</dd>
+			</div>
+			<div>
+				<dt>{DRAFT.youGet}</dt>
+				<dd>{receive}</dd>
+			</div>
+		</dl>
+		{#each reasons as text (text)}<p class="reason">{text}</p>{/each}
+		<div class="acts">
+			{@render acts()}
+			<span class="open">{DRAFT.offerOpen}</span>
+		</div>
+	</Panel>
+{/if}
 
 <style>
+	.row {
+		display: flex;
+		align-items: center;
+		gap: var(--s-3);
+		padding: 8px 12px;
+		border: 1px solid var(--line-strong);
+		border-left: 3px solid var(--accent);
+		border-radius: var(--r-md);
+		background: var(--surface);
+	}
+
+	.what {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 2px var(--s-3);
+		min-width: 0;
+	}
+
+	.what small {
+		flex-basis: 100%;
+		color: var(--ink-2);
+		font-size: var(--t-sm);
+	}
+
+	.what b {
+		white-space: nowrap;
+	}
+
+	.terms {
+		font-weight: 600;
+	}
+
+	@media (max-width: 760px) {
+		.row {
+			flex-wrap: wrap;
+		}
+
+		.row-acts {
+			margin-left: 0;
+		}
+	}
+
+	.row-acts {
+		display: flex;
+		gap: var(--s-2);
+		margin-left: auto;
+	}
+
 	.sides {
 		display: grid;
 		grid-template-columns: 1fr 1fr;

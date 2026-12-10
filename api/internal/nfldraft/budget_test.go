@@ -84,7 +84,7 @@ func heaviestOffer() apitypes.NFLDraftOffer {
 }
 
 func evaluate(d draft, o apitypes.NFLDraftOffer) {
-	_ = d.preview(o)
+	_ = d.preview(o, true)
 	_, _, _ = d.propose(o)
 }
 

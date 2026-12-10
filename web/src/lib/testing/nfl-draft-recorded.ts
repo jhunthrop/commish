@@ -2,7 +2,13 @@
  * engine's recording test, Lane 313): the unit tests read single answers, and the room's Playwright
  * run replays them through a Replay. Never imported by a page. */
 import { readFileSync } from 'node:fs';
-import type { DraftOrder, DraftSession, DraftStep, TeamSheet } from '#lib/nfldraft/types.ts';
+import type {
+	DraftOrder,
+	DraftSession,
+	DraftStep,
+	TeamSheet,
+	TradePreview
+} from '#lib/nfldraft/types.ts';
 
 export const RECORDED_DIR = new URL('../../../../shared/fixtures/nfl-draft/api/', import.meta.url);
 
@@ -52,7 +58,8 @@ export const recorded = {
 	session: (file: string) => dataOf(file) as DraftSession,
 	step: (file: string) => dataOf(file) as DraftStep,
 	order: (file: string) => dataOf(file) as DraftOrder,
-	sheet: (file: string) => dataOf(file) as TeamSheet
+	sheet: (file: string) => dataOf(file) as TeamSheet,
+	preview: (file: string) => dataOf(file) as TradePreview
 };
 
 /** The session a recorded answer carries: a session itself, or a step or answer holding one. */
@@ -78,6 +85,11 @@ function sameJson(a: unknown, b: unknown): boolean {
 	return JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 }
 
+/** The routes a call matches by its body alone (Lane 325): the trade preview, with or without fill.
+ * Another offer's recorded read would be a wrong answer, so an offer never recorded answers the last
+ * read served there. */
+const READS_BY_BODY = /\/trades\/preview(\?|$)/u;
+
 const isOk = (call: RecordedCall): boolean => call.status >= OK_FLOOR && call.status < OK_CEILING;
 
 /** What the replay answers a call with. */
@@ -86,8 +98,9 @@ export interface Replayed {
 	envelope: Envelope;
 }
 
-/** Plays the recorded draft back to a browser. A call takes the first unserved success recorded for
- * its method, path and body; failing that, the next unserved success for its method and path (the
+/** Plays the recorded draft back to a browser. A preview takes the success recorded for its offer
+ * (READS_BY_BODY). Any other call takes the first unserved success recorded for its method, path and
+ * body; failing that, the next unserved success for its method and path (the
  * room sends its own picks and advances, which need not match the recording's bodies); failing
  * that, the last one served there again. A read of the session answers the latest session served,
  * so a reload lands where the draft is. A route never recorded as a success answers its recorded
@@ -117,6 +130,17 @@ export class Replay {
 	}
 
 	private pick(method: string, path: string, body: unknown): number | undefined {
+		if (READS_BY_BODY.test(path)) {
+			// A preview is a read: the recording's answer for this very offer, as often as it is asked.
+			const at = this.calls.findIndex(
+				(call) =>
+					isOk(call) &&
+					call.method === method &&
+					call.path === path &&
+					sameJson(call.body ?? null, body)
+			);
+			return at < 0 ? undefined : at;
+		}
 		const open = this.calls
 			.map((call, at) => ({ call, at }))
 			.filter(

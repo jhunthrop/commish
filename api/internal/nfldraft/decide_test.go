@@ -47,15 +47,7 @@ func randomPair(d draft, r *rand.Rand) (string, string) {
 // both sides in the neutral frame (a received contract sheds its bonus), so
 // the member's own neutral gain is not what farming takes from the team.
 func imbalance(d draft, s sides) float64 {
-	n := d.p.idx.neutral
-	in, out := 0.0, 0.0
-	for _, a := range s.gives {
-		in += d.p.assetValue(n, a, true)
-	}
-	for _, a := range s.gets {
-		out += d.p.assetValue(n, a, false)
-	}
-	return -d.p.frameGain(n, s.gives, s.gets) / math.Max(math.Abs(in), math.Abs(out))
+	return -d.p.frameGain(d.p.idx.neutral, s.gives, s.gets) / d.neutralSize(s)
 }
 
 // TestSameOfferSameAnswer: an offer's answer is fixed by the seed, the team
@@ -191,21 +183,6 @@ func TestDeclinesCarryReasons(t *testing.T) {
 	for _, r := range reasons {
 		if r.Text == "" || r.Team != "CLE" {
 			t.Fatalf("reason %+v, want words about CLE", r)
-		}
-	}
-}
-
-// TestPreviewHidesTheVerdict: a preview reads the same whether the team
-// would say yes or no.
-func TestPreviewHidesTheVerdict(t *testing.T) {
-	d := newDraft(testPack(t, nil), 1, "TEN")
-	preview := d.preview(offerOf("TEN", "CLE", assets(pickOf(2027, 2, "TEN")), assets(pickOf(2027, 1, "CLE"))))
-	if !preview.Legal || len(preview.Problems) != 0 {
-		t.Fatalf("preview %+v, want legal with no problems", preview)
-	}
-	for _, r := range preview.Problems {
-		if r.Code == apitypes.NFLDraftReasonCodeValueShort || r.Code == apitypes.NFLDraftReasonCodeFrameGain {
-			t.Fatalf("preview reveals the verdict: %+v", r)
 		}
 	}
 }

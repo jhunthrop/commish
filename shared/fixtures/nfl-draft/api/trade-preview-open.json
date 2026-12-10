@@ -1,0 +1,238 @@
+{
+  "data": {
+    "legal": true,
+    "neutral_balance": 0,
+    "problems": [],
+    "suitors": [
+      {
+        "name": "Keon Fairbanks",
+        "need": "medium",
+        "pick": 7,
+        "position": "EDGE",
+        "prospect_id": "cfbd:9900006",
+        "team": "DAL"
+      },
+      {
+        "name": "Xavier Hightower",
+        "need": "high",
+        "pick": 10,
+        "position": "WR",
+        "prospect_id": "cfbd:9900008",
+        "team": "CLE"
+      },
+      {
+        "name": "Jonah Ingraham",
+        "need": "high",
+        "pick": 11,
+        "position": "OT",
+        "prospect_id": "cfbd:9900009",
+        "team": "NYG"
+      },
+      {
+        "name": "Keon Fairbanks",
+        "need": "high",
+        "pick": 12,
+        "position": "EDGE",
+        "prospect_id": "cfbd:9900006",
+        "team": "LV"
+      },
+      {
+        "name": "Keon Fairbanks",
+        "need": "medium",
+        "pick": 13,
+        "position": "EDGE",
+        "prospect_id": "cfbd:9900006",
+        "team": "NYJ"
+      }
+    ],
+    "values": [
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "overall": 6,
+          "round": 1,
+          "season": 2027
+        },
+        "points": 47.2,
+        "team": "CHI"
+      },
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "overall": 14,
+          "round": 2,
+          "season": 2027
+        },
+        "points": 34,
+        "team": "CHI"
+      },
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "overall": 15,
+          "round": 2,
+          "season": 2027
+        },
+        "points": 34.8,
+        "team": "CHI"
+      },
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 1,
+          "season": 2028
+        },
+        "points": 36.6,
+        "team": "CHI"
+      },
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 2,
+          "season": 2028
+        },
+        "points": 25.8,
+        "team": "CHI"
+      },
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 1,
+          "season": 2029
+        },
+        "points": 21.3,
+        "team": "CHI"
+      },
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 2,
+          "season": 2029
+        },
+        "points": 15,
+        "team": "CHI"
+      },
+      {
+        "asset": {
+          "kind": "player",
+          "player_id": "00-0099017"
+        },
+        "points": 61.6,
+        "team": "CHI"
+      },
+      {
+        "asset": {
+          "kind": "player",
+          "player_id": "00-0099018"
+        },
+        "points": 32.8,
+        "team": "CHI"
+      },
+      {
+        "asset": {
+          "kind": "player",
+          "player_id": "00-0099019"
+        },
+        "points": 44,
+        "team": "CHI"
+      },
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "overall": 7,
+          "round": 1,
+          "season": 2027
+        },
+        "points": 39.4,
+        "team": "DAL"
+      },
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "round": 1,
+          "season": 2028
+        },
+        "points": 36.6,
+        "team": "DAL"
+      },
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "round": 2,
+          "season": 2028
+        },
+        "points": 25.8,
+        "team": "DAL"
+      },
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "round": 1,
+          "season": 2029
+        },
+        "points": 21.3,
+        "team": "DAL"
+      },
+      {
+        "asset": {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "round": 2,
+          "season": 2029
+        },
+        "points": 15,
+        "team": "DAL"
+      },
+      {
+        "asset": {
+          "kind": "player",
+          "player_id": "00-0099020"
+        },
+        "points": -91.6,
+        "team": "DAL"
+      },
+      {
+        "asset": {
+          "kind": "player",
+          "player_id": "00-0099021"
+        },
+        "points": -29.8,
+        "team": "DAL"
+      },
+      {
+        "asset": {
+          "kind": "player",
+          "player_id": "00-0099022"
+        },
+        "points": -5.6,
+        "team": "DAL"
+      }
+    ]
+  },
+  "error": null,
+  "ok": true,
+  "request_id": ""
+}

@@ -133,6 +133,19 @@
     "status": 200
   },
   {
+    "file": "trade-preview-open.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/trades/preview",
+    "body": {
+      "from_team": "CHI",
+      "get": [],
+      "give": [],
+      "with_team": "DAL"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
     "file": "trade-preview.json",
     "method": "POST",
     "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/trades/preview",
@@ -154,6 +167,71 @@
           "original_team": "CHI",
           "round": 2,
           "season": 2028
+        }
+      ],
+      "with_team": "DAL"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "trade-preview-fill.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/trades/preview?fill=true",
+    "body": {
+      "from_team": "CHI",
+      "get": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "round": 1,
+          "season": 2028
+        }
+      ],
+      "give": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 2,
+          "season": 2028
+        }
+      ],
+      "with_team": "DAL"
+    },
+    "signed_in": true,
+    "status": 200
+  },
+  {
+    "file": "trade-preview-filled.json",
+    "method": "POST",
+    "path": "/nfl-draft/sessions/6e000000-0000-4000-8000-000000000001/trades/preview",
+    "body": {
+      "from_team": "CHI",
+      "get": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "DAL",
+          "round": 1,
+          "season": 2028
+        }
+      ],
+      "give": [
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 2,
+          "season": 2028
+        },
+        {
+          "comp_seq": 0,
+          "kind": "pick",
+          "original_team": "CHI",
+          "round": 2,
+          "season": 2029
         }
       ],
       "with_team": "DAL"

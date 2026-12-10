@@ -9,9 +9,14 @@
 //   the room's bug names Tennessee, and New York's offer waits above the board;
 //   no thanks, Enter drafts the top prospect, the computer runs to pick 6 and Chicago;
 //   the draft so far names the picks from the session's own picks;
-//   the trade sheet draws both rosters with cap hits under the session's seasons and the bonus
-//   that turns dead, reads legality and the even read live, the answer only on send, a decline
-//   brings a counter, and sending the counter closes the sheet;
+//   the trade sheet leads with the clubs that want the pick (each with why), shows both sides with
+//   points on every row and a total a side without a scroll at the desk width, draws both rosters
+//   with cap hits under the session's seasons and the bonus that turns dead, reads the member's
+//   gain and the other club's outlook live, the answer only on send, a decline brings a counter,
+//   Make it work fills the least the club takes and reads Likely yes, and sending it closes the
+//   sheet (Lane 325);
+//   the dark runs draft on Instant: the computer's picks play into the stream with Skip, the phone
+//   skips and the desk waits them out (Lane 325, end to end for Lane 323);
 //   picks 6, 9, 14 and 15 land the results, with every pick named and the trade in words;
 //   no page says a banned word, an em dash, a semicolon or an underscore (a raw code), and none
 //   scrolls sideways.
@@ -25,7 +30,8 @@ import { mkdir } from 'node:fs/promises';
 import { chromium, type BrowserContext, type Page, type Route } from 'playwright';
 import { BANNED_WORDS } from '../src/lib/format/copy-guard.ts';
 import { TEAM_NAMES } from '../src/lib/nfldraft/teams.ts';
-import { DRAFT, millions, tiebreakWords } from '../src/lib/nfldraft/words.ts';
+import { meterWords } from '../src/lib/nfldraft/trade.ts';
+import { DRAFT, OUTLOOK_WORDS, millions, tiebreakWords } from '../src/lib/nfldraft/words.ts';
 import { Replay, readRecorded } from '../src/lib/testing/nfl-draft-recorded.ts';
 import { THEME_STORAGE_KEY } from '../src/lib/ui/theme.ts';
 
@@ -35,6 +41,10 @@ const API_ORIGIN = new URL(process.env.API_ORIGIN ?? 'http://localhost:8714').or
 const THEMES = ['light', 'dark'] as const;
 const WIDTHS = [1280, 390] as const;
 const PHONE = 390;
+/** The runs that draft on Instant, the stream playing in; the light runs watch each pick. */
+const INSTANT_THEME = 'dark';
+/** The most clubs the trade sheet leads with: a choice, not a wall. */
+const MOST_LEAD_CLUBS = 6;
 const HEIGHT = 900;
 const READY_MS = 20_000;
 const NO_CONTENT = 204;
@@ -66,7 +76,8 @@ async function answer(replay: Replay, route: Route): Promise<void> {
 		});
 		return;
 	}
-	const path = new URL(request.url()).pathname;
+	const url = new URL(request.url());
+	const path = url.pathname + url.search;
 	const body: unknown = request.postDataJSON() ?? null;
 	const { status, envelope } = replay.answer(request.method(), path, body);
 	await route.fulfill({
@@ -156,18 +167,43 @@ async function orderPage(page: Page, tag: string): Promise<void> {
 	await shot(page, `order-${tag}.png`);
 }
 
-async function setup(page: Page, tag: string): Promise<void> {
+async function setup(page: Page, tag: string, instant: boolean): Promise<void> {
 	await page.goto(`${web}/nfl-draft`);
 	await page.getByLabel('Tennessee', { exact: true }).check({ timeout: READY_MS });
 	await page.getByLabel('Chicago', { exact: true }).check();
-	await page.getByRole('button', { name: DRAFT.speedPaced }).click();
+	await page
+		.getByRole('button', { name: instant ? DRAFT.speedInstant : DRAFT.speedPaced, exact: true })
+		.click();
 	await guard(page, `setup ${tag}`);
 	await shot(page, `setup-${tag}.png`);
 	await page.getByRole('button', { name: DRAFT.start }).click();
-	await page.waitForURL(/\/nfl-draft\/[0-9a-f-]+\?pace=paced$/, { timeout: READY_MS });
+	const pace = instant ? 'instant' : 'paced';
+	await page.waitForURL(new RegExp(`/nfl-draft/[0-9a-f-]+\\?pace=${pace}$`, 'u'), {
+		timeout: READY_MS
+	});
 }
 
-async function opening(page: Page, tag: string, width: number): Promise<void> {
+/** On Instant the computer's picks play into the stream with Skip: the phone skips, the desk waits
+ * them out, and either way the member's turn comes only after the last one lands. */
+async function instantStream(page: Page, tag: string, width: number): Promise<void> {
+	const playing = page.getByText(/^The other teams are picking: \d+ of \d+ in/u);
+	await playing.first().waitFor({ timeout: READY_MS });
+	check(
+		`instant ${tag}`,
+		(await page.getByRole('button', { name: DRAFT.skip }).count()) > 0,
+		'Skip lands the picks still playing in'
+	);
+	check(
+		`instant ${tag}`,
+		(await page.locator('table.board .lead button:not([disabled])').count()) === 0,
+		'no Draft while the picks play in'
+	);
+	await shot(page, `room-instant-${tag}.png`);
+	if (width === PHONE) await page.getByRole('button', { name: DRAFT.skip }).click();
+	await playing.first().waitFor({ state: 'detached', timeout: READY_MS });
+}
+
+async function opening(page: Page, tag: string, width: number, instant: boolean): Promise<void> {
 	const bug = page.locator('.bug');
 	await bug.waitFor({ timeout: READY_MS });
 	check(`room ${tag}`, /tennessee/iu.test(await bug.innerText()), 'the bug names Tennessee');
@@ -197,6 +233,7 @@ async function opening(page: Page, tag: string, width: number): Promise<void> {
 	await shot(page, `room-shelf-${tag}.png`);
 	await page.getByRole('button', { name: DRAFT.close }).click();
 	await page.locator('body').press('Enter');
+	if (instant) await instantStream(page, tag, width);
 	await clockAt(page, '6');
 	if (width === PHONE) await page.getByRole('button', { name: DRAFT.soFar }).click();
 	check(
@@ -208,11 +245,74 @@ async function opening(page: Page, tag: string, width: number): Promise<void> {
 	if (width === PHONE) await page.getByRole('button', { name: DRAFT.board, exact: true }).click();
 }
 
+/** The trade sheet's lead: the clubs that want No. 6, each with why, a few and not a wall. */
+async function tradeLead(page: Page, tag: string): Promise<void> {
+	const lead = page.getByRole('region', { name: DRAFT.wantPick(6) });
+	await lead.waitFor({ timeout: READY_MS });
+	const cards = await lead.locator('.lead button').count();
+	check(`trade ${tag}`, cards > 0 && cards <= MOST_LEAD_CLUBS, `${String(cards)} lead clubs`);
+	check(
+		`trade ${tag}`,
+		(await lead.getByText('Needs an edge rusher, Keon Fairbanks is on the board').count()) > 0,
+		'a lead club says why'
+	);
+	await lead.getByRole('textbox').fill('kansas');
+	check(
+		`trade ${tag}`,
+		(await lead.getByRole('button', { name: /^Kansas City/u }).count()) === 1,
+		'the search finds any other club'
+	);
+	await lead.getByRole('textbox').fill('');
+}
+
+/** Both sides, picks only, in view at the desk width: each side's last row above the pinned dock. */
+async function sidesInView(page: Page, tag: string, width: number): Promise<void> {
+	if (width === PHONE) return;
+	const dock = await page.locator('.dock').boundingBox();
+	const fold = dock?.y ?? HEIGHT;
+	const bottom = async (name: string): Promise<number> => {
+		const box = await page
+			.getByRole('region', { name })
+			.locator('table')
+			.first()
+			.locator('tbody tr')
+			.last()
+			.boundingBox();
+		return box === null ? Infinity : box.y + box.height;
+	};
+	const lowest = Math.max(await bottom(DRAFT.sends('CHI')), await bottom(DRAFT.sends('DAL')));
+	await page.screenshot({ path: new URL(`trade-fold-${tag}.png`, out).pathname });
+	check(
+		`trade ${tag}`,
+		lowest <= fold,
+		`both sides in view without a scroll (last row ends at ${String(Math.round(lowest))}, the dock starts at ${String(Math.round(fold))})`
+	);
+}
+
 async function trade(page: Page, tag: string, width: number): Promise<void> {
 	await page.getByRole('button', { name: DRAFT.trade, exact: true }).click();
+	await tradeLead(page, tag);
 	await page.getByRole('button', { name: /^Dallas, No\. / }).click();
 	const chicago = page.getByRole('region', { name: DRAFT.sends('CHI') });
 	const dallas = page.getByRole('region', { name: DRAFT.sends('DAL') });
+	// Every row carries its points once the first read lands (Lane 325).
+	await chicago
+		.locator('td.pts')
+		.filter({ hasText: /^\d+\.\d$/u })
+		.first()
+		.waitFor({ timeout: READY_MS });
+	await sidesInView(page, tag, width);
+	check(
+		`trade ${tag}`,
+		(await chicago.getByText(/^top pick \d+\.\d$/u).count()) > 0,
+		"a collapsed list shows its best item's points"
+	);
+	check(
+		`trade ${tag}`,
+		(await chicago.getByText(/^round 1$/u).count()) > 0 &&
+			(await chicago.getByText(/Pick \d/u).count()) === 0,
+		'a row reads its number and round, once'
+	);
 	// Picks only by default: the later years and the players open on a tap (Lane 323).
 	await chicago.getByText(/^Players \(/u).click({ timeout: READY_MS });
 	await chicago.getByText('Rafael Ashdown').waitFor({ timeout: READY_MS });
@@ -237,8 +337,17 @@ async function trade(page: Page, tag: string, width: number): Promise<void> {
 	);
 	await chicago.getByLabel('2028 round 2', { exact: true }).check();
 	await dallas.getByLabel('2028 round 1', { exact: true }).check();
-	await page.getByText(DRAFT.yes, { exact: true }).waitFor({ timeout: READY_MS });
-	check(`trade ${tag}`, (await page.getByText('+10.8').count()) > 0, 'the value to everyone, live');
+	await page.getByText(OUTLOOK_WORDS.unlikely, { exact: true }).waitFor({ timeout: READY_MS });
+	check(
+		`trade ${tag}`,
+		(await page.getByText(meterWords(10.8), { exact: true }).count()) > 0,
+		"the member's gain, live"
+	);
+	check(
+		`trade ${tag}`,
+		(await page.getByText(DRAFT.tradeBasis, { exact: true }).count()) === 1,
+		'one line of basis, no paragraph'
+	);
 	check(
 		`trade ${tag}`,
 		await page.getByRole('button', { name: DRAFT.send('DAL') }).isVisible(),
@@ -260,7 +369,17 @@ async function trade(page: Page, tag: string, width: number): Promise<void> {
 	);
 	await guard(page, `trade answer ${tag}`);
 	await shot(page, `trade-answer-${tag}.png`);
-	await page.getByRole('button', { name: DRAFT.takeCounter }).click();
+	await page.getByRole('button', { name: DRAFT.makeItWork }).click();
+	await page.getByText(OUTLOOK_WORDS.likely_yes, { exact: true }).waitFor({ timeout: READY_MS });
+	check(
+		`trade ${tag}`,
+		(await chicago.getByLabel('2029 round 2', { exact: true }).isChecked()) &&
+			(await page.getByText(meterWords(-4.2), { exact: true }).count()) > 0,
+		'Make it work adds the least from Chicago and reads the new gain'
+	);
+	await guard(page, `trade filled ${tag}`);
+	await shot(page, `trade-filled-${tag}.png`);
+	await page.getByRole('button', { name: DRAFT.send('DAL') }).click();
 	await page.locator('table.board').waitFor({ timeout: READY_MS });
 	await page
 		.locator('p.done')
@@ -311,8 +430,9 @@ async function run(theme: string, width: number): Promise<void> {
 	const page = await ctx.newPage();
 	await door(page, tag);
 	await orderPage(page, tag);
-	await setup(page, tag);
-	await opening(page, tag, width);
+	const instant = theme === INSTANT_THEME;
+	await setup(page, tag, instant);
+	await opening(page, tag, width, instant);
 	await trade(page, tag, width);
 	await finish(page, tag);
 	await ctx.close();
