@@ -216,17 +216,30 @@ func caseRead(t *testing.T, p *Pack, pl *Player) string {
 	if ok {
 		labels := make([]string, 0, len(chosen))
 		var give []asset
+		firsts := 0
 		for _, i := range chosen {
 			labels = append(labels, p.label(picks[i]))
 			give = append(give, picks[i])
+			if roundOf(p, picks[i]) == 1 {
+				firsts++
+			}
 		}
 		if gain := p.frameGain(neutral, give, []asset{playerAsset(pl)}); gain < -1e-9 {
 			t.Errorf("%s: the chosen picks leave his club %.2f short", pl.Name, gain)
 		}
-		cost = strconv.Itoa(len(chosen)) + " picks " + jsonText(labels)
+		cost = strconv.Itoa(len(chosen)) + " picks (" + strconv.Itoa(firsts) + " firsts) " + jsonText(labels)
 	}
+	cost += ", loss in 2028 firsts " + num(need/meanFirstValue(p))
 	return "worth 2027 " + num(pl.WorthBySeason[0]*p.worthScale(pl)) + ", weighted " + num(weighted) +
 		", neutral receiving " + num(receiving) + ", holding club's neutral loss " + num(need) + ", cost from " + club + ": " + cost
+}
+
+// roundOf is a pick asset's round.
+func roundOf(p *Pack, a asset) int {
+	if a.future != nil {
+		return a.future.Round
+	}
+	return p.Order.Picks[a.overall-1].Round
 }
 
 func num(x float64) string { return strconv.FormatFloat(x, 'f', 1, 64) }

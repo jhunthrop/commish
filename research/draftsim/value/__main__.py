@@ -11,7 +11,8 @@ with a known outcome, run once on or after 2027-03-25, recorded either way; `--t
 recorded as an interim when they pass; `--task qb-premium [--results PATH]`: Lane 328's veteran quarterback premium,
 measured on the store's trades and gated against round 3's trade gate, publishing nothing;
 `--task qb-premium-publish --results PATH`: the next `draftsim/gates` record with that run's `q`, once gate 1
-passed in it and gates 2 and 3 passed on the engine.
+passed in it and gates 2 and 3 passed on the engine; `--task qb-premium-gate1 --premium Q
+[--results PATH]`: amendment A1's gate 1 at the anchored q, publishing nothing.
 
 Writes RESEARCH_DATABASE_URL. The pack runs through `python -m research.draftsim --task pack`.
 """
@@ -28,7 +29,7 @@ from sqlalchemy import Engine
 
 from research.db.engine import make_engine
 from research.db.url import database_url_from_env
-from research.draftsim.value.qb_premium import publish_premium, run_qb_premium
+from research.draftsim.value.qb_premium import publish_premium, run_anchored_gate, run_qb_premium
 from research.draftsim.value.resign_gate import run_resign_gate
 from research.draftsim.value.resign_round4 import run_adopt_interim, run_describe, run_resign_gate_round4
 from research.draftsim.value.round3 import run_round3
@@ -43,11 +44,22 @@ ADOPT_TASK: Final = "resign-adopt-round4-interim"
 ROUND4_TASKS: Final = (GATE_TASK, DESCRIBE_TASK, ADOPT_TASK)
 QB_TASK: Final = "qb-premium"
 QB_PUBLISH_TASK: Final = "qb-premium-publish"
+QB_GATE_TASK: Final = "qb-premium-gate1"
 
 
-def _qb_premium(engine: Engine, task: str, results: Path | None) -> int:
+def _qb_premium(engine: Engine, task: str, results: Path | None, premium: float | None) -> int:
     try:
         with engine.begin() as conn:
+            if task == QB_GATE_TASK:
+                if premium is None:
+                    raise SystemExit("--task qb-premium-gate1 needs --premium")
+                gate = run_anchored_gate(conn, datetime.now(UTC), premium, results)["gate1"]
+                after = gate["with_premium"]
+                sys.stdout.write(
+                    f"qb premium gate 1 at q {premium}: real {after['real_rate']:.3f}, lopsided "
+                    f"{after['lopsided_rate']:.3f}, {'PASS' if gate['passed'] else 'FAIL'}" + chr(10)
+                )
+                return 0
             if task == QB_PUBLISH_TASK:
                 if results is None:
                     raise SystemExit("--task qb-premium-publish needs --results")
@@ -89,23 +101,30 @@ def _round4(engine: Engine, task: str, results: Path | None) -> int:
     return 0
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m research.draftsim.value")
     parser.add_argument(
         "--task",
         choices=(
             "season-inputs", "gates", "gates-round3", "resign-gate-round3", *ROUND4_TASKS, QB_TASK, QB_PUBLISH_TASK,
+            QB_GATE_TASK,
         ),
         required=True,
     )  # fmt: skip
     parser.add_argument("--first", type=int, default=FIRST_SNAP_SEASON)
     parser.add_argument("--last", type=int)
     parser.add_argument("--results", type=Path)
+    parser.add_argument("--premium", type=float, help="qb-premium-gate1 only: the anchored q (amendment A1)")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = _parser()
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     engine = make_engine(database_url_from_env())
-    if args.task in (QB_TASK, QB_PUBLISH_TASK):
-        return _qb_premium(engine, args.task, args.results)
+    if args.task in (QB_TASK, QB_PUBLISH_TASK, QB_GATE_TASK):
+        return _qb_premium(engine, args.task, args.results, args.premium)
     if args.task in ROUND4_TASKS:
         return _round4(engine, args.task, args.results)
     if args.task == "resign-gate-round3":

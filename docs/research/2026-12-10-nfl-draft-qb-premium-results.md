@@ -114,3 +114,62 @@ ships the lower end, and seven trades cannot hold that end above 1. A ruling to 
 trade set (for example trades before 2016, or other quarterback trades with third-round picks), would be a
 new preregistered round. Gate 2's first-round quarterback count is high on the current pack, before any
 premium, and needs its own look.
+
+## Amendment A1: the elite-quarterback anchor (founder ruling)
+
+Run after A1 was committed. Gate 1 JSON: [2026-12-10-nfl-draft-qb-premium-a1-gate1.json](2026-12-10-nfl-draft-qb-premium-a1-gate1.json).
+The anchor was solved by `api/internal/nfldraft/qb_anchor_test.go` on dev pack `2027-20261210T1526Z`.
+
+### The anchored q
+
+| | |
+|---|---:|
+| Mean neutral value of a 2028 first-round pick (32 clubs) | 25.492 |
+| Target, 4.5 firsts | 114.715 |
+| Median of Allen, Burrow and Mahomes at q = 1 | 9.637 |
+| Solved q | 1.574, inside 0.768 to 3.313, no clipping |
+| **q, to the nearest 0.05** | **1.55** |
+| Median at 1.55 | 110.395 (4.33 firsts) |
+
+Neutral receiving value at q = 1, then at 1.55: Allen 9.6 then 110.4, Burrow 22.0 then 115.6, Mahomes -45.6
+then 49.3.
+
+### Gate 1 at q = 1.55: fail
+
+| Test drafts 2021 to 2025 | q = 1 | q = 1.55 |
+|---|---:|---:|
+| m0 (fit drafts 2015 to 2020) | 2.75 | 2.75 |
+| Real trades, both accept | 0.012 | 0.012 |
+| Lopsided offers declined | 0.955 | **0.954** |
+
+The lopsided rate falls by one offer in 1,000: 2024 goes from 0.935 to 0.930. The offers carry picks only, so
+the premium reaches them through the margins alone. Each club's margin reads its past overpayment in the
+neutral frame, and that changes wherever a veteran quarterback moved in a past draft window. The
+preregistered condition is "at least the rate at q = 1", and 0.954 is below 0.955. **Nothing ships.** No
+`draftsim/gates` record was published, and packs keep reading no premium. Gate 2 was waived by A1.
+
+### Cases at q = 1.55 (diagnostic, not shipped)
+
+Values at q = 1 are in brackets. The cost uses the same receiving club and search as gate 3. "Firsts" counts
+the first-round picks in the cheapest even set. "Loss in firsts" is the holding club's neutral loss over the
+mean 2028 first.
+
+| Player | Worth 2027 | Neutral | Cost (firsts in it) | Loss in firsts, q = 1 then 1.55 |
+|---|---:|---:|---|---|
+| Herbert | 25.2 (16.3) | -95.9 (-117.2) | Miami's No. 2 (1) | 1.6, 1.6 |
+| Allen | 93.6 (60.4) | 110.4 (9.6) | none of 8 picks | 9.5, 9.5 |
+| Burrow | 85.3 (55.1) | 115.6 (22.0) | 8 picks (3), was 7 (3) | 6.7, 7.0 |
+| Mahomes | 88.7 (57.2) | 49.3 (-45.6) | none of 8 picks | 10.0, 10.0 |
+| Jackson | 32.7 (21.1) | -23.4 (-47.7) | No. 1 (1) | 2.0, 2.1 |
+| Hurts | 28.9 (18.6) | -76.6 (-102.0) | No. 1 (1) | 1.6, 1.6 |
+| Prescott | 106.7 (68.8) | 213.8 (92.8) | none of 8 picks | 10.4, 11.2 |
+| Love | 81.6 (52.6) | 104.6 (25.3) | 7 picks (3), was 6 (3) | 6.1, 6.5 |
+| Lawrence | 92.8 (59.9) | 128.8 (23.0) | 8 picks (3) | 7.2, 7.2 |
+| Stroud (rookie deal) | 55.0 | 27.6 | No. 1 (1) | 2.0, 2.0 |
+| Murray | not under contract in the pack | | | |
+| Willis | 25.9 (16.7) | 27.8 (0.4) | No. 1 (1) | 1.8, 2.0 |
+
+What a club must give for a starter is set mostly by the holding club's on-field loss floor (Lane 322), and
+that floor carries no premium by the preregistration's Part C choice. The premium therefore lifts neutral
+receiving values a lot (Allen +101, Mahomes +95) but barely moves the cost in picks. Allen, Mahomes and
+Prescott already cost more than eight Chargers picks at q = 1, 9.5 to 10.4 firsts of loss.

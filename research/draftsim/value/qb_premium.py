@@ -242,18 +242,29 @@ def run_qb_premium(conn: Connection, now: datetime, results_path: Path | None = 
     return summary
 
 
+def run_anchored_gate(conn: Connection, now: datetime, q: float, results_path: Path | None = None) -> dict[str, Any]:
+    """Amendment A1: gate 1 at the elite-quarterback anchor's `q` (solved on the engine), written to
+    `results_path`. Publishes nothing."""
+    summary = {"amendment": "A1", "gate1": trade_gate_with(conn, live_lens(conn, now), q)}
+    _write(results_path, summary)
+    return summary
+
+
 def publish_premium(conn: Connection, now: datetime, results_path: Path) -> int:
-    """The next `draftsim/gates` record with the measured `q`, from a results file whose gate 1 passed (gates
-    2 and 3 are judged on the engine before this runs)."""
+    """The next `draftsim/gates` record with the `q` gate 1 passed at in a results file (the other gates are
+    judged on the engine before this runs)."""
     summary = json.loads(results_path.read_text())
-    if not summary.get("gate1", {}).get("passed"):
+    gate = summary.get("gate1", {})
+    if not gate.get("passed"):
         raise ValueError(f"{results_path} records no passed gate 1; nothing is published.")
-    q = float(summary["measurement"]["shipped_q"])
+    q = float(gate["q"])
     previous = latest_record(conn)
     if previous is None:
         raise ValueError("no draftsim/gates record to carry the premium forward.")
     record = replace(previous, qb_veteran_premium=q)
-    return publish_record(conn, record, now, "lane 328 veteran quarterback premium, preregistration 2026-12-10")
+    return publish_record(
+        conn, record, now, f"lane 328 veteran quarterback premium {q}, preregistration 2026-12-10 amendment A1"
+    )
 
 
 def _write(path: Path | None, summary: dict[str, Any]) -> None:
