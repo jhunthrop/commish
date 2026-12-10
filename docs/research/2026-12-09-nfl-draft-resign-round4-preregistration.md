@@ -152,3 +152,34 @@ that ends at or after `W`. In the pack it is 1 for a rookie deal whose window se
 
 Everything else is unchanged: the model, the thresholds, the subgroup check, the holdout and the ship rule. The
 descriptive run is repeated under A1 and both runs are reported.
+
+## Amendment A2 (2026-12-10, coordinator ruling; before the confirmatory gate runs)
+
+The coordinator ruled that the brief's premise was wrong, and replaced section 0's timing and section 7's ship rule
+as follows. Everything else stands, A1 included.
+
+**A2.1. Interim adoption on a declared fourth look.** The descriptive run under A1 (2013 to 2021 against 2022 to
+2025, [the describe results](2026-12-09-nfl-draft-resign-round4-describe.md)) is the fourth look at that holdout.
+Round 4 (A1) goes into the pack as an interim when all of these hold on that run:
+
+- on round 3's own events, its Brier skill beats round 3's by **at least 0.02** (0.160 against 0.131);
+- on round 3's own events, its slope stays in **0.8 to 1.2** (1.182);
+- the rookie-deal subgroup checks of section 5 pass, on round 3's events and on all of round 4's.
+
+`python -m research.draftsim.value --task resign-adopt-round4-interim` reruns that computation. When the checks
+pass, it records the next `draftsim/gates` version with `resign_round: 4` and `resign_status: "interim, fourth
+look"`. That version also carries a `resign:interim` fallback piece, which tells the reader in plain words that
+the chance to re-sign comes from a newer model adopted early and checked again in March. The `resign` fallback
+piece keeps its meaning, the past rates, and is not used for this. When any check fails, nothing is recorded.
+
+**A2.2. The confirmatory gate, before the draft.** Free agency and most extensions land in March 2027, before the
+April draft. `--task resign-gate-round4` now refuses to run before **2027-03-25** instead of 2027-09-10. It still
+trains on round 4 events ending 2013 to 2025. It judges the events ending after the 2026 season whose outcome is
+known by the run. An outcome is known when he is re-signed or held, when he has signed with another club by
+league year 2027, or when the source marks the deal `Retired`. Events with unknown outcomes are excluded and
+counted in the results. The thresholds are section 5's, unchanged.
+
+- Pass: the next `draftsim/gates` version keeps `resign_round: 4` with `resign_status: "confirmed"`, and the
+  interim piece drops.
+- Fail: the next version returns `resign_round` to 3 with `resign_status: "round 4 failed its confirmatory
+  gate"`, and the interim piece drops. Round 3 returns to the pack through the gate artifact.
