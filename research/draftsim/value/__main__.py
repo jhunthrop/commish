@@ -39,11 +39,12 @@ def _round4(engine: Engine, task: str, results: Path | None) -> int:
     finally:
         engine.dispose()
     judged = summary.get("round4_all_events", summary)
+    verdict = ("PASS" if judged["passed"] else "FAIL") if task == "resign-gate-round4" else "descriptive, not a gate"
     gate, subgroup = judged["gate"], judged["subgroup"]
     sys.stdout.write(
         f"{task}: skill {gate['skill']:.3f}, slope {gate['slope']:.3f}, rookie-deal spearman "
         f"{subgroup['spearman']}, quartile gap {subgroup['quartile_gap']} on {gate['n_holdout']} events, "
-        f"{'PASS' if judged['passed'] else 'FAIL'}" + chr(10)
+        f"{verdict}" + chr(10)
     )
     return 0
 
