@@ -180,7 +180,7 @@ export const DRAFT = {
 	from: 'From',
 	tiebreak: 'Tiebreak',
 	comp: 'Comp',
-	fallbacks: 'Running on a fallback',
+	fallbacks: 'Notes on the numbers',
 	startOne: 'Start a draft',
 	unnamed: 'A player',
 	previewFailed: 'We could not read this trade. Tick a box again to retry.',
