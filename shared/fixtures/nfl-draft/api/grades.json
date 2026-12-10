@@ -9,7 +9,7 @@
           "picks": 5.5,
           "trades": 0
         },
-        "percentile": 74.3,
+        "percentile": 69.5,
         "picks": [
           {
             "board_rank": 1,
@@ -37,22 +37,22 @@
       },
       {
         "cap_change": 0,
-        "letter": "B-",
+        "letter": "B",
         "parts": {
           "cap": 0,
-          "picks": 2.3,
+          "picks": 5.4,
           "trades": -4
         },
-        "percentile": 25.5,
+        "percentile": 15,
         "picks": [
           {
-            "board_rank": 6,
-            "letter": "B",
-            "need_fit": "medium",
+            "board_rank": 5,
+            "letter": "B+",
+            "need_fit": "high",
             "overall": 6,
-            "prospect_id": "cfbd:9900006",
-            "reason": "Ranked 6th, taken 6th, fills a medium need at edge rusher",
-            "value_vs_slot": 1.6
+            "prospect_id": "cfbd:9900005",
+            "reason": "Ranked 5th, taken 6th, fills a high need at interior defensive line",
+            "value_vs_slot": 4.7
           },
           {
             "board_rank": 14,
@@ -73,7 +73,7 @@
             "value_vs_slot": 0
           }
         ],
-        "roster_value_change": 73.4,
+        "roster_value_change": 78.2,
         "space_after": 42483000,
         "team": "CHI",
         "trades": [

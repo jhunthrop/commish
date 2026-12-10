@@ -480,26 +480,26 @@
           "via": "pick"
         },
         {
-          "name": "Landry Calloway",
+          "name": "Keon Fairbanks",
           "overall": 4,
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900006",
           "team": "LV",
           "via": "pick"
         },
         {
-          "name": "Cole Easterly",
+          "name": "Landry Calloway",
           "overall": 5,
-          "position": "IDL",
-          "prospect_id": "cfbd:9900005",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "NYJ",
           "via": "pick"
         },
         {
-          "name": "Keon Fairbanks",
+          "name": "Cole Easterly",
           "overall": 6,
-          "position": "EDGE",
-          "prospect_id": "cfbd:9900006",
+          "position": "IDL",
+          "prospect_id": "cfbd:9900005",
           "team": "CHI",
           "via": "pick"
         },

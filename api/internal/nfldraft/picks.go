@@ -10,10 +10,11 @@ import (
 const (
 	// pickCandidates is how deep down the remaining board a team looks.
 	pickCandidates = 40
-	// pickNoise is the noise on each prospect's score as a share of the
-	// spread across the top pickSpreadDepth scores at the slot.
-	pickNoise       = 1.0
-	pickSpreadDepth = 4
+	// pickNoise is the noise on each prospect's log score: front offices
+	// disagree by about this share of a score, so prospects scored close
+	// together trade places and one scored well clear of the rest goes
+	// first nearly every time.
+	pickNoise = 0.25
 	// pickChoiceDepth is how many of the best scores the noise picks among.
 	pickChoiceDepth = 6
 	// reachSlack and reachScale shape the board's availability prior: a
@@ -125,10 +126,12 @@ func (d draft) candidates(team string, overall int) []candidate {
 
 // choose is the prospect a computer team takes at overall: the best score
 // among the top of the remaining board, or with r the best after noise
-// among the top pickChoiceDepth. The noise is pickNoise times the spread of
-// the top pickSpreadDepth scores (design §8.1: noise scaled to how close the
-// top few are), so close candidates trade places as front offices disagree
-// and a clear standout usually goes first.
+// among the top pickChoiceDepth. The noise is on the log of each score
+// (design §8.1: noise scaled to how close the top few are), so it reads
+// closeness as a ratio: two prospects a few percent apart trade places as
+// front offices disagree, and one scored twice the next is taken first
+// whatever the size of the scores. A prospect scored at or below zero is
+// never chosen over one scored above it.
 func (d draft) choose(team string, overall int, r *rand.Rand) *Prospect {
 	cs := d.candidates(team, overall)
 	if len(cs) == 0 {
@@ -137,11 +140,18 @@ func (d draft) choose(team string, overall int, r *rand.Rand) *Prospect {
 	if r == nil {
 		return cs[0].pr
 	}
-	top := cs[:min(pickChoiceDepth, len(cs))]
-	sd := pickNoise * (cs[0].score - cs[min(pickSpreadDepth, len(cs))-1].score)
-	best, bestScore := top[0].pr, math.Inf(-1)
-	for _, c := range top {
-		if score := c.score + sd*r.NormFloat64(); score > bestScore {
+	return noisyBest(cs[:min(pickChoiceDepth, len(cs))], r)
+}
+
+// noisyBest is the best of candidates (best score first) after pickNoise
+// on the log of each score.
+func noisyBest(cs []candidate, r *rand.Rand) *Prospect {
+	best, bestScore := cs[0].pr, math.Inf(-1)
+	for _, c := range cs {
+		if c.score <= 0 {
+			break
+		}
+		if score := math.Log(c.score) + pickNoise*r.NormFloat64(); score > bestScore {
 			best, bestScore = c.pr, score
 		}
 	}
