@@ -88,6 +88,11 @@ Amendment, Lane 332 (2026-12-10), contract worth and the position premium. Every
 - `position_premium` (`{"QB": p, ...}`): the multiplier on worth at each position inside the upgrade rule, measured on the 2016 to 2025 veteran trades that cost a first- or second-round pick. A player's on-field value is `p[pos]` times his upgrade over the club's starters; picks are untouched.
 - `free_agency_share` (0 to 1, 0.1085, Lane 331's fit): a club sending a player saves his draft-year cap number at this share only, later seasons in full, in every frame including the neutral one.
 
+Amendment, Lane 333 (2026-12-10), the QB premium at the founder's prices, sellers, fifth-year options. Optional again, and it stands only with Lane 332's (docs/research/2026-12-10-nfl-draft-qb-prices-preregistration.md).
+- `players[].veteran_by_season` (one boolean per horizon season): whether the season reads as a veteran's. A first-round pick's original five-year term, the option season included, reads as a rookie deal: `trade_worth_by_season` is `worth_by_season` there and no premium applies. Absent with trade worth, every season is a veteran's.
+- `position_premium` now multiplies each holding in its veteran seasons only, before the starters are summed (a rookie deal reads at 1); `p[QB]` is fit to the founder's prices. The values, `free_agency_share` and `seller_rule` come from the `draftsim/trade-terms` model artifact; a pack built without one carries none of them.
+- `seller_rule` (`{"rebuild_discount": d, "rebuild_age": a}`): a rebuild club's frame reads a veteran it sends, aged at least `a` at the pack's first season, at `d` times his held worth in every season past the first. Absent, no discount.
+
 ## 2. Trade rules the engine enforces (API)
 
 - Trades are between two teams, any number of assets each side. Assets: picks this draft and the next two, players.

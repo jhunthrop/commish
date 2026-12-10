@@ -11,7 +11,7 @@ import json
 import logging
 import random
 from collections.abc import Callable, Mapping, MutableMapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Final
@@ -19,7 +19,7 @@ from typing import Any, Final
 from sqlalchemy import Connection
 
 from research.draftsim.value.build import Core, fit_curve_from, fit_persistence_from, future_pick
-from research.draftsim.value.frame import Asset, Frame, PickAsset, frame_gain
+from research.draftsim.value.frame import Asset, Frame, PickAsset, PlayerAsset, frame_gain
 from research.draftsim.value.gm import margins
 from research.draftsim.value.load import draft_selections, load_inputs, trades_between
 from research.draftsim.value.onfield import onfield_values
@@ -179,6 +179,16 @@ def sides_of(trade: VeteranTrade, assets: Sequence[Asset | None], club: str) -> 
     return [a for i, a in pairs if i.received == club], [a for i, a in pairs if i.gave == club]
 
 
+def before_trade(frame: Frame, receives: Sequence[Asset]) -> Frame:
+    """The frame with its club as before the trade (Lane 333 amendment A2): a pack as of the trade's date can
+    already carry a player the club receives on its books, and a club must not read him against himself."""
+    if frame.club is None:
+        return frame
+    ids = {a.player_id for a in receives if isinstance(a, PlayerAsset)}
+    holdings = {pos: {pid: v for pid, v in held.items() if pid not in ids} for pos, held in frame.club.holdings.items()}
+    return replace(frame, club=replace(frame.club, holdings=holdings))
+
+
 def veteran_trade(  # noqa: PLR0913, PLR0917 - the trade, its pack's reads and the margins
     conn: Connection,
     trade: VeteranTrade,
@@ -201,7 +211,7 @@ def veteran_trade(  # noqa: PLR0913, PLR0917 - the trade, its pack's reads and t
         sides = {}
         for club in (trade.receiver, trade.sender):
             receives, sends = sides_of(trade, assets, club)
-            gain = frame_gain(frames[club], receives, sends)
+            gain = frame_gain(before_trade(frames[club], receives), receives, sends)
             m = margin_of[name](year, club)
             sides[club] = {"gain": round(gain, 3), "margin": m, "accepts": gain > m,
                            "neutral": round(frame_gain(neutral, receives, sends), 3)}  # fmt: skip

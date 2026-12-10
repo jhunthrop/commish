@@ -13,6 +13,7 @@ import pytest
 from research.draftsim.value.frame import Club, Frame, PickAsset, PlayerAsset, frame_gain, upgrade
 from research.draftsim.value.trade_terms import SellerRule
 from research.draftsim.value.upgrade import median_club
+from research.draftsim.value.upgrade_gate import before_trade
 
 WEIGHTS = (1.0, 0.5)
 RATES = {"QB": 2.0}  # p[QB]
@@ -120,3 +121,10 @@ def test_a_rebuild_club_discounts_an_old_veteran_it_sends_past_the_first_season(
     assert frame_gain(_frame(CLUB, SELLER), [], [young]) == pytest.approx(-45.0)
     # Receiving is unchanged by the rule.
     assert frame_gain(_frame(CLUB, SELLER), [replace(INCOMING, age=33.0)], []) == pytest.approx(-35.0)
+
+
+def test_a_gate_reads_the_receiver_s_club_before_the_trade() -> None:
+    """Lane 333 amendment A2: a pack as of the trade date can already list him on the receiver's books."""
+    booked = _frame({**CLUB, "x": (80.0, 80.0)})
+    assert frame_gain(booked, [INCOMING], []) == pytest.approx(-65.0)  # read against himself, he adds nothing
+    assert frame_gain(before_trade(booked, [INCOMING]), [INCOMING], []) == pytest.approx(-35.0)

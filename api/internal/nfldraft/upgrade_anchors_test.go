@@ -135,18 +135,6 @@ func edgeClubs(p *Pack, holder string) (string, string, bool) {
 	return strong, weak, qualified
 }
 
-// weakestClub is the club with the smallest starters' total at a position
-// other than the holder's (the reported cases).
-func weakestClub(p *Pack, holder, pos string) string {
-	best := ""
-	for _, team := range p.idx.teamOrder {
-		if team != holder && (best == "" || sum(startersOf(p, team, pos)) < sum(startersOf(p, best, pos))) {
-			best = team
-		}
-	}
-	return best
-}
-
 // anchorFirstValue is the mean neutral value of a 2028 first-round pick.
 func anchorFirstValue(p *Pack) float64 {
 	total, n := 0.0, 0

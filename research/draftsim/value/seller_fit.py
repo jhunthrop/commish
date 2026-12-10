@@ -26,6 +26,7 @@ from research.draftsim.value.upgrade_gate import (
     SENDERS_NEEDED,
     CoreCache,
     MarginOf,
+    before_trade,
     board_for,
     live_lens,
     price_item,
@@ -71,8 +72,8 @@ def read_sender(  # noqa: PLR0913, PLR0917 - the trade, its pack's reads and the
     if any(a is None for a in assets):
         return None
     frames, _neutral = upgrade_frames(core, board_for(conn, trade), terms)
-    frame = frames[trade.sender]
     receives, sends = sides_of(trade, assets, trade.sender)
+    frame = before_trade(frames[trade.sender], receives)
     window = core.teams[trade.sender].window
     off = frame_gain(frame, receives, sends)
     by_point: dict[tuple[float, int], float] = {}
