@@ -8,8 +8,9 @@ adds his snap shares, starter flag and worth rank (`resign_reads`), the guarante
 and an exercised fifth-year option. Round 3 reads the starter flag over the last two seasons and adds the larger
 of the two snap shares (`share_max`). Round 4 (Lane 326) adds whether the deal is a rookie deal, his draft round,
 the seasons since his draft, the fifth-year option's status (`option_status`) and his worth over the position's
-league starters' median (`worth_rel`), and one option-window event per first-round rookie deal at its fourth
-season (`labeled_events(..., round4=...)`), the training analog of an option not yet decided.
+league starters' median (`worth_rel`), whether a rookie deal is read before its window season (`rookie_window`,
+amendment A1), and one window event per rookie deal at its window season, a first-rounder's fourth and any other's
+last (`labeled_events(..., round4=...)`): the training analog of a young player read before his club decides.
 """
 
 from collections import defaultdict
@@ -187,6 +188,18 @@ def first_round_rookie(contract: ContractView) -> bool:
     return contract.contract_type == "Drafted" and first_round
 
 
+def window_season(contract: ContractView) -> int:
+    """Amendment A1.1: a first-round deal's fourth season, any other rookie deal's nominal last season."""
+    if first_round_rookie(contract):
+        return contract.year_signed + OPTION_DECISION_OFFSET
+    return contract.year_signed + max(contract.years, 1) - 1
+
+
+def rookie_window(contract: ContractView, known_by: int) -> bool:
+    """Amendment A1.2: a rookie deal read before its window season."""
+    return contract.contract_type in ROOKIE_TYPES and known_by < window_season(contract)
+
+
 def option_status(contract: ContractView, end: int, known_by: int) -> str:
     """Round 4 preregistration 3.4: not eligible, not yet decided as of `known_by`, exercised, or declined."""
     if not first_round_rookie(contract):
@@ -203,6 +216,7 @@ def feature_row(expiry: Expiry, books: ClubBooks, caps: Mapping[int, float], sig
     """His features, the club's space counted from its deals signed by `signed_by`."""
     contract, position, end = expiry.contract, expiry.position, expiry.end
     team = club_at(contract, end)
+    known_by = end if expiry.known_by is None else expiry.known_by
     return {
         "player_id": contract.key, "team": team, "position": position, "group": GROUP_OF[position],
         "kind": deal_kind(contract), "season": end, "age": expiry.age, "v": expiry.v,
@@ -215,8 +229,8 @@ def feature_row(expiry: Expiry, books: ClubBooks, caps: Mapping[int, float], sig
         "first_round": float(contract.key in books.first_round), "option": float(option_exercised(contract, end)),
         "rookie_deal": float(contract.contract_type in ROOKIE_TYPES), "draft_round": books.draft_round(contract.key),
         "seasons_since_draft": books.seasons_since_draft(contract.key, end),
-        "option_status": option_status(contract, end, end if expiry.known_by is None else expiry.known_by),
-        "worth_rel": expiry.read.worth_rel, "window": 0.0,
+        "option_status": option_status(contract, end, known_by),
+        "rookie_window": float(rookie_window(contract, known_by)), "worth_rel": expiry.read.worth_rel, "window": 0.0,
     }  # fmt: skip
 
 
@@ -229,11 +243,14 @@ def _next_deal(contract: ContractView, later: Sequence[ContractView], end: int) 
     return None
 
 
-def _held_next_season(contract: ContractView, later: Sequence[ContractView], season: int) -> bool:
-    """He is with the club of `season` in `season + 1`: on this deal (an exercised option) or a new one."""
-    team = club_at(contract, season)
-    on_deal = contract_end(contract) > season and club_at(contract, season + 1) == team
-    return on_deal or _next_deal(contract, later, season) is not None
+def _held_after_window(contract: ContractView, later: Sequence[ContractView], season: int) -> bool:
+    """He is with his club (its last line by `season`) in `season + 1`: on this deal or on another deal with it
+    signed by league year `season + 1` (amendment A1.1)."""
+    end = contract_end(contract)
+    team = club_at(contract, min(end, season))
+    if end > season and club_at(contract, season + 1) == team:
+        return True
+    return any(contract.year_signed < o.year_signed <= season + 1 and o.team == team for o in later)
 
 
 @dataclass(frozen=True)
@@ -271,15 +288,20 @@ def _ordinary_row(
 def _window_row(
     contract: ContractView, position: str, deals: Sequence[ContractView], ctx: _EventReads
 ) -> dict[str, Any]:
-    """Round 4's option-window event: read at the fourth season, the option not yet decided, labeled held."""
-    season = contract.year_signed + OPTION_DECISION_OFFSET
+    """Round 4's window event (amendment A1.1): read at the window season, known a season before it, labeled held."""
+    season = window_season(contract)
     row = feature_row(ctx.expiry(contract, position, season, known_by=season - 1), ctx.books, ctx.caps, season)
-    return {**row, "window": 1.0, "resigned": int(_held_next_season(contract, deals, season)), "next_apy_share": np.nan}
+    return {
+        **row,
+        "window": 1.0,
+        "resigned": int(_held_after_window(contract, deals, season)),
+        "next_apy_share": np.nan,
+    }
 
 
 def _in_window(contract: ContractView, wanted: set[int]) -> bool:
-    season = contract.year_signed + OPTION_DECISION_OFFSET
-    return first_round_rookie(contract) and season in wanted and contract_end(contract) >= season
+    season = window_season(contract)
+    return contract.contract_type in ROOKIE_TYPES and season in wanted and contract_end(contract) >= season - 1
 
 
 def _deals_by_player(contracts: Sequence[ContractView]) -> dict[str, list[ContractView]]:

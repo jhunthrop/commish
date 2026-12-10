@@ -18,6 +18,8 @@ from research.draftsim.value.resign_events import (
     draft_rounds,
     labeled_events,
     option_status,
+    rookie_window,
+    window_season,
 )
 from research.draftsim.value.resign_reads import SeasonReads, starters_median
 from research.draftsim.value.resign_round4 import (
@@ -43,9 +45,10 @@ def _deal(  # noqa: PLR0913 - a contract's fields, each test names the few it ne
     overall: int | None = 10,
     status: str = "Expired",
     team: str = "DET",
+    years: int | None = None,
 ) -> ContractView:
     lines = {s: ContractLine(s, team, 1.0, 1.0, 0.0, 0.0, False) for s in seasons}
-    return ContractView(cid, player, 1, "Player", "QB", team, signed, len(seasons), 5_000_000.0, signed, False,
+    return ContractView(cid, player, 1, "Player", "QB", team, signed, years or len(seasons), 5_000_000.0, signed, False,
                         lines, kind, status, overall)  # fmt: skip
 
 
@@ -100,6 +103,25 @@ def test_an_option_window_event_is_held_by_a_new_deal_too() -> None:
     assert events.loc[events["window"] == 0, "draft_round"].tolist() == [UNDRAFTED_ROUND]  # the picks do not name him
 
 
+def test_every_rookie_deal_has_a_window_event_even_when_extended_before_its_last_season() -> None:
+    """Amendment A1: a second-rounder extended after his third season, and one who reached his last season."""
+    extended = _deal("a", 2020, range(2020, 2023), overall=50, status="Extended", years=4)
+    extension = _deal("b", 2023, range(2023, 2027), overall=50, kind="Extension", status="Active")
+    walked = _deal("c", 2020, range(2020, 2024), player="00-2", overall=50)
+    assert window_season(extended) == window_season(walked) == 2023  # noqa: PLR2004
+    events = labeled_events([extended, extension, walked], _league(), _CAPS, range(2013, 2026), round4=Round4Events({}))
+    window = events[events["window"] == 1].set_index("player_id")
+    assert (window.loc["00-1", "season"], window.loc["00-1", "resigned"]) == (2023, 1)
+    assert (window.loc["00-2", "resigned"], window.loc["00-2", "rookie_window"]) == (0, 1.0)
+    assert window.loc["00-1", "option_status"] == "not_eligible"
+    last_season = events[(events["window"] == 0) & (events["player_id"] == "00-2")].iloc[0]
+    assert last_season["rookie_window"] == 0.0
+    # In a pack built after the 2026 season, a 2024 second-rounder's deal (last season 2027) is read early.
+    assert rookie_window(_deal("d", 2024, range(2024, 2028), overall=50, status="Active"), 2026)
+    assert not rookie_window(_deal("e", 2023, range(2023, 2027), status="Active"), 2026)  # option decided
+    assert not rookie_window(_deal("f", 2024, range(2024, 2028), kind="UFA", status="Active"), 2026)
+
+
 def test_worth_reads_against_the_median_of_the_league_starters() -> None:
     assert starters_median(np.arange(1.0, 41.0), "QB") == pytest.approx(np.median(np.arange(9.0, 41.0)))
     reads = SeasonReads.of(_league())
@@ -119,14 +141,14 @@ def _synthetic(n: int, seed: int) -> pd.DataFrame:
         "v": v, "apy_share": 0.01, "space_share": 0.1, "tenure": 4, "share": v * 0.8, "share_prev": v * 0.7,
         "share_max": v * 0.8, "starter": (v > _STARTER_WORTH).astype(float), "guarantee_share": 0.01, "first_round": 0.0,
         "option": 0.0, "rank": (1.3 - v) * 1.5, "rookie_deal": rookie, "draft_round": 2, "seasons_since_draft": 4,
-        "worth_rel": v / _STARTER_WORTH, "option_status": rng.choice(list(OPTION_LEVELS), n), "window": 0.0,
+        "worth_rel": v / _STARTER_WORTH, "option_status": rng.choice(list(OPTION_LEVELS), n), "window": 0.0, "rookie_window": rookie,
         "resigned": resigned, "season": 2013 + rng.integers(0, 13, n), "next_apy_share": np.nan,
     })  # fmt: skip
 
 
 def test_round4_trees_read_the_option_one_hot_and_worth_over_the_median() -> None:
     rows = _synthetic(3000, 1)
-    assert ROUND4.design(rows).shape[1] == ROUND3.design(rows).shape[1] + 4 + len(OPTION_LEVELS) - 1
+    assert ROUND4.design(rows).shape[1] == ROUND3.design(rows).shape[1] + 5 + len(OPTION_LEVELS) - 1
     assert "option" not in ROUND4.numeric and "worth_rel" in ROUND4.numeric
     assert ROUND4.monotone["worth_rel"] == 1
     assert FEATURE_SETS[3] is ROUND3 and FEATURE_SETS[4] is ROUND4

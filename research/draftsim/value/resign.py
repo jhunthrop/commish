@@ -39,6 +39,7 @@ TREE_PARAMS: Final = MappingProxyType({
 MONOTONE: Final = MappingProxyType({"v": 1, "share": 1, "share_prev": 1, "share_max": 1, "rank": -1})
 NUMERIC_ROUND4: Final = (
     *(name for name in NUMERIC if name != "option"), "rookie_deal", "draft_round", "seasons_since_draft", "worth_rel",
+    "rookie_window",
 )  # fmt: skip
 MONOTONE_ROUND4: Final = MappingProxyType({**MONOTONE, "worth_rel": 1})
 CALIBRATION_FOLDS: Final = 5
