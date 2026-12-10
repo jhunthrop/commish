@@ -15,7 +15,7 @@
       },
       {
         "kind": "offer",
-        "offer_id": "o3",
+        "offer_id": "o4",
         "team": "CLE",
         "trade": {
           "from_team": "TEN",
@@ -578,7 +578,7 @@
             ],
             "with_team": "CLE"
           },
-          "offer_id": "o3",
+          "offer_id": "o4",
           "reasons": [
             {
               "amount": null,

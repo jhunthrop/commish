@@ -598,6 +598,55 @@
             "text": "You get the No. 3 pick and New York Giants's 2029 second-round pick for No. 1, 11.4 points more than you give."
           }
         ]
+      },
+      {
+        "need_position": "S",
+        "offer": {
+          "from_team": "TEN",
+          "get": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "DAL",
+              "overall": 7,
+              "round": 1,
+              "season": 2027
+            },
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "DAL",
+              "round": 2,
+              "season": 2029
+            }
+          ],
+          "give": [
+            {
+              "comp_seq": 0,
+              "kind": "pick",
+              "original_team": "TEN",
+              "overall": 1,
+              "round": 1,
+              "season": 2027
+            }
+          ],
+          "with_team": "DAL"
+        },
+        "offer_id": "o2",
+        "reasons": [
+          {
+            "amount": null,
+            "code": "frame_gain",
+            "team": "DAL",
+            "text": "Dallas needs a safety and wants No. 1 for Trent Abernathy."
+          },
+          {
+            "amount": 10.3,
+            "code": "frame_gain",
+            "team": "TEN",
+            "text": "You get the No. 7 pick and Dallas's 2029 second-round pick for No. 1, 10.3 points more than you give."
+          }
+        ]
       }
     ],
     "picks": [],

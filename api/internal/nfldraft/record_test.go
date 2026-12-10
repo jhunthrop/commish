@@ -150,7 +150,7 @@ func (rec *recorder) script() {
 		map[string]any{"teams": "all", "rounds": 1, "speed": "instant"}, false)
 	rec.do("session-not-yours.json", http.MethodGet, rec.path(""), nil, false)
 	rec.do("advance-member-on-clock.json", http.MethodPost, rec.path("/advance"), map[string]any{"until": "member"}, true)
-	rec.answerOffers(created)
+	rec.answerOffers(created, false)
 	rec.acceptInSecondDraft()
 	first := rec.do("pick-first.json", http.MethodPost, rec.path("/pick"), map[string]any{"prospect_id": firstOnBoard(created)}, true)
 	rec.do("advance-next.json", http.MethodPost, rec.path("/advance"), map[string]any{"until": "next"}, true)
@@ -180,7 +180,7 @@ func (rec *recorder) script() {
 	}
 	rec.teamSheets()
 	session, _ := step["session"].(map[string]any)
-	rec.answerOffers(session)
+	rec.answerOffers(session, true)
 	rec.do("offer-missing.json", http.MethodPost, rec.path("/offers/o999"), map[string]any{"accept": true}, true)
 	rec.do("grades-not-ready.json", http.MethodGet, rec.path("/grades"), nil, true)
 	rec.pickThrough()
@@ -226,9 +226,10 @@ func (rec *recorder) teamSheets() {
 	rec.do("trade-preview-players.json", http.MethodPost, rec.path("/trades/preview"), veterans, true)
 }
 
-// answerOffers declines the first computer offer the draft makes and
-// accepts the next, recording each once.
-func (rec *recorder) answerOffers(session map[string]any) {
+// answerOffers declines the first computer offer the draft makes and,
+// when accept is set, accepts the next, recording each once. The opening
+// answer only declines, so the member still holds the pick it makes next.
+func (rec *recorder) answerOffers(session map[string]any, accept bool) {
 	offers, _ := session["pending_offers"].([]any)
 	for _, o := range offers {
 		offer, _ := o.(map[string]any)
@@ -237,7 +238,7 @@ func (rec *recorder) answerOffers(session map[string]any) {
 		case !rec.declined:
 			rec.declined = true
 			rec.do("offer-declined.json", http.MethodPost, rec.path("/offers/"+id), map[string]any{"accept": false}, true)
-		case !rec.accepted:
+		case accept && !rec.accepted:
 			rec.accepted = true
 			rec.do("offer-accepted.json", http.MethodPost, rec.path("/offers/"+id), map[string]any{"accept": true}, true)
 			return
@@ -274,7 +275,7 @@ func (rec *recorder) pickThrough() {
 		}
 		if mine, _ := clock["is_member"].(bool); mine {
 			if offers, _ := current["pending_offers"].([]any); len(offers) > 0 && (!rec.declined || !rec.accepted) {
-				rec.answerOffers(current)
+				rec.answerOffers(current, true)
 				current = rec.do(fmt.Sprintf("session-after-offers-%d.json", n), http.MethodGet, rec.path(""), nil, true)
 				continue
 			}

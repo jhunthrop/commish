@@ -51,8 +51,8 @@ func (d draft) resolveOffer(o apitypes.NFLDraftOffer) sides {
 }
 
 // problems is every legality check the trade fails (contracts §2): assets
-// not held, picks already made, a cap over the league year's or a roster
-// over 90 after the trade (unless the trade lowers it).
+// not held, picks already made, a contract taken over the league year's
+// cap or a roster over 90 after the trade (unless the trade lowers it).
 func (d draft) problems(s sides) []apitypes.NFLDraftReason {
 	out := append([]apitypes.NFLDraftReason{}, s.unresolved...)
 	own := func(as []asset, team string) {
@@ -84,10 +84,14 @@ func (d draft) problems(s sides) []apitypes.NFLDraftReason {
 	return out
 }
 
+// capProblem fails a trade only when it adds contract money to a team that
+// ends over the cap. Picks carry no contract, so a pick-only trade never
+// fails it: the rookie pool a pick brings is signed later, after the club
+// has made room, as every club over the December projection does.
 func (d draft) capProblem(after draft, team string) []apitypes.NFLDraftReason {
 	total, before := after.capTotal(team), d.capTotal(team)
 	over := total - d.p.capIn(0)
-	if over <= 0 || total < before {
+	if over <= 0 || total < before || after.contracts(team) <= d.contracts(team) {
 		return nil
 	}
 	amount := float64(over)

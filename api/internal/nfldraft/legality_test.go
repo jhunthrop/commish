@@ -95,8 +95,13 @@ func TestProblems(t *testing.T) {
 			want:  []problem{},
 		},
 		{
-			name:  "a team already over may not add to its total",
+			name:  "a team already over may take picks, they carry no contract",
 			offer: offerOf("TEN", "KC", assets(pickOf(2027, 2, "TEN")), nil),
+			want:  []problem{},
+		},
+		{
+			name:  "a team already over may not take a contract",
+			offer: offerOf("TEN", "KC", assets(playerOf("00-0099003")), nil),
 			want:  []problem{{apitypes.NFLDraftReasonCodeOverCap, "KC"}},
 		},
 		{
@@ -171,5 +176,18 @@ func TestProblemsWordsAreMoney(t *testing.T) {
 	rs := d.problems(d.resolveOffer(offerOf("TEN", "DAL", assets(playerOf("00-0099001")), nil)))
 	if len(rs) != 1 || rs[0].Amount == nil || *rs[0].Amount <= 0 || rs[0].Text == "" {
 		t.Fatalf("over_cap reason %+v", rs)
+	}
+}
+
+// TestPickOnlyTradeIgnoresTheCap pins the founder's report: Tampa Bay,
+// over its December projection, may still move up for picks alone.
+func TestPickOnlyTradeIgnoresTheCap(t *testing.T) {
+	d := newDraft(realPack(t), 1)
+	if d.capSpace("TB") >= 0 {
+		t.Skipf("TB starts %d under the cap, the case needs it over", d.capSpace("TB"))
+	}
+	offer := offerOf("LAC", "TB", assets(pickOf(2027, 1, "LAC")), assets(pickOf(2027, 1, "TB"), pickOf(2027, 2, "TB")))
+	if got := problemsOf(d.problems(d.resolveOffer(offer))); len(got) != 0 {
+		t.Fatalf("problems %v, want none", got)
 	}
 }

@@ -266,8 +266,12 @@ func (d draft) rosterSize(team string) int {
 // and drafted in the session included), dead money, and the rookie pool for
 // the picks it still holds.
 func (d draft) capTotal(team string) int64 {
-	return d.committed(team, 0) + d.dead(team, 0) + d.rookiePool(team)
+	return d.contracts(team) + d.rookiePool(team)
 }
+
+// contracts is a team's league-year contract money, committed and dead,
+// without the rookie pool of the picks it holds.
+func (d draft) contracts(team string) int64 { return d.committed(team, 0) + d.dead(team, 0) }
 
 // committed is a team's committed cap in the season at index s: the pack's,
 // moved by trades, plus the rookie deals of the prospects it drafted.
