@@ -1238,6 +1238,27 @@ func (e NFLDraftNeedLevel) Valid() bool {
 	}
 }
 
+// Defines values for NFLDraftOutlook.
+const (
+	NFLDraftOutlookClose     NFLDraftOutlook = "close"
+	NFLDraftOutlookLikelyYes NFLDraftOutlook = "likely_yes"
+	NFLDraftOutlookUnlikely  NFLDraftOutlook = "unlikely"
+)
+
+// Valid indicates whether the value is a known member of the NFLDraftOutlook enum.
+func (e NFLDraftOutlook) Valid() bool {
+	switch e {
+	case NFLDraftOutlookClose:
+		return true
+	case NFLDraftOutlookLikelyYes:
+		return true
+	case NFLDraftOutlookUnlikely:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for NFLDraftPosition.
 const (
 	NFLDraftPositionCB   NFLDraftPosition = "CB"
@@ -4375,6 +4396,18 @@ type NFLDraftAsset struct {
 // NFLDraftAssetKind defines model for NFLDraftAsset.Kind.
 type NFLDraftAssetKind string
 
+// NFLDraftAssetValue defines model for NFLDraftAssetValue.
+type NFLDraftAssetValue struct {
+	// Asset A pick (kind pick: season, round, original_team and comp_seq, 0 for a pick that is not compensatory) or a player (kind player: player_id; a prospect drafted in the session is prospect:<prospect_id>).
+	Asset NFLDraftAsset `json:"asset"`
+
+	// Points neutral points: as received for with_team's assets, as sent (dead money included) for from_team's, so the get side less the give side is neutral_balance
+	Points float64 `json:"points"`
+
+	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	Team NFLDraftTeamCode `json:"team"`
+}
+
 // NFLDraftEvent defines model for NFLDraftEvent.
 type NFLDraftEvent struct {
 	Kind NFLDraftEventKind `json:"kind"`
@@ -4496,6 +4529,9 @@ type NFLDraftOrderPick struct {
 	// TieBrokenBy the tiebreak that set this place
 	TieBrokenBy *string `json:"tie_broken_by"`
 }
+
+// NFLDraftOutlook Lane 325: with_team's outlook on a legal offer by its own frame, a band only: likely_yes when it takes it, close when its shortfall is within max(3, 15% of the larger side) points, else unlikely; absent for an empty or illegal offer
+type NFLDraftOutlook string
 
 // NFLDraftPendingOffer defines model for NFLDraftPendingOffer.
 type NFLDraftPendingOffer struct {
@@ -4712,6 +4748,21 @@ type NFLDraftStep struct {
 	Session NFLDraftSession `json:"session"`
 }
 
+// NFLDraftSuitor defines model for NFLDraftSuitor.
+type NFLDraftSuitor struct {
+	// Name the prospect it wants at the pick on the clock
+	Name string            `json:"name"`
+	Need NFLDraftNeedLevel `json:"need"`
+
+	// Pick the suitor's own next pick behind the one on the clock
+	Pick       int              `json:"pick"`
+	Position   NFLDraftPosition `json:"position"`
+	ProspectId string           `json:"prospect_id"`
+
+	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
+	Team NFLDraftTeamCode `json:"team"`
+}
+
 // NFLDraftTeamCode an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
 type NFLDraftTeamCode = string
 
@@ -4789,11 +4840,22 @@ type NFLDraftTradeGrade struct {
 
 // NFLDraftTradePreview defines model for NFLDraftTradePreview.
 type NFLDraftTradePreview struct {
-	Legal bool `json:"legal"`
+	// Fill Lane 325: only when fill was asked: the offer with the fewest additions from from_team's side that with_team takes (the offer itself when it already does); absent when none within reach does
+	Fill  *NFLDraftOffer `json:"fill,omitempty"`
+	Legal bool           `json:"legal"`
 
 	// NeutralBalance points from_team gains in a neutral frame (no needs, league-average window), negative when it gives more
-	NeutralBalance float64          `json:"neutral_balance"`
-	Problems       []NFLDraftReason `json:"problems"`
+	NeutralBalance float64 `json:"neutral_balance"`
+
+	// Outlook Lane 325: with_team's outlook on a legal offer by its own frame, a band only: likely_yes when it takes it, close when its shortfall is within max(3, 15% of the larger side) points, else unlikely; absent for an empty or illegal offer
+	Outlook  *NFLDraftOutlook `json:"outlook,omitempty"`
+	Problems []NFLDraftReason `json:"problems"`
+
+	// Suitors Lane 325: when from_team is on the clock, the computer clubs behind the pick that want a prospect available there (the clubs the computer's offers come from, before the draw), nearest pick first; empty otherwise
+	Suitors *[]NFLDraftSuitor `json:"suitors,omitempty"`
+
+	// Values Lane 325: every pick and player from_team and with_team hold, each in neutral points as its side of the trade counts it; absent from an older engine
+	Values *[]NFLDraftAssetValue `json:"values,omitempty"`
 }
 
 // NamedPick defines model for NamedPick.
@@ -7907,6 +7969,12 @@ type AutopickMockParams struct {
 type ListNFLDraftSessionsParams struct {
 	Page    *Page    `form:"page,omitempty" json:"page,omitempty"`
 	PerPage *PerPage `form:"per_page,omitempty" json:"per_page,omitempty"`
+}
+
+// PreviewNFLDraftTradeParams defines parameters for PreviewNFLDraftTrade.
+type PreviewNFLDraftTradeParams struct {
+	// Fill Lane 325: true asks for fill, the offer with the smallest addition from from_team's side the other club takes
+	Fill *bool `form:"fill,omitempty" json:"fill,omitempty"`
 }
 
 // OrderParams defines parameters for Order.

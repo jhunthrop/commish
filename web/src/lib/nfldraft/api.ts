@@ -31,8 +31,9 @@ export const nflDraft = {
 		call<DraftStep>('POST', `${session(id)}/advance`, { until }),
 	pick: (id: string, prospectId: string) =>
 		call<DraftStep>('POST', `${session(id)}/pick`, { prospect_id: prospectId }),
-	preview: (id: string, offer: Offer) =>
-		call<TradePreview>('POST', `${session(id)}/trades/preview`, offer),
+	/** The offer's read (contracts §3): with fill, also the least the other club would take. */
+	preview: (id: string, offer: Offer, fill = false) =>
+		call<TradePreview>('POST', `${session(id)}/trades/preview${fill ? '?fill=true' : ''}`, offer),
 	propose: (id: string, offer: Offer) => call<TradeAnswer>('POST', `${session(id)}/trades`, offer),
 	answerOffer: (id: string, offerId: string, accept: boolean) =>
 		call<{ session: DraftSession }>(

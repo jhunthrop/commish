@@ -97,8 +97,8 @@ void test('an asset reads as its overall pick this draft, its draft and round la
 		original_team: 'DAL',
 		comp_seq: 0
 	};
-	assert.equal(assetWords(fromDallas, session, 'CHI', name), 'Pick 15');
-	assert.equal(assetNote(fromDallas, session, 'CHI'), '2027 round 2, from Dallas');
+	assert.equal(assetWords(fromDallas, session, 'CHI', name), 'No. 15');
+	assert.equal(assetNote(fromDallas, session, 'CHI'), 'round 2, from Dallas');
 	const later = {
 		kind: 'pick' as const,
 		season: 2028,

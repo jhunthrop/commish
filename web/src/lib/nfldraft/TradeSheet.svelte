@@ -1,27 +1,26 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import Chip from '#lib/ui/Chip.svelte';
-	import ChipGroup from '#lib/ui/ChipGroup.svelte';
 	import DisplayTitle from '#lib/ui/DisplayTitle.svelte';
 	import LiveRegion from '#lib/ui/LiveRegion.svelte';
 	import Panel from '#lib/ui/Panel.svelte';
 	import PanelHead from '#lib/ui/PanelHead.svelte';
 	import Quiet from '#lib/ui/Quiet.svelte';
-	import Verb from '#lib/ui/Verb.svelte';
 	import { nflDraft } from './api.ts';
 	import { emptyOffer, offerReady, toggleAsset, type Side } from './model.ts';
 	import OfferCard from './OfferCard.svelte';
+	import PartnerPick from './PartnerPick.svelte';
 	import { namer, playerNames } from './players.ts';
-	import { topNeeds } from './stream.ts';
-	import { balanceShare, defaultPartner, partners, PREVIEW_WAIT_MS } from './trade.ts';
+	import TradeDock from './TradeDock.svelte';
+	import { defaultPartner, leadClubs, partners, PREVIEW_WAIT_MS, valueMap } from './trade.ts';
 	import TradeSide from './TradeSide.svelte';
-	import { DRAFT, assetWords, capFigure, points, problemWords, tone } from './words.ts';
+	import { DRAFT, assetWords, points, problemWords, tone } from './words.ts';
 	import type {
 		Asset,
 		DraftSession,
 		Offer,
 		PendingOffer,
 		Reason,
+		Suitor,
 		TeamSheet,
 		TradeAnswer,
 		TradePreview
@@ -42,14 +41,21 @@
 
 	let { session, from, offers, busy, onanswer, onsession, onclose }: Props = $props();
 
-	const clubs = $derived(partners(session, from));
+	/** The club the member chose; until then the sheet follows the first club that wants the pick. */
 	let partner = $state<string | null>(null);
-	const withTeam = $derived(partner ?? defaultPartner(session, from) ?? from);
+	let suitors = $state<readonly Suitor[]>([]);
+	const clubs = $derived(partners(session, from));
+	const lead = $derived(leadClubs(suitors, session, from));
+	const withTeam = $derived(partner ?? defaultPartner(session, from, lead) ?? from);
 	let offer = $state<Offer>(emptyOffer('', ''));
 	let preview = $state<TradePreview | null>(null);
+	/** Every asset's points, kept across reads so the rows never blank while one is asked. */
+	let values = $state(valueMap([]));
 	let previewFailed = $state(false);
 	let answer = $state<TradeAnswer | null>(null);
 	let sending = $state(false);
+	let filling = $state(false);
+	let note = $state('');
 	let failed = $state<string | null>(null);
 	let sheets = $state<Readonly<Record<string, TeamSheet>>>({});
 	let unread = $state<readonly string[]>([]);
@@ -64,11 +70,13 @@
 			{ side: 'get' as const, team: session.teams.find((team) => team.team === withTeam) }
 		].flatMap(({ side, team }) => (team ? [{ side, team }] : []))
 	);
+	const ticked = $derived(offer.give.length + offer.get.length > 0);
 
 	// A new pair of clubs starts a new offer.
 	$effect(() => {
 		offer = emptyOffer(from, withTeam);
 		answer = null;
+		note = '';
 	});
 
 	/** Reads both clubs' sheets (rosters with cap hits by season) for this state of the session. A
@@ -94,29 +102,69 @@
 
 	$effect(() => readSheets(session, [from, withTeam]));
 
-	// The live read: legality and the value to everyone, never the other club's verdict (spec §10).
+	/** A preview's answer: the read, the points of every asset, the clubs that want the pick. */
+	function land(read: TradePreview): void {
+		preview = read;
+		if (read.values) values = valueMap(read.values);
+		if (read.suitors) suitors = read.suitors;
+	}
+
+	// The live read: legality, the value to everyone and the other club's answer as a band (Lane
+	// 325). An empty offer is read at once, for the points and the clubs that want the pick.
 	$effect(() => {
 		const current = offer;
+		if (current.from_team === '') return;
 		preview = null;
 		previewFailed = false;
-		if (!offerReady(current)) return;
 		const seq = ++previewSeq;
-		const timer = setTimeout(() => {
-			nflDraft.preview(session.id, current).then(
-				(read) => {
-					if (seq === previewSeq) preview = read;
-				},
-				() => {
-					if (seq === previewSeq) previewFailed = true;
-				}
-			);
-		}, PREVIEW_WAIT_MS);
+		const empty = current.give.length + current.get.length === 0;
+		const timer = setTimeout(
+			() => {
+				nflDraft.preview(session.id, current).then(
+					(read) => {
+						if (seq === previewSeq) land(read);
+					},
+					() => {
+						if (seq === previewSeq) previewFailed = true;
+					}
+				);
+			},
+			empty ? 0 : PREVIEW_WAIT_MS
+		);
 		return () => clearTimeout(timer);
 	});
 
 	function toggle(side: Side, asset: Asset): void {
+		partner = withTeam;
 		offer = toggleAsset(offer, side, asset);
 		answer = null;
+		note = '';
+	}
+
+	function choose(team: string): void {
+		partner = team;
+	}
+
+	/** Make it work: the least from the member's side the other club takes, filled in to review. */
+	async function fill(): Promise<void> {
+		if (filling) return;
+		filling = true;
+		failed = null;
+		partner = withTeam;
+		try {
+			const read = await nflDraft.preview(session.id, offer, true);
+			if (read.fill) {
+				offer = read.fill;
+				answer = null;
+				note = DRAFT.filled(withTeam);
+			} else {
+				note = DRAFT.cannotFill(withTeam);
+			}
+		} catch (error) {
+			failed = problemWords(error);
+		} finally {
+			filling = false;
+		}
 	}
 
 	/** The answer scrolls into view the moment it lands (Lane 323): it sat below the fold. */
@@ -130,6 +178,7 @@
 		if (sending) return;
 		sending = true;
 		failed = null;
+		note = '';
 		try {
 			const reply = await nflDraft.propose(session.id, sent);
 			answer = reply;
@@ -147,8 +196,7 @@
 	const reasonTone = (reason: Reason): string =>
 		reason.team === from && reason.amount !== null ? (tone(reason.amount) ?? '') : '';
 
-	const balance = $derived(preview?.neutral_balance ?? null);
-	const share = $derived(balance === null ? 0 : balanceShare(balance));
+	const read = $derived(ticked ? preview : null);
 	const counterWords = $derived(
 		answer?.counter
 			? `${DRAFT.youSend}: ${answer.counter.give.map((a) => assetWords(a, session, from, playerName)).join(', ')}. ${DRAFT.youGet}: ${answer.counter.get.map((a) => assetWords(a, session, withTeam, playerName)).join(', ')}.`
@@ -157,9 +205,10 @@
 	const said = $derived(
 		answer ? (answer.accepted ? DRAFT.saysYes(withTeam) : DRAFT.saysNo(withTeam)) : ''
 	);
+	const dockNote = $derived(failed ?? (previewFailed ? DRAFT.previewFailed : note));
 </script>
 
-<LiveRegion words={said} />
+<LiveRegion words={said || note} />
 <div class="head">
 	<DisplayTitle size="page"
 		>{onClock === null ? DRAFT.tradeWith(from) : DRAFT.tradeFrom(onClock)}</DisplayTitle
@@ -174,28 +223,19 @@
 		>
 		<div class="offers">
 			{#each offers as pending (pending.offer_id)}
-				<OfferCard {pending} {session} {playerName} {busy} {onanswer} />
+				<OfferCard {pending} {session} {playerName} {busy} {onanswer} compact />
 			{/each}
 		</div>
 	</section>
 {/if}
 
-<div class="partners">
-	<ChipGroup label={DRAFT.with} variant="loose">
-		{#each clubs as club (club.team.team)}
-			<Chip pressed={club.team.team === withTeam} onclick={() => (partner = club.team.team)}
-				><span class="club"
-					><span>{DRAFT.partnerPick(club.team.team, club.next)}</span><small
-						>{DRAFT.partnerFacts(
-							capFigure(club.team.cap_space),
-							topNeeds(club.team).join(' ')
-						)}</small
-					></span
-				></Chip
-			>
-		{/each}
-	</ChipGroup>
-</div>
+<PartnerPick
+	{lead}
+	title={suitors.length > 0 && onClock !== null ? DRAFT.wantPick(onClock) : DRAFT.pickingNext}
+	all={clubs}
+	chosen={withTeam}
+	onchoose={choose}
+/>
 
 <div class="sheet">
 	{#each sides as column (column.side)}
@@ -206,6 +246,7 @@
 			sheetError={unread.includes(column.team.team) ? DRAFT.rosterFailed(column.team.team) : null}
 			{session}
 			{offer}
+			{values}
 			{playerName}
 			ontoggle={toggle}
 		/>
@@ -240,43 +281,19 @@
 	</div>
 {/if}
 
-<p class="basis phone-why">{DRAFT.tradeBasis(from, withTeam)}</p>
-<div class="dock">
-	<div class="read">
-		{#if !offerReady(offer)}
-			<p class="quiet">{DRAFT.pickBothSides}</p>
-		{:else}
-			<div class="fact">
-				<span class="k">{DRAFT.legal}</span>
-				<span class="v word {preview ? (preview.legal ? 'gain' : 'loss') : ''}"
-					>{preview ? (preview.legal ? DRAFT.yes : DRAFT.no) : '...'}</span
-				>
-			</div>
-			<div class="fact">
-				<span class="k">{DRAFT.evenRead(from)}</span>
-				<span class="v {balance === null ? '' : (tone(balance) ?? '')}"
-					>{balance === null ? '...' : points(balance)}</span
-				>
-			</div>
-			<div class="bar" aria-hidden="true">
-				<i class={share < 0 ? 'neg' : ''} style="--share: {Math.abs(share)}"></i>
-			</div>
-		{/if}
-		<Verb
-			disabled={!offerReady(offer) || sending || preview?.legal === false}
-			onclick={() => send(offer)}>{DRAFT.send(withTeam)}</Verb
-		>
-	</div>
-	{#if preview && preview.problems.length > 0}
-		<ul class="problems">
-			{#each preview.problems as problem (problem.code + problem.team)}<li>
-					{problem.text}
-				</li>{/each}
-		</ul>
-	{/if}
-	{#if previewFailed || failed}<p class="problems">{failed ?? DRAFT.previewFailed}</p>{/if}
-	<p class="why">{DRAFT.tradeBasis(from, withTeam)}</p>
-</div>
+<TradeDock
+	{withTeam}
+	balance={read?.neutral_balance ?? null}
+	outlook={read?.outlook ?? null}
+	problems={read?.problems ?? []}
+	note={dockNote}
+	ready={offerReady(offer)}
+	canFill={offer.get.length > 0 && read?.outlook !== undefined && read.outlook !== 'likely_yes'}
+	{filling}
+	{sending}
+	onfill={fill}
+	onsend={() => send(offer)}
+/>
 
 <style>
 	.head {
@@ -284,7 +301,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--s-4);
-		margin-bottom: var(--s-4);
+		margin-bottom: var(--s-3);
 	}
 
 	.end {
@@ -292,31 +309,13 @@
 	}
 
 	.down {
-		margin-bottom: var(--s-5);
+		margin-bottom: var(--s-3);
 	}
 
 	.offers {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-		gap: var(--s-3);
+		gap: 6px;
 		margin-top: var(--s-2);
-	}
-
-	.partners {
-		margin-bottom: var(--s-4);
-	}
-
-	.club {
-		display: inline-flex;
-		flex-direction: column;
-		align-items: flex-start;
-		line-height: 1.2;
-		padding-block: 2px;
-	}
-
-	.club small {
-		font-size: var(--t-xs);
-		opacity: 0.75;
 	}
 
 	.sheet {
@@ -327,124 +326,14 @@
 	}
 
 	.answer {
-		margin-bottom: var(--s-4);
-	}
-
-	/* The legality, the value and Send stay in view while the lists scroll (Lane 323). */
-	.dock {
-		position: sticky;
-		bottom: 0;
-		z-index: 2;
-		background: var(--surface);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--r-md);
-		padding: var(--s-3) var(--s-4);
-		box-shadow: 0 -6px 18px rgb(0 0 0 / 0.08);
-	}
-
-	.read {
-		display: grid;
-		grid-template-columns: auto auto 1fr auto;
-		gap: var(--s-5);
-		align-items: center;
-	}
-
-	.read .quiet {
-		grid-column: 1 / 4;
-		margin: 0;
-		color: var(--ink-3);
-	}
-
-	.fact {
-		display: flex;
-		flex-direction: column;
-	}
-
-	.k {
-		font-size: var(--t-xs);
-		letter-spacing: var(--track-label);
-		text-transform: uppercase;
-		color: var(--ink-3);
-	}
-
-	.v {
-		font-family: var(--font-num);
-		font-weight: 700;
-		font-size: var(--t-xl);
-		line-height: 1.05;
-	}
-
-	.v.word {
-		font-family: var(--font-ui);
-		font-size: var(--t-md);
-		font-weight: 600;
-		line-height: 1.6;
-	}
-
-	.gain {
-		color: var(--gain-ink);
-	}
-
-	.loss {
-		color: var(--loss-ink);
-	}
-
-	.bar {
-		height: 8px;
-		background: var(--surface-2);
-		border-radius: 4px;
-		position: relative;
-	}
-
-	.bar::after {
-		content: '';
-		position: absolute;
-		left: 50%;
-		top: -4px;
-		bottom: -4px;
-		width: 1px;
-		background: var(--ink-3);
-	}
-
-	.bar i {
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		left: 50%;
-		width: calc(var(--share) * 50%);
-		background: var(--gain-ink);
-		border-radius: 4px;
-	}
-
-	.bar i.neg {
-		left: auto;
-		right: 50%;
-		background: var(--loss-ink);
-	}
-
-	.problems {
-		margin: var(--s-2) 0 0;
-		padding-left: var(--s-4);
-		color: var(--loss-ink);
-		font-size: var(--t-sm);
-	}
-
-	.why {
-		margin: var(--s-2) 0 0;
-		color: var(--ink-2);
-		font-size: var(--t-sm);
-		max-width: 110ch;
-	}
-
-	.phone-why {
-		display: none;
+		margin-top: var(--s-3);
 	}
 
 	.basis {
-		color: var(--ink-2);
-		font-size: var(--t-sm);
-		margin: var(--s-2) 0 var(--s-4);
-		max-width: 90ch;
+		color: var(--ink-3);
+		font-size: var(--t-xs);
+		margin: var(--s-2) 0 0;
+		max-width: 110ch;
 	}
 
 	.reasons {
@@ -462,6 +351,14 @@
 		font-size: var(--t-sm);
 	}
 
+	.gain {
+		color: var(--gain-ink);
+	}
+
+	.loss {
+		color: var(--loss-ink);
+	}
+
 	.counter {
 		display: flex;
 		flex-wrap: wrap;
@@ -473,29 +370,6 @@
 	@media (max-width: 760px) {
 		.sheet {
 			grid-template-columns: 1fr;
-		}
-
-		.dock {
-			bottom: calc(var(--tab-bar-h) + env(safe-area-inset-bottom, 0px));
-			padding: var(--s-2) var(--s-3);
-		}
-
-		.read {
-			grid-template-columns: 1fr 1fr;
-			gap: var(--s-2) var(--s-4);
-		}
-
-		.read .bar,
-		.read .quiet {
-			grid-column: 1 / -1;
-		}
-
-		.why {
-			display: none;
-		}
-
-		.phone-why {
-			display: block;
 		}
 	}
 </style>

@@ -15,15 +15,16 @@ const maxAssetsPerSide = 12
 var ErrOfferNotFound = errors.New("nfldraft: no such open offer")
 
 // checkOffer is a member's offer read for shape: from a team the member
-// runs, to a computer team, something on at least one side, no asset twice.
+// runs, to a computer team, something on at least one side unless emptyOK
+// (a preview may ask for the values and suitors alone), no asset twice.
 // The answer names the field at fault, nil when the shape is right.
-func (d draft) checkOffer(o apitypes.NFLDraftOffer) map[string]string {
+func (d draft) checkOffer(o apitypes.NFLDraftOffer, emptyOK bool) map[string]string {
 	switch {
 	case !d.isMember(o.FromTeam):
 		return map[string]string{"from_team": "must be a team you run"}
 	case d.p.team(o.WithTeam) == nil || d.isMember(o.WithTeam):
 		return map[string]string{"with_team": "must be a team the computer runs"}
-	case len(o.Give)+len(o.Get) == 0:
+	case !emptyOK && len(o.Give)+len(o.Get) == 0:
 		return map[string]string{"give": "an offer needs at least one asset"}
 	case len(o.Give) > maxAssetsPerSide || len(o.Get) > maxAssetsPerSide:
 		return map[string]string{"give": fmt.Sprintf("at most %d assets a side", maxAssetsPerSide)}
@@ -57,14 +58,6 @@ func refKey(ref apitypes.NFLDraftAsset) string {
 		team = *ref.OriginalTeam
 	}
 	return pickKey(v(ref.Season), v(ref.Round), team, v(ref.CompSeq))
-}
-
-// preview is an offer's legality and its neutral balance for the member;
-// never the computer team's answer.
-func (d draft) preview(o apitypes.NFLDraftOffer) apitypes.NFLDraftTradePreview {
-	s := d.resolveOffer(o)
-	problems := d.problems(s)
-	return apitypes.NFLDraftTradePreview{Legal: len(problems) == 0, Problems: problems, NeutralBalance: points(d.neutralBalance(s))}
 }
 
 // propose is the computer team's answer to a member's offer, made at once

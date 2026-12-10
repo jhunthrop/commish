@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"slices"
+	"strconv"
 
 	"github.com/jhunthrop/commish/api/internal/apitypes"
 	"github.com/jhunthrop/commish/api/internal/auth"
@@ -208,8 +209,9 @@ func (h *Handler) pick(w http.ResponseWriter, r *http.Request) {
 	h.step(w, r, func(d draft) ([]apitypes.NFLDraftEvent, error) { return d.pickMember(in.ProspectId) })
 }
 
-// readOffer decodes an offer and checks its shape against the session.
-func (h *Handler) readOffer(w http.ResponseWriter, r *http.Request) (*Session, draft, apitypes.NFLDraftOffer, bool) {
+// readOffer decodes an offer and checks its shape against the session;
+// emptyOK lets a preview ask with nothing on either side.
+func (h *Handler) readOffer(w http.ResponseWriter, r *http.Request, emptyOK bool) (*Session, draft, apitypes.NFLDraftOffer, bool) {
 	var in apitypes.NFLDraftOffer
 	if !httpx.DecodeJSON(w, r, bodyLimit, &in) {
 		return nil, draft{}, in, false
@@ -222,7 +224,7 @@ func (h *Handler) readOffer(w http.ResponseWriter, r *http.Request) (*Session, d
 		writeEngineError(w, r, ErrDone)
 		return s, d, in, false
 	}
-	if fields := d.checkOffer(in); fields != nil {
+	if fields := d.checkOffer(in, emptyOK); fields != nil {
 		httpx.WriteInvalid(w, r, fields)
 		return s, d, in, false
 	}
@@ -230,14 +232,15 @@ func (h *Handler) readOffer(w http.ResponseWriter, r *http.Request) (*Session, d
 }
 
 func (h *Handler) preview(w http.ResponseWriter, r *http.Request) {
-	_, d, offer, ok := h.readOffer(w, r)
+	_, d, offer, ok := h.readOffer(w, r, true)
 	if ok {
-		httpx.WriteOK(w, r, http.StatusOK, d.preview(offer))
+		fill, _ := strconv.ParseBool(r.URL.Query().Get("fill"))
+		httpx.WriteOK(w, r, http.StatusOK, d.preview(offer, fill))
 	}
 }
 
 func (h *Handler) propose(w http.ResponseWriter, r *http.Request) {
-	s, d, offer, ok := h.readOffer(w, r)
+	s, d, offer, ok := h.readOffer(w, r, false)
 	if !ok {
 		return
 	}

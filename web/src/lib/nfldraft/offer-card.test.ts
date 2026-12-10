@@ -17,6 +17,7 @@ interface CardProps {
 	playerName: (id: string) => string;
 	busy: boolean;
 	onanswer: (offerId: string, accept: boolean) => void;
+	compact?: boolean;
 }
 
 const REASON = 'Chicago needs an edge rusher and wants No. 1 for Trent Abernathy.';
@@ -57,8 +58,8 @@ async function card(props: Partial<CardProps> = {}): Promise<string> {
 void test('the card names the club, the pick it wants, both sides and the reason', async () => {
 	const html = await card();
 	assert.ok(html.includes(DRAFT.offerFrom('CHI', 1)), 'Chicago wants No. 1');
-	assert.ok(html.includes('Pick 1'), 'what the member sends');
-	assert.ok(html.includes('Pick 6 and 2028 round 2'), 'what Chicago sends');
+	assert.ok(html.includes('No. 1'), 'what the member sends');
+	assert.ok(html.includes('No. 6 and 2028 round 2'), 'what Chicago sends');
 	assert.ok(html.includes(REASON), 'the reason sentence names the player and the need');
 	assert.ok(html.includes(`>${DRAFT.takeIt}<`) && html.includes(`>${DRAFT.noThanks}<`));
 	assert.doesNotMatch(html, /disabled/u);
@@ -67,4 +68,12 @@ void test('the card names the club, the pick it wants, both sides and the reason
 void test('a busy room holds both answers', async () => {
 	const html = await card({ busy: true });
 	assert.equal(html.match(/disabled/gu)?.length, 2);
+});
+
+void test('the trade screen draws the offer in one row: the club, what the member gets, both answers', async () => {
+	const html = await card({ compact: true });
+	assert.ok(html.includes(DRAFT.offerFrom('CHI', 1)));
+	assert.ok(html.includes(`${DRAFT.youGet}: No. 6 and 2028 round 2`));
+	assert.ok(html.includes(`>${DRAFT.takeIt}<`) && html.includes(`>${DRAFT.noThanks}<`));
+	assert.ok(!html.includes(DRAFT.offerOpen), 'the room says how long it stays open, not the row');
 });
