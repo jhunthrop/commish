@@ -121,3 +121,34 @@ what the subgroup shows.
 `python -m research.draftsim.value --task resign-gate-round4 --results PATH` runs once, on or after 2027-09-10,
 records the verdict on a pass and writes `docs/research/<date>-nfl-draft-resign-round4-results.md` and its JSON.
 Today's descriptive run writes `docs/research/2026-12-09-nfl-draft-resign-round4-describe.md` and its JSON.
+
+## Amendment A1 (2026-12-10, before the gate runs; motivated by the descriptive run)
+
+Committed after section 6's descriptive run and before any gate run. Section 0's holdout has no labels yet, so
+the gate still judges unseen events. The descriptive run is the reason for this amendment, and the results say
+so.
+
+**What the descriptive run showed.** Round 4 as preregistered moved the young first-round quarterbacks (Daniels
+0.34 to 0.67, Williams 0.45 to 0.77, Nix 0.41 to 0.72), but not the Chargers receivers drafted after round 1:
+McConkey 0.32, Harris 0.33, Lambert-Smith 0.33, Thompson 0.30, against Puka Nacua's 0.36. The cause is the
+selection that section 2 fixed only for first-rounders. A good rookie is usually extended in the league year
+before his deal's last season. His extension's lines then replace that season, so his rookie deal's event ends a
+season early, labeled re-signed. The rookie deals whose events end in their last season are mostly the ones
+the club did not extend. In the pack, every young player's deal ends in its last season, read a season or more
+before it.
+
+**A1.1. Window events for every rookie deal.** Section 2's option-window events extend to every `Drafted` or
+`UDFA` deal (not practice). The window season `W` is `S + 3` for a first-round deal, as before, and the deal's
+nominal last season `S + years - 1` for any other. A deal qualifies when its non-void lines reach `W - 1`, so
+a deal extended before its last season counts. A first-round deal extended after its third season now counts
+too. Features read `W` as before. The option status reads `known_by = W - 1`: *not yet decided* for a
+first-round deal, *not eligible* for the others. The label is held in `W + 1`: the deal runs on with the club,
+or he has another deal with the club signed by league year `W + 1`.
+
+**A1.2. One added feature, `rookie_window`.** It is 1 when the deal is a rookie deal and the read's `known_by`
+is before its window season `W`, and 0 otherwise. It is 1 on every window event and 0 on every ordinary event
+that ends at or after `W`. In the pack it is 1 for a rookie deal whose window season is after
+`min(E, draft year - 1)`. It has no monotone constraint.
+
+Everything else is unchanged: the model, the thresholds, the subgroup check, the holdout and the ship rule. The
+descriptive run is repeated under A1 and both runs are reported.
