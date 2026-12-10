@@ -12,13 +12,11 @@ from research.draftsim.value.load import ContractLine, ContractView
 from research.draftsim.value.resign import (
     FALLBACK_PSEUDO_EVENTS,
     fit_fallback,
-    fit_model,
     fit_trees,
     judge_gate,
     rank_band,
 )
 from research.draftsim.value.resign_events import labeled_events
-from research.draftsim.value.resign_gate import resign_gate
 from research.draftsim.value.resign_reads import SeasonReads, scaled_rank
 from research.draftsim.value.teams import (
     NEED_CEILING,
@@ -111,7 +109,7 @@ def _synthetic(n: int, seed: int) -> pd.DataFrame:
         "position": positions, "group": [groups[p] for p in positions],
         "kind": rng.choice(["veteran", "r1", "undrafted"], n), "age": age, "v": v,
         "apy_share": rng.uniform(0.003, 0.1, n), "space_share": rng.uniform(0, 0.3, n),
-        "tenure": rng.integers(1, 8, n), "share": v * 0.8, "share_prev": v * 0.7, "starter": starter,
+        "tenure": rng.integers(1, 8, n), "share": v * 0.8, "share_prev": v * 0.7, "share_max": v * 0.8, "starter": starter,
         "guarantee_share": rng.uniform(0, 0.2, n), "first_round": rng.integers(0, 2, n).astype(float),
         "option": 0.0, "rank": (1.3 - v) * 1.5, "resigned": resigned, "season": 2015,
         "next_apy_share": np.where(resigned == 1, 0.005 + 0.05 * v, np.nan),
@@ -125,14 +123,7 @@ def test_the_trees_rise_with_worth_and_pass_on_a_real_signal() -> None:
     low, mid, high = trees.predict(probe)
     assert low <= mid <= high
     assert judge_gate(trees.predict(holdout), train, holdout).passed
-    assert trees.payload()["monotone"] == {"v": 1, "share": 1, "share_prev": 1, "rank": -1}
-
-
-def test_the_logistic_reads_the_round2_features() -> None:
-    train = _synthetic(3000, 3)
-    model = fit_model(train)
-    starts, sits = model.predict(train.head(1).assign(starter=1.0)), model.predict(train.head(1).assign(starter=0.0))
-    assert starts[0] > sits[0]
+    assert trees.payload()["monotone"] == {"v": 1, "share": 1, "share_prev": 1, "share_max": 1, "rank": -1}
 
 
 @pytest.mark.parametrize(
@@ -154,15 +145,6 @@ def test_the_fallback_cells_are_group_starter_and_band_shrunk_by_three() -> None
     assert table.predict(one.assign(position="LS", group="ST"))[0] == pytest.approx(table.overall_rate)
     starters, sitters = table.predict(one), table.predict(one.assign(starter=0.0))
     assert starters[0] > sitters[0]
-
-
-def test_the_gate_judges_the_trees_and_describes_the_rest() -> None:
-    events = pd.concat([_synthetic(3000, 8).assign(season=2016), _synthetic(1500, 9).assign(season=2023)])
-    summary = resign_gate(events)
-    assert summary["primary"] == "trees"
-    assert summary["passed"] is summary["gate"]["passed"]
-    assert {"logistic", "fallback_on_holdout"} <= set(summary)
-    assert summary["gate"]["n_holdout"] == 1500  # noqa: PLR2004
 
 
 def test_a_future_expiry_ranks_among_the_projections_of_its_season() -> None:

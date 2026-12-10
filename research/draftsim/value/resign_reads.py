@@ -1,9 +1,11 @@
-"""A PLAYER'S SEASON AS THE RE-SIGN ROUND 2 READS IT (Lane 320, round 2 preregistration 2.1, 2.2, 2.6).
+"""A PLAYER'S SEASON AS THE RE-SIGN MODELS READ IT (Lane 320, round 2 preregistration 2.1, 2.2, 2.6; Lane 321,
+round 3 preregistration 2).
 
 `SeasonReads.of` takes the value model's player seasons (`onfield_values`) and answers, for a player and a
-season: his snap share then and the season before, whether his depth slot at his club (Lane 318's order by the
-club's own phase total) is inside the position's starters, and his worth's rank at his position league-wide over
-`32 x starters`. A season he has no row in reads 0, not a starter, and one past the last.
+season: his snap share then and the season before and the larger of the two, whether his depth slot at his club
+(Lane 318's order by the club's own phase total) was inside the position's starters in either of those two
+seasons, and his worth's rank at his position league-wide over `32 x starters`. A season he has no row in reads
+0, not a starter, and one past the last.
 """
 
 from collections.abc import Mapping
@@ -30,8 +32,12 @@ def scaled_rank(v: float, pool: np.ndarray, position: str) -> float:
 class SeasonRead:
     share: float
     share_prev: float
-    starter: bool
+    starter: bool  # started in the season or the one before (round 3)
     rank: float  # scaled worth rank: 1/32 is the best quarterback, 1.0 the last starter's rank
+
+    @property
+    def share_max(self) -> float:
+        return max(self.share, self.share_prev)
 
 
 @dataclass(frozen=True)
@@ -72,6 +78,6 @@ class SeasonReads:
         return SeasonRead(
             self.shares.get((player, season), 0.0),
             self.shares.get((player, season - 1), 0.0),
-            (player, season) in self.starts,
+            (player, season) in self.starts or (player, season - 1) in self.starts,
             self.rank(player, position, season),
         )

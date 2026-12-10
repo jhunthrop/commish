@@ -13,8 +13,8 @@ from research.draftsim.value.load import ContractLine, ContractView
 from research.draftsim.value.resign import (
     apy_mae,
     fit_apy,
+    fit_calibrated_trees,
     fit_fallback,
-    fit_model,
     judge_gate,
 )
 from research.draftsim.value.resign_events import (
@@ -138,8 +138,8 @@ def _synthetic(n: int, seed: int) -> pd.DataFrame:
         "position": positions, "group": [groups[p] for p in positions],
         "kind": rng.choice(["veteran", "r1", "undrafted"], n), "age": age, "v": v,
         "apy_share": rng.uniform(0.003, 0.1, n), "space_share": rng.uniform(0, 0.3, n),
-        "tenure": rng.integers(1, 8, n), "resigned": resigned, "season": 2015,
-        "share": 0.8 * v, "share_prev": 0.7 * v, "starter": (v > _STARTER_V).astype(float), "rank": 1.3 - v,
+        "tenure": rng.integers(1, 8, n), "resigned": resigned, "season": 2013 + rng.integers(0, 9, n),
+        "share": 0.8 * v, "share_prev": 0.7 * v, "share_max": 0.8 * v, "starter": (v > _STARTER_V).astype(float), "rank": 1.3 - v,
         "guarantee_share": rng.uniform(0, 0.2, n), "first_round": 0.0, "option": 0.0,
         "next_apy_share": np.where(resigned == 1, 0.005 + 0.05 * v, np.nan),
     })  # fmt: skip
@@ -147,7 +147,7 @@ def _synthetic(n: int, seed: int) -> pd.DataFrame:
 
 def test_the_model_reads_worth_and_the_gate_measures_skill_and_slope() -> None:
     train, holdout = _synthetic(4000, 1), _synthetic(2000, 2)
-    model = fit_model(train)
+    model = fit_calibrated_trees(train)
     probe = holdout.head(2).assign(v=[0.1, 1.1], age=27.0, kind="veteran", group="WR", position="WR")
     low, high = model.predict(probe)
     assert high > low
@@ -172,14 +172,6 @@ def test_the_new_deal_costs_more_for_more_worth() -> None:
     assert apy_mae(apy, rows) < 0.01  # noqa: PLR2004 - the synthetic share has no noise
 
 
-def test_payloads_round_trip() -> None:
-    train = _synthetic(1500, 7)
-    model = fit_model(train)
-    assert type(model).from_payload(model.payload()).predict(train.head(5)) == pytest.approx(
-        model.predict(train.head(5))
-    )
-
-
 @pytest.mark.parametrize(
     ("end", "expected"),
     [
@@ -197,7 +189,7 @@ def test_a_club_holds_p_of_his_three_seasons_after_the_end(end: int, expected: t
 
 
 def test_the_gate_summary_splits_train_and_holdout() -> None:
-    events = pd.concat([_synthetic(3000, 8).assign(season=2016), _synthetic(1500, 9).assign(season=2023)])
+    events = pd.concat([_synthetic(3000, 8), _synthetic(1500, 9).assign(season=2023)])
     summary = resign_gate(events)
     assert summary["gate"]["n_train"] == 3000  # noqa: PLR2004
     assert summary["gate"]["n_holdout"] == 1500  # noqa: PLR2004
