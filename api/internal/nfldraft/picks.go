@@ -29,6 +29,17 @@ const (
 	// 6th) still goes near where the consensus has him.
 	slidePullTop  = 32
 	slidePullRate = 0.08
+	// pickWorthExponent compresses the rookie-deal worth in the score
+	// (Lane 330). A quarterback's worth is about twice another position's
+	// at the same board rank (37 for the 7th prospect against 23 for the
+	// 8th), and the board's prior already carries the consensus order, so
+	// at full weight worth alone lifted quarterbacks past it: 4.30 in
+	// round 1 a draft on the 2027 pack against history's 3.13, and 3.35
+	// with worth out of the score. Need was not the cause: with need out
+	// too the count stayed 4.48. At 0.25 the count is 3.79, inside the
+	// need gate's band, and a top-32 player lasts past pick 64 in 2.0% of
+	// drafts (below 0.15 the slide gate fails, at 6.5%).
+	pickWorthExponent = 0.25
 )
 
 // The specialists' rule (Lane 319). Public boards rank kickers, punters
@@ -69,7 +80,7 @@ func (d draft) pickScore(team string, f frame, c *holdings, pr *Prospect, overal
 	}
 	slack := reachSlack + reachSlackRate*float64(overall)
 	prior := 1 / (1 + math.Exp((float64(placeOf(pr)-overall)-slack)/reachScale))
-	return f.needOf(pr.Position) * c.depthFit(pr) * pref * d.pickWorth(f, pr, overall) * prior * slidePull(pr, overall)
+	return f.needOf(pr.Position) * c.depthFit(pr) * pref * math.Pow(d.pickWorth(f, pr, overall), pickWorthExponent) * prior * slidePull(pr, overall)
 }
 
 // slidePull is the top of the board's pull past a prospect's rank.

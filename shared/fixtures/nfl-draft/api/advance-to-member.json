@@ -10,34 +10,34 @@
       {
         "kind": "pick",
         "overall": 4,
-        "prospect_id": "cfbd:9900006",
+        "prospect_id": "cfbd:9900003",
         "team": "LV"
       },
       {
         "kind": "pick",
         "overall": 5,
-        "prospect_id": "cfbd:9900003",
+        "prospect_id": "cfbd:9900005",
         "team": "NYJ"
       },
       {
         "kind": "offer",
         "offer_id": "o2",
-        "team": "NYJ",
+        "team": "NYG",
         "trade": {
           "from_team": "CHI",
           "get": [
             {
               "comp_seq": 0,
               "kind": "pick",
-              "original_team": "NYJ",
-              "overall": 13,
+              "original_team": "NYG",
+              "overall": 11,
               "round": 2,
               "season": 2027
             },
             {
               "comp_seq": 0,
               "kind": "pick",
-              "original_team": "NYJ",
+              "original_team": "NYG",
               "round": 2,
               "season": 2029
             }
@@ -52,18 +52,18 @@
               "season": 2027
             }
           ],
-          "with_team": "NYJ"
+          "with_team": "NYG"
         }
       }
     ],
     "session": {
       "board": [
         {
-          "board_rank": 5,
-          "name": "Cole Easterly",
-          "position": "IDL",
-          "prospect_id": "cfbd:9900005",
-          "school": "Iowa"
+          "board_rank": 6,
+          "name": "Keon Fairbanks",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900006",
+          "school": "Georgia"
         },
         {
           "board_rank": 7,
@@ -573,22 +573,22 @@
       "pack_version": "2027-20261209T0500Z",
       "pending_offers": [
         {
-          "need_position": "IDL",
+          "need_position": "OT",
           "offer": {
             "from_team": "CHI",
             "get": [
               {
                 "comp_seq": 0,
                 "kind": "pick",
-                "original_team": "NYJ",
-                "overall": 13,
+                "original_team": "NYG",
+                "overall": 11,
                 "round": 2,
                 "season": 2027
               },
               {
                 "comp_seq": 0,
                 "kind": "pick",
-                "original_team": "NYJ",
+                "original_team": "NYG",
                 "round": 2,
                 "season": 2029
               }
@@ -603,21 +603,21 @@
                 "season": 2027
               }
             ],
-            "with_team": "NYJ"
+            "with_team": "NYG"
           },
           "offer_id": "o2",
           "reasons": [
             {
               "amount": null,
               "code": "frame_gain",
-              "team": "NYJ",
-              "text": "New York Jets needs a defensive tackle and wants No. 6 for Cole Easterly."
+              "team": "NYG",
+              "text": "New York Giants needs an offensive tackle and wants No. 6 for Jonah Ingraham."
             },
             {
-              "amount": 2.3,
+              "amount": 1.8,
               "code": "frame_gain",
               "team": "CHI",
-              "text": "You get the No. 13 pick and New York Jets's 2029 second-round pick for No. 6, 2.3 points more than you give."
+              "text": "You get the No. 11 pick and New York Giants's 2029 second-round pick for No. 6, 1.8 points more than you give."
             }
           ]
         }
@@ -648,18 +648,18 @@
           "via": "pick"
         },
         {
-          "name": "Keon Fairbanks",
+          "name": "Landry Calloway",
           "overall": 4,
-          "position": "EDGE",
-          "prospect_id": "cfbd:9900006",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "LV",
           "via": "pick"
         },
         {
-          "name": "Landry Calloway",
+          "name": "Cole Easterly",
           "overall": 5,
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
+          "position": "IDL",
+          "prospect_id": "cfbd:9900005",
           "team": "NYJ",
           "via": "pick"
         }

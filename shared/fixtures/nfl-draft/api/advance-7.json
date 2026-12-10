@@ -469,26 +469,26 @@
           "via": "pick"
         },
         {
-          "name": "Keon Fairbanks",
+          "name": "Landry Calloway",
           "overall": 4,
-          "position": "EDGE",
-          "prospect_id": "cfbd:9900006",
+          "position": "RB",
+          "prospect_id": "cfbd:9900003",
           "team": "LV",
           "via": "pick"
         },
         {
-          "name": "Landry Calloway",
+          "name": "Cole Easterly",
           "overall": 5,
-          "position": "RB",
-          "prospect_id": "cfbd:9900003",
+          "position": "IDL",
+          "prospect_id": "cfbd:9900005",
           "team": "NYJ",
           "via": "pick"
         },
         {
-          "name": "Cole Easterly",
+          "name": "Keon Fairbanks",
           "overall": 6,
-          "position": "IDL",
-          "prospect_id": "cfbd:9900005",
+          "position": "EDGE",
+          "prospect_id": "cfbd:9900006",
           "team": "CHI",
           "via": "pick"
         },
@@ -501,18 +501,18 @@
           "via": "pick"
         },
         {
-          "name": "Jonah Ingraham",
+          "name": "Dorian Gladwell",
           "overall": 8,
-          "position": "OT",
-          "prospect_id": "cfbd:9900009",
+          "position": "CB",
+          "prospect_id": "cfbd:9900007",
           "team": "KC",
           "via": "pick"
         },
         {
-          "name": "Dorian Gladwell",
+          "name": "Jonah Ingraham",
           "overall": 9,
-          "position": "CB",
-          "prospect_id": "cfbd:9900007",
+          "position": "OT",
+          "prospect_id": "cfbd:9900009",
           "team": "TEN",
           "via": "pick"
         },
@@ -541,26 +541,26 @@
           "via": "pick"
         },
         {
-          "name": "Isaac Lockridge",
+          "name": "Garrett Okonkwo-Hale",
           "overall": 13,
-          "position": "LB",
-          "prospect_id": "cfbd:9900012",
+          "position": "QB",
+          "prospect_id": "cfbd:9900015",
           "team": "NYJ",
           "via": "pick"
         },
         {
-          "name": "Malik Northcutt",
+          "name": "Isaac Lockridge",
           "overall": 14,
-          "position": "TE",
-          "prospect_id": "cfbd:9900014",
+          "position": "LB",
+          "prospect_id": "cfbd:9900012",
           "team": "CHI",
           "via": "pick"
         },
         {
-          "name": "Garrett Okonkwo-Hale",
+          "name": "Malik Northcutt",
           "overall": 15,
-          "position": "QB",
-          "prospect_id": "cfbd:9900015",
+          "position": "TE",
+          "prospect_id": "cfbd:9900014",
           "team": "CHI",
           "via": "pick"
         },
