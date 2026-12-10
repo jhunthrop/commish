@@ -4,20 +4,38 @@
 	import NeedBadge from './NeedBadge.svelte';
 	import PosTag from './PosTag.svelte';
 	import { teamName } from './teams.ts';
-	import { DRAFT, assetList, assetWords, money, points, tone } from './words.ts';
-	import type { DraftSession, TeamGrade } from './types.ts';
+	import { DASH, DRAFT, assetList, assetWords, capFigure, points, tone } from './words.ts';
+	import type { DraftSession, PickGrade, TeamGrade } from './types.ts';
 	import './table.css';
+
+	/** The drafts a grade is measured against (contracts §5). */
+	const DRAFTS = 200;
 
 	interface Props {
 		grade: TeamGrade;
 		session: DraftSession;
 		playerName: (id: string) => string;
+		/** Board ranks the room saw, by prospect id: a pick's rank where its grade carries none. */
+		ranks: ReadonlyMap<string, number>;
 	}
 
-	let { grade, session, playerName }: Props = $props();
+	let { grade, session, playerName, ranks }: Props = $props();
 
-	const facts = $derived([
-		{ label: DRAFT.betterThan, value: `${String(Math.round(grade.percentile))}%`, tone: null },
+	interface Fact {
+		label: string;
+		value: string;
+		tone: 'gain' | 'loss' | null;
+		/** A figure in words, set in the body face. */
+		words?: boolean;
+	}
+
+	const facts = $derived<Fact[]>([
+		{
+			label: DRAFT.betterThan,
+			value: DRAFT.ofDrafts(grade.percentile, DRAFTS),
+			tone: null,
+			words: true
+		},
 		{
 			label: DRAFT.rosterValue,
 			value: points(grade.roster_value_change),
@@ -26,9 +44,20 @@
 		{ label: DRAFT.partPicks, value: points(grade.parts.picks), tone: tone(grade.parts.picks) },
 		{ label: DRAFT.partTrades, value: points(grade.parts.trades), tone: tone(grade.parts.trades) },
 		{ label: DRAFT.partCap, value: points(grade.parts.cap), tone: tone(grade.parts.cap) },
-		{ label: DRAFT.capSpaceChange, value: money(grade.cap_change), tone: tone(grade.cap_change) }
+		...(grade.space_after === undefined
+			? []
+			: [
+					{
+						label: DRAFT.capAfter,
+						value: capFigure(grade.space_after),
+						tone: grade.space_after < 0 ? ('loss' as const) : null
+					}
+				]),
+		{ label: DRAFT.capSpaceChange, value: capFigure(grade.cap_change), tone: null }
 	]);
 	const drafted = $derived(new Map(session.picks.map((pick) => [pick.overall, pick])));
+	const rankOf = (pick: PickGrade): number | null =>
+		pick.board_rank ?? ranks.get(pick.prospect_id) ?? null;
 </script>
 
 <section class="team" aria-label={teamName(grade.team)}>
@@ -41,7 +70,7 @@
 					{#each facts as fact (fact.label)}
 						<div>
 							<dt>{fact.label}</dt>
-							<dd class={fact.tone ?? ''}>{fact.value}</dd>
+							<dd class="{fact.tone ?? ''} {fact.words ? 'words' : ''}">{fact.value}</dd>
 						</div>
 					{/each}
 				</dl>
@@ -56,20 +85,28 @@
 			<thead>
 				<tr>
 					<th class="n">{DRAFT.pick}</th><th>{DRAFT.prospect}</th><th>{DRAFT.position}</th>
-					<th class="n">{DRAFT.vsSlot}</th><th>{DRAFT.need}</th><th class="n">{DRAFT.grade}</th>
+					<th class="n">{DRAFT.boardRank}</th>
+					<th class="n wide">{DRAFT.vsSlot}</th><th class="wide">{DRAFT.need}</th><th class="n"
+						>{DRAFT.grade}</th
+					>
 				</tr>
 			</thead>
 			<tbody>
 				{#each grade.picks as pick (pick.overall)}
 					{@const who = drafted.get(pick.overall)}
+					{@const rank = rankOf(pick)}
 					<tr>
 						<td class="num">{pick.overall}</td>
-						<td><span class="who">{who?.name ?? DRAFT.unnamed}</span></td>
+						<td class="text">
+							<span class="who">{who?.name ?? DRAFT.unnamed}</span>
+							{#if pick.reason}<span class="why">{pick.reason}</span>{/if}
+						</td>
 						<td
 							>{#if who}<PosTag position={who.position} />{/if}</td
 						>
-						<td class="num {tone(pick.value_vs_slot) ?? ''}">{points(pick.value_vs_slot)}</td>
-						<td><NeedBadge level={pick.need_fit} /></td>
+						<td class="num">{rank ?? DASH}</td>
+						<td class="num wide {tone(pick.value_vs_slot) ?? ''}">{points(pick.value_vs_slot)}</td>
+						<td class="wide"><NeedBadge level={pick.need_fit} /></td>
 						<td class="num">{pick.letter}</td>
 					</tr>
 				{/each}
@@ -107,6 +144,9 @@
 							>
 							<td class="num">{trade.letter}</td>
 						</tr>
+						{#if trade.reason}
+							<tr class="reason-row"><td colspan="6" class="why">{trade.reason}</td></tr>
+						{/if}
 					{/each}
 				</tbody>
 			</table>
@@ -154,6 +194,31 @@
 		font-weight: 700;
 		font-size: var(--t-xl);
 		line-height: 1.05;
+	}
+
+	dd.words {
+		font-family: var(--font-ui);
+		font-size: var(--t-md);
+		font-weight: 600;
+		line-height: 1.6;
+	}
+
+	.text {
+		white-space: normal;
+	}
+
+	.why {
+		display: block;
+		color: var(--ink-2);
+		font-size: var(--t-sm);
+		white-space: normal;
+		line-height: 1.3;
+		padding-bottom: 6px;
+	}
+
+	.reason-row td {
+		height: auto;
+		padding-top: 0;
 	}
 
 	.gain {

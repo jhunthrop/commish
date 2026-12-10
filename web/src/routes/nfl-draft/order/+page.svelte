@@ -5,7 +5,7 @@
 	import FactStrip from '#lib/ui/FactStrip.svelte';
 	import Panel from '#lib/ui/Panel.svelte';
 	import ProblemLine from '#lib/ui/ProblemLine.svelte';
-	import Shell from '#lib/ui/Shell.svelte';
+	import DraftShell from '#lib/nfldraft/DraftShell.svelte';
 	import Verb from '#lib/ui/Verb.svelte';
 	import { nflDraft } from '#lib/nfldraft/api.ts';
 	import { orderFacts, showsTiebreaks, tiebreakOf } from '#lib/nfldraft/order-facts.ts';
@@ -31,7 +31,7 @@
 	<title>{DRAFT.orderTitle} · Commish</title>
 </svelte:head>
 
-<Shell title={DRAFT.section} active="mock">
+<DraftShell>
 	{#snippet tail()}
 		<Verb href={resolve('/nfl-draft')}>{DRAFT.startOne}</Verb>
 	{/snippet}
@@ -82,7 +82,7 @@
 		{/if}
 		{#if error}<ProblemLine>{problemWords(error)}</ProblemLine>{/if}
 	</div>
-</Shell>
+</DraftShell>
 
 <style>
 	.page {

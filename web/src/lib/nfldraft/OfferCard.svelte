@@ -4,10 +4,7 @@
 	import Quiet from '#lib/ui/Quiet.svelte';
 	import { overallOf } from './model.ts';
 	import { DRAFT, assetList, assetWords } from './words.ts';
-	import type { DraftSession, Reason } from './types.ts';
-	import type { components } from '#lib/api/types.ts';
-
-	type PendingOffer = components['schemas']['NFLDraftPendingOffer'];
+	import type { DraftSession, PendingOffer, Reason } from './types.ts';
 
 	interface Props {
 		pending: PendingOffer;
@@ -35,11 +32,12 @@
 			.filter((overall): overall is number => overall !== null)
 			.sort((a, b) => a - b)[0] ?? null
 	);
+	const title = $derived(DRAFT.offerFrom(offer.with_team, upTo));
 	const reasons = $derived(pending.reasons.map((reason: Reason) => reason.text));
 </script>
 
-<Panel padding="sm" edge="accent" as="section" label={DRAFT.offerFrom(offer.with_team, upTo)}>
-	<PanelHead title={DRAFT.offerFrom(offer.with_team, upTo)} aside={DRAFT.offerOpen} />
+<Panel padding="sm" edge="accent" as="section" label={title}>
+	<PanelHead {title} />
 	<dl class="sides">
 		<div>
 			<dt>{DRAFT.youSend}</dt>
@@ -58,6 +56,7 @@
 		<Quiet size="sm" disabled={busy} onclick={() => onanswer(pending.offer_id, false)}
 			>{DRAFT.noThanks}</Quiet
 		>
+		<span class="open">{DRAFT.offerOpen}</span>
 	</div>
 </Panel>
 
@@ -78,6 +77,7 @@
 
 	dd {
 		margin: 2px 0 0;
+		font-weight: 600;
 	}
 
 	.reason {
@@ -88,7 +88,16 @@
 
 	.acts {
 		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
 		gap: var(--s-2);
 		margin-top: var(--s-2);
+	}
+
+	.open {
+		color: var(--ink-3);
+		font-size: var(--t-xs);
+		letter-spacing: var(--track-label);
+		text-transform: uppercase;
 	}
 </style>

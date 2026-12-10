@@ -10,9 +10,11 @@
 		yourNext: number | null;
 		/** The member's clock as m:ss, or null when it is off or not the member's turn. */
 		clock: string | null;
+		/** The acting club's top needs line, "Los Angeles Chargers need: OT, LB, IOL", or null. */
+		needs: string | null;
 	}
 
-	let { overall, team, round, yourNext, clock }: Props = $props();
+	let { overall, team, round, yourNext, clock, needs }: Props = $props();
 </script>
 
 <div class="bug" role="status">
@@ -29,12 +31,19 @@
 	{#if clock !== null}<div class="cell">
 			<span class="k">{DRAFT.clock}</span><span class="v">{clock}</span>
 		</div>{/if}
+	{#if needs !== null || yourNext !== null}
+		<div class="strip">
+			{#if needs !== null}<span>{needs}</span>{/if}
+			{#if yourNext !== null}<span class="phone">{DRAFT.yourNextPick(yourNext)}</span>{/if}
+		</div>
+	{/if}
 </div>
 
 <style>
 	.bug {
 		display: flex;
 		align-items: stretch;
+		flex-wrap: wrap;
 		background: var(--scoreboard);
 		color: var(--scoreboard-ink);
 		border-radius: var(--r-md);
@@ -49,7 +58,8 @@
 		border-right: 1px solid var(--scoreboard-line);
 	}
 
-	.cell:last-child {
+	.cell:last-child,
+	.cell:has(+ .strip) {
 		border-right: 0;
 	}
 
@@ -65,6 +75,21 @@
 		font-weight: 800;
 		font-size: 28px;
 		line-height: 1.05;
+	}
+
+	.strip {
+		flex-basis: 100%;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s-1) var(--s-4);
+		padding: 6px 16px;
+		border-top: 1px solid var(--scoreboard-line);
+		font-size: var(--t-sm);
+		font-weight: 600;
+	}
+
+	.strip .phone {
+		display: none;
 	}
 
 	.lit {
@@ -99,6 +124,14 @@
 
 		.wide {
 			display: none;
+		}
+
+		.strip {
+			padding: 6px 10px;
+		}
+
+		.strip .phone {
+			display: inline;
 		}
 	}
 </style>

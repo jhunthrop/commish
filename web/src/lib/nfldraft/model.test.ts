@@ -88,12 +88,14 @@ void test('an offer toggles an asset on and off without touching the other side'
 	assert.notEqual(assetKey(pick(2027, 1, 'TEN')), assetKey(pick(2028, 1, 'TEN')));
 });
 
-void test('the board filters by the needs the team names high or medium, and by position', () => {
+void test('the board filters by the needs the team names high, and by position', () => {
 	const session = created();
 	const ten = session.teams.find((t) => t.team === 'TEN');
 	const needs = filterBoard(session.board, ten, 'needs');
 	assert.ok(needs.length > 0);
-	const named = new Set((ten?.needs ?? []).filter((n) => n.level !== 'low').map((n) => n.position));
+	const named = new Set(
+		(ten?.needs ?? []).filter((n) => n.level === 'high').map((n) => n.position)
+	);
 	assert.ok(needs.every((p) => named.has(p.position)));
 	assert.ok(!named.has('WR'));
 	assert.ok(filterBoard(session.board, ten, 'QB').every((p) => p.position === 'QB'));

@@ -167,7 +167,7 @@ async function setup(page: Page, tag: string): Promise<void> {
 	await page.waitForURL(/\/nfl-draft\/[0-9a-f-]+\?pace=paced$/, { timeout: READY_MS });
 }
 
-async function opening(page: Page, tag: string): Promise<void> {
+async function opening(page: Page, tag: string, width: number): Promise<void> {
 	const bug = page.locator('.bug');
 	await bug.waitFor({ timeout: READY_MS });
 	check(`room ${tag}`, /tennessee/iu.test(await bug.innerText()), 'the bug names Tennessee');
@@ -179,28 +179,50 @@ async function opening(page: Page, tag: string): Promise<void> {
 	);
 	await guard(page, `room ${tag}`);
 	await shot(page, `room-${tag}.png`);
-	await page.getByRole('button', { name: DRAFT.noThanks }).click();
-	await page.getByText(DRAFT.offerOpen).waitFor({ state: 'detached', timeout: READY_MS });
-	await page.locator('body').press('Enter');
-	await clockAt(page, '6');
 	check(
 		`room ${tag}`,
-		(await page.getByText('Trent Abernathy').count()) > 0,
+		(await page.getByRole('button', { name: DRAFT.clockOff }).count()) > 0,
+		'the clock control says what it does'
+	);
+	check(`room ${tag}`, (await page.getByText('PPR').count()) === 0, 'no fantasy scoring switch');
+	await page.getByRole('button', { name: DRAFT.noThanks }).click();
+	await page.getByText(DRAFT.offerOpen).waitFor({ state: 'detached', timeout: READY_MS });
+	await page.locator('table.board .name').first().click();
+	await page.getByRole('dialog').waitFor({ timeout: READY_MS });
+	check(
+		`room ${tag}`,
+		(await page.getByRole('dialog').getByText(DRAFT.consensus).count()) > 0,
+		'a prospect tap opens his shelf'
+	);
+	await shot(page, `room-shelf-${tag}.png`);
+	await page.getByRole('button', { name: DRAFT.close }).click();
+	await page.locator('body').press('Enter');
+	await clockAt(page, '6');
+	if (width === PHONE) await page.getByRole('button', { name: DRAFT.soFar }).click();
+	check(
+		`room ${tag}`,
+		await page.locator('.stream').getByText('Trent Abernathy').isVisible(),
 		"the draft so far names pick 1 from the session's picks"
 	);
+	await shot(page, `room-stream-${tag}.png`);
+	if (width === PHONE) await page.getByRole('button', { name: DRAFT.board, exact: true }).click();
 }
 
 async function trade(page: Page, tag: string, width: number): Promise<void> {
 	await page.getByRole('button', { name: DRAFT.trade, exact: true }).click();
-	await page.getByRole('button', { name: 'Dallas', exact: true }).click();
+	await page.getByRole('button', { name: /^Dallas, No\. / }).click();
 	const chicago = page.getByRole('region', { name: DRAFT.sends('CHI') });
 	const dallas = page.getByRole('region', { name: DRAFT.sends('DAL') });
+	// Picks only by default: the later years and the players open on a tap (Lane 323).
+	await chicago.getByText(/^Players \(/u).click({ timeout: READY_MS });
 	await chicago.getByText('Rafael Ashdown').waitFor({ timeout: READY_MS });
-	await dallas.locator('table').nth(1).waitFor({ timeout: READY_MS });
+	await dallas.getByText(/^Players \(/u).waitFor({ timeout: READY_MS });
+	await chicago.getByText(/^Future picks \(/u).click();
+	await dallas.getByText(/^Future picks \(/u).click();
 	check(
 		`trade ${tag}`,
-		(await chicago.getByText(DRAFT.deadIfTraded).count()) === 1,
-		'the dead if traded column'
+		(await chicago.getByText(DRAFT.deadMeans).count()) === 1,
+		'the dead if traded column says what it means in its header'
 	);
 	check(
 		`trade ${tag}`,
@@ -216,7 +238,12 @@ async function trade(page: Page, tag: string, width: number): Promise<void> {
 	await chicago.getByLabel('2028 round 2', { exact: true }).check();
 	await dallas.getByLabel('2028 round 1', { exact: true }).check();
 	await page.getByText(DRAFT.yes, { exact: true }).waitFor({ timeout: READY_MS });
-	check(`trade ${tag}`, (await page.getByText('+10.8').count()) > 0, 'the even read, live');
+	check(`trade ${tag}`, (await page.getByText('+10.8').count()) > 0, 'the value to everyone, live');
+	check(
+		`trade ${tag}`,
+		await page.getByRole('button', { name: DRAFT.send('DAL') }).isVisible(),
+		'Send is pinned in view'
+	);
 	check(
 		`trade ${tag}`,
 		(await page.getByText(DRAFT.saysNo('DAL')).count()) === 0,
@@ -235,6 +262,11 @@ async function trade(page: Page, tag: string, width: number): Promise<void> {
 	await shot(page, `trade-answer-${tag}.png`);
 	await page.getByRole('button', { name: DRAFT.takeCounter }).click();
 	await page.locator('table.board').waitFor({ timeout: READY_MS });
+	await page
+		.locator('p.done')
+		.getByText(/^Done\. You now have /u)
+		.waitFor({ timeout: READY_MS });
+	await shot(page, `room-after-trade-${tag}.png`);
 }
 
 async function finish(page: Page, tag: string): Promise<void> {
@@ -259,6 +291,16 @@ async function finish(page: Page, tag: string): Promise<void> {
 		(await page.getByText('2028 round 2 and 2029 round 2').count()) > 0,
 		"Chicago's trade in words"
 	);
+	check(
+		`results ${tag}`,
+		(await page.getByRole('region', { name: DRAFT.allPicks }).locator('tbody tr').count()) > 0,
+		'the whole draft, every pick'
+	);
+	check(
+		`results ${tag}`,
+		(await page.getByText(/^\d+% of 200 drafts$/u).count()) > 0,
+		'better than reads in order'
+	);
 	await guard(page, `results ${tag}`);
 	await shot(page, `results-${tag}.png`);
 }
@@ -270,7 +312,7 @@ async function run(theme: string, width: number): Promise<void> {
 	await door(page, tag);
 	await orderPage(page, tag);
 	await setup(page, tag);
-	await opening(page, tag);
+	await opening(page, tag, width);
 	await trade(page, tag, width);
 	await finish(page, tag);
 	await ctx.close();
