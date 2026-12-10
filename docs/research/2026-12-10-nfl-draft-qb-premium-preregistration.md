@@ -136,3 +136,25 @@ published only on a pass, and the pack reads it from there.
 
 The next `draftsim/gates` record on dev, the previous one with `qb_veteran_premium = q`. A dev pack is then
 built with `--out` into a scratch folder and Herbert's neutral value read from it. Production is not written.
+
+## Amendments
+
+**A1 (2026-12-10, founder ruling via the coordinator, written before any number of it was read).** The
+results of sections 2 to 4 stand as run: `q*` 2.456, interval 0.768 to 3.313, shipped `q` 1.0 by section 2.3,
+gate 2 failed. The founder: "If Mahomes, Allen, or Burrow were ever traded it would likely cost 4+ 1s."
+Watson's price came despite his baggage. The shipped `q` is now set from an elite-quarterback anchor:
+
+1. `q` is the value at which the median neutral receiving value (the engine's `playerValue` in its neutral
+   frame, receiving, with his re-sign value) of Josh Allen, Joe Burrow and Patrick Mahomes equals 4.5 times
+   the mean neutral value of every club's 2028 first-round pick in the same pack (the 2027 dev pack). Each
+   player's value is linear in `q` (piecewise, through the re-sign term's floor at zero), so the median is
+   increasing in `q` and is solved directly by bisection. Rounded to the nearest 0.05. It must lie inside
+   the measured 80% interval, 0.768 to 3.313; a solution outside is clipped to the interval's edge and the
+   results say so.
+2. Gate 1 (section 4.1) runs at that `q` and must pass: real both-accept and lopsided decline on the test
+   drafts each at least their value at `q = 1`.
+3. Gate 2 is **waived for this round**. It fails identically at `q = 1` and at `q*` (4.26 first-round
+   quarterbacks a draft), the premium never enters the pick rule, and the coordinator has confirmed that
+   count is pre-existing and independent of the day's pick noise change. A separate lane handles it.
+4. Gate 3 is reported at the anchored `q`, each cost also as a count of first-round picks.
+5. On a pass, `q` ships through the next `draftsim/gates` version (`qb_veteran_premium`) and the pack field.
