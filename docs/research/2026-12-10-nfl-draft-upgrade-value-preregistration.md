@@ -147,3 +147,9 @@ The `r` table with counts per band; before (main's engine) and after for Herbert
 club), Allen, Burrow, Mahomes, Prescott, Love, Lawrence, Jackson, Hurts, the top edge rusher and two other
 non-QB stars (the top WR and the top CB by league-year worth): neutral receiving value and the gate-3 cost in
 firsts to the QB-needy (or weak) club; the seven real QB trades' actual costs in firsts beside them.
+
+## 6. Amendment 2026-12-10 (clarification, no gate loosened)
+
+Written during the build, before any gate was read. In the joint on-field gain, a sent player counts at his
+contract seasons only. His held entry is replaced by that vector so his re-sign seasons are not counted twice.
+Those seasons go through the re-sign value term alone. Go and the Python reference both follow this.
