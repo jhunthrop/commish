@@ -6,6 +6,7 @@ The hand cases here are mirrored in api/internal/nfldraft/upgrade_test.go, so th
 agree on the same numbers. The club holds veteran quarterbacks of 30 and 5 at p[QB] = 2, so its premium-scaled
 holdings are 60 and 10."""
 
+from collections.abc import Mapping
 from dataclasses import replace
 
 import pytest
@@ -26,7 +27,7 @@ def _qb(pid: str, worth: float, cap: float, bonus: float = 0.0, **extra: object)
     return PlayerAsset(pid, "QB", (worth, worth), (cap, cap), (bonus, 0.0), (True, True), **kwargs)  # type: ignore[arg-type]
 
 
-def _frame(holdings: dict[str, tuple[float, ...]], seller: SellerRule | None = None) -> Frame:
+def _frame(holdings: Mapping[str, tuple[float, ...]], seller: SellerRule | None = None) -> Frame:
     return Frame(WEIGHTS, {"QB": 1.6}, club=Club({"QB": holdings}, RATES, seller=seller))
 
 
@@ -80,7 +81,11 @@ def test_without_a_club_the_frame_is_the_reference_as_before() -> None:
 
 
 def test_median_club_takes_each_slot_s_median() -> None:
-    clubs = {"A": {"QB": {"1": (30.0,)}}, "B": {"QB": {"2": (10.0,)}}, "C": {"QB": {}}}
+    clubs: dict[str, dict[str, dict[str, tuple[float, ...]]]] = {
+        "A": {"QB": {"1": (30.0,)}},
+        "B": {"QB": {"2": (10.0,)}},
+        "C": {"QB": {}},
+    }
     assert median_club(clubs, 1)["QB"] == {"median:QB:1": (10.0,)}
     wide = median_club({"A": {"WR": {"1": (9.0,), "2": (3.0,)}}, "B": {"WR": {"3": (5.0,)}}}, 1)["WR"]
     assert wide == {"median:WR:1": (7.0,), "median:WR:2": (1.5,), "median:WR:3": (0.0,)}
