@@ -158,3 +158,14 @@ The wins-per-V table (both models, `β`, the validation), replacement V by posit
 by season and `d`, φ with its counts (signings read, matched, dollars, space), every gate's numbers, the anchor
 cases in firsts (Herbert to the Jets and to the top-8 club, Allen, Burrow, Mahomes, the top edge rusher to the
 strong and weak clubs) beside the seven real QB trades' costs in firsts, and Herbert's neutral receiving value.
+
+## Amendments
+
+### A1, 2026-12-10 (before φ or any gate number was read; no gate touched)
+
+- The feed's signing rows also read "Agreed to terms with ..." (seen while paging the feed's shape for 2019, no
+  amount read). Those count as signings with "Signed" and "Re-signed". A row can hold several sentences ("Activated
+  X. Released Y."), so each named player is governed by the nearest verb before him, and the exclusions are read
+  in that verb's clause only.
+- The store's games start in 2016, so 2.1's club-seasons are 2016 to 2025 (its own rule: the seasons whose games
+  are all in the store). The fits used these seasons from the first run; this records it.
