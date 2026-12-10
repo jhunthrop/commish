@@ -26,6 +26,8 @@ from research.draftsim.value.teams import (
     CapLine,
     RosterPlayer,
     cap_ledger,
+    league_medians,
+    need_of,
     needs,
     position_values,
     roster_worth,
@@ -123,6 +125,19 @@ def test_needs_are_bounded_and_point_the_right_way() -> None:
     assert table[NFLVERSE_TEAMS[0]]["QB"] > 1.0
     assert all(NEED_FLOOR <= v <= NEED_CEILING for row in table.values() for v in row.values())
     assert table[NFLVERSE_TEAMS[2]]["LS"] == SPECIALIST_NEED_CEILING  # nobody holds one: every team at zero
+
+
+def test_the_league_median_and_a_clubs_holdings_give_its_need() -> None:
+    """Lane 324: the engine reads need live from the median the pack carries, by the same rule."""
+    players = [_player(t, "QB", 10.0 + i) for i, t in enumerate(NFLVERSE_TEAMS)]
+    typical = league_medians(players, NFLVERSE_TEAMS, _DEPTH)
+    table = needs(players, NFLVERSE_TEAMS, _DEPTH)
+    for team in NFLVERSE_TEAMS:
+        own = position_values(players, team, _DEPTH)
+        assert all(table[team][pos] == need_of(pos, own[pos], typical[pos]) for pos in POSITIONS)
+    assert need_of("QB", 4.0, 16.0) == NEED_CEILING  # (16 / 4) ^ 0.5 = 2, bounded
+    assert need_of("QB", 25.0, 16.0) == pytest.approx((16.0 / 25.0) ** 0.5)
+    assert need_of("K", 0.0, 2.0) == SPECIALIST_NEED_CEILING
 
 
 def test_depth_weights_count_backups_by_their_slot() -> None:

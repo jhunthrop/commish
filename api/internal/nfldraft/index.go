@@ -25,7 +25,9 @@ type index struct {
 	// roster counts the pack's players per team.
 	roster map[string]int
 	// depth is each starter's backup worth by season, by player id.
-	depth   map[string][]float64
+	depth map[string][]float64
+	// need is the pack's need rule, nil when the pack carries none.
+	need    *needRule
 	frames  map[string]frame
 	neutral frame
 	// slotCurve is the neutral expected value at each slot, never rising.
@@ -78,6 +80,7 @@ func buildIndex(p *Pack) index {
 		ix.future[pickKey(f.Season, f.Round, f.OriginalTeam, 0)] = f
 	}
 	ix.depth = buildDepth(p)
+	ix.need = buildNeedRule(p)
 	ix.frames, ix.neutral = buildFrames(p, &ix)
 	ix.slotCurve = slotCurve(p, ix.neutral)
 	return ix

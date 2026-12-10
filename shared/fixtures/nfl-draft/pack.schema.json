@@ -209,6 +209,20 @@
         }
       }
     },
+    "teams_median_by_position": {
+      "description": "Lane 324: each position's median held worth across the clubs (points), the typical club the need rule reads against. With need_depth_weights the engine recomputes need after every pick and trade; absent, need stays the pack's.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^(QB|RB|WR|TE|OT|IOL|EDGE|IDL|LB|CB|S|K|P|LS)$": { "type": "number", "minimum": 0 } }
+    },
+    "need_depth_weights": {
+      "description": "Lane 324: each position's depth slot weights by snap share (its starters, then three backups), the weights the pack's need used.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(QB|RB|WR|TE|OT|IOL|EDGE|IDL|LB|CB|S|K|P|LS)$": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0, "maximum": 1 } }
+      }
+    },
     "prospects": {
       "type": "array",
       "minItems": 1,

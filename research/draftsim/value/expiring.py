@@ -78,7 +78,7 @@ class Resign:
     seasons: tuple[int, ...]
 
     def payload(self) -> dict[str, Any]:
-        return {"probability": round(self.probability, 3), "expected_apy": round(self.expected_apy),
+        return {"probability": round(self.probability, 6), "expected_apy": round(self.expected_apy),
                 "seasons": list(self.seasons)}  # fmt: skip
 
 

@@ -111,7 +111,7 @@ func (d draft) suitorsFor(team string) []apitypes.NFLDraftSuitor {
 	for _, up := range d.suitors(overall, team, offerWindow(overall), true) {
 		out = append(out, apitypes.NFLDraftSuitor{
 			Team: up.team, Pick: up.pick, ProspectId: up.target.ProspectID, Name: up.target.Name,
-			Position: apitypes.NFLDraftPosition(up.target.Position), Need: needLevel(d.p.idx.frames[up.team].needOf(up.target.Position)),
+			Position: apitypes.NFLDraftPosition(up.target.Position), Need: needLevel(d.frame(up.team).needOf(up.target.Position)),
 		})
 	}
 	return out

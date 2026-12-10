@@ -160,7 +160,7 @@ func (d draft) neutralShort(s sides) float64 {
 // offer gets the same answer.
 func (d draft) decide(s sides) verdict {
 	team := s.offer.WithTeam
-	f := d.p.idx.frames[team]
+	f := d.frame(team)
 	v := verdict{gain: d.p.frameGain(f, s.gives, s.gets), margin: d.margin(team)}
 	short := d.neutralShort(s)
 	v.accepted = v.gain > v.margin && short == 0
@@ -240,7 +240,7 @@ func hasPlayer(s sides) bool {
 // yes, nil when none within reach does.
 func (d draft) counterFrom(s sides, pool []asset) *apitypes.NFLDraftOffer {
 	from, with := s.offer.FromTeam, s.offer.WithTeam
-	fFrom, fWith := d.p.idx.frames[from], d.p.idx.frames[with]
+	fFrom, fWith := d.frame(from), d.frame(with)
 	type cand struct {
 		a          asset
 		cost, gain float64

@@ -8,7 +8,7 @@ import (
 
 // The named cases of the capnerd persona (Lane 322), on the 2027 pack.
 const (
-	crosbyID  = "00-0034973" // Maxx Crosby, EDGE, Baltimore
+	crosbyID  = "00-0034973" // Maxx Crosby, EDGE (Baltimore or Las Vegas by the pack)
 	collinsID = "00-0036554" // Nico Collins, WR, Houston
 )
 
@@ -24,11 +24,11 @@ func sixth(t *testing.T, d draft, team string) apitypes.NFLDraftAsset {
 	return apitypes.NFLDraftAsset{}
 }
 
-// TestStartersAreNotGivenAway: Baltimore turns down a sixth for Crosby and
+// TestStartersAreNotGivenAway: Crosby's club turns down a sixth for him and
 // Houston a sixth for Collins.
 func TestStartersAreNotGivenAway(t *testing.T) {
 	p := realPack(t)
-	for _, c := range []struct{ with, player string }{{"BAL", crosbyID}, {"HOU", collinsID}} {
+	for _, c := range []struct{ with, player string }{{p.idx.players[crosbyID].Team, crosbyID}, {"HOU", collinsID}} {
 		d := newDraft(p, 1, "NYJ")
 		o := offerOf("NYJ", c.with, assets(sixth(t, d, "NYJ")), assets(playerOf(c.player)))
 		if problems := d.problems(d.resolveOffer(o)); len(problems) > 0 {
@@ -85,6 +85,6 @@ func TestHighNeedValuesAStarter(t *testing.T) {
 	f := p.idx.frames[crosby.Team]
 	loss, ok := p.onFieldLoss(f, crosby)
 	if !ok || p.playerValue(f, crosby, false) < loss || loss <= 0 {
-		t.Fatalf("Baltimore holds Crosby at %.1f, his on-field loss %.1f (%v)", p.playerValue(f, crosby, false), loss, ok)
+		t.Fatalf("his club holds Crosby at %.1f, his on-field loss %.1f (%v)", p.playerValue(f, crosby, false), loss, ok)
 	}
 }

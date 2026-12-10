@@ -177,3 +177,14 @@ def test_an_older_pack_without_the_resign_fields_still_passes() -> None:
         for line in team["cap"]:
             line.pop("expected_resigns")
     validate_pack(small, pack_schema_path())
+
+
+def test_a_pack_may_carry_the_need_rule() -> None:
+    """Lane 324: the league median and the depth weights are optional, and the schema reads them."""
+    small = _small_pack()
+    small["teams_median_by_position"] = {"QB": 23.3, "LS": 1.06}
+    small["need_depth_weights"] = {"QB": [1.0, 0.2, 0.05, 0.0]}
+    validate_pack(small, pack_schema_path())
+    small["need_depth_weights"] = {"QB": [1.5]}
+    with pytest.raises(PackError, match="need_depth_weights"):
+        validate_pack(small, pack_schema_path())

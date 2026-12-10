@@ -40,6 +40,7 @@ from research.draftsim.value.teams import (
     RosterPlayer,
     Window,
     cap_ledger,
+    league_medians,
     needs,
     roster_worth,
     season_weights,
@@ -258,6 +259,8 @@ class Core:
     neutral_weights: tuple[float, ...]
     resigns: Mapping[str, Resign] = field(default_factory=dict)
     pending: Mapping[str, PackPlayer] = field(default_factory=dict)
+    # Each position's league median held worth, what `need` reads a club against (Lane 324).
+    need_medians: Mapping[str, float] = field(default_factory=dict)
 
 
 def _synthetic_lines(contract: ContractView) -> dict[int, ContractLine]:
@@ -441,7 +444,7 @@ def build_core(inputs: PackInputs, fits: ValueFits, last_slot: int, *, live: boo
     }
     return Core(
         fits, players, pieces, slots, rookie, strength_slots(worth), tuple(season_weights("middle", caps)),
-        resigns, pending,
+        resigns, pending, league_medians(roster, teams, fits.depth.weights),
     )  # fmt: skip
 
 

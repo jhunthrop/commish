@@ -3,6 +3,7 @@ package nfldraft
 import (
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 
 	"github.com/jhunthrop/commish/api/internal/apitypes"
@@ -30,8 +31,12 @@ const (
 	// offerPremium is what a computer offer gives the member in a neutral
 	// frame, at least, so it reads as a real offer.
 	offerPremium = 0.5
-	// sweetenDepth is how many of the payer's picks are tried as additions.
-	sweetenDepth = 8
+	// sweetenDepth is how many of the payer's picks a computer trade down
+	// tries as additions. An offer to the member tries them all
+	// (offerSweetenDepth): moving up to the top of the draft costs a club
+	// its better picks, which the cheapest eight never reach (Lane 324).
+	sweetenDepth      = 8
+	offerSweetenDepth = math.MaxInt
 )
 
 // Offers to the member (Lane 322). A suitor is a team behind the member,
@@ -152,7 +157,7 @@ func (d draft) suitors(overall int, onClock string, window int, needed bool) []m
 		if target == nil || target.BoardRank >= own {
 			continue
 		}
-		if needed && d.p.idx.frames[team].needOf(target.Position) < needMedium {
+		if needed && d.frame(team).needOf(target.Position) < needMedium {
 			continue
 		}
 		out = append(out, movingUp{team: team, pick: own, target: target})
@@ -175,9 +180,9 @@ func (d draft) tradeDown(overall int, team string) (sides, bool) {
 		base := sides{offer: apitypes.NFLDraftOffer{WithTeam: team, FromTeam: up.team,
 			Give: []apitypes.NFLDraftAsset{theirs.ref}, Get: []apitypes.NFLDraftAsset{current.ref}},
 			gives: []asset{theirs}, gets: []asset{current}}
-		upMargin := d.margin(up.team)
-		s, ok := d.sweeten(base, true, func(s sides) bool {
-			upGain := d.p.frameGain(d.p.idx.frames[up.team], s.gets, s.gives)
+		upMargin, upFrame := d.margin(up.team), d.frame(up.team)
+		s, ok := d.sweeten(base, true, sweetenDepth, func(s sides) bool {
+			upGain := d.p.frameGain(upFrame, s.gets, s.gives)
 			return upGain > -upMargin && d.decide(s).accepted && len(d.problems(s)) == 0
 		})
 		if ok {
@@ -196,7 +201,7 @@ func (d draft) tradeDown(overall int, team string) (sides, bool) {
 // suitor, the prospect counted, loses no more than its margin.
 func (d draft) offerMember() []apitypes.NFLDraftEvent {
 	overall, member, ok := d.onClock()
-	if !ok || d.st.OffersAt == overall {
+	if !ok || !d.isMember(member) || d.st.OffersAt == overall {
 		return nil
 	}
 	d.st.OffersAt = overall
@@ -215,9 +220,9 @@ func (d draft) offerMember() []apitypes.NFLDraftEvent {
 		base := sides{offer: apitypes.NFLDraftOffer{WithTeam: up.team, FromTeam: member,
 			Give: []apitypes.NFLDraftAsset{current.ref}, Get: []apitypes.NFLDraftAsset{theirs.ref}},
 			gives: []asset{current}, gets: []asset{theirs}}
-		f := d.p.idx.frames[up.team]
+		f := d.frame(up.team)
 		premium, upMargin := d.targetPremium(f, up.target, current), d.margin(up.team)
-		s, ok := d.sweeten(base, false, func(s sides) bool {
+		s, ok := d.sweeten(base, false, offerSweetenDepth, func(s sides) bool {
 			upGain := d.p.frameGain(f, s.gives, s.gets) + premium
 			return d.neutralBalance(s) >= offerPremium && upGain > -upMargin && len(d.problems(s)) == 0
 		})
@@ -257,9 +262,10 @@ func (d draft) addPending(s sides, overall int, target *Prospect) apitypes.NFLDr
 	return apitypes.NFLDraftEvent{Kind: apitypes.NFLDraftEventKindOffer, Team: s.offer.WithTeam, OfferId: &id, Trade: &offer}
 }
 
-// sweeten adds the smallest of the payer's other picks (up to two) that
-// makes ok hold. The payer is from_team when inGives, else with_team.
-func (d draft) sweeten(base sides, inGives bool, ok func(sides) bool) (sides, bool) {
+// sweeten adds the smallest of the payer's other picks (up to two, from
+// its depth cheapest) that makes ok hold. The payer is from_team when
+// inGives, else with_team.
+func (d draft) sweeten(base sides, inGives bool, depth int, ok func(sides) bool) (sides, bool) {
 	if ok(base) {
 		return base, true
 	}
@@ -277,7 +283,7 @@ func (d draft) sweeten(base sides, inGives bool, ok func(sides) bool) (sides, bo
 	slices.SortStableFunc(extras, func(x, y asset) int {
 		return -cmpDesc(d.p.assetValue(n, x, false), d.p.assetValue(n, y, false))
 	})
-	extras = extras[:min(len(extras), sweetenDepth)]
+	extras = extras[:min(len(extras), depth)]
 	with := func(add ...asset) sides {
 		s := base
 		for _, a := range add {

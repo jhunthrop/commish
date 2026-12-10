@@ -54,6 +54,9 @@ PACK_ARTIFACT: Final = "draftsim_pack"
 FITS_ARTIFACT: Final = "draftsim/value-fits"
 PACK_PREFIX: Final = "draftsim/packs"
 LATEST_KEY: Final = f"{PACK_PREFIX}/latest.json"
+# The need rule's numbers are carried at this precision, enough that the engine's recomputed need matches the
+# pack's three-decimal need.
+NEED_RULE_DIGITS: Final = 6
 _SCHEMA_PARTS: Final = ("shared", "fixtures", "nfl-draft", "pack.schema.json")
 
 
@@ -171,7 +174,17 @@ def assemble(
         "pending_free_agents": [_pending_json(p, core.resigns.get(p.player_id))
                                 for p in sorted(core.pending.values(), key=lambda p: p.player_id)],
         "prospects": _prospects_json(core, sources.prospects),
+        **_need_rule_json(core),
     }  # fmt: skip
+
+
+def _need_rule_json(core: Core) -> dict[str, Any]:
+    """What the engine needs to read need live (Lane 324): the league median by position and the depth weights."""
+    if not core.need_medians:
+        return {}
+    weights = core.fits.depth.weights
+    return {"teams_median_by_position": {pos: round(core.need_medians[pos], NEED_RULE_DIGITS) for pos in POSITIONS},
+            "need_depth_weights": {pos: [round(w, NEED_RULE_DIGITS) for w in weights[pos]] for pos in POSITIONS}}  # fmt: skip
 
 
 def _check_alignment(pack: Mapping[str, Any]) -> None:

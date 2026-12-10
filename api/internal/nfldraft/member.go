@@ -72,11 +72,14 @@ func (d draft) propose(o apitypes.NFLDraftOffer) (bool, []apitypes.NFLDraftReaso
 		return false, v.reasons, d.counter(s)
 	}
 	d.trade(s, true)
+	d.offerMember()
 	return true, v.reasons, nil
 }
 
 // trade makes a legal trade and drops the computer's open offers it made
-// impossible.
+// impossible. A member's accepted trade is followed by offerMember: a trade
+// that puts the member on the clock at a new pick brings the computer's
+// offers there (Lane 324).
 func (d draft) trade(s sides, member bool) {
 	measured := d.tradeSides(s)
 	d.apply(s)
@@ -106,5 +109,6 @@ func (d draft) answer(offerID string, accept bool) error {
 		return ErrOfferNotFound
 	}
 	d.trade(s, true)
+	d.offerMember()
 	return nil
 }

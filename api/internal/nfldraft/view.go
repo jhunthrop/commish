@@ -78,7 +78,7 @@ func (d draft) teamView(code string) apitypes.NFLDraftSessionTeam {
 		picks = append(picks, a.ref)
 	}
 	space := d.capSpace(code)
-	return apitypes.NFLDraftSessionTeam{Team: code, CapSpace: space, Needs: needsOf(d.p.team(code)), Picks: picks,
+	return apitypes.NFLDraftSessionTeam{Team: code, CapSpace: space, Needs: needsOf(d.frame(code)), Picks: picks,
 		RoomAfterResigns: roomAfter(space, d.expectedResigns(code, 0))}
 }
 
