@@ -117,6 +117,60 @@ func TestOneFirstRoundQuarterback(t *testing.T) {
 	}
 }
 
+// Quarterbacks in round 1 a draft (Lane 330): history's 3.13 (47 in 2012 to
+// 2026) within the position gate's quarter, 2.35 to 3.92.
+const (
+	firstRoundQBLow  = 2.35
+	firstRoundQBHigh = 3.92
+)
+
+// TestFirstRoundQuarterbacksMatchHistory: the computer's drafts take about
+// as many quarterbacks in round 1 as the drafts of 2012 to 2026 did.
+func TestFirstRoundQuarterbacksMatchHistory(t *testing.T) {
+	p := livePack(t)
+	taken := 0
+	for i := range gradeRuns {
+		for _, dr := range computerDraft(p, p.rounds(), i).st.Drafted {
+			if p.idx.prospects[dr.ProspectID].Position == "QB" && p.Order.Picks[dr.Overall-1].Round == 1 {
+				taken++
+			}
+		}
+	}
+	mean := float64(taken) / gradeRuns
+	t.Logf("first-round quarterbacks a draft: %.2f (history 3.13)", mean)
+	if mean < firstRoundQBLow || mean > firstRoundQBHigh {
+		t.Errorf("%.2f first-round quarterbacks a draft, want %.2f to %.2f", mean, firstRoundQBLow, firstRoundQBHigh)
+	}
+}
+
+// The first pick (Lane 330): the club at No. 1 takes the board's first
+// prospect in at least this share of the seeds. Main took him in 94%.
+const (
+	firstPickSeeds    = 2000
+	firstPickMinShare = 0.85
+)
+
+// TestFirstPickTakesTheBoardsFirst: the club on the clock at No. 1 takes
+// the prospect the board ranks first, not another position's need.
+func TestFirstPickTakesTheBoardsFirst(t *testing.T) {
+	p := livePack(t)
+	team, first := p.Order.Picks[0].OwnerTeam, p.idx.byRank[0]
+	took, others := 0, map[string]int{}
+	for i := range firstPickSeeds {
+		pr := newDraft(p, uint64(i)).choose(team, 1, rng(uint64(i), "probe", p.Version))
+		if pr.ProspectID == first.ProspectID {
+			took++
+		} else {
+			others[pr.Name]++
+		}
+	}
+	share := float64(took) / firstPickSeeds
+	t.Logf("%s at No. 1 take %s in %d of %d seeds (%.1f%%), otherwise %v", team, first.Name, took, firstPickSeeds, 100*share, others)
+	if share < firstPickMinShare {
+		t.Errorf("%s took %s in %.1f%% of seeds, want at least %.0f%%", team, first.Name, 100*share, 100*firstPickMinShare)
+	}
+}
+
 // positionCounts is the mean picks a draft by position group over 200
 // computer drafts of every round.
 func positionCounts(p *Pack) map[string]float64 {

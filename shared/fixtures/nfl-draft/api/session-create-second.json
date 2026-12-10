@@ -551,7 +551,7 @@
     "pack_version": "2027-20261209T0500Z",
     "pending_offers": [
       {
-        "need_position": "OT",
+        "need_position": "S",
         "offer": {
           "from_team": "TEN",
           "get": [
@@ -589,7 +589,7 @@
             "amount": null,
             "code": "frame_gain",
             "team": "NYG",
-            "text": "New York Giants needs an offensive tackle and wants No. 1 for Devin Blackwood."
+            "text": "New York Giants needs a safety and wants No. 1 for Trent Abernathy."
           },
           {
             "amount": 11.4,
