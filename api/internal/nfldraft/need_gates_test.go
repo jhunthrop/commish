@@ -134,6 +134,13 @@ var firstRoundQBChance = []struct {
 
 const firstRoundQBSpread = 0.728
 
+// firstRoundQBFloor is the count's floor since Lane 334 amendment A7, a
+// founder ruling: a club starting its quarterback on his rookie deal does
+// not take another high (Tennessee and New Orleans), which the class band
+// cannot see, so the band's floor (4.56 on the 2027 pack, read 4.50) is
+// waived down to history's all-class mean, 3.13 a draft. The ceiling stands.
+const firstRoundQBFloor = 3.13
+
 // expectedFirstRoundQBs is history's round-1 quarterbacks for a class with
 // this pack's board.
 func expectedFirstRoundQBs(p *Pack) float64 {
@@ -165,7 +172,7 @@ func TestFirstRoundQuarterbacksMatchHistory(t *testing.T) {
 		}
 	}
 	mean, want := float64(taken)/gradeRuns, expectedFirstRoundQBs(p)
-	low, high := want-firstRoundQBSpread, want+firstRoundQBSpread
+	low, high := min(want-firstRoundQBSpread, firstRoundQBFloor), want+firstRoundQBSpread
 	t.Logf("first-round quarterbacks a draft: %.2f (history for this class %.2f, band %.2f to %.2f)", mean, want, low, high)
 	if mean < low || mean > high {
 		t.Errorf("%.2f first-round quarterbacks a draft, want %.2f to %.2f", mean, low, high)
