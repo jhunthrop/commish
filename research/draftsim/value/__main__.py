@@ -8,7 +8,8 @@ which supersedes rounds 1 and 2), run once, its verdict recorded in the next `dr
 with a known outcome, run once on or after 2027-03-25, recorded either way; `--task resign-round4-describe
 [--results PATH]`: round 4's descriptive run on 2022 to 2025 and the named cases, recording nothing;
 `--task resign-adopt-round4-interim [--results PATH]`: the fourth look's checks (amendment A2.1), round 4
-recorded as an interim when they pass.
+recorded as an interim when they pass; the trade valuation's tasks (`position-premium`, `upgrade-gates`,
+`qb-prices`, `trade-terms`) are described in `trade_tasks`.
 
 Writes RESEARCH_DATABASE_URL. The pack runs through `python -m research.draftsim --task pack`.
 """
@@ -30,6 +31,7 @@ from research.draftsim.value.resign_round4 import run_adopt_interim, run_describ
 from research.draftsim.value.round3 import run_round3
 from research.draftsim.value.run import run_gates
 from research.draftsim.value.season_inputs import FIRST_SNAP_SEASON, ingest_player_seasons
+from research.draftsim.value.trade_tasks import TRADE_TASKS, add_arguments, run_trade_task
 from research.pipeline.http import LiveFetcher
 from research.pipeline.nflverse.client import NflverseClient
 
@@ -61,21 +63,29 @@ def _round4(engine: Engine, task: str, results: Path | None) -> int:
     return 0
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m research.draftsim.value")
     parser.add_argument(
         "--task",
         choices=(
-            "season-inputs", "gates", "gates-round3", "resign-gate-round3", *ROUND4_TASKS,
+            "season-inputs", "gates", "gates-round3", "resign-gate-round3", *ROUND4_TASKS, *TRADE_TASKS,
         ),
         required=True,
     )  # fmt: skip
     parser.add_argument("--first", type=int, default=FIRST_SNAP_SEASON)
     parser.add_argument("--last", type=int)
     parser.add_argument("--results", type=Path)
+    add_arguments(parser)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = _parser()
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     engine = make_engine(database_url_from_env())
+    if args.task in TRADE_TASKS:
+        return run_trade_task(engine, args)
     if args.task in ROUND4_TASKS:
         return _round4(engine, args.task, args.results)
     if args.task == "resign-gate-round3":

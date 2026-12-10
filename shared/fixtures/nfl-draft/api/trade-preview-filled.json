@@ -132,7 +132,7 @@
           "kind": "player",
           "player_id": "00-0099017"
         },
-        "points": 61.6,
+        "points": 27.6,
         "team": "CHI"
       },
       {
@@ -140,7 +140,7 @@
           "kind": "player",
           "player_id": "00-0099018"
         },
-        "points": 32.8,
+        "points": 25.6,
         "team": "CHI"
       },
       {
@@ -148,7 +148,7 @@
           "kind": "player",
           "player_id": "00-0099019"
         },
-        "points": 44,
+        "points": 7.8,
         "team": "CHI"
       },
       {
@@ -212,7 +212,7 @@
           "kind": "player",
           "player_id": "00-0099020"
         },
-        "points": -91.6,
+        "points": -109.5,
         "team": "DAL"
       },
       {
@@ -228,7 +228,7 @@
           "kind": "player",
           "player_id": "00-0099022"
         },
-        "points": -5.6,
+        "points": -13.8,
         "team": "DAL"
       }
     ]

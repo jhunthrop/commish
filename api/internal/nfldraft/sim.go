@@ -273,7 +273,6 @@ func (d draft) sweeten(base sides, inGives bool, depth int, ok func(sides) bool)
 	if inGives {
 		payer, have = base.offer.FromTeam, base.gives
 	}
-	n := d.p.idx.neutral
 	var extras []asset
 	for _, a := range d.teamPicks(payer) {
 		if !slices.ContainsFunc(have, func(h asset) bool { return h.key == a.key }) {
@@ -281,7 +280,7 @@ func (d draft) sweeten(base sides, inGives bool, depth int, ok func(sides) bool)
 		}
 	}
 	slices.SortStableFunc(extras, func(x, y asset) int {
-		return -cmpDesc(d.p.assetValue(n, x, false), d.p.assetValue(n, y, false))
+		return -cmpDesc(d.p.neutralValue(x), d.p.neutralValue(y))
 	})
 	extras = extras[:min(len(extras), depth)]
 	with := func(add ...asset) sides {

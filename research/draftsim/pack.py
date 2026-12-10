@@ -47,6 +47,7 @@ from research.draftsim.value.resign import FEATURE_SETS
 from research.draftsim.value.resign_events import draft_rounds
 from research.draftsim.value.results import GateRecord
 from research.draftsim.value.teams_codes import NFLVERSE_TEAMS, POSITIONS, TEAM_NAMES, current_team_code, pack_position
+from research.draftsim.value.trade_terms import TradeTerms
 from research.errors import ResearchError
 from research.model.artifacts import publish_artifact
 from research.web_contract import contract_dir
@@ -109,6 +110,8 @@ class PackSources:
     future_owners: Mapping[tuple[int, int, str], str]
     prospects: Sequence[BoardProspect]
     gate: GateRecord
+    # The trade terms the pack carries (Lane 333, `draftsim/trade-terms`); None carries none.
+    terms: TradeTerms | None = None
 
 
 def _money(value: float) -> int:
@@ -124,13 +127,25 @@ def _player_json(player: PackPlayer, seasons: Sequence[int], resign: Resign | No
         if line is not None
     ]  # fmt: skip
     out = {"player_id": player.player_id, "name": player.name, "team": player.team, "position": player.position,
-           "age": player.age, "worth_by_season": list(player.worth_by_season), "contract": contract}  # fmt: skip
+           "age": player.age, "worth_by_season": list(player.worth_by_season), "contract": contract,
+           **_trade_worth_json(player)}  # fmt: skip
     return out if resign is None else {**out, "resign": resign.payload()}
+
+
+def _trade_worth_json(player: PackPlayer) -> dict[str, Any]:
+    """A veteran's contract-blended worth (Lane 332) and which seasons read as a veteran's (Lane 333), absent for a
+    rookie deal."""
+    if player.trade_worth_by_season is None:
+        return {}
+    out: dict[str, Any] = {"trade_worth_by_season": list(player.trade_worth_by_season)}
+    if player.veteran_by_season is not None:
+        out["veteran_by_season"] = list(player.veteran_by_season)
+    return out
 
 
 def _pending_json(player: PackPlayer, resign: Resign | None) -> dict[str, Any]:
     out = {"player_id": player.player_id, "name": player.name, "team": player.team, "position": player.position,
-           "age": player.age, "worth_by_season": list(player.worth_by_season)}  # fmt: skip
+           "age": player.age, "worth_by_season": list(player.worth_by_season), **_trade_worth_json(player)}  # fmt: skip
     return out if resign is None else {**out, "resign": resign.payload()}
 
 
@@ -177,6 +192,7 @@ def assemble(
                                 for p in sorted(core.pending.values(), key=lambda p: p.player_id)],
         "prospects": _prospects_json(core, sources.prospects),
         **_need_rule_json(core),
+        **(sources.terms.pack_fields() if sources.terms else {}),
     }  # fmt: skip
 
 
@@ -252,11 +268,16 @@ def build_from(inputs: PackInputs, sources: PackSources, built_at: datetime) -> 
         raise PackError(f"the {inputs.draft_year} draft order is empty; the pack needs every slot.")
     gate = sources.gate.for_pack()
     sources = replace(sources, gate=gate)
-    choice = ResignChoice(gate.resign_model, draft_rounds(inputs.draft_picks), FEATURE_SETS[gate.resign_round])
-    fits = fit_values(inputs, gate.failed_positions, resign=choice)
-    core = build_core(inputs, fits, max(p.overall for p in sources.order), live=True)
+    core, fits = live_core(inputs, gate, max(p.overall for p in sources.order))
     gm = profiles(sources.gate.m0, inputs.trades, inputs.draft_picks, sources.gate.overpayments, NFLVERSE_TEAMS)
     return assemble(core, sources, gm, built_at, inputs.caps_known), fits
+
+
+def live_core(inputs: PackInputs, gate: GateRecord, last_slot: int) -> tuple[Core, ValueFits]:
+    """The pack's value pieces for `inputs` under a gates record already read `for_pack`."""
+    choice = ResignChoice(gate.resign_model, draft_rounds(inputs.draft_picks), FEATURE_SETS[gate.resign_round])
+    fits = fit_values(inputs, gate.failed_positions, resign=choice)
+    return build_core(inputs, fits, last_slot, live=True), fits
 
 
 @dataclass(frozen=True)

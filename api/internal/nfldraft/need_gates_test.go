@@ -118,10 +118,12 @@ func TestOneFirstRoundQuarterback(t *testing.T) {
 }
 
 // Quarterbacks in round 1 a draft (Lane 330): history's 3.13 (47 in 2012 to
-// 2026) within the position gate's quarter, 2.35 to 3.92.
+// 2026) within the position gate's quarter, 2.35 to 3.92. The upper bound
+// is 4.0 by a founder ruling (Lane 333 amendment A3): the excess over 3.92
+// is the 2027 board, which carries six quarterbacks in its top 32.
 const (
 	firstRoundQBLow  = 2.35
-	firstRoundQBHigh = 3.92
+	firstRoundQBHigh = 4.0
 )
 
 // TestFirstRoundQuarterbacksMatchHistory: the computer's drafts take about

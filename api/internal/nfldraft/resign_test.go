@@ -2,6 +2,7 @@ package nfldraft
 
 import (
 	"math"
+	"slices"
 	"testing"
 )
 
@@ -25,18 +26,43 @@ func withResign(id string, r *Resign) func(*Pack) {
 // worth (5.5, 5.0, 4.5 points) every season.
 var cheapResign = withResign(finalYearSafety, &Resign{Probability: 0.61, ExpectedAPY: 3000000, Seasons: []int{2028, 2029, 2030}})
 
-// resignReference is the amended §2 term written out plainly: in each of
-// his re-sign seasons, probability x (worth - expected APY in points), none
-// when the new deal would cost more than he is worth, times the season's
-// weight and the frame's need at his position.
+// resignReference is the amended §2 term written out plainly (Lanes 319,
+// 329 and 333): in each of his re-sign seasons, probability x (his
+// premium-scaled upgrade over the frame's club without him - expected APY
+// in points), none when the new deal would cost more than he adds, times
+// the season's weight.
 func resignReference(p *Pack, f frame, pl *Player) float64 {
 	total := 0.0
 	for _, season := range pl.Resign.Seasons {
 		s := season - p.Seasons[0]
-		surplus := max(0, pl.WorthBySeason[s]-float64(pl.Resign.ExpectedAPY)*pointsPerDollar)
-		total += f.weights[s] * f.needOf(pl.Position) * pl.Resign.Probability * surplus
+		var others []float64
+		for id, v := range f.club[pl.Position] {
+			if id != pl.PlayerID {
+				others = append(others, v[s])
+			}
+		}
+		slices.SortFunc(others, cmpDesc)
+		k := starterSlots[pl.Position]
+		worth := p.playerWorth(pl)[s]
+		up := worth
+		if len(others) >= k {
+			up = max(0, worth-others[k-1])
+		}
+		surplus := max(0, up-float64(pl.Resign.ExpectedAPY)*pointsPerDollar)
+		total += f.weights[s] * pl.Resign.Probability * surplus
 	}
 	return total
+}
+
+// deepAtSafety gives Dallas two safeties better than the fixture's LV
+// safety in every season, so he would start nowhere there.
+func deepAtSafety(p *Pack) {
+	for i, id := range []string{"00-0099901", "00-0099902"} {
+		p.Players = append(p.Players, Player{PlayerID: id, Name: "Deep Safety", Team: "DAL", Position: "S", Age: 27 + float64(i),
+			WorthBySeason: []float64{9, 9, 9, 9, 9},
+			Contract: []ContractYear{{Season: 2027, CapNumber: 1000000}, {Season: 2028, CapNumber: 1000000},
+				{Season: 2029, CapNumber: 1000000}, {Season: 2030, CapNumber: 1000000}, {Season: 2031, CapNumber: 1000000}}})
+	}
 }
 
 // TestResignRightsCarryValue: a player's value in every frame is his
@@ -60,16 +86,12 @@ func TestResignRightsCarryValue(t *testing.T) {
 
 // TestFinalYearWorthMoreToNeedyAcquirer: trading for a player in his final
 // year, the re-sign rights move with him, and they are worth more to a club
-// with a need at his position than to the same club without it.
+// thin at his position than to the same club deep there (Lane 329).
 func TestFinalYearWorthMoreToNeedyAcquirer(t *testing.T) {
 	needy := testPack(t, cheapResign)
 	plainNeed := testPack(t, func(p *Pack) {
 		cheapResign(p)
-		for i := range p.Teams {
-			if p.Teams[i].Team == "DAL" {
-				delete(p.Teams[i].Need, "S")
-			}
-		}
+		deepAtSafety(p)
 	})
 	noRights := testPack(t, withResign(finalYearSafety, nil))
 	gain := func(p *Pack) float64 {
@@ -77,15 +99,12 @@ func TestFinalYearWorthMoreToNeedyAcquirer(t *testing.T) {
 		s := d.resolveOffer(offerOf("DAL", "LV", nil, assets(playerOf(finalYearSafety))))
 		return p.frameGain(p.idx.frames["DAL"], s.gets, s.gives)
 	}
-	if needy.idx.frames["DAL"].needOf("S") <= 1 {
-		t.Fatal("the fixture's DAL needs a safety for this test")
-	}
 	withNeed, withoutNeed, before := gain(needy), gain(plainNeed), gain(noRights)
 	if withNeed <= before {
 		t.Fatalf("DAL gains %.4f with his re-sign rights, %.4f without: the rights did not move with him", withNeed, before)
 	}
 	if withNeed <= withoutNeed {
-		t.Fatalf("DAL gains %.4f needing a safety, %.4f not: need did not raise the rights", withNeed, withoutNeed)
+		t.Fatalf("DAL gains %.4f thin at safety, %.4f deep there: the upgrade did not raise the rights", withNeed, withoutNeed)
 	}
 }
 
@@ -126,7 +145,7 @@ func TestDearResignCountsNothing(t *testing.T) {
 	f, g := dear.idx.frames["DAL"], none.idx.frames["DAL"]
 	got := dear.playerValue(f, dear.idx.players[finalYearSafety], true)
 	want := none.playerValue(g, none.idx.players[finalYearSafety], true)
-	extra := f.weights[1] * f.needOf("S") * 0.61 * (5.5 - 5.4)
+	extra := f.weights[1] * 0.61 * (5.5 - 5.4) // Dallas holds no safety: his upgrade is his worth
 	if math.Abs(got-want-extra) > 1e-9 {
 		t.Fatalf("DAL values him %.6f, want %.6f (only 2028's surplus counts)", got, want+extra)
 	}

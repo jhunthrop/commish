@@ -12,6 +12,7 @@ from typing import Any, Final
 import numpy as np
 import pandas as pd
 
+from research.draftsim.value.contract_worth import contract_worth
 from research.draftsim.value.depth import DepthTable, depth_seasons, fit_depth
 from research.draftsim.value.expiring import (
     Resign,
@@ -40,7 +41,14 @@ from research.draftsim.value.prospects import (
     rookie_cap_by_season,
     slot_surplus,
 )
-from research.draftsim.value.resign_events import ClubBooks, Expiry, club_at, contract_end, held_after
+from research.draftsim.value.resign_events import (
+    FIRST_ROUND_LAST,
+    ClubBooks,
+    Expiry,
+    club_at,
+    contract_end,
+    held_after,
+)
 from research.draftsim.value.resign_reads import SeasonReads, scaled_rank
 from research.draftsim.value.teams import (
     CapLine,
@@ -68,6 +76,8 @@ FUTURE_DRAFTS: Final = 2
 UNKNOWN_ROOKIE_AGE: Final = 22.5
 # A complete regular season: every club played at least this many games (16 through 2020, 17 since).
 FULL_SEASON_GAMES: Final = 16
+# A first-round pick's original term: four rookie seasons and the fifth-year option (Lane 333 section 2).
+ROOKIE_TERM_SEASONS: Final = 5
 
 PoolMap = Mapping[tuple[str, int], np.ndarray]
 
@@ -98,6 +108,10 @@ class ValueFits:
     observed_v: Mapping[str, float]  # V in the season before the draft, by player
     resign: ResignFits | None  # None: a club holds a player only in the seasons his deal covers
     failed_positions: frozenset[str] = field(default_factory=frozenset)
+    # Lane 332's contract worth: the known caps of the years contracts were signed, and each player's first
+    # season in the store (an undrafted player's veteran deal is read against it).
+    signing_caps: Mapping[int, float] = field(default_factory=dict)
+    first_season: Mapping[str, int] = field(default_factory=dict)
 
     @property
     def seasons(self) -> tuple[int, ...]:
@@ -144,11 +158,29 @@ def project_all(values: pd.DataFrame, ridge: Mapping[str, RidgeFit], start: int,
     return out
 
 
-def _is_veteran(contract: ContractView, first_season: Mapping[str, int]) -> bool:
+def first_seasons(values: pd.DataFrame) -> dict[str, int]:
+    """Each player's first season in the store, what an undrafted player's veteran deal is read against."""
+    return {str(k): int(v) for k, v in values.groupby("player_id")["season"].min().items()}
+
+
+def is_veteran(contract: ContractView, first_season: Mapping[str, int]) -> bool:
+    """Preregistration 1.5's veteran contract: signed after his rookie deal's year, or, undrafted, after his
+    first season in the store."""
     if contract.draft_year is not None:
         return contract.year_signed > contract.draft_year
     first = first_season.get(contract.key)
     return first is not None and contract.year_signed > first
+
+
+def rookie_season(contract: ContractView, season: int) -> bool:
+    """Lane 333 section 2: a season inside a first-round pick's original five-year term, the option season
+    included, reads as a rookie deal whatever contract is in force."""
+    return (
+        contract.draft_year is not None
+        and contract.draft_overall is not None
+        and contract.draft_overall <= FIRST_ROUND_LAST
+        and season < contract.draft_year + ROOKIE_TERM_SEASONS
+    )
 
 
 def _priced(  # noqa: PLR0913 - the window's contracts and the reads that price them
@@ -160,13 +192,13 @@ def _priced(  # noqa: PLR0913 - the window's contracts and the reads that price 
     *,
     by_share: bool,
 ) -> list[PricedContract]:
-    first_season = {str(k): int(v) for k, v in values.groupby("player_id")["season"].min().items()}
+    first_season = first_seasons(values)
     projections = {year: project_all(values[values["season"] < year], ridge, year, 1) for year in years}
     out: list[PricedContract] = []
     for contract in contracts:
         if contract.year_signed not in projections or contract.apy <= 0 or contract.position is None:
             continue
-        if not _is_veteran(contract, first_season) or contract.year_signed not in caps:
+        if not is_veteran(contract, first_season) or contract.year_signed not in caps:
             continue
         projected = projections[contract.year_signed].get(contract.key)
         if projected is None:
@@ -225,6 +257,7 @@ def fit_values(
     return ValueFits(
         year, ridge, lines, fallback, curve, persistence, caps, growth,
         project_all(values, ridge, year, HORIZON), depth, observed, resign_fits, failed_positions,
+        dict(inputs.caps_known), first_seasons(values),
     )  # fmt: skip
 
 
@@ -238,6 +271,15 @@ class PackPlayer:
     worth_by_season: tuple[float, ...]
     lines: tuple[ContractLine | None, ...]
     bonus_after_horizon: float
+    # Lane 332: a veteran's contract-blended worth, what the trade valuation reads; None for a rookie deal.
+    trade_worth_by_season: tuple[float, ...] | None = None
+    # Lane 333: which seasons read as a veteran's (the blend and the premium); None reads every season as one when
+    # he carries trade worth.
+    veteran_by_season: tuple[bool, ...] | None = None
+
+    @property
+    def trade_worth(self) -> tuple[float, ...]:
+        return self.trade_worth_by_season if self.trade_worth_by_season is not None else self.worth_by_season
 
     @property
     def covered(self) -> tuple[bool, ...]:
@@ -295,7 +337,11 @@ def rostered(contracts: Sequence[ContractView], season: int, *, live: bool) -> d
     return best
 
 
-def _player(contract: ContractView, fits: ValueFits, caps: Sequence[float]) -> PackPlayer | None:
+def _player(
+    contract: ContractView, fits: ValueFits, caps: Sequence[float], *, by_season: bool = True
+) -> PackPlayer | None:
+    """A player under `contract`; `by_season` False reads every season of a veteran contract as a veteran's (a pending
+    free agent, whose re-sign is a new contract, Lane 333 section 2)."""
     projected = fits.projections.get(contract.key)
     position = contract.position or (pack_position(projected.snap_position) if projected else None)
     if position is None:
@@ -316,7 +362,38 @@ def _player(contract: ContractView, fits: ValueFits, caps: Sequence[float]) -> P
         projected.age if projected and projected.age else UNKNOWN_ROOKIE_AGE + (fits.draft_year - contract.year_signed)
     )
     name = contract.name or (projected.name if projected else contract.key)
-    return PackPlayer(contract.key, name, team, position, round(age, 1), worth, line_tuple, after)
+    blended = _trade_worth(contract, fits, model=worth, position=position, projected=projected)
+    trade, veteran = season_trade_worth(contract, seasons, blended, worth) if by_season else (blended, None)
+    return PackPlayer(contract.key, name, team, position, round(age, 1), worth, line_tuple, after, trade, veteran)
+
+
+def season_trade_worth(
+    contract: ContractView, seasons: Sequence[int], blended: Sequence[float] | None, model: Sequence[float]
+) -> tuple[tuple[float, ...] | None, tuple[bool, ...] | None]:
+    """Lane 333 section 2: a veteran contract's trade worth season by season, model worth in a rookie season, and
+    which seasons read as a veteran's; (None, None) for a rookie deal."""
+    if blended is None:
+        return None, None
+    veteran = tuple(not rookie_season(contract, s) for s in seasons)
+    return tuple(b if v else m for b, v, m in zip(blended, veteran, model, strict=True)), veteran
+
+
+def _trade_worth(
+    contract: ContractView,
+    fits: ValueFits,
+    *,
+    model: tuple[float, ...],
+    position: str,
+    projected: Projected | None,
+) -> tuple[float, ...] | None:
+    """Lane 332 section 2: a veteran's contract-blended worth, None for a rookie deal."""
+    if not is_veteran(contract, fits.first_season):
+        return None
+    return contract_worth(
+        apy=contract.apy, year_signed=contract.year_signed, draft_year=fits.draft_year,
+        signing_caps=fits.signing_caps, caps=fits.cap_list(), model=model, fit=fits.ridge.get(position),
+        level=projected.v_hat[0] if projected else 0.0, age_now=projected.age if projected else None,
+    )  # fmt: skip
 
 
 def _rookie_caps(inputs: PackInputs, fits: ValueFits, last_slot: int) -> dict[int, tuple[float, ...]]:
@@ -366,7 +443,7 @@ def _expiry(player: PackPlayer, contract: ContractView, fits: ValueFits, reads: 
 
 
 def _roster(
-    core_players: Mapping[str, PackPlayer], resigns: Mapping[str, Resign], fits: ValueFits
+    core_players: Mapping[str, PackPlayer], resigns: Mapping[str, Resign], fits: ValueFits, *, trade: bool = False
 ) -> list[RosterPlayer]:
     roster = []
     for p in core_players.values():
@@ -376,8 +453,15 @@ def _roster(
             if resign is not None
             else tuple(float(c) for c in p.covered)
         )
-        roster.append(RosterPlayer(p.player_id, p.team, p.position, p.worth_by_season, held))
+        worth = p.trade_worth if trade else p.worth_by_season
+        roster.append(RosterPlayer(p.player_id, p.team, p.position, worth, held))
     return roster
+
+
+def core_roster(core: Core, *, trade: bool = False) -> list[RosterPlayer]:
+    """The core's players and pending free agents as the team pieces read them (held share by season); with
+    `trade`, at their trade worth (Lane 332), as the upgrade rule's holdings read them."""
+    return _roster({**core.players, **core.pending}, core.resigns, core.fits, trade=trade)
 
 
 def _resign_costs(resigns: Mapping[str, Resign], teams_of: Mapping[str, str]) -> dict[tuple[str, int], float]:
@@ -405,7 +489,7 @@ def _with_resigns(
     free = pending_contracts(inputs.contracts, fits.draft_year, contracts, live=live)
     pending: dict[str, PackPlayer] = {}
     for key, contract in free.items():
-        player = _player(contract, fits, caps)
+        player = _player(contract, fits, caps, by_season=False)
         if player is not None:
             pending[key] = replace(player, team=club_at(contract, fits.draft_year - 1))
     every = {**contracts, **free}

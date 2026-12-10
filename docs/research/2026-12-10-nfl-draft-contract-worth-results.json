@@ -1,0 +1,2419 @@
+{
+ "blend": {
+  "down": [
+   {
+    "change": -12.4,
+    "model": 27.956,
+    "name": "Terence Steele",
+    "pos": "OT",
+    "team": "DAL",
+    "trade": 15.545
+   },
+   {
+    "change": -11.1,
+    "model": 40.811,
+    "name": "George Karlaftis",
+    "pos": "EDGE",
+    "team": "KC",
+    "trade": 29.661
+   },
+   {
+    "change": -10.5,
+    "model": 18.581,
+    "name": "Ryan Flournoy",
+    "pos": "WR",
+    "team": "DAL",
+    "trade": 8.087
+   },
+   {
+    "change": -10.3,
+    "model": 23.004,
+    "name": "Jacob Martin",
+    "pos": "EDGE",
+    "team": "TEN",
+    "trade": 12.749
+   },
+   {
+    "change": -9.5,
+    "model": 21.744,
+    "name": "Malcolm Roach",
+    "pos": "IDL",
+    "team": "DEN",
+    "trade": 12.283
+   },
+   {
+    "change": -9.0,
+    "model": 32.774,
+    "name": "Boye Mafe",
+    "pos": "EDGE",
+    "team": "CIN",
+    "trade": 23.744
+   },
+   {
+    "change": -7.2,
+    "model": 18.897,
+    "name": "Chuba Hubbard",
+    "pos": "RB",
+    "team": "CAR",
+    "trade": 11.718
+   },
+   {
+    "change": -7.1,
+    "model": 27.971,
+    "name": "Chase Young",
+    "pos": "EDGE",
+    "team": "NO",
+    "trade": 20.914
+   },
+   {
+    "change": -6.7,
+    "model": 30.045,
+    "name": "Osa Odighizuwa",
+    "pos": "IDL",
+    "team": "SF",
+    "trade": 23.314
+   },
+   {
+    "change": -6.1,
+    "model": 31.246,
+    "name": "Gregory Rousseau",
+    "pos": "EDGE",
+    "team": "BUF",
+    "trade": 25.132
+   },
+   {
+    "change": -5.7,
+    "model": 10.287,
+    "name": "Tyler Huntley",
+    "pos": "QB",
+    "team": "BAL",
+    "trade": 4.544
+   },
+   {
+    "change": -5.6,
+    "model": 15.819,
+    "name": "Javonte Williams",
+    "pos": "RB",
+    "team": "DAL",
+    "trade": 10.268
+   },
+   {
+    "change": -5.4,
+    "model": 26.403,
+    "name": "Adetomiwa Adebawore",
+    "pos": "EDGE",
+    "team": "IND",
+    "trade": 20.959
+   },
+   {
+    "change": -5.4,
+    "model": 10.692,
+    "name": "Jeremy Reaves",
+    "pos": "S",
+    "team": "WAS",
+    "trade": 5.314
+   },
+   {
+    "change": -5.2,
+    "model": 22.074,
+    "name": "Carl Granderson",
+    "pos": "EDGE",
+    "team": "NO",
+    "trade": 16.827
+   },
+   {
+    "change": -5.0,
+    "model": 9.963,
+    "name": "Elijah Wilkinson",
+    "pos": "OT",
+    "team": "ARI",
+    "trade": 4.953
+   },
+   {
+    "change": -4.5,
+    "model": 10.153,
+    "name": "Jake Brendel",
+    "pos": "IOL",
+    "team": "SF",
+    "trade": 5.649
+   },
+   {
+    "change": -4.1,
+    "model": 19.891,
+    "name": "Isaiah Likely",
+    "pos": "TE",
+    "team": "NYG",
+    "trade": 15.777
+   },
+   {
+    "change": -4.1,
+    "model": 32.205,
+    "name": "Zach Allen",
+    "pos": "IDL",
+    "team": "DEN",
+    "trade": 28.108
+   },
+   {
+    "change": -4.1,
+    "model": 12.756,
+    "name": "Logan Hall",
+    "pos": "IDL",
+    "team": "HOU",
+    "trade": 8.692
+   }
+  ],
+  "ratio_by_position": {
+   "CB": {
+    "median": 1.661,
+    "n": 56,
+    "p10": 0.847,
+    "p90": 4.173
+   },
+   "EDGE": {
+    "median": 1.635,
+    "n": 57,
+    "p10": 0.775,
+    "p90": 3.41
+   },
+   "IDL": {
+    "median": 1.441,
+    "n": 56,
+    "p10": 0.84,
+    "p90": 2.979
+   },
+   "IOL": {
+    "median": 1.595,
+    "n": 55,
+    "p10": 0.734,
+    "p90": 3.799
+   },
+   "K": {
+    "median": 1.618,
+    "n": 12,
+    "p10": 1.194,
+    "p90": 2.567
+   },
+   "LB": {
+    "median": 1.494,
+    "n": 49,
+    "p10": 0.881,
+    "p90": 2.926
+   },
+   "LS": {
+    "median": 1.276,
+    "n": 12,
+    "p10": 1.17,
+    "p90": 1.5
+   },
+   "OT": {
+    "median": 1.472,
+    "n": 45,
+    "p10": 0.912,
+    "p90": 4.874
+   },
+   "P": {
+    "median": 1.396,
+    "n": 13,
+    "p10": 0.769,
+    "p90": 1.798
+   },
+   "QB": {
+    "median": 1.242,
+    "n": 28,
+    "p10": 0.675,
+    "p90": 4.909
+   },
+   "RB": {
+    "median": 1.357,
+    "n": 37,
+    "p10": 0.802,
+    "p90": 2.987
+   },
+   "S": {
+    "median": 1.892,
+    "n": 41,
+    "p10": 0.828,
+    "p90": 4.715
+   },
+   "TE": {
+    "median": 1.158,
+    "n": 46,
+    "p10": 0.793,
+    "p90": 2.093
+   },
+   "WR": {
+    "median": 1.46,
+    "n": 54,
+    "p10": 0.901,
+    "p90": 3.622
+   }
+  },
+  "up": [
+   {
+    "change": 42.2,
+    "model": 16.268,
+    "name": "Justin Herbert",
+    "pos": "QB",
+    "team": "LAC",
+    "trade": 58.505
+   },
+   {
+    "change": 39.8,
+    "model": 18.641,
+    "name": "Jalen Hurts",
+    "pos": "QB",
+    "team": "PHI",
+    "trade": 58.456
+   },
+   {
+    "change": 37.1,
+    "model": 21.073,
+    "name": "Lamar Jackson",
+    "pos": "QB",
+    "team": "BAL",
+    "trade": 58.218
+   },
+   {
+    "change": 33.4,
+    "model": 20.747,
+    "name": "Deshaun Watson",
+    "pos": "QB",
+    "team": "CLE",
+    "trade": 54.115
+   },
+   {
+    "change": 29.6,
+    "model": 19.411,
+    "name": "Baker Mayfield",
+    "pos": "QB",
+    "team": "TB",
+    "trade": 49.037
+   },
+   {
+    "change": 29.4,
+    "model": 9.823,
+    "name": "Micah Parsons",
+    "pos": "EDGE",
+    "team": "GB",
+    "trade": 39.271
+   },
+   {
+    "change": 22.2,
+    "model": 9.087,
+    "name": "Myles Garrett",
+    "pos": "EDGE",
+    "team": "LA",
+    "trade": 31.246
+   },
+   {
+    "change": 22.1,
+    "model": 6.648,
+    "name": "Devon Witherspoon",
+    "pos": "CB",
+    "team": "SEA",
+    "trade": 28.737
+   },
+   {
+    "change": 21.6,
+    "model": 12.639,
+    "name": "Danielle Hunter",
+    "pos": "EDGE",
+    "team": "HOU",
+    "trade": 34.207
+   },
+   {
+    "change": 20.7,
+    "model": 1.268,
+    "name": "Rashawn Slater",
+    "pos": "OT",
+    "team": "LAC",
+    "trade": 21.948
+   },
+   {
+    "change": 20.5,
+    "model": 8.204,
+    "name": "Ahmad Gardner",
+    "pos": "CB",
+    "team": "IND",
+    "trade": 28.671
+   },
+   {
+    "change": 20.3,
+    "model": 0.804,
+    "name": "Laremy Tunsil",
+    "pos": "OT",
+    "team": "WAS",
+    "trade": 21.132
+   },
+   {
+    "change": 19.9,
+    "model": 13.479,
+    "name": "Nick Bosa",
+    "pos": "EDGE",
+    "team": "SF",
+    "trade": 33.368
+   },
+   {
+    "change": 19.3,
+    "model": 11.177,
+    "name": "Christian Gonzalez",
+    "pos": "CB",
+    "team": "NE",
+    "trade": 30.485
+   },
+   {
+    "change": 18.5,
+    "model": 5.392,
+    "name": "Alec Pierce",
+    "pos": "WR",
+    "team": "IND",
+    "trade": 23.869
+   },
+   {
+    "change": 18.5,
+    "model": 5.279,
+    "name": "Patrick Surtain II",
+    "pos": "CB",
+    "team": "DEN",
+    "trade": 23.735
+   },
+   {
+    "change": 18.2,
+    "model": 6.336,
+    "name": "Christian Darrisaw",
+    "pos": "OT",
+    "team": "MIN",
+    "trade": 24.492
+   },
+   {
+    "change": 18.1,
+    "model": 19.51,
+    "name": "T.J. Watt",
+    "pos": "EDGE",
+    "team": "PIT",
+    "trade": 37.618
+   },
+   {
+    "change": 17.7,
+    "model": 4.372,
+    "name": "Jonathan Greenard",
+    "pos": "EDGE",
+    "team": "PHI",
+    "trade": 22.104
+   },
+   {
+    "change": 17.6,
+    "model": 29.481,
+    "name": "Aidan Hutchinson",
+    "pos": "EDGE",
+    "team": "DET",
+    "trade": 47.043
+   }
+  ],
+  "veterans": 561
+ },
+ "gate3": {
+  "cases": {
+   "Christian Gonzalez (CB)": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "NE",
+    "holder_loss": 56.36615942317039,
+    "neutral_receiving": 25.776789081546212,
+    "player": "Christian Gonzalez",
+    "receiver": "MIA",
+    "receiving_value": 35.33874213168269,
+    "reservation_firsts": 1.2557487876446662
+   },
+   "Dak Prescott": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "DAL",
+    "holder_loss": 448.7534084970672,
+    "neutral_receiving": 182.68841394156482,
+    "player": "Dak Prescott",
+    "receiver": "IND",
+    "receiving_value": 407.49651283539265,
+    "reservation_firsts": 5.393431062379179
+   },
+   "Jalen Hurts": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "PHI",
+    "holder_loss": 302.25785274261625,
+    "neutral_receiving": 63.74184561692019,
+    "player": "Jalen Hurts",
+    "receiver": "IND",
+    "receiving_value": 278.9993820101853,
+    "reservation_firsts": 5.39343106237918
+   },
+   "Jaxon Smith-Njigba (WR)": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "SEA",
+    "holder_loss": 40.321444126945835,
+    "neutral_receiving": 14.870711460241097,
+    "player": "Jaxon Smith-Njigba",
+    "receiver": "LV",
+    "receiving_value": 15.117127724257529,
+    "reservation_firsts": 0.5207871536147647
+   },
+   "Joe Burrow": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "CIN",
+    "holder_loss": 407.0816169194139,
+    "neutral_receiving": 174.11892305828283,
+    "player": "Joe Burrow",
+    "receiver": "IND",
+    "receiving_value": 402.30782988490046,
+    "reservation_firsts": 5.393431062379179
+   },
+   "Jordan Love": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "GB",
+    "holder_loss": 406.1152913354425,
+    "neutral_receiving": 170.69766498085667,
+    "player": "Jordan Love",
+    "receiver": "IND",
+    "receiving_value": 405.7502653060824,
+    "reservation_firsts": 5.393431062379179
+   },
+   "Josh Allen": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BUF",
+    "holder_loss": 412.2738939745324,
+    "neutral_receiving": 150.9115731179454,
+    "player": "Josh Allen",
+    "receiver": "IND",
+    "receiving_value": 398.2891457827345,
+    "reservation_firsts": 5.393431062379179
+   },
+   "Justin Herbert": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "LAC",
+    "holder_loss": 305.90037262834386,
+    "neutral_receiving": 41.652680476150465,
+    "player": "Justin Herbert",
+    "receiver": "IND",
+    "receiving_value": 255.98615039117269,
+    "reservation_firsts": 5.39343106237918
+   },
+   "Justin Herbert to NYJ": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "LAC",
+    "holder_loss": 305.90037262834386,
+    "neutral_receiving": 41.652680476150465,
+    "player": "Justin Herbert",
+    "receiver": "NYJ",
+    "receiving_value": 240.10739142905499,
+    "reservation_firsts": 7.866112290837503
+   },
+   "Justin Herbert to the top-8 club": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "LAC",
+    "holder_loss": 305.90037262834386,
+    "neutral_receiving": 41.652680476150465,
+    "player": "Justin Herbert",
+    "receiver": "SF",
+    "receiving_value": -147.16559209,
+    "reservation_firsts": 0
+   },
+   "Lamar Jackson": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BAL",
+    "holder_loss": 208.64415629477767,
+    "neutral_receiving": 10.455206177881038,
+    "player": "Lamar Jackson",
+    "receiver": "IND",
+    "receiving_value": 159.2840478712062,
+    "reservation_firsts": 5.29544523795732
+   },
+   "Patrick Mahomes": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": 424.78030483095404,
+    "neutral_receiving": 140.85722374836791,
+    "player": "Patrick Mahomes",
+    "receiver": "IND",
+    "receiving_value": 392.94935330205453,
+    "reservation_firsts": 5.393431062379179
+   },
+   "Trevor Lawrence": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "JAX",
+    "holder_loss": 417.3182043977652,
+    "neutral_receiving": 211.05523037971162,
+    "player": "Trevor Lawrence",
+    "receiver": "IND",
+    "receiving_value": 465.3064451932745,
+    "reservation_firsts": 5.393431062379179
+   },
+   "Will Anderson Jr. (EDGE)": {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "HOU",
+    "holder_loss": 92.55010734111863,
+    "neutral_receiving": 42.99072188308922,
+    "player": "Will Anderson Jr.",
+    "receiver": "LAC",
+    "receiving_value": 54.73432035522872,
+    "reservation_firsts": 1.9324302213821627
+   }
+  },
+  "first_mean_neutral": 25.49213281347656,
+  "gate3a": [
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BUF",
+    "holder_loss": 412.2738939745324,
+    "neutral_receiving": 150.9115731179454,
+    "player": "Josh Allen",
+    "receiver": "IND",
+    "receiving_value": 398.2891457827345,
+    "reservation_firsts": 5.393431062379179
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "CIN",
+    "holder_loss": 407.0816169194139,
+    "neutral_receiving": 174.11892305828283,
+    "player": "Joe Burrow",
+    "receiver": "IND",
+    "receiving_value": 402.30782988490046,
+    "reservation_firsts": 5.393431062379179
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": 424.78030483095404,
+    "neutral_receiving": 140.85722374836791,
+    "player": "Patrick Mahomes",
+    "receiver": "IND",
+    "receiving_value": 392.94935330205453,
+    "reservation_firsts": 5.393431062379179
+   }
+  ],
+  "gate3b": [
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "BUF",
+    "holder_loss": 412.2738939745324,
+    "neutral_receiving": 150.9115731179454,
+    "player": "Josh Allen",
+    "receiver": "LAC",
+    "receiving_value": -19.629793300088153,
+    "reservation_firsts": 0
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "CIN",
+    "holder_loss": 407.0816169194139,
+    "neutral_receiving": 174.11892305828283,
+    "player": "Joe Burrow",
+    "receiver": "LAC",
+    "receiving_value": 13.725051041878757,
+    "reservation_firsts": 0.48529239919893746
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "KC",
+    "holder_loss": 424.78030483095404,
+    "neutral_receiving": 140.85722374836791,
+    "player": "Patrick Mahomes",
+    "receiver": "LAC",
+    "receiving_value": -24.96958578076817,
+    "reservation_firsts": 0
+   }
+  ],
+  "gate3c": [
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "HOU",
+    "holder_loss": 92.55010734111863,
+    "neutral_receiving": 42.99072188308922,
+    "player": "Will Anderson Jr.",
+    "receiver": "CHI",
+    "receiving_value": 10.680546008857903,
+    "reservation_firsts": 0.5102511771052585
+   },
+   {
+    "cost_firsts": null,
+    "cost_picks": null,
+    "holder": "HOU",
+    "holder_loss": 92.55010734111863,
+    "neutral_receiving": 42.99072188308922,
+    "player": "Will Anderson Jr.",
+    "receiver": "LAC",
+    "receiving_value": 54.73432035522872,
+    "reservation_firsts": 1.9324302213821627
+   }
+  ],
+  "pack": "2027-20261210T1734Z",
+  "strong_rule_met": true,
+  "verdicts": {
+   "3a": false,
+   "3b Joe Burrow": true,
+   "3b Josh Allen": true,
+   "3b Patrick Mahomes": true,
+   "3c": false,
+   "3d": true
+  }
+ },
+ "gate6": {
+  "bottom": [
+   {
+    "name": "Trey Hendrickson",
+    "neutral": -27.394842401857726,
+    "position": "EDGE",
+    "remaining_cap": 97,
+    "team": "BAL"
+   },
+   {
+    "name": "Terry McLaurin",
+    "neutral": -28.2848380267235,
+    "position": "WR",
+    "remaining_cap": 82,
+    "team": "WAS"
+   },
+   {
+    "name": "Courtland Sutton",
+    "neutral": -29.27920478566248,
+    "position": "WR",
+    "remaining_cap": 81.85,
+    "team": "DEN"
+   },
+   {
+    "name": "D.K. Metcalf",
+    "neutral": -29.878867042938303,
+    "position": "WR",
+    "remaining_cap": 125.77499999999999,
+    "team": "PIT"
+   },
+   {
+    "name": "Josh Hines-Allen",
+    "neutral": -32.38825588037889,
+    "position": "EDGE",
+    "remaining_cap": 97.61,
+    "team": "JAX"
+   },
+   {
+    "name": "Alec Pierce",
+    "neutral": -34.24103491476865,
+    "position": "WR",
+    "remaining_cap": 104.8,
+    "team": "IND"
+   },
+   {
+    "name": "A.J. Brown",
+    "neutral": -35.61154669795177,
+    "position": "WR",
+    "remaining_cap": 105.96,
+    "team": "NE"
+   },
+   {
+    "name": "Malik Willis",
+    "neutral": -36.82319943980244,
+    "position": "QB",
+    "remaining_cap": 61.827999999999996,
+    "team": "MIA"
+   },
+   {
+    "name": "Sam Darnold",
+    "neutral": -38.95346586493898,
+    "position": "QB",
+    "remaining_cap": 62.1,
+    "team": "SEA"
+   },
+   {
+    "name": "Lane Johnson",
+    "neutral": -40.7386015375,
+    "position": "OT",
+    "remaining_cap": 61.38999999999999,
+    "team": "PHI"
+   }
+  ],
+  "top": [
+   {
+    "name": "Trevor Lawrence",
+    "neutral": 211.05523037971162,
+    "position": "QB",
+    "remaining_cap": 256.341293,
+    "team": "JAX"
+   },
+   {
+    "name": "Dak Prescott",
+    "neutral": 182.68841394156482,
+    "position": "QB",
+    "remaining_cap": 187.91656899999995,
+    "team": "DAL"
+   },
+   {
+    "name": "Joe Burrow",
+    "neutral": 174.11892305828283,
+    "position": "QB",
+    "remaining_cap": 182.10224,
+    "team": "CIN"
+   },
+   {
+    "name": "Brock Purdy",
+    "neutral": 173.0518237076579,
+    "position": "QB",
+    "remaining_cap": 234.39058999999997,
+    "team": "SF"
+   },
+   {
+    "name": "Jordan Love",
+    "neutral": 170.69766498085667,
+    "position": "QB",
+    "remaining_cap": 151.357731,
+    "team": "GB"
+   },
+   {
+    "name": "Josh Allen",
+    "neutral": 150.9115731179454,
+    "position": "QB",
+    "remaining_cap": 312.241,
+    "team": "BUF"
+   },
+   {
+    "name": "Jared Goff",
+    "neutral": 145.16472086712758,
+    "position": "QB",
+    "remaining_cap": 148.2,
+    "team": "DET"
+   },
+   {
+    "name": "Patrick Mahomes",
+    "neutral": 140.85722374836791,
+    "position": "QB",
+    "remaining_cap": 399.521892,
+    "team": "KC"
+   },
+   {
+    "name": "Jalen Carter",
+    "neutral": 75.94000444287276,
+    "position": "IDL",
+    "remaining_cap": 108.64856999999999,
+    "team": "PHI"
+   },
+   {
+    "name": "Matt Stafford",
+    "neutral": 69.50097132177595,
+    "position": "QB",
+    "remaining_cap": 89.99,
+    "team": "LA"
+   },
+   {
+    "name": "Jalen Hurts",
+    "neutral": 63.74184561692019,
+    "position": "QB",
+    "remaining_cap": 187.2268,
+    "team": "PHI"
+   },
+   {
+    "name": "Darnell Wright",
+    "neutral": 49.63810569933227,
+    "position": "OT",
+    "remaining_cap": 134.25719999999998,
+    "team": "CHI"
+   },
+   {
+    "name": "Will Anderson Jr.",
+    "neutral": 42.99072188308922,
+    "position": "EDGE",
+    "remaining_cap": 169.51874899999999,
+    "team": "HOU"
+   },
+   {
+    "name": "Justin Herbert",
+    "neutral": 41.652680476150465,
+    "position": "QB",
+    "remaining_cap": 188.966975,
+    "team": "LAC"
+   },
+   {
+    "name": "Penei Sewell",
+    "neutral": 40.934320333573815,
+    "position": "OT",
+    "remaining_cap": 107.88,
+    "team": "DET"
+   },
+   {
+    "name": "Quinnen Williams",
+    "neutral": 36.419083753534025,
+    "position": "IDL",
+    "remaining_cap": 144.48,
+    "team": "DAL"
+   },
+   {
+    "name": "Trent Williams",
+    "neutral": 35.54999212403358,
+    "position": "OT",
+    "remaining_cap": 65.475004,
+    "team": "SF"
+   },
+   {
+    "name": "Tyler Smith",
+    "neutral": 31.28602314680566,
+    "position": "IOL",
+    "remaining_cap": 105.03999999999999,
+    "team": "DAL"
+   },
+   {
+    "name": "Aidan Hutchinson",
+    "neutral": 29.509036288084303,
+    "position": "EDGE",
+    "remaining_cap": 186.7256,
+    "team": "DET"
+   },
+   {
+    "name": "Jeffery Simmons",
+    "neutral": 27.68964882783027,
+    "position": "IDL",
+    "remaining_cap": 116.75099999999999,
+    "team": "CHI"
+   }
+  ]
+ },
+ "gates_1_2": {
+  "gate1": {
+   "current": {
+    "lopsided_passed": true,
+    "lopsided_rate": 0.955,
+    "m0": 2.75,
+    "m0_found": true,
+    "per_draft": [
+     {
+      "both_accept": 0.0,
+      "draft": 2015,
+      "dropped": 0,
+      "lopsided_declined": 0.84,
+      "offers": 200,
+      "trades": 24
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2016,
+      "dropped": 0,
+      "lopsided_declined": 0.98,
+      "offers": 200,
+      "trades": 26
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2017,
+      "dropped": 0,
+      "lopsided_declined": 0.975,
+      "offers": 200,
+      "trades": 38
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2018,
+      "dropped": 0,
+      "lopsided_declined": 1.0,
+      "offers": 200,
+      "trades": 38
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2019,
+      "dropped": 0,
+      "lopsided_declined": 0.945,
+      "offers": 200,
+      "trades": 41
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2020,
+      "dropped": 1,
+      "lopsided_declined": 0.97,
+      "offers": 200,
+      "trades": 29
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2021,
+      "dropped": 1,
+      "lopsided_declined": 0.955,
+      "offers": 200,
+      "trades": 30
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2022,
+      "dropped": 0,
+      "lopsided_declined": 0.975,
+      "offers": 200,
+      "trades": 30
+     },
+     {
+      "both_accept": 0.022222222222222223,
+      "draft": 2023,
+      "dropped": 0,
+      "lopsided_declined": 0.965,
+      "offers": 200,
+      "trades": 45
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2024,
+      "dropped": 0,
+      "lopsided_declined": 0.935,
+      "offers": 200,
+      "trades": 29
+     },
+     {
+      "both_accept": 0.02857142857142857,
+      "draft": 2025,
+      "dropped": 0,
+      "lopsided_declined": 0.945,
+      "offers": 200,
+      "trades": 35
+     }
+    ],
+    "real_passed": false,
+    "real_rate": 0.011834319526627219
+   },
+   "fallback_rule": true,
+   "first_fit_draft_note": null,
+   "passed": true,
+   "rule": {
+    "lopsided_passed": true,
+    "lopsided_rate": 0.955,
+    "m0": 2.75,
+    "m0_found": true,
+    "per_draft": [
+     {
+      "both_accept": 0.0,
+      "draft": 2015,
+      "dropped": 0,
+      "lopsided_declined": 0.84,
+      "offers": 200,
+      "trades": 24
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2016,
+      "dropped": 0,
+      "lopsided_declined": 0.98,
+      "offers": 200,
+      "trades": 26
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2017,
+      "dropped": 0,
+      "lopsided_declined": 0.975,
+      "offers": 200,
+      "trades": 38
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2018,
+      "dropped": 0,
+      "lopsided_declined": 1.0,
+      "offers": 200,
+      "trades": 38
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2019,
+      "dropped": 0,
+      "lopsided_declined": 0.945,
+      "offers": 200,
+      "trades": 41
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2020,
+      "dropped": 1,
+      "lopsided_declined": 0.97,
+      "offers": 200,
+      "trades": 29
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2021,
+      "dropped": 1,
+      "lopsided_declined": 0.96,
+      "offers": 200,
+      "trades": 30
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2022,
+      "dropped": 0,
+      "lopsided_declined": 0.975,
+      "offers": 200,
+      "trades": 30
+     },
+     {
+      "both_accept": 0.022222222222222223,
+      "draft": 2023,
+      "dropped": 0,
+      "lopsided_declined": 0.965,
+      "offers": 200,
+      "trades": 45
+     },
+     {
+      "both_accept": 0.0,
+      "draft": 2024,
+      "dropped": 0,
+      "lopsided_declined": 0.925,
+      "offers": 200,
+      "trades": 29
+     },
+     {
+      "both_accept": 0.05714285714285714,
+      "draft": 2025,
+      "dropped": 0,
+      "lopsided_declined": 0.95,
+      "offers": 200,
+      "trades": 35
+     }
+    ],
+    "real_passed": false,
+    "real_rate": 0.01775147928994083
+   }
+  },
+  "gate2": {
+   "current": {
+    "passed": false,
+    "priced": 7,
+    "receiver_accepts": 1,
+    "sender_accepts": 6
+   },
+   "rule": {
+    "passed": false,
+    "priced": 7,
+    "receiver_accepts": 0,
+    "sender_accepts": 1
+   },
+   "trades": [
+    {
+     "assets": [
+      "MIN to PHI: 2017 round 1 No. 14",
+      "MIN to PHI: 2018 round 4 No. 130",
+      "PHI to MIN: Sam Bradford"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -13.045,
+       "margin": 2.984,
+       "neutral": -14.93
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 21.716,
+       "margin": 2.612,
+       "neutral": 14.93
+      }
+     },
+     "date": "2016-09-03",
+     "picks_given_firsts": 1.175,
+     "picks_given_neutral": 12.62,
+     "position": "QB",
+     "priced": true,
+     "receiver": "MIN",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -32.435,
+       "margin": 2.984,
+       "neutral": -34.816
+      },
+      "sender": {
+       "accepts": false,
+       "gain": -22.652,
+       "margin": 2.612,
+       "neutral": 28.575
+      }
+     },
+     "sender": "PHI",
+     "trade_id": 1170,
+     "veterans": [
+      "Sam Bradford"
+     ]
+    },
+    {
+     "assets": [
+      "IND to PHI: 2021 round 3 No. 84",
+      "IND to PHI: 2022 round 1 No. 16 (conditional)",
+      "PHI to IND: Carson Wentz"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -60.168,
+       "margin": 2.935,
+       "neutral": -48.331
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 53.09,
+       "margin": 2.155,
+       "neutral": 48.331
+      }
+     },
+     "date": "2021-03-17",
+     "picks_given_firsts": 1.565,
+     "picks_given_neutral": 16.282,
+     "position": "QB",
+     "priced": true,
+     "receiver": "IND",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -61.263,
+       "margin": 3.021,
+       "neutral": -18.053
+      },
+      "sender": {
+       "accepts": false,
+       "gain": -7.439,
+       "margin": 2.125,
+       "neutral": -0.941
+      }
+     },
+     "sender": "PHI",
+     "trade_id": 1538,
+     "veterans": [
+      "Carson Wentz"
+     ]
+    },
+    {
+     "assets": [
+      "LA to DET: 2021 round 3 No. 101",
+      "LA to DET: 2022 round 1 No. 32",
+      "LA to DET: 2023 round 1 No. 6",
+      "LA to DET: Jared Goff",
+      "DET to LA: Matthew Stafford"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -19.191,
+       "margin": 3.062,
+       "neutral": -20.735
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 20.133,
+       "margin": 2.74,
+       "neutral": 18.431
+      }
+     },
+     "date": "2021-03-18",
+     "picks_given_firsts": 2.147,
+     "picks_given_neutral": 22.329,
+     "position": "QB",
+     "priced": true,
+     "receiver": "LA",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -121.876,
+       "margin": 3.009,
+       "neutral": -114.981
+      },
+      "sender": {
+       "accepts": false,
+       "gain": -22.428,
+       "margin": 2.613,
+       "neutral": 85.353
+      }
+     },
+     "sender": "DET",
+     "trade_id": 1537,
+     "veterans": [
+      "Matthew Stafford"
+     ]
+    },
+    {
+     "assets": [
+      "DEN to SEA: 2022 round 1 No. 9",
+      "DEN to SEA: 2022 round 2 No. 40 (conditional)",
+      "SEA to DEN: 2022 round 4 No. 116 (conditional)",
+      "DEN to SEA: 2022 round 5 No. 145 (conditional)",
+      "DEN to SEA: 2023 round 1 No. 5",
+      "DEN to SEA: 2023 round 2 No. 37",
+      "DEN to SEA: Noah Fant",
+      "DEN to SEA: Shelby Harris",
+      "DEN to SEA: Drew Lock",
+      "SEA to DEN: Russell Wilson"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -57.676,
+       "margin": 3.005,
+       "neutral": -49.39
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 73.23,
+       "margin": 3.272,
+       "neutral": 47.789
+      }
+     },
+     "date": "2022-03-08",
+     "picks_given_firsts": 4.057,
+     "picks_given_neutral": 50.471,
+     "position": "QB",
+     "priced": true,
+     "receiver": "DEN",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -74.579,
+       "margin": 2.668,
+       "neutral": 35.409
+      },
+      "sender": {
+       "accepts": false,
+       "gain": -102.134,
+       "margin": 3.049,
+       "neutral": -59.63
+      }
+     },
+     "sender": "SEA",
+     "trade_id": 1630,
+     "veterans": [
+      "Russell Wilson"
+     ]
+    },
+    {
+     "assets": [
+      "WAS to IND: 2022 round 2 No. 42 (conditional)",
+      "IND to WAS: 2022 round 2 No. 47 (conditional)",
+      "WAS to IND: 2022 round 3 No. 73 (conditional)",
+      "IND to WAS: 2022 round 7 No. 240 (conditional)",
+      "WAS to IND: 2023 round 2 (WAS) (conditional)",
+      "IND to WAS: Carson Wentz"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -30.163,
+       "margin": 3.316,
+       "neutral": -27.193
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 29.12,
+       "margin": 2.898,
+       "neutral": 27.193
+      }
+     },
+     "date": "2022-03-09",
+     "picks_given_firsts": 2.127,
+     "picks_given_neutral": 26.459,
+     "position": "QB",
+     "priced": true,
+     "receiver": "WAS",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -48.103,
+       "margin": 2.966,
+       "neutral": -42.129
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 17.684,
+       "margin": 2.98,
+       "neutral": 16.904
+      }
+     },
+     "sender": "IND",
+     "trade_id": 1631,
+     "veterans": [
+      "Carson Wentz"
+     ]
+    },
+    {
+     "assets": [
+      "CLE to HOU: 2022 round 1 No. 13",
+      "CLE to HOU: 2022 round 4 No. 107 (conditional)",
+      "CLE to HOU: 2023 round 1 No. 12",
+      "CLE to HOU: 2023 round 3 No. 73",
+      "CLE to HOU: 2024 round 1 No. 23",
+      "CLE to HOU: 2024 round 4 No. 123",
+      "HOU to CLE: 2024 round 6 No. 203",
+      "HOU to CLE: Deshaun Watson"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": false,
+       "gain": -35.982,
+       "margin": 3.675,
+       "neutral": -36.278
+      },
+      "sender": {
+       "accepts": true,
+       "gain": 36.403,
+       "margin": 2.308,
+       "neutral": -71.635
+      }
+     },
+     "date": "2022-03-18",
+     "picks_given_firsts": 3.954,
+     "picks_given_neutral": 49.188,
+     "position": "QB",
+     "priced": true,
+     "receiver": "CLE",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -59.001,
+       "margin": 3.7,
+       "neutral": 198.619
+      },
+      "sender": {
+       "accepts": false,
+       "gain": -331.255,
+       "margin": 2.3,
+       "neutral": -314.908
+      }
+     },
+     "sender": "HOU",
+     "trade_id": 1639,
+     "veterans": [
+      "Deshaun Watson"
+     ]
+    },
+    {
+     "assets": [
+      "NYJ to GB: 2023 round 1 No. 13",
+      "GB to NYJ: 2023 round 1 No. 15",
+      "NYJ to GB: 2023 round 2 No. 42",
+      "GB to NYJ: 2023 round 5 No. 170",
+      "NYJ to GB: 2023 round 6 No. 207",
+      "NYJ to GB: 2024 round 1 (NYJ) (conditional)",
+      "GB to NYJ: Aaron Rodgers"
+     ],
+     "current": {
+      "receiver": {
+       "accepts": true,
+       "gain": 4.483,
+       "margin": 3.076,
+       "neutral": 9.013
+      },
+      "sender": {
+       "accepts": false,
+       "gain": -8.418,
+       "margin": 2.429,
+       "neutral": -11.28
+      }
+     },
+     "date": "2023-04-24",
+     "picks_given_firsts": 3.059,
+     "picks_given_neutral": 44.065,
+     "position": "QB",
+     "priced": true,
+     "receiver": "NYJ",
+     "rule": {
+      "receiver": {
+       "accepts": false,
+       "gain": -32.125,
+       "margin": 2.958,
+       "neutral": 16.987
+      },
+      "sender": {
+       "accepts": false,
+       "gain": -92.967,
+       "margin": 2.429,
+       "neutral": -27.178
+      }
+     },
+     "sender": "GB",
+     "trade_id": 1736,
+     "veterans": [
+      "Aaron Rodgers"
+     ]
+    }
+   ]
+  },
+  "premiums": {
+   "EDGE": 1.0347,
+   "IDL": 1.1106,
+   "OT": 1.6502,
+   "QB": 2.4006,
+   "WR": 0.7834
+  }
+ },
+ "pack": "2027-20261210T1734Z",
+ "premium": {
+  "table": {
+   "CB": {
+    "median": 1.1495,
+    "n": 2,
+    "p": 1.0
+   },
+   "EDGE": {
+    "median": 1.052,
+    "n": 10,
+    "p": 1.0347
+   },
+   "IDL": {
+    "median": 1.295,
+    "n": 3,
+    "p": 1.1106
+   },
+   "IOL": {
+    "median": null,
+    "n": 0,
+    "p": 1.0
+   },
+   "K": {
+    "median": null,
+    "n": 0,
+    "p": 1.0
+   },
+   "LB": {
+    "median": null,
+    "n": 0,
+    "p": 1.0
+   },
+   "LS": {
+    "median": null,
+    "n": 0,
+    "p": 1.0
+   },
+   "OT": {
+    "median": 2.734,
+    "n": 3,
+    "p": 1.6502
+   },
+   "P": {
+    "median": null,
+    "n": 0,
+    "p": 1.0
+   },
+   "QB": {
+    "median": 3.401,
+    "n": 7,
+    "p": 2.4006
+   },
+   "RB": {
+    "median": 1.192,
+    "n": 1,
+    "p": 1.0
+   },
+   "S": {
+    "median": null,
+    "n": 0,
+    "p": 1.0
+   },
+   "TE": {
+    "median": null,
+    "n": 0,
+    "p": 1.0
+   },
+   "WR": {
+    "median": 0.706,
+    "n": 14,
+    "p": 0.7834
+   }
+  },
+  "trades": [
+   {
+    "assets": [
+     "PHI to MIA: 2016 round 1 No. 13",
+     "MIA to PHI: 2016 round 1 No. 8",
+     "PHI to MIA: Kiko Alonso",
+     "PHI to MIA: Byron Maxwell"
+    ],
+    "b0": -9.532,
+    "b1": -2.023,
+    "date": "2016-03-09",
+    "p": 1.27,
+    "picks_given_firsts": 1.335,
+    "position": "CB",
+    "priced": true,
+    "receiver": "MIA",
+    "sender": "PHI",
+    "trade_id": 1124,
+    "veterans": [
+     "Byron Maxwell"
+    ]
+   },
+   {
+    "assets": [
+     "ARI to NE: 2016 round 2 No. 61",
+     "ARI to NE: Jonathan Cooper",
+     "NE to ARI: Chler Jones"
+    ],
+    "b0": -16.796,
+    "b1": -16.427,
+    "date": "2016-03-15",
+    "p": 10.0,
+    "picks_given_firsts": 0.74,
+    "position": "EDGE",
+    "priced": true,
+    "receiver": "ARI",
+    "sender": "NE",
+    "trade_id": 1121,
+    "veterans": [
+     "Chler Jones"
+    ]
+   },
+   {
+    "assets": [
+     "MIN to PHI: 2017 round 1 No. 14",
+     "MIN to PHI: 2018 round 4 No. 130",
+     "PHI to MIN: Sam Bradford"
+    ],
+    "b0": -34.816,
+    "b1": -34.816,
+    "date": "2016-09-03",
+    "p": 10.0,
+    "picks_given_firsts": 1.175,
+    "position": "QB",
+    "priced": true,
+    "receiver": "MIN",
+    "sender": "PHI",
+    "trade_id": 1170,
+    "veterans": [
+     "Sam Bradford"
+    ]
+   },
+   {
+    "assets": [
+     "SEA to HOU: 2018 round 3 No. 80",
+     "HOU to SEA: 2018 round 5 No. 141",
+     "SEA to HOU: 2019 round 2 No. 54",
+     "HOU to SEA: Duane Brown"
+    ],
+    "b0": -13.557,
+    "b1": -10.322,
+    "date": "2017-10-31",
+    "p": 4.191,
+    "picks_given_firsts": 1.02,
+    "position": "OT",
+    "priced": true,
+    "receiver": "SEA",
+    "sender": "HOU",
+    "trade_id": 1244,
+    "veterans": [
+     "Duane Brown"
+    ]
+   },
+   {
+    "assets": [
+     "CIN to BUF: 2018 round 1 No. 12",
+     "BUF to CIN: 2018 round 1 No. 21",
+     "BUF to CIN: 2018 round 5 No. 158",
+     "CIN to BUF: 2018 round 6 No. 187",
+     "BUF to CIN: Cordy Glenn"
+    ],
+    "b0": -20.883,
+    "b1": -9.826,
+    "date": "2018-03-14",
+    "p": 1.889,
+    "picks_given_firsts": 1.544,
+    "position": "OT",
+    "priced": true,
+    "receiver": "CIN",
+    "sender": "BUF",
+    "trade_id": 1281,
+    "veterans": [
+     "Cordy Glenn"
+    ]
+   },
+   {
+    "assets": [
+     "LA to NE: 2018 round 1 No. 23",
+     "NE to LA: 2018 round 4 No. 136",
+     "LA to NE: 2018 round 6 No. 198",
+     "NE to LA: Brandin Cooks"
+    ],
+    "b0": -29.215,
+    "b1": 17.725,
+    "date": "2018-04-04",
+    "p": 0.623,
+    "picks_given_firsts": 1.149,
+    "position": "WR",
+    "priced": true,
+    "receiver": "LA",
+    "sender": "NE",
+    "trade_id": 1350,
+    "veterans": [
+     "Brandin Cooks"
+    ]
+   },
+   {
+    "assets": [
+     "CHI to LV: 2019 round 1 No. 24",
+     "CHI to LV: 2019 round 6 No. 196",
+     "CHI to LV: 2020 round 1 No. 19",
+     "LV to CHI: 2020 round 2 No. 43",
+     "CHI to LV: 2020 round 3 No. 81",
+     "LV to CHI: 2020 round 7 No. 226",
+     "LV to CHI: Khalil Mack"
+    ],
+    "b0": -42.834,
+    "b1": 25.259,
+    "date": "2018-09-01",
+    "p": 0.63,
+    "picks_given_firsts": 2.219,
+    "position": "EDGE",
+    "priced": true,
+    "receiver": "CHI",
+    "sender": "LV",
+    "trade_id": 1346,
+    "veterans": [
+     "Khalil Mack"
+    ]
+   },
+   {
+    "assets": [
+     "CLE to NYG: 2019 round 1 No. 17",
+     "CLE to NYG: 2019 round 3 No. 95",
+     "NYG to CLE: Odell Beckham Jr.",
+     "CLE to NYG: Jabrill Peppers"
+    ],
+    "b0": -48.969,
+    "b1": -21.894,
+    "date": "2019-03-13",
+    "p": 1.809,
+    "picks_given_firsts": 1.791,
+    "position": "WR",
+    "priced": true,
+    "receiver": "CLE",
+    "sender": "NYG",
+    "trade_id": 1351,
+    "veterans": [
+     "Odell Beckham Jr."
+    ]
+   },
+   {
+    "assets": [
+     "SF to KC: 2020 round 2 No. 63",
+     "KC to SF: Dee Ford"
+    ],
+    "b0": -22.311,
+    "b1": -3.848,
+    "date": "2019-03-13",
+    "p": 1.209,
+    "picks_given_firsts": 0.738,
+    "position": "EDGE",
+    "priced": true,
+    "receiver": "SF",
+    "sender": "KC",
+    "trade_id": 1352,
+    "veterans": [
+     "Dee Ford"
+    ]
+   },
+   {
+    "assets": [
+     "KC to SEA: 2019 round 1 No. 29",
+     "SEA to KC: 2019 round 3 No. 84",
+     "KC to SEA: 2019 round 3 No. 92",
+     "KC to SEA: 2020 round 2 No. 64",
+     "SEA to KC: Frank Clark"
+    ],
+    "b0": -42.882,
+    "b1": 0.213,
+    "date": "2019-04-23",
+    "p": 0.996,
+    "picks_given_firsts": 2.277,
+    "position": "EDGE",
+    "priced": true,
+    "receiver": "KC",
+    "sender": "SEA",
+    "trade_id": 1366,
+    "veterans": [
+     "Frank Clark"
+    ]
+   },
+   {
+    "assets": [
+     "HOU to MIA: 2020 round 1 No. 26",
+     "MIA to HOU: 2020 round 4 No. 111",
+     "HOU to MIA: 2021 round 1 No. 3 (conditional)",
+     "HOU to MIA: 2021 round 2 No. 36 (conditional)",
+     "MIA to HOU: 2021 round 6 No. 202 (conditional)",
+     "HOU to MIA: Johnson Bademosi",
+     "HOU to MIA: Julie'n Davenport",
+     "MIA to HOU: Kenny Stills",
+     "MIA to HOU: Laremy Tunsil"
+    ],
+    "b0": -29.431,
+    "b1": -24.634,
+    "date": "2019-09-01",
+    "p": 6.136,
+    "picks_given_firsts": 2.155,
+    "position": "WR",
+    "priced": true,
+    "receiver": "HOU",
+    "sender": "MIA",
+    "trade_id": 1433,
+    "veterans": [
+     "Kenny Stills"
+    ]
+   },
+   {
+    "assets": [
+     "NE to ATL: 2020 round 2 No. 55",
+     "ATL to NE: Mohamed Sanu"
+    ],
+    "b0": -11.417,
+    "b1": -8.527,
+    "date": "2019-10-22",
+    "p": 3.951,
+    "picks_given_firsts": 0.717,
+    "position": "WR",
+    "priced": true,
+    "receiver": "NE",
+    "sender": "ATL",
+    "trade_id": 1449,
+    "veterans": [
+     "Mohamed Sanu"
+    ]
+   },
+   {
+    "assets": [
+     "IND to SF: 2020 round 1 No. 13",
+     "SF to IND: DeForest Buckner"
+    ],
+    "b0": -72.988,
+    "b1": -16.583,
+    "date": "2020-03-16",
+    "p": 1.295,
+    "picks_given_firsts": 1.33,
+    "position": "IDL",
+    "priced": true,
+    "receiver": "IND",
+    "sender": "SF",
+    "trade_id": 1467,
+    "veterans": [
+     "DeForest Buckner"
+    ]
+   },
+   {
+    "assets": [
+     "BUF to MIN: 2020 round 1 No. 22",
+     "BUF to MIN: 2020 round 5 No. 155",
+     "BUF to MIN: 2020 round 6 No. 201",
+     "MIN to BUF: 2020 round 7 No. 239",
+     "BUF to MIN: 2021 round 4 No. 134 (conditional)",
+     "MIN to BUF: Stefon Diggs"
+    ],
+    "b0": -33.598,
+    "b1": -9.648,
+    "date": "2020-03-16",
+    "p": 1.403,
+    "picks_given_firsts": 1.576,
+    "position": "WR",
+    "priced": true,
+    "receiver": "BUF",
+    "sender": "MIN",
+    "trade_id": 1468,
+    "veterans": [
+     "Stefon Diggs"
+    ]
+   },
+   {
+    "assets": [
+     "ARI to HOU: 2020 round 2 No. 40",
+     "HOU to ARI: 2020 round 4 No. 131",
+     "ARI to HOU: 2021 round 4 No. 122 (conditional)",
+     "HOU to ARI: DeAndre Hopkins",
+     "ARI to HOU: David Johnson"
+    ],
+    "b0": -21.545,
+    "b1": 33.997,
+    "date": "2020-03-16",
+    "p": 0.388,
+    "picks_given_firsts": 1.226,
+    "position": "WR",
+    "priced": true,
+    "receiver": "ARI",
+    "sender": "HOU",
+    "trade_id": 1469,
+    "veterans": [
+     "DeAndre Hopkins"
+    ]
+   },
+   {
+    "assets": [
+     "HOU to LA: 2020 round 2 No. 57",
+     "LA to HOU: 2022 round 4 No. 137",
+     "LA to HOU: Brandin Cooks"
+    ],
+    "b0": -17.094,
+    "b1": 7.614,
+    "date": "2020-04-09",
+    "p": 0.692,
+    "picks_given_firsts": 0.773,
+    "position": "WR",
+    "priced": true,
+    "receiver": "HOU",
+    "sender": "LA",
+    "trade_id": 1480,
+    "veterans": [
+     "Brandin Cooks"
+    ]
+   },
+   {
+    "assets": [
+     "MIN to JAX: 2021 round 2 No. 45 (conditional)",
+     "MIN to JAX: 2022 round 5 No. 157",
+     "JAX to MIN: Yannick Ngakoue"
+    ],
+    "b0": -15.0,
+    "b1": -6.093,
+    "date": "2020-08-30",
+    "p": 1.685,
+    "picks_given_firsts": 0.831,
+    "position": "EDGE",
+    "priced": true,
+    "receiver": "MIN",
+    "sender": "JAX",
+    "trade_id": 1517,
+    "veterans": [
+     "Yannick Ngakoue"
+    ]
+   },
+   {
+    "assets": [
+     "IND to PHI: 2021 round 3 No. 84",
+     "IND to PHI: 2022 round 1 No. 16 (conditional)",
+     "PHI to IND: Carson Wentz"
+    ],
+    "b0": -61.381,
+    "b1": -43.333,
+    "date": "2021-03-17",
+    "p": 3.401,
+    "picks_given_firsts": 1.565,
+    "position": "QB",
+    "priced": true,
+    "receiver": "IND",
+    "sender": "PHI",
+    "trade_id": 1538,
+    "veterans": [
+     "Carson Wentz"
+    ]
+   },
+   {
+    "assets": [
+     "LA to DET: 2021 round 3 No. 101",
+     "LA to DET: 2022 round 1 No. 32",
+     "LA to DET: 2023 round 1 No. 6",
+     "LA to DET: Jared Goff",
+     "DET to LA: Matthew Stafford"
+    ],
+    "b0": -8.346,
+    "b1": -52.766,
+    "date": "2021-03-18",
+    "p": 10.0,
+    "picks_given_firsts": 2.147,
+    "position": "QB",
+    "priced": true,
+    "receiver": "LA",
+    "sender": "DET",
+    "trade_id": 1537,
+    "veterans": [
+     "Matthew Stafford"
+    ]
+   },
+   {
+    "assets": [
+     "TEN to ATL: 2022 round 2 No. 58",
+     "TEN to ATL: 2023 round 4 No. 110 (conditional)",
+     "ATL to TEN: 2023 round 6 No. 186",
+     "ATL to TEN: Julio Jones"
+    ],
+    "b0": -9.759,
+    "b1": 3.809,
+    "date": "2021-06-09",
+    "p": 0.72,
+    "picks_given_firsts": 0.855,
+    "position": "WR",
+    "priced": true,
+    "receiver": "TEN",
+    "sender": "ATL",
+    "trade_id": 1590,
+    "veterans": [
+     "Julio Jones"
+    ]
+   },
+   {
+    "assets": [
+     "LA to DEN: 2022 round 2 No. 64",
+     "LA to DEN: 2022 round 3 No. 96",
+     "DEN to LA: Von Miller"
+    ],
+    "b0": -12.755,
+    "b1": -12.755,
+    "date": "2021-11-02",
+    "p": 10.0,
+    "picks_given_firsts": 1.157,
+    "position": "EDGE",
+    "priced": true,
+    "receiver": "LA",
+    "sender": "DEN",
+    "trade_id": 1626,
+    "veterans": [
+     "Von Miller"
+    ]
+   },
+   {
+    "assets": [
+     "DEN to SEA: 2022 round 1 No. 9",
+     "DEN to SEA: 2022 round 2 No. 40 (conditional)",
+     "SEA to DEN: 2022 round 4 No. 116 (conditional)",
+     "DEN to SEA: 2022 round 5 No. 145 (conditional)",
+     "DEN to SEA: 2023 round 1 No. 5",
+     "DEN to SEA: 2023 round 2 No. 37",
+     "DEN to SEA: Noah Fant",
+     "DEN to SEA: Shelby Harris",
+     "DEN to SEA: Drew Lock",
+     "SEA to DEN: Russell Wilson"
+    ],
+    "b0": -67.207,
+    "b1": -24.356,
+    "date": "2022-03-08",
+    "p": 1.569,
+    "picks_given_firsts": 4.057,
+    "position": "QB",
+    "priced": true,
+    "receiver": "DEN",
+    "sender": "SEA",
+    "trade_id": 1630,
+    "veterans": [
+     "Russell Wilson"
+    ]
+   },
+   {
+    "assets": [
+     "WAS to IND: 2022 round 2 No. 42 (conditional)",
+     "IND to WAS: 2022 round 2 No. 47 (conditional)",
+     "WAS to IND: 2022 round 3 No. 73 (conditional)",
+     "IND to WAS: 2022 round 7 No. 240 (conditional)",
+     "WAS to IND: 2023 round 2 (WAS) (conditional)",
+     "IND to WAS: Carson Wentz"
+    ],
+    "b0": -45.864,
+    "b1": -44.308,
+    "date": "2022-03-09",
+    "p": 10.0,
+    "picks_given_firsts": 2.127,
+    "position": "QB",
+    "priced": true,
+    "receiver": "WAS",
+    "sender": "IND",
+    "trade_id": 1631,
+    "veterans": [
+     "Carson Wentz"
+    ]
+   },
+   {
+    "assets": [
+     "LAC to CHI: 2022 round 2 No. 48 (conditional)",
+     "LAC to CHI: 2023 round 6 No. 200",
+     "CHI to LAC: Khalil Mack"
+    ],
+    "b0": -16.234,
+    "b1": -1.576,
+    "date": "2022-03-10",
+    "p": 1.108,
+    "picks_given_firsts": 0.871,
+    "position": "EDGE",
+    "priced": true,
+    "receiver": "LAC",
+    "sender": "CHI",
+    "trade_id": 1632,
+    "veterans": [
+     "Khalil Mack"
+    ]
+   },
+   {
+    "assets": [
+     "LV to GB: 2022 round 1 No. 22",
+     "LV to GB: 2022 round 2 No. 53 (conditional)",
+     "GB to LV: Davante Adams"
+    ],
+    "b0": -33.842,
+    "b1": 21.582,
+    "date": "2022-03-17",
+    "p": 0.611,
+    "picks_given_firsts": 1.841,
+    "position": "WR",
+    "priced": true,
+    "receiver": "LV",
+    "sender": "GB",
+    "trade_id": 1638,
+    "veterans": [
+     "Davante Adams"
+    ]
+   },
+   {
+    "assets": [
+     "CLE to HOU: 2022 round 1 No. 13",
+     "CLE to HOU: 2022 round 4 No. 107 (conditional)",
+     "CLE to HOU: 2023 round 1 No. 12",
+     "CLE to HOU: 2023 round 3 No. 73",
+     "CLE to HOU: 2024 round 1 No. 23",
+     "CLE to HOU: 2024 round 4 No. 123",
+     "HOU to CLE: 2024 round 6 No. 203",
+     "HOU to CLE: Deshaun Watson"
+    ],
+    "b0": -51.962,
+    "b1": 52.42,
+    "date": "2022-03-18",
+    "p": 0.498,
+    "picks_given_firsts": 3.954,
+    "position": "QB",
+    "priced": true,
+    "receiver": "CLE",
+    "sender": "HOU",
+    "trade_id": 1639,
+    "veterans": [
+     "Deshaun Watson"
+    ]
+   },
+   {
+    "assets": [
+     "MIA to KC: 2022 round 1 No. 29",
+     "MIA to KC: 2022 round 2 No. 50 (conditional)",
+     "MIA to KC: 2022 round 4 No. 121",
+     "MIA to KC: 2023 round 4 No. 122",
+     "MIA to KC: 2023 round 6 No. 178",
+     "KC to MIA: Tyreek Hill"
+    ],
+    "b0": -31.823,
+    "b1": 11.46,
+    "date": "2022-03-23",
+    "p": 0.736,
+    "picks_given_firsts": 2.344,
+    "position": "WR",
+    "priced": true,
+    "receiver": "MIA",
+    "sender": "KC",
+    "trade_id": 1643,
+    "veterans": [
+     "Tyreek Hill"
+    ]
+   },
+   {
+    "assets": [
+     "PHI to TEN: 2022 round 1 No. 18",
+     "PHI to TEN: 2022 round 3 No. 101 (conditional)",
+     "TEN to PHI: A.J. Brown"
+    ],
+    "b0": -29.025,
+    "b1": 37.109,
+    "date": "2022-04-28",
+    "p": 0.439,
+    "picks_given_firsts": 1.631,
+    "position": "WR",
+    "priced": true,
+    "receiver": "PHI",
+    "sender": "TEN",
+    "trade_id": 1651,
+    "veterans": [
+     "A.J. Brown"
+    ]
+   },
+   {
+    "assets": [
+     "SF to CAR: 2023 round 2 No. 61",
+     "SF to CAR: 2023 round 3 No. 93",
+     "SF to CAR: 2023 round 4 No. 132",
+     "SF to CAR: 2024 round 5 No. 166",
+     "CAR to SF: Christian McCaffrey"
+    ],
+    "b0": -20.169,
+    "b1": -3.242,
+    "date": "2022-10-20",
+    "p": 1.192,
+    "picks_given_firsts": 1.479,
+    "position": "RB",
+    "priced": true,
+    "receiver": "SF",
+    "sender": "CAR",
+    "trade_id": 1706,
+    "veterans": [
+     "Christian McCaffrey"
+    ]
+   },
+   {
+    "assets": [
+     "MIA to DEN: 2023 round 1 No. 29",
+     "MIA to DEN: 2024 round 4 No. 121",
+     "DEN to MIA: 2025 round 5 (DEN)",
+     "DEN to MIA: Bradley Chubb",
+     "MIA to DEN: Chase Edmonds"
+    ],
+    "date": "2022-11-01",
+    "position": "EDGE",
+    "priced": false,
+    "receiver": "MIA",
+    "sender": "DEN",
+    "trade_id": 1715,
+    "veterans": [
+     "Bradley Chubb"
+    ]
+   },
+   {
+    "assets": [
+     "CHI to CAR: 2023 round 1 No. 1",
+     "CAR to CHI: 2023 round 1 No. 9",
+     "CAR to CHI: 2023 round 2 No. 61",
+     "CAR to CHI: 2024 round 1 No. 1",
+     "CAR to CHI: 2025 round 2 (CAR)",
+     "CAR to CHI: D.J. Moore"
+    ],
+    "b0": -19.925,
+    "b1": 26.371,
+    "date": "2023-03-10",
+    "p": 0.431,
+    "picks_given_firsts": 2.227,
+    "position": "WR",
+    "priced": true,
+    "receiver": "CHI",
+    "sender": "CAR",
+    "trade_id": 1724,
+    "veterans": [
+     "D.J. Moore"
+    ]
+   },
+   {
+    "assets": [
+     "NYJ to GB: 2023 round 1 No. 13",
+     "GB to NYJ: 2023 round 1 No. 15",
+     "NYJ to GB: 2023 round 2 No. 42",
+     "GB to NYJ: 2023 round 5 No. 170",
+     "NYJ to GB: 2023 round 6 No. 207",
+     "NYJ to GB: 2024 round 1 (NYJ) (conditional)",
+     "GB to NYJ: Aaron Rodgers"
+    ],
+    "b0": -29.787,
+    "b1": -10.303,
+    "date": "2023-04-24",
+    "p": 1.529,
+    "picks_given_firsts": 3.059,
+    "position": "QB",
+    "priced": true,
+    "receiver": "NYJ",
+    "sender": "GB",
+    "trade_id": 1736,
+    "veterans": [
+     "Aaron Rodgers"
+    ]
+   },
+   {
+    "assets": [
+     "SEA to NYG: 2024 round 2 No. 47",
+     "SEA to NYG: 2025 round 5 (SEA)",
+     "NYG to SEA: Leonard Williams"
+    ],
+    "b0": -11.108,
+    "b1": 2.357,
+    "date": "2023-10-30",
+    "p": 0.825,
+    "picks_given_firsts": 0.726,
+    "position": "IDL",
+    "priced": true,
+    "receiver": "SEA",
+    "sender": "NYG",
+    "trade_id": 1806,
+    "veterans": [
+     "Leonard Williams"
+    ]
+   },
+   {
+    "assets": [
+     "CHI to WAS: 2024 round 2 No. 40",
+     "WAS to CHI: Montez Sweat"
+    ],
+    "b0": -61.874,
+    "b1": 7.03,
+    "date": "2023-10-31",
+    "p": 0.898,
+    "picks_given_firsts": 0.627,
+    "position": "EDGE",
+    "priced": true,
+    "receiver": "CHI",
+    "sender": "WAS",
+    "trade_id": 1808,
+    "veterans": [
+     "Montez Sweat"
+    ]
+   },
+   {
+    "assets": [
+     "NYG to CAR: 2024 round 2 No. 39",
+     "NYG to CAR: 2024 round 5 No. 141",
+     "CAR to NYG: 2024 round 5 No. 166",
+     "NYG to CAR: 2025 round 5 No. 140 (conditional)",
+     "CAR to NYG: Brian Burns"
+    ],
+    "b0": -61.758,
+    "b1": 13.257,
+    "date": "2024-03-13",
+    "p": 0.824,
+    "picks_given_firsts": 1.335,
+    "position": "EDGE",
+    "priced": true,
+    "receiver": "NYG",
+    "sender": "CAR",
+    "trade_id": 1822,
+    "veterans": [
+     "Brian Burns"
+    ]
+   },
+   {
+    "assets": [
+     "BUF to HOU: 2024 round 6 No. 189",
+     "HOU to BUF: 2025 round 2 No. 56",
+     "BUF to HOU: 2025 round 5 No. 166",
+     "BUF to HOU: Stefon Diggs"
+    ],
+    "b0": -7.614,
+    "b1": 8.992,
+    "date": "2024-04-03",
+    "p": 0.459,
+    "picks_given_firsts": 0.641,
+    "position": "WR",
+    "priced": true,
+    "receiver": "HOU",
+    "sender": "BUF",
+    "trade_id": 1832,
+    "veterans": [
+     "Stefon Diggs"
+    ]
+   },
+   {
+    "assets": [
+     "PIT to SEA: 2025 round 2 No. 52",
+     "SEA to PIT: 2025 round 6 No. 185",
+     "PIT to SEA: 2025 round 6 (PIT)",
+     "PIT to SEA: 2025 round 7 No. 223",
+     "SEA to PIT: 2025 round 7 (SEA)",
+     "SEA to PIT: D.K. Metcalf"
+    ],
+    "b0": -69.937,
+    "b1": 19.722,
+    "date": "2025-03-09",
+    "p": 0.781,
+    "picks_given_firsts": 0.967,
+    "position": "WR",
+    "priced": true,
+    "receiver": "PIT",
+    "sender": "SEA",
+    "trade_id": 1907,
+    "veterans": [
+     "D.K. Metcalf"
+    ]
+   },
+   {
+    "assets": [
+     "WAS to HOU: 2025 round 3 No. 79",
+     "HOU to WAS: 2025 round 4 No. 128",
+     "WAS to HOU: 2025 round 7 No. 236",
+     "WAS to HOU: 2026 round 2 (WAS)",
+     "WAS to HOU: 2026 round 4 (WAS)",
+     "HOU to WAS: Laremy Tunsil"
+    ],
+    "b0": -26.299,
+    "b1": -16.677,
+    "date": "2025-03-10",
+    "p": 2.734,
+    "picks_given_firsts": 1.549,
+    "position": "OT",
+    "priced": true,
+    "receiver": "WAS",
+    "sender": "HOU",
+    "trade_id": 1904,
+    "veterans": [
+     "Laremy Tunsil"
+    ]
+   },
+   {
+    "assets": [
+     "GB to DAL: 2026 round 1 (GB)",
+     "GB to DAL: 2027 round 1 (GB)",
+     "GB to DAL: Kenny Clark",
+     "DAL to GB: Micah Parsons"
+    ],
+    "b0": -117.041,
+    "b1": 19.545,
+    "date": "2025-08-28",
+    "p": 0.857,
+    "picks_given_firsts": 1.588,
+    "position": "EDGE",
+    "priced": true,
+    "receiver": "GB",
+    "sender": "DAL",
+    "trade_id": 1976,
+    "veterans": [
+     "Micah Parsons"
+    ]
+   },
+   {
+    "assets": [
+     "IND to NYJ: 2026 round 1 (IND)",
+     "IND to NYJ: 2027 round 1 (IND)",
+     "NYJ to IND: Sauce Gardner",
+     "IND to NYJ: Adonai Mitchell"
+    ],
+    "b0": -91.059,
+    "b1": -2.485,
+    "date": "2025-11-04",
+    "p": 1.029,
+    "picks_given_firsts": 1.711,
+    "position": "CB",
+    "priced": true,
+    "receiver": "IND",
+    "sender": "NYJ",
+    "trade_id": 2035,
+    "veterans": [
+     "Sauce Gardner"
+    ]
+   },
+   {
+    "assets": [
+     "DAL to NYJ: 2026 round 2 (DAL)",
+     "DAL to NYJ: 2027 round 1 (DAL)",
+     "DAL to NYJ: Mazi Smith",
+     "NYJ to DAL: Quinnen Williams"
+    ],
+    "b0": -33.321,
+    "b1": -12.628,
+    "date": "2025-11-04",
+    "p": 1.611,
+    "picks_given_firsts": 1.341,
+    "position": "IDL",
+    "priced": true,
+    "receiver": "DAL",
+    "sender": "NYJ",
+    "trade_id": 2037,
+    "veterans": [
+     "Quinnen Williams"
+    ]
+   }
+  ]
+ }
+}

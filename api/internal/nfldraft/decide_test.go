@@ -42,12 +42,12 @@ func randomPair(d draft, r *rand.Rand) (string, string) {
 	return from, with
 }
 
-// imbalance is how much the computer team gives up in the neutral frame,
+// imbalance is how much the computer team gives up by neutral values,
 // dead money included, as a share of the larger side. A trade can gain
 // both sides in the neutral frame (a received contract sheds its bonus), so
 // the member's own neutral gain is not what farming takes from the team.
 func imbalance(d draft, s sides) float64 {
-	return -d.p.frameGain(d.p.idx.neutral, s.gives, s.gets) / d.neutralSize(s)
+	return -d.p.neutralGain(s.gives, s.gets) / d.neutralSize(s)
 }
 
 // TestSameOfferSameAnswer: an offer's answer is fixed by the seed, the team

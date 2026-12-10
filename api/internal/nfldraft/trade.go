@@ -149,7 +149,7 @@ func (d draft) margin(team string) float64 {
 // neutralShort is how far past the neutral tolerance the receiving team
 // (with_team) would give up value; 0 when within it.
 func (d draft) neutralShort(s sides) float64 {
-	gain := d.p.frameGain(d.p.idx.neutral, s.gives, s.gets)
+	gain := d.p.neutralGain(s.gives, s.gets)
 	allowed := neutralTolerance * d.neutralSize(s)
 	return math.Max(0, -gain-allowed)
 }
@@ -201,7 +201,7 @@ func (d draft) largestTerm(f frame, s sides) apitypes.NFLDraftReason {
 
 // neutralBalance is from_team's gain in the neutral frame.
 func (d draft) neutralBalance(s sides) float64 {
-	return d.p.frameGain(d.p.idx.neutral, s.gets, s.gives)
+	return d.p.neutralGain(s.gets, s.gives)
 }
 
 // counterSearch bounds the counter's search: the singles tried and the

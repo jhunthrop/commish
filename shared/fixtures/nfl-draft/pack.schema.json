@@ -171,6 +171,8 @@
           "position": { "$ref": "#/$defs/position" },
           "age": { "type": "number", "minimum": 18 },
           "worth_by_season": { "$ref": "#/$defs/points" },
+          "trade_worth_by_season": { "$ref": "#/$defs/points", "description": "Lane 332: a veteran's contract-blended worth, what the trade valuation reads. Absent (a rookie deal), worth_by_season." },
+          "veteran_by_season": { "type": "array", "items": { "type": "boolean" }, "description": "Lane 333: per horizon season, whether it reads as a veteran's (the blend and the position premium apply) or a rookie deal's (a first-round pick's original five-year term, the option season included: model worth, no premium). Absent with trade_worth_by_season, every season is a veteran's." },
           "resign": { "$ref": "#/$defs/resign" },
           "contract": {
             "type": "array",
@@ -205,6 +207,7 @@
           "position": { "$ref": "#/$defs/position" },
           "age": { "type": "number", "minimum": 18 },
           "worth_by_season": { "$ref": "#/$defs/points" },
+          "trade_worth_by_season": { "$ref": "#/$defs/points", "description": "Lane 332: a veteran's contract-blended worth, what the trade valuation reads. Absent (a rookie deal), worth_by_season." },
           "resign": { "$ref": "#/$defs/resign" }
         }
       }
@@ -221,6 +224,34 @@
       "additionalProperties": false,
       "patternProperties": {
         "^(QB|RB|WR|TE|OT|IOL|EDGE|IDL|LB|CB|S|K|P|LS)$": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0, "maximum": 1 } }
+      }
+    },
+    "position_premium": {
+      "description": "Lane 332: p[pos], the multiplier on worth at a position inside the upgrade rule, measured on the 2016 to 2025 veteran trades that cost a first- or second-round pick. Lane 333: p[QB] is fit to the founder's prices; p multiplies each holding in its veteran seasons only, before the starters are summed. Absent, the engine reads 1 everywhere.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^(QB|RB|WR|TE|OT|IOL|EDGE|IDL|LB|CB|S|K|P|LS)$": { "type": "number", "minimum": 0 } }
+    },
+    "free_agency_share": {
+      "description": "Lanes 331 and 332: the share of the draft-year cap that free agency can still turn into wins after April 1. A club sending a player saves his draft-year cap number at this share only, later seasons in full. Absent, the engine reads 1.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "seller_rule": {
+      "description": "Lane 333: a rebuild club's frame reads a veteran it sends, aged at least rebuild_age at the pack's first season, at rebuild_discount times his held worth in every season past the first. Absent, no discount.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rebuild_discount", "rebuild_age"],
+      "properties": {
+        "rebuild_discount": { "type": "number", "minimum": 0, "maximum": 1 },
+        "rebuild_age": { "type": "number", "minimum": 18 },
+        "going_rate_floor": {
+          "description": "Lane 333 amendment A3: a rebuild club holds such a veteran at no less than this share of his going rate. Absent, no floor.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
       }
     },
     "prospects": {

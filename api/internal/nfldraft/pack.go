@@ -47,8 +47,31 @@ type Pack struct {
 	// pick and trade; without, need stays the pack's.
 	TeamsMedianByPosition map[string]float64   `json:"teams_median_by_position,omitempty"`
 	NeedDepthWeights      map[string][]float64 `json:"need_depth_weights,omitempty"`
+	// PositionPremium is p[pos], the multiplier on worth at a position in
+	// the upgrade rule, measured on real veteran trades (contracts §1, Lane
+	// 332; optional, 1 everywhere when absent).
+	PositionPremium map[string]float64 `json:"position_premium,omitempty"`
+	// FreeAgencyShare is the share of the draft-year cap a club still turns
+	// into wins after April (contracts §1, Lanes 331 and 332; optional, 1
+	// when absent): the cap a club saves by sending a player in the draft
+	// window counts at it.
+	FreeAgencyShare *float64 `json:"free_agency_share,omitempty"`
+	// SellerRule is how a rebuild club reads an old veteran it sends
+	// (contracts §1, Lane 333; optional, no discount when absent).
+	SellerRule *SellerRule `json:"seller_rule,omitempty"`
 
 	idx index
+}
+
+// SellerRule: a rebuild club reads a veteran it sends, aged at least
+// RebuildAge at the pack's first season, at RebuildDiscount times his held
+// worth in every season past the first, and never holds him below
+// GoingRateFloor times his going rate (Lane 333, the floor by amendment A3;
+// absent, no floor).
+type SellerRule struct {
+	RebuildDiscount float64 `json:"rebuild_discount"`
+	RebuildAge      float64 `json:"rebuild_age"`
+	GoingRateFloor  float64 `json:"going_rate_floor,omitempty"`
 }
 
 // LeagueCap is one season's salary cap.
@@ -135,13 +158,22 @@ type GM struct {
 
 // Player is a veteran under contract.
 type Player struct {
-	PlayerID      string         `json:"player_id"`
-	Name          string         `json:"name"`
-	Team          string         `json:"team"`
-	Position      string         `json:"position"`
-	Age           float64        `json:"age"`
-	WorthBySeason []float64      `json:"worth_by_season"`
-	Contract      []ContractYear `json:"contract"`
+	PlayerID      string    `json:"player_id"`
+	Name          string    `json:"name"`
+	Team          string    `json:"team"`
+	Position      string    `json:"position"`
+	Age           float64   `json:"age"`
+	WorthBySeason []float64 `json:"worth_by_season"`
+	// TradeWorthBySeason is a veteran's contract-blended worth, what the
+	// trade valuation reads (Lane 332; absent for a rookie deal, which
+	// reads WorthBySeason).
+	TradeWorthBySeason []float64 `json:"trade_worth_by_season,omitempty"`
+	// VeteranBySeason marks the seasons that read as a veteran's, where the
+	// position premium applies (Lane 333): a first-round pick's original
+	// five-year term reads as a rookie deal. Absent, every season with trade
+	// worth is a veteran's.
+	VeteranBySeason []bool         `json:"veteran_by_season,omitempty"`
+	Contract        []ContractYear `json:"contract"`
 	// Resign is his club's chance to re-sign him when his deal ends inside
 	// the horizon (Lane 318; nil otherwise).
 	Resign *Resign `json:"resign,omitempty"`
@@ -164,7 +196,9 @@ type PendingFreeAgent struct {
 	Position      string    `json:"position"`
 	Age           float64   `json:"age"`
 	WorthBySeason []float64 `json:"worth_by_season"`
-	Resign        Resign    `json:"resign"`
+	// TradeWorthBySeason is his contract-blended worth (Lane 332; optional).
+	TradeWorthBySeason []float64 `json:"trade_worth_by_season,omitempty"`
+	Resign             Resign    `json:"resign"`
 }
 
 // ContractYear is one season of a player's contract.
@@ -252,6 +286,17 @@ func (p *Pack) validateSeries(n int) error {
 	}
 	for _, pl := range p.Players {
 		errs = append(errs, check("player "+pl.PlayerID, len(pl.WorthBySeason)))
+		if pl.TradeWorthBySeason != nil {
+			errs = append(errs, check("player "+pl.PlayerID+" trade worth", len(pl.TradeWorthBySeason)))
+		}
+		if pl.VeteranBySeason != nil {
+			errs = append(errs, check("player "+pl.PlayerID+" veteran seasons", len(pl.VeteranBySeason)))
+		}
+	}
+	for _, fa := range p.PendingFreeAgents {
+		if fa.TradeWorthBySeason != nil {
+			errs = append(errs, check("pending free agent "+fa.PlayerID+" trade worth", len(fa.TradeWorthBySeason)))
+		}
 	}
 	for _, pr := range p.Prospects {
 		errs = append(errs, check("prospect "+pr.ProspectID, len(pr.WorthBySeason)))
