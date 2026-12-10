@@ -12,7 +12,8 @@ import (
 // season, so the trade sheet can offer players.
 func (d draft) teamSheet(code string) apitypes.NFLDraftTeamSheet {
 	summary := d.teamView(code)
-	return apitypes.NFLDraftTeamSheet{Team: code, Cap: d.seasonCaps(code), Needs: summary.Needs, Picks: summary.Picks, Roster: d.roster(code)}
+	return apitypes.NFLDraftTeamSheet{Team: code, Cap: d.seasonCaps(code), Needs: summary.Needs, Picks: summary.Picks, Roster: d.roster(code),
+		FreeAgentsToBe: d.freeAgentsToBe(code), ResignFallback: d.p.fallbackLabel(fallbackResign)}
 }
 
 // seasonCaps is a team's cap line in each of the pack's seasons; the
@@ -25,7 +26,9 @@ func (d draft) seasonCaps(team string) []apitypes.NFLDraftSeasonCap {
 		if s == 0 {
 			space -= d.rookiePool(team)
 		}
-		out = append(out, apitypes.NFLDraftSeasonCap{Season: season, CommittedTop51: committed, Dead: dead, Space: space})
+		expected := d.expectedResigns(team, s)
+		out = append(out, apitypes.NFLDraftSeasonCap{Season: season, CommittedTop51: committed, Dead: dead, Space: space,
+			ExpectedResigns: expected, RoomAfterResigns: roomAfter(space, expected)})
 	}
 	return out
 }
@@ -57,9 +60,9 @@ func (d draft) rosterPlayer(pl *Player) apitypes.NFLDraftRosterPlayer {
 			caps[s] = c.CapNumber
 		}
 	}
-	return apitypes.NFLDraftRosterPlayer{
+	return rosterResign(apitypes.NFLDraftRosterPlayer{
 		PlayerId: pl.PlayerID, Name: pl.Name, Position: apitypes.NFLDraftPosition(pl.Position), Age: age,
 		WorthNow: points(pl.WorthBySeason[0]), CapBySeason: caps, ProratedBonusRemaining: deadDollars(pl),
 		DraftedInSession: drafted,
-	}
+	}, pl.Resign)
 }

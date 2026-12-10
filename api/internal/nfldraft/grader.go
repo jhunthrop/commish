@@ -120,9 +120,7 @@ func computerRuns(ctx context.Context, p *Pack, rounds int) (map[string][]float6
 		if err := ctx.Err(); err != nil {
 			return nil, fmt.Errorf("nfldraft: computer runs of %s at %d rounds: %w", p.Version, rounds, err)
 		}
-		st := newState(p, nil, rounds, string(apitypes.NFLDraftSessionCreateSpeedInstant), rng(uint64(i), "grade-run", p.Version).Uint64())
-		d := draft{p: p, st: &st}
-		_, _ = d.advance(apitypes.NFLDraftAdvanceInputUntilMember)
+		d := computerDraft(p, rounds, i)
 		for _, team := range p.idx.teamOrder {
 			out[team] = append(out[team], d.score(team).total())
 		}
@@ -131,6 +129,15 @@ func computerRuns(ctx context.Context, p *Pack, rounds int) (map[string][]float6
 		slices.Sort(out[team])
 	}
 	return out, nil
+}
+
+// computerDraft is the computer's run number i of a pack at a length, every
+// team picking by its noisy rule, seeded so each instance draws the same.
+func computerDraft(p *Pack, rounds, i int) draft {
+	st := newState(p, nil, rounds, string(apitypes.NFLDraftSessionCreateSpeedInstant), rng(uint64(i), "grade-run", p.Version).Uint64())
+	d := draft{p: p, st: &st}
+	_, _ = d.advance(apitypes.NFLDraftAdvanceInputUntilMember)
+	return d
 }
 
 func percentile(sorted []float64, x float64) float64 {

@@ -4,34 +4,45 @@
       {
         "committed_top51": 281000000,
         "dead": 12000000,
+        "expected_resigns": 0,
+        "room_after_resigns": 3399000,
         "season": 2027,
         "space": 3399000
       },
       {
         "committed_top51": 233230000,
         "dead": 6000000,
+        "expected_resigns": 0,
+        "room_after_resigns": 75770000,
         "season": 2028,
         "space": 75770000
       },
       {
         "committed_top51": 185459999,
         "dead": 3000000,
+        "expected_resigns": 3465000,
+        "room_after_resigns": 138075001,
         "season": 2029,
         "space": 141540001
       },
       {
         "committed_top51": 137690000,
         "dead": 1500000,
+        "expected_resigns": 15273000,
+        "room_after_resigns": 190537000,
         "season": 2030,
         "space": 205810000
       },
       {
         "committed_top51": 89919999,
         "dead": 750000,
+        "expected_resigns": 20673000,
+        "room_after_resigns": 248657001,
         "season": 2031,
         "space": 269330001
       }
     ],
+    "free_agents_to_be": [],
     "needs": [
       {
         "level": "high",
@@ -44,6 +55,50 @@
       {
         "level": "medium",
         "position": "RB"
+      },
+      {
+        "level": "medium",
+        "position": "QB"
+      },
+      {
+        "level": "medium",
+        "position": "WR"
+      },
+      {
+        "level": "medium",
+        "position": "TE"
+      },
+      {
+        "level": "medium",
+        "position": "OT"
+      },
+      {
+        "level": "medium",
+        "position": "IOL"
+      },
+      {
+        "level": "medium",
+        "position": "EDGE"
+      },
+      {
+        "level": "medium",
+        "position": "IDL"
+      },
+      {
+        "level": "medium",
+        "position": "CB"
+      },
+      {
+        "level": "medium",
+        "position": "K"
+      },
+      {
+        "level": "medium",
+        "position": "P"
+      },
+      {
+        "level": "medium",
+        "position": "LS"
       }
     ],
     "picks": [
@@ -91,6 +146,7 @@
         "season": 2029
       }
     ],
+    "resign_fallback": "Chances to re-sign use past rates by position, starting role and play",
     "roster": [
       {
         "age": 27.5,
@@ -101,11 +157,14 @@
           0,
           0
         ],
+        "contract_ends": 2029,
         "drafted_in_session": false,
         "name": "Isaiah Thornbury",
         "player_id": "00-0099021",
         "position": "WR",
         "prorated_bonus_remaining": 30000000,
+        "resign_expected_apy": 14400000,
+        "resign_probability": 0.82,
         "worth_now": 16
       },
       {
@@ -117,11 +176,14 @@
           55000000,
           15000000
         ],
+        "contract_ends": 2030,
         "drafted_in_session": false,
         "name": "Beaumont Grail",
         "player_id": "00-0099020",
         "position": "QB",
         "prorated_bonus_remaining": 75000000,
+        "resign_expected_apy": 13500000,
+        "resign_probability": 0.4,
         "worth_now": 15
       },
       {
@@ -133,11 +195,14 @@
           0,
           0
         ],
+        "contract_ends": 2028,
         "drafted_in_session": false,
         "name": "Wendell Cray",
         "player_id": "00-0099022",
         "position": "IDL",
         "prorated_bonus_remaining": 21000000,
+        "resign_expected_apy": 9900000,
+        "resign_probability": 0.35,
         "worth_now": 11
       }
     ],

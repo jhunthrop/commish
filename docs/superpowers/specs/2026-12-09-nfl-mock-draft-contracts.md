@@ -85,6 +85,17 @@ Amendment, Lane 318 (2026-12-09), who each team re-signs. Every field below is o
 - A current-draft pick in a team frame is valued at the prospect the team's pick rule would take at that slot (highest worth x need among prospects with board_rank >= the slot, ties by board rank), its surplus over the rookie scale at that slot across the horizon's first four seasons; picks sent and received alike. If the pack's fallbacks include trade:margin, the engine uses slot_value instead.
 - Accept when frame gain > `gm.margin` (points). Decision deterministic for (session seed, team, canonical offer).
 
+Amendment, Lane 319 (2026-12-09), re-sign rights. This replaces "a player's surplus past his contract is still 0 in a trade frame" (§1, Lane 318's last bullet).
+- A player with `resign` carries his re-sign rights. A frame holding or receiving him adds, for each season in `resign.seasons`, `season_weights[s] x need[pos] x probability x max(0, worth_s - expected_apy / 1e6)`. A season where the new deal would cost more than he is worth adds nothing: the club holding his rights can let him go. The rights move with him in a trade; a player with `probability` 0 or no `resign` is valued as before.
+- The neutral frame (trade preview, computer offers) and the grades (frame gain, neutral gain, roster value over three seasons) use the same rule.
+- Cap legality does not change: `space` still governs. Expected re-signs are shown, never enforced.
+
+Amendment, Lane 319 (2026-12-09), the computer's specialists. A computer team takes a K, P or LS only at or past his place: his board rank, or when the board ranks him later, the slot history drafts his position rank at (150 for the first of his position, 40 later for each one after). Once his place has come he is weighed at no less than the worth of the board's prospect ranked at the slot, times the team's need. The board is unchanged. Calibrated over the grades' 200 noisy drafts of the 2027 dev pack against 2012 to 2026 history (Lane 319 report).
+
+Amendment, Lane 319 (2026-12-09), §3 fields, every new one optional so the previous web parses the answers:
+- `Session.teams[].needs` lists all 14 positions, highest first (an absent multiplier is 1.0, medium); `room_after_resigns` = league-year `cap_space - expected_resigns`.
+- `TeamSheet.cap[]` gains `expected_resigns` (the pack's, following players traded in the session) and `room_after_resigns = space - expected_resigns`. `roster[]` gains `contract_ends`, `resign_probability`, `resign_expected_apy` for a player with `resign`. The sheet gains `free_agents_to_be` (from `pending_free_agents`: `player_id, name, position, age, resign_probability, resign_expected_apy`, likeliest first) and `resign_fallback`, the `resign` fallback's label when the pack lists it.
+
 ## 3. The API (Go, `api/internal/nfldraft`, in `api/openapi.yaml`)
 
 Sessions belong to the signed-in account; anonymous visitors may run a draft (a device-held session id) but only signed-in drafts are saved and listed. All bodies JSON. Asset reference: `{"kind": "pick", "season": 2027, "round": 1, "original_team": "TEN", "comp_seq": 0}` or `{"kind": "player", "player_id": "..."}`; a drafted prospect becomes `{"kind": "player", "player_id": "prospect:<prospect_id>"}`.

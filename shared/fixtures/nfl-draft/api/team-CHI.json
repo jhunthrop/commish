@@ -4,32 +4,52 @@
       {
         "committed_top51": 247000000,
         "dead": 4000000,
+        "expected_resigns": 462000,
+        "room_after_resigns": 42021000,
         "season": 2027,
         "space": 42483000
       },
       {
         "committed_top51": 205010000,
         "dead": 2000000,
+        "expected_resigns": 462000,
+        "room_after_resigns": 107528000,
         "season": 2028,
         "space": 107990000
       },
       {
         "committed_top51": 163019999,
         "dead": 1000000,
+        "expected_resigns": 14502000,
+        "room_after_resigns": 151478001,
         "season": 2029,
         "space": 165980001
       },
       {
         "committed_top51": 121030000,
         "dead": 500000,
+        "expected_resigns": 17928000,
+        "room_after_resigns": 205542000,
         "season": 2030,
         "space": 223470000
       },
       {
         "committed_top51": 79039999,
         "dead": 250000,
+        "expected_resigns": 17928000,
+        "room_after_resigns": 262782001,
         "season": 2031,
         "space": 280710001
+      }
+    ],
+    "free_agents_to_be": [
+      {
+        "age": 31.6,
+        "name": "Lucius Brandvold",
+        "player_id": "00-0099103",
+        "position": "S",
+        "resign_expected_apy": 2100000,
+        "resign_probability": 0.22
       }
     ],
     "needs": [
@@ -40,6 +60,50 @@
       {
         "level": "medium",
         "position": "EDGE"
+      },
+      {
+        "level": "medium",
+        "position": "RB"
+      },
+      {
+        "level": "medium",
+        "position": "WR"
+      },
+      {
+        "level": "medium",
+        "position": "TE"
+      },
+      {
+        "level": "medium",
+        "position": "OT"
+      },
+      {
+        "level": "medium",
+        "position": "IOL"
+      },
+      {
+        "level": "medium",
+        "position": "LB"
+      },
+      {
+        "level": "medium",
+        "position": "CB"
+      },
+      {
+        "level": "medium",
+        "position": "S"
+      },
+      {
+        "level": "medium",
+        "position": "K"
+      },
+      {
+        "level": "medium",
+        "position": "P"
+      },
+      {
+        "level": "medium",
+        "position": "LS"
       },
       {
         "level": "low",
@@ -93,6 +157,7 @@
         "season": 2029
       }
     ],
+    "resign_fallback": "Chances to re-sign use past rates by position, starting role and play",
     "roster": [
       {
         "age": 25,
@@ -103,11 +168,14 @@
           0,
           0
         ],
+        "contract_ends": 2029,
         "drafted_in_session": false,
         "name": "Rafael Ashdown",
         "player_id": "00-0099017",
         "position": "QB",
         "prorated_bonus_remaining": 18000000,
+        "resign_expected_apy": 14400000,
+        "resign_probability": 0.27,
         "worth_now": 16
       },
       {
@@ -119,11 +187,14 @@
           0,
           0
         ],
+        "contract_ends": 2028,
         "drafted_in_session": false,
         "name": "Nolan Grisby",
         "player_id": "00-0099018",
         "position": "WR",
         "prorated_bonus_remaining": 4000000,
+        "resign_expected_apy": 11200000,
+        "resign_probability": 0.9,
         "worth_now": 12.5
       },
       {
@@ -135,11 +206,14 @@
           8000000,
           0
         ],
+        "contract_ends": 2028,
         "drafted_in_session": false,
         "name": "Terrance Oakhurst",
         "player_id": "00-0099019",
         "position": "EDGE",
         "prorated_bonus_remaining": 32000000,
+        "resign_expected_apy": 7200000,
+        "resign_probability": 0.55,
         "worth_now": 8
       }
     ],

@@ -2,7 +2,6 @@ package nfldraft
 
 import (
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -69,26 +68,13 @@ func (d draft) view(s Session) apitypes.NFLDraftSession {
 }
 
 func (d draft) teamView(code string) apitypes.NFLDraftSessionTeam {
-	t := d.p.team(code)
-	needs := []apitypes.NFLDraftTeamNeed{}
-	positions := make([]string, 0, len(t.Need))
-	for pos := range t.Need {
-		positions = append(positions, pos)
-	}
-	slices.SortFunc(positions, func(a, b string) int {
-		if c := cmpDesc(t.Need[a], t.Need[b]); c != 0 {
-			return c
-		}
-		return strings.Compare(a, b)
-	})
-	for _, pos := range positions {
-		needs = append(needs, apitypes.NFLDraftTeamNeed{Position: apitypes.NFLDraftPosition(pos), Level: needLevel(t.Need[pos])})
-	}
 	picks := []apitypes.NFLDraftAsset{}
 	for _, a := range d.teamPicks(code) {
 		picks = append(picks, a.ref)
 	}
-	return apitypes.NFLDraftSessionTeam{Team: code, CapSpace: d.capSpace(code), Needs: needs, Picks: picks}
+	space := d.capSpace(code)
+	return apitypes.NFLDraftSessionTeam{Team: code, CapSpace: space, Needs: needsOf(d.p.team(code)), Picks: picks,
+		RoomAfterResigns: roomAfter(space, d.expectedResigns(code, 0))}
 }
 
 // orderNow is the session's own order through its last round, each pick

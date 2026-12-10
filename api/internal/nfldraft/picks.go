@@ -23,6 +23,31 @@ const (
 	reachScale     = 4.0
 )
 
+// The specialists' rule (Lane 319). Public boards rank kickers, punters
+// and long snappers at the bottom (400 and later on the 2027 board), yet
+// real drafts take about two kickers, two punters and one long snapper a
+// year, most in rounds 5 to 7. So a specialist's place is the earlier of
+// his board rank and the slot history drafts his position rank at:
+// specialistFirstSlot for the first of his position, specialistSlotStep
+// later for each one after. A computer team never takes him before that
+// place, so only one the board ranks early can go early.
+const (
+	specialistFirstSlot = 150
+	specialistSlotStep  = 40
+)
+
+// isSpecialist reports a kicker, punter or long snapper.
+func isSpecialist(pos string) bool { return pos == "K" || pos == "P" || pos == "LS" }
+
+// placeOf is where a prospect may be taken from: his board rank, or for a
+// specialist the earlier of it and his position rank's slot.
+func placeOf(pr *Prospect) int {
+	if !isSpecialist(pr.Position) {
+		return pr.BoardRank
+	}
+	return min(pr.BoardRank, specialistFirstSlot+(pr.PositionRank-1)*specialistSlotStep)
+}
+
 // pickScore is a prospect's score for a team at a slot: need, the general
 // manager's position preference and the weighted rookie-deal worth, times
 // the consensus board's availability prior.
@@ -34,8 +59,22 @@ func (d draft) pickScore(team string, pr *Prospect, overall int) float64 {
 		pref = v
 	}
 	slack := reachSlack + reachSlackRate*float64(overall)
-	prior := 1 / (1 + math.Exp((float64(pr.BoardRank-overall)-slack)/reachScale))
-	return f.needOf(pr.Position) * pref * rookieWorth(f, pr) * prior
+	prior := 1 / (1 + math.Exp((float64(placeOf(pr)-overall)-slack)/reachScale))
+	return f.needOf(pr.Position) * pref * d.pickWorth(f, pr, overall) * prior
+}
+
+// pickWorth is the worth a team's pick rule weighs a prospect by: his
+// weighted rookie-deal worth, or for a specialist whose place has come at
+// least that of the board's prospect ranked at the slot. Worth by season
+// undervalues the one player a club needs at the position, so a team takes
+// a specialist as a fair pick at his place, weighed by its need there.
+func (d draft) pickWorth(f frame, pr *Prospect, overall int) float64 {
+	worth := rookieWorth(f, pr)
+	if !isSpecialist(pr.Position) || placeOf(pr) > overall {
+		return worth
+	}
+	at := d.p.idx.byRank[min(overall, len(d.p.idx.byRank))-1]
+	return max(worth, rookieWorth(f, at))
 }
 
 // candidate is a prospect on the remaining board with his score at a slot.
@@ -45,17 +84,22 @@ type candidate struct {
 }
 
 // candidates are the top of the remaining board scored, best score first,
-// ties in board order.
+// ties in board order, and the specialists whose place has come: none
+// before it, wherever the board ranks him.
 func (d draft) candidates(team string, overall int) []candidate {
 	taken := d.taken()
 	out := make([]candidate, 0, pickCandidates)
 	for _, pr := range d.p.idx.byRank {
-		if taken[pr.ProspectID] {
-			continue
-		}
-		out = append(out, candidate{pr: pr, score: d.pickScore(team, pr, overall)})
 		if len(out) == pickCandidates {
 			break
+		}
+		if !taken[pr.ProspectID] && !isSpecialist(pr.Position) {
+			out = append(out, candidate{pr: pr, score: d.pickScore(team, pr, overall)})
+		}
+	}
+	for _, pr := range d.p.idx.specialists {
+		if !taken[pr.ProspectID] && placeOf(pr) <= overall {
+			out = append(out, candidate{pr: pr, score: d.pickScore(team, pr, overall)})
 		}
 	}
 	slices.SortStableFunc(out, func(a, b candidate) int { return cmpDesc(a.score, b.score) })

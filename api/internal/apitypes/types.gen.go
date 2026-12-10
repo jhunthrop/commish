@@ -4405,6 +4405,20 @@ type NFLDraftFallback struct {
 	Piece string `json:"piece"`
 }
 
+// NFLDraftFreeAgentToBe defines model for NFLDraftFreeAgentToBe.
+type NFLDraftFreeAgentToBe struct {
+	Age      float64          `json:"age"`
+	Name     string           `json:"name"`
+	PlayerId string           `json:"player_id"`
+	Position NFLDraftPosition `json:"position"`
+
+	// ResignExpectedApy dollars a year of the new deal if he is re-signed
+	ResignExpectedApy int64 `json:"resign_expected_apy"`
+
+	// ResignProbability the chance his club re-signs him before free agency
+	ResignProbability float64 `json:"resign_probability"`
+}
+
 // NFLDraftGradeParts defines model for NFLDraftGradeParts.
 type NFLDraftGradeParts struct {
 	Cap    float64 `json:"cap"`
@@ -4540,9 +4554,12 @@ type NFLDraftRosterPlayer struct {
 	Age *float64 `json:"age"`
 
 	// CapBySeason dollars, one per season of the session's seasons, 0 where no contract year
-	CapBySeason      []int64 `json:"cap_by_season"`
-	DraftedInSession bool    `json:"drafted_in_session"`
-	Name             string  `json:"name"`
+	CapBySeason []int64 `json:"cap_by_season"`
+
+	// ContractEnds Lane 319: the last season of his deal, present when it ends inside the session's seasons and his club may re-sign him
+	ContractEnds     *int   `json:"contract_ends,omitempty"`
+	DraftedInSession bool   `json:"drafted_in_session"`
+	Name             string `json:"name"`
 
 	// PlayerId the id an offer names him by (prospect:<prospect_id> for one drafted in the session)
 	PlayerId string           `json:"player_id"`
@@ -4550,6 +4567,12 @@ type NFLDraftRosterPlayer struct {
 
 	// ProratedBonusRemaining dollars of prorated bonus left, void years included: what accelerates onto this team's league year if it trades him
 	ProratedBonusRemaining int64 `json:"prorated_bonus_remaining"`
+
+	// ResignExpectedApy Lane 319: dollars a year of the new deal if he is re-signed; present with contract_ends
+	ResignExpectedApy *int64 `json:"resign_expected_apy,omitempty"`
+
+	// ResignProbability Lane 319: the chance his club re-signs him when his deal ends; present with contract_ends
+	ResignProbability *float64 `json:"resign_probability,omitempty"`
 
 	// WorthNow points in the league year
 	WorthNow float64 `json:"worth_now"`
@@ -4561,8 +4584,14 @@ type NFLDraftSeasonCap struct {
 	CommittedTop51 int64 `json:"committed_top51"`
 
 	// Dead dollars of dead money, a traded player's accelerated bonus landing in the league year
-	Dead   int64 `json:"dead"`
-	Season int   `json:"season"`
+	Dead int64 `json:"dead"`
+
+	// ExpectedResigns Lane 319: dollars, the expected cost of the club's re-signings this season (each player's chance times his expected APY), following players traded in the session; absent when the pack carries no re-sign figures
+	ExpectedResigns *int64 `json:"expected_resigns,omitempty"`
+
+	// RoomAfterResigns Lane 319: dollars, space less expected_resigns; absent with it
+	RoomAfterResigns *int64 `json:"room_after_resigns,omitempty"`
+	Season           int    `json:"season"`
 
 	// Space dollars under the season's cap, negative when over; the league year's also holds back the rookie pool for the picks still held, so it equals the session's cap_space
 	Space int64 `json:"space"`
@@ -4653,11 +4682,16 @@ type NFLDraftSessionResult struct {
 // NFLDraftSessionTeam defines model for NFLDraftSessionTeam.
 type NFLDraftSessionTeam struct {
 	// CapSpace dollars under the league year's cap, negative when over
-	CapSpace int64              `json:"cap_space"`
-	Needs    []NFLDraftTeamNeed `json:"needs"`
+	CapSpace int64 `json:"cap_space"`
+
+	// Needs every position, highest need first (an absent multiplier is 1.0, medium)
+	Needs []NFLDraftTeamNeed `json:"needs"`
 
 	// Picks the picks the team holds
 	Picks []NFLDraftAsset `json:"picks"`
+
+	// RoomAfterResigns Lane 319: dollars of league-year cap_space less the expected cost of the club's re-signings that season; absent when the pack carries no re-sign figures
+	RoomAfterResigns *int64 `json:"room_after_resigns,omitempty"`
 
 	// Team an NFL team, nflverse's current code (ARI ... WAS, LA, LAC, LV)
 	Team NFLDraftTeamCode `json:"team"`
@@ -4698,11 +4732,17 @@ type NFLDraftTeamNeed struct {
 // NFLDraftTeamSheet defines model for NFLDraftTeamSheet.
 type NFLDraftTeamSheet struct {
 	// Cap one per season of the session's seasons
-	Cap   []NFLDraftSeasonCap `json:"cap"`
-	Needs []NFLDraftTeamNeed  `json:"needs"`
+	Cap []NFLDraftSeasonCap `json:"cap"`
+
+	// FreeAgentsToBe Lane 319: the club's players whose deal ended before the draft's league year, each with the chance it re-signs him, likeliest first; absent in a pack without them
+	FreeAgentsToBe *[]NFLDraftFreeAgentToBe `json:"free_agents_to_be,omitempty"`
+	Needs          []NFLDraftTeamNeed       `json:"needs"`
 
 	// Picks the picks the team holds and has not used, this draft (with overall) and the next two
 	Picks []NFLDraftAsset `json:"picks"`
+
+	// ResignFallback Lane 319: the words shown once beside the re-sign figures when they run on a fallback; absent otherwise
+	ResignFallback *string `json:"resign_fallback,omitempty"`
 
 	// Roster the players the team holds now, by worth_now, best first
 	Roster []NFLDraftRosterPlayer `json:"roster"`

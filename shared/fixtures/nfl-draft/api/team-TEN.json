@@ -4,32 +4,52 @@
       {
         "committed_top51": 213900000,
         "dead": 14000000,
+        "expected_resigns": 5510000,
+        "room_after_resigns": 63927000,
         "season": 2027,
         "space": 69437000
       },
       {
         "committed_top51": 181186000,
         "dead": 7000000,
+        "expected_resigns": 9973000,
+        "room_after_resigns": 116841000,
         "season": 2028,
         "space": 126814000
       },
       {
         "committed_top51": 148471999,
         "dead": 3500000,
+        "expected_resigns": 13753000,
+        "room_after_resigns": 164275001,
         "season": 2029,
         "space": 178028001
       },
       {
         "committed_top51": 115758000,
         "dead": 1750000,
+        "expected_resigns": 18575000,
+        "room_after_resigns": 208917000,
         "season": 2030,
         "space": 227492000
       },
       {
         "committed_top51": 65599999,
         "dead": 875000,
+        "expected_resigns": 14112000,
+        "room_after_resigns": 279413001,
         "season": 2031,
         "space": 293525001
+      }
+    ],
+    "free_agents_to_be": [
+      {
+        "age": 28.1,
+        "name": "Corwin Halvorsen",
+        "player_id": "00-0099101",
+        "position": "CB",
+        "resign_expected_apy": 9500000,
+        "resign_probability": 0.58
       }
     ],
     "needs": [
@@ -44,6 +64,46 @@
       {
         "level": "medium",
         "position": "CB"
+      },
+      {
+        "level": "medium",
+        "position": "RB"
+      },
+      {
+        "level": "medium",
+        "position": "TE"
+      },
+      {
+        "level": "medium",
+        "position": "IOL"
+      },
+      {
+        "level": "medium",
+        "position": "EDGE"
+      },
+      {
+        "level": "medium",
+        "position": "IDL"
+      },
+      {
+        "level": "medium",
+        "position": "LB"
+      },
+      {
+        "level": "medium",
+        "position": "S"
+      },
+      {
+        "level": "medium",
+        "position": "K"
+      },
+      {
+        "level": "medium",
+        "position": "P"
+      },
+      {
+        "level": "medium",
+        "position": "LS"
       },
       {
         "level": "low",
@@ -95,6 +155,7 @@
         "season": 2029
       }
     ],
+    "resign_fallback": "Chances to re-sign use past rates by position, starting role and play",
     "roster": [
       {
         "age": 26.4,
@@ -105,11 +166,14 @@
           6000000,
           0
         ],
+        "contract_ends": 2029,
         "drafted_in_session": false,
         "name": "Darnell Whitcombe",
         "player_id": "00-0099001",
         "position": "WR",
         "prorated_bonus_remaining": 24000000,
+        "resign_expected_apy": 12600000,
+        "resign_probability": 0.82,
         "worth_now": 14
       },
       {
@@ -137,11 +201,14 @@
           0,
           0
         ],
+        "contract_ends": 2028,
         "drafted_in_session": false,
         "name": "Royce Albrecht",
         "player_id": "00-0099002",
         "position": "EDGE",
         "prorated_bonus_remaining": 8000000,
+        "resign_expected_apy": 10800000,
+        "resign_probability": 0.35,
         "worth_now": 12
       },
       {
@@ -153,11 +220,14 @@
           0,
           0
         ],
+        "contract_ends": 2027,
         "drafted_in_session": false,
         "name": "Kellan Ostrander",
         "player_id": "00-0099004",
         "position": "QB",
         "prorated_bonus_remaining": 5000000,
+        "resign_expected_apy": 7200000,
+        "resign_probability": 0.12,
         "worth_now": 8
       },
       {
@@ -169,11 +239,14 @@
           0,
           0
         ],
+        "contract_ends": 2027,
         "drafted_in_session": false,
         "name": "Tobias Fenwright",
         "player_id": "00-0099003",
         "position": "IOL",
         "prorated_bonus_remaining": 1000000,
+        "resign_expected_apy": 5900000,
+        "resign_probability": 0.61,
         "worth_now": 6.5
       }
     ],

@@ -136,6 +136,30 @@ func (p *Pack) playerValue(f frame, pl *Player, receiving bool) float64 {
 		}
 		total += f.weights[s] * need * (pl.WorthBySeason[s] - float64(cost)*pointsPerDollar)
 	}
+	return total + p.resignValue(f, pl)
+}
+
+// resignValue is what holding a player's re-sign rights is worth to a team
+// (contracts §2, amended by Lane 319): in each of his re-sign seasons, the
+// chance his club re-signs him times his worth over the new deal's APY,
+// times the season's weight and the need at his position. A season where
+// the new deal costs more than he is worth adds nothing: the club holding
+// his rights can let him go. The rights move with him in a trade.
+func (p *Pack) resignValue(f frame, pl *Player) float64 {
+	r := pl.Resign
+	if r == nil || r.Probability == 0 {
+		return 0
+	}
+	need := f.needOf(pl.Position)
+	cost := float64(r.ExpectedAPY) * pointsPerDollar
+	total := 0.0
+	for _, season := range r.Seasons {
+		s := season - p.Seasons[0]
+		if s < 0 || s >= len(f.weights) {
+			continue
+		}
+		total += f.weights[s] * need * r.Probability * max(0, pl.WorthBySeason[s]-cost)
+	}
 	return total
 }
 
