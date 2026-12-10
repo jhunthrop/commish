@@ -122,6 +122,17 @@ func weighted(weights, values []float64) float64 {
 	return total
 }
 
+// worthScale is what a player's on-field worth is multiplied by in a frame:
+// the pack's veteran quarterback premium for a quarterback on a veteran
+// contract, 1 for everyone else (contracts §2, Lane 328). A drafted
+// prospect carries no veteran mark.
+func (p *Pack) worthScale(pl *Player) float64 {
+	if pl.Position != "QB" || !pl.Veteran || p.QBVeteranPremium == nil {
+		return 1
+	}
+	return *p.QBVeteranPremium
+}
+
 // playerValue is a player's value to a team holding (receiving false) or
 // receiving him (contracts §2, amended by Lane 322): in each season his
 // contract covers, his on-field worth at the team's need less his cost, the
@@ -129,9 +140,11 @@ func weighted(weights, values []float64) float64 {
 // bonus, which stays behind. A team holding a starter at a position of high
 // or medium need values him at no less than his on-field loss to it
 // (onFieldLoss), so a club never pays a pick to lose a starter it needs.
-// His re-sign rights add on top.
+// His re-sign rights add on top. A veteran quarterback's worth carries the
+// pack's premium (worthScale); the on-field loss floor does not.
 func (p *Pack) playerValue(f frame, pl *Player, receiving bool) float64 {
 	need := f.needOf(pl.Position)
+	scale := p.worthScale(pl)
 	total := 0.0
 	for _, c := range pl.Contract {
 		s := c.Season - p.Seasons[0]
@@ -142,7 +155,7 @@ func (p *Pack) playerValue(f frame, pl *Player, receiving bool) float64 {
 		if receiving {
 			cost -= c.ProratedBonus
 		}
-		total += f.weights[s] * (need*pl.WorthBySeason[s] - float64(cost)*pointsPerDollar)
+		total += f.weights[s] * (need*scale*pl.WorthBySeason[s] - float64(cost)*pointsPerDollar)
 	}
 	if !receiving {
 		if loss, ok := p.onFieldLoss(f, pl); ok {
@@ -157,13 +170,15 @@ func (p *Pack) playerValue(f frame, pl *Player, receiving bool) float64 {
 // chance his club re-signs him times his worth over the new deal's APY,
 // times the season's weight and the need at his position. A season where
 // the new deal costs more than he is worth adds nothing: the club holding
-// his rights can let him go. The rights move with him in a trade.
+// his rights can let him go. The rights move with him in a trade. A
+// veteran quarterback's worth carries the pack's premium (worthScale).
 func (p *Pack) resignValue(f frame, pl *Player) float64 {
 	r := pl.Resign
 	if r == nil || r.Probability == 0 {
 		return 0
 	}
 	need := f.needOf(pl.Position)
+	scale := p.worthScale(pl)
 	cost := float64(r.ExpectedAPY) * pointsPerDollar
 	total := 0.0
 	for _, season := range r.Seasons {
@@ -171,7 +186,7 @@ func (p *Pack) resignValue(f frame, pl *Player) float64 {
 		if s < 0 || s >= len(f.weights) {
 			continue
 		}
-		total += f.weights[s] * need * r.Probability * max(0, pl.WorthBySeason[s]-cost)
+		total += f.weights[s] * need * r.Probability * max(0, scale*pl.WorthBySeason[s]-cost)
 	}
 	return total
 }

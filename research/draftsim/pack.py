@@ -124,7 +124,8 @@ def _player_json(player: PackPlayer, seasons: Sequence[int], resign: Resign | No
         if line is not None
     ]  # fmt: skip
     out = {"player_id": player.player_id, "name": player.name, "team": player.team, "position": player.position,
-           "age": player.age, "worth_by_season": list(player.worth_by_season), "contract": contract}  # fmt: skip
+           "age": player.age, "worth_by_season": list(player.worth_by_season), "veteran": player.veteran,
+           "contract": contract}  # fmt: skip
     return out if resign is None else {**out, "resign": resign.payload()}
 
 
@@ -176,6 +177,7 @@ def assemble(
         "pending_free_agents": [_pending_json(p, core.resigns.get(p.player_id))
                                 for p in sorted(core.pending.values(), key=lambda p: p.player_id)],
         "prospects": _prospects_json(core, sources.prospects),
+        "qb_veteran_premium": sources.gate.qb_veteran_premium,
         **_need_rule_json(core),
     }  # fmt: skip
 

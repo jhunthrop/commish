@@ -83,6 +83,11 @@ Amendment, Lane 324 (2026-12-10), need moves during the draft. Both fields are o
 - The computer's pick rule (design §8.1) also weighs a prospect by his **depth fit** to the power 2.25: what he adds to his club's held worth at the position over his worth at a starter's slot, by the same depth weights. A club that already holds a starter there (a quarterback taken in round 1) puts him on the bench, where the weights count him little. Gate: over 200 drafts of the 2027 dev pack a club that takes a first-round quarterback takes a second by round 3 in under 5% of drafts (2012 to 2026 history: 0 of 47), while the top of the board still holds (Lane 322's slide gate). The power is that gate's balance: 1 leaves 15% doubled quarterbacks, 3 lets 9.5% of drafts slide a top-32 player past pick 64.
 - Offers to the member (Lane 322's offers amendment): a suitor's other picks are tried from all it holds, cheapest first, one then two, not only its cheapest eight, so a club can pay what moving up to the top of the draft costs. A member on the clock when the session is created hears offers then (the Chargers at No. 1 hear one in 198 of 200 seeds on the 2027 dev pack), and again when an accepted trade puts the member on the clock at a new pick. Offers go only to a member team on the clock.
 
+Amendment, Lane 328 (2026-12-10), the veteran quarterback premium (brief Part C). Both fields are optional and a pack without them reads as before.
+- `qb_veteran_premium` (number, at least 1, 1 when absent) multiplies the on-field worth of a quarterback with `players[].veteran` true in `playerValue` (every frame: holding, receiving, neutral) and in `resignValue` (worth over the new APY). It never touches prospects, drafted prospects, rookie-deal quarterbacks, slot values, future picks, need, depth, the on-field loss floor or the team sheet.
+- `players[].veteran` (boolean, false when absent): signed after his rookie deal's year, or undrafted after his first season in the store (value preregistration 1.5).
+- Research carries the premium in the `draftsim/gates` record; it is 1 until a preregistered round passes (docs/research/2026-12-10-nfl-draft-qb-premium-preregistration.md).
+
 ## 2. Trade rules the engine enforces (API)
 
 - Trades are between two teams, any number of assets each side. Assets: picks this draft and the next two, players.

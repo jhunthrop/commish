@@ -171,6 +171,7 @@
           "position": { "$ref": "#/$defs/position" },
           "age": { "type": "number", "minimum": 18 },
           "worth_by_season": { "$ref": "#/$defs/points" },
+          "veteran": { "description": "Lane 328: on a veteran contract (signed after his rookie deal's year, or undrafted after his first season). Absent reads false.", "type": "boolean" },
           "resign": { "$ref": "#/$defs/resign" },
           "contract": {
             "type": "array",
@@ -208,6 +209,11 @@
           "resign": { "$ref": "#/$defs/resign" }
         }
       }
+    },
+    "qb_veteran_premium": {
+      "description": "Lane 328: the multiplier on a veteran quarterback's worth in every frame (holding, receiving, neutral, re-sign). Absent reads 1.",
+      "type": "number",
+      "minimum": 1
     },
     "teams_median_by_position": {
       "description": "Lane 324: each position's median held worth across the clubs (points), the typical club the need rule reads against. With need_depth_weights the engine recomputes need after every pick and trade; absent, need stays the pack's.",

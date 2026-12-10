@@ -81,10 +81,11 @@ def pick_values(
     return out
 
 
-def team_frames(core: Core, board: Sequence[BoardPlace] | None) -> dict[str, Frame]:
-    """Each team's frame; with a board, its current picks valued by its pick rule, without one, round 1's frame."""
+def team_frames(core: Core, board: Sequence[BoardPlace] | None, qb_premium: float = 1.0) -> dict[str, Frame]:
+    """Each team's frame; with a board, its current picks valued by its pick rule, without one, round 1's frame.
+    `qb_premium` is Lane 328's veteran quarterback premium (1 = none)."""
     frames: dict[str, Frame] = {}
     for team, pieces in core.teams.items():
         picks = pick_values(core, board, pieces.weights, pieces.need) if board else {}
-        frames[team] = Frame(pieces.weights, pieces.need, picks)
+        frames[team] = Frame(pieces.weights, pieces.need, picks, qb_premium)
     return frames

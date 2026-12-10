@@ -8,7 +8,10 @@ which supersedes rounds 1 and 2), run once, its verdict recorded in the next `dr
 with a known outcome, run once on or after 2027-03-25, recorded either way; `--task resign-round4-describe
 [--results PATH]`: round 4's descriptive run on 2022 to 2025 and the named cases, recording nothing;
 `--task resign-adopt-round4-interim [--results PATH]`: the fourth look's checks (amendment A2.1), round 4
-recorded as an interim when they pass.
+recorded as an interim when they pass; `--task qb-premium [--results PATH]`: Lane 328's veteran quarterback premium,
+measured on the store's trades and gated against round 3's trade gate, publishing nothing;
+`--task qb-premium-publish --results PATH`: the next `draftsim/gates` record with that run's `q`, once gate 1
+passed in it and gates 2 and 3 passed on the engine.
 
 Writes RESEARCH_DATABASE_URL. The pack runs through `python -m research.draftsim --task pack`.
 """
@@ -25,6 +28,7 @@ from sqlalchemy import Engine
 
 from research.db.engine import make_engine
 from research.db.url import database_url_from_env
+from research.draftsim.value.qb_premium import publish_premium, run_qb_premium
 from research.draftsim.value.resign_gate import run_resign_gate
 from research.draftsim.value.resign_round4 import run_adopt_interim, run_describe, run_resign_gate_round4
 from research.draftsim.value.round3 import run_round3
@@ -37,6 +41,30 @@ GATE_TASK: Final = "resign-gate-round4"
 DESCRIBE_TASK: Final = "resign-round4-describe"
 ADOPT_TASK: Final = "resign-adopt-round4-interim"
 ROUND4_TASKS: Final = (GATE_TASK, DESCRIBE_TASK, ADOPT_TASK)
+QB_TASK: Final = "qb-premium"
+QB_PUBLISH_TASK: Final = "qb-premium-publish"
+
+
+def _qb_premium(engine: Engine, task: str, results: Path | None) -> int:
+    try:
+        with engine.begin() as conn:
+            if task == QB_PUBLISH_TASK:
+                if results is None:
+                    raise SystemExit("--task qb-premium-publish needs --results")
+                version = publish_premium(conn, datetime.now(UTC), results)
+                sys.stdout.write(f"qb premium published: gates v{version}" + chr(10))
+                return 0
+            summary = run_qb_premium(conn, datetime.now(UTC), results)
+    finally:
+        engine.dispose()
+    measured = summary.get("measurement", {})
+    gate = summary.get("gate1", {})
+    sys.stdout.write(
+        f"qb premium: {len(summary['trades'])} trades priced, q* {measured.get('q_star')}, interval "
+        f"{measured.get('interval_80')}, q {measured.get('shipped_q')}, gate 1 "
+        f"{'PASS' if gate.get('passed') else 'FAIL'}, status {summary.get('status', 'measured')}" + chr(10)
+    )
+    return 0
 
 
 def _round4(engine: Engine, task: str, results: Path | None) -> int:
@@ -66,7 +94,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--task",
         choices=(
-            "season-inputs", "gates", "gates-round3", "resign-gate-round3", *ROUND4_TASKS,
+            "season-inputs", "gates", "gates-round3", "resign-gate-round3", *ROUND4_TASKS, QB_TASK, QB_PUBLISH_TASK,
         ),
         required=True,
     )  # fmt: skip
@@ -76,6 +104,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     engine = make_engine(database_url_from_env())
+    if args.task in (QB_TASK, QB_PUBLISH_TASK):
+        return _qb_premium(engine, args.task, args.results)
     if args.task in ROUND4_TASKS:
         return _round4(engine, args.task, args.results)
     if args.task == "resign-gate-round3":
