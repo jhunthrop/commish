@@ -29,7 +29,9 @@ FREE_AGENCY_SHARE: Final = 0.1085
 # measured on the 2016 to 2025 veteran trades that cost a first- or second-round pick, each the multiplier that
 # zeroes the receiving club's neutral balance, the median per position shrunk toward 1 by n / (n + 5), 1 under 3
 # trades. Fit by `python -m research.draftsim.value --task position-premium`; a position absent reads 1.
-POSITION_PREMIUM: Final[Mapping[str, float]] = MappingProxyType({})
+POSITION_PREMIUM: Final[Mapping[str, float]] = MappingProxyType(
+    {"QB": 2.4006, "OT": 1.6502, "IDL": 1.1106, "EDGE": 1.0347, "WR": 0.7834}
+)
 _LINE_POINTS: Final = 2
 
 
