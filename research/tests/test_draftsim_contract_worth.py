@@ -1,8 +1,11 @@
-"""Lane 332: a veteran's contract worth (section 2) and the position premium's solve and shrink (section 3)."""
+"""Lane 332: a veteran's contract worth (section 2) and the position premium's solve and shrink (section 3); Lane 333:
+fifth-year options read as rookie deals (section 2)."""
 
 import pytest
 
+from research.draftsim.value.build import rookie_season, season_trade_worth
 from research.draftsim.value.contract_worth import age_ratios, blend, contract_worth, market_read
+from research.draftsim.value.load import ContractView
 from research.draftsim.value.premium import PREMIUM_MAX, shrunk_premium, solve_premium
 from research.draftsim.value.projection import RidgeFit
 
@@ -49,3 +52,33 @@ def test_premium_is_the_first_grid_value_that_zeroes_the_balance() -> None:
 def test_premium_shrinks_toward_one_and_needs_three_trades() -> None:
     assert shrunk_premium([2.0, 3.0, 4.0]) == pytest.approx(1.0 + 2.0 * 3 / 8)
     assert shrunk_premium([5.0, 5.0]) == 1.0
+
+
+def _contract(year_signed: int, draft_overall: int | None, contract_type: str = "Extension") -> ContractView:
+    return ContractView(f"c:{year_signed}", "p", 1, "Jalen Carter", "IDL", "PHI", year_signed, 4, 38e6, 2023, True, {},
+                        contract_type, "Active", draft_overall)  # fmt: skip
+
+
+SEASONS = (2027, 2028, 2029)
+
+
+def test_a_first_round_pick_s_option_season_reads_as_a_rookie_deal() -> None:
+    """Lane 333 section 2, the Jalen Carter shape: drafted ninth in 2023, extended in 2026. His 2027 option season
+    is inside the original five-year term: model worth, not a veteran season; the blend after it."""
+    extended = _contract(2026, 9)
+    assert [rookie_season(extended, s) for s in SEASONS] == [True, False, False]
+    trade, veteran = season_trade_worth(extended, SEASONS, (40.0, 42.0, 44.0), (10.0, 11.0, 12.0))
+    assert trade == (10.0, 42.0, 44.0)
+    assert veteran == (False, True, True)
+
+
+def test_a_later_round_pick_s_extension_is_a_veteran_deal_in_every_season() -> None:
+    second_round = _contract(2026, 40)
+    assert season_trade_worth(second_round, SEASONS, (40.0, 42.0, 44.0), (10.0, 11.0, 12.0)) == (
+        (40.0, 42.0, 44.0), (True, True, True),
+    )  # fmt: skip
+    assert not rookie_season(_contract(2026, None), 2027)
+
+
+def test_a_rookie_deal_carries_no_trade_worth() -> None:
+    assert season_trade_worth(_contract(2023, 9, "Drafted"), SEASONS, None, (10.0, 11.0, 12.0)) == (None, None)

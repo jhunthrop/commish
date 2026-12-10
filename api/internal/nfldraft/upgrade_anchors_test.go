@@ -2,38 +2,24 @@ package nfldraft
 
 import (
 	"cmp"
-	"encoding/json"
 	"math"
-	"os"
 	"slices"
 	"strconv"
-	"testing"
 
 	"github.com/jhunthrop/commish/api/internal/apitypes"
 )
 
-// Gate 3 of the upgrade rule and its reported cases (Lane 329,
+// The clubs and the trade cost the anchors read (Lane 329,
 // docs/research/2026-12-10-nfl-draft-upgrade-value-preregistration.md
-// section 4). Clubs are read at the draft's start from the pack alone, so
-// the same file reads the engine before the rule (main) and after it.
-// NFLDRAFT_ANCHORS_OUT names a JSON file the reads are written to.
+// section 4; Lane 333's gates are in qb_prices_test.go). Clubs are read at
+// the draft's start from the pack alone.
 
 const (
-	anchorMaxPicks  = 8
-	anchorPickYear  = 2028
-	anchorTopQB     = 8
-	anchorTopEdges  = 16
-	anchorLowFirsts = 3.5
-	anchorHiFirsts  = 6.0
-	herbertFirsts   = 2.0
+	anchorMaxPicks = 8
+	anchorPickYear = 2028
+	anchorTopQB    = 8
+	anchorTopEdges = 16
 )
-
-var anchorQBs = []string{"Josh Allen", "Joe Burrow", "Patrick Mahomes"}
-
-var reportedQBs = []string{
-	"Justin Herbert", "Josh Allen", "Joe Burrow", "Patrick Mahomes", "Dak Prescott", "Jordan Love",
-	"Trevor Lawrence", "Lamar Jackson", "Jalen Hurts",
-}
 
 // leagueYearHeld is what a club holds of a player in the league year: his
 // worth when his contract covers it, not as a void year.
@@ -299,83 +285,4 @@ func topAt(p *Pack, pos string) *Player {
 		}
 	}
 	return best
-}
-
-type anchorReads struct {
-	Pack      string              `json:"pack"`
-	FirstMean float64             `json:"first_mean_neutral"`
-	Gate3a    []costRead          `json:"gate3a"`
-	Gate3b    []costRead          `json:"gate3b"`
-	Gate3c    []costRead          `json:"gate3c"`
-	StrongMet bool                `json:"strong_rule_met"`
-	Verdicts  map[string]bool     `json:"verdicts"`
-	Cases     map[string]costRead `json:"cases"`
-}
-
-// TestUpgradeAnchors reads gate 3 and the reported cases on a real pack.
-// It logs the verdicts; the gate is judged in the results.
-func TestUpgradeAnchors(t *testing.T) {
-	p := realPack(t)
-	reads := anchorReads{Pack: p.Version, FirstMean: anchorFirstValue(p), Verdicts: map[string]bool{}, Cases: map[string]costRead{}}
-	var costs []float64
-	for _, name := range anchorQBs {
-		pl := playerNamed(p, name)
-		a := tradeCost(p, pl, needyQBClub(p, pl.Team))
-		reads.Gate3a = append(reads.Gate3a, a)
-		b := tradeCost(p, pl, topQBClub(p, pl.Team))
-		reads.Gate3b = append(reads.Gate3b, b)
-		cost := math.Inf(1)
-		if a.Cost != nil {
-			cost = *a.Cost
-		}
-		costs = append(costs, cost)
-		reads.Verdicts["3b "+name] = b.Cost == nil || (a.Cost != nil && *b.Cost >= 2**a.Cost)
-	}
-	mid := median(costs)
-	reads.Verdicts["3a"] = mid >= anchorLowFirsts && mid <= anchorHiFirsts
-	edge := topAt(p, "EDGE")
-	strong, weak, met := edgeClubs(p, edge.Team)
-	reads.StrongMet = met
-	s, w := tradeCost(p, edge, strong), tradeCost(p, edge, weak)
-	reads.Gate3c = []costRead{s, w}
-	reads.Verdicts["3c"] = w.Cost != nil && (s.Cost == nil || *s.Cost <= *w.Cost/2)
-	for _, name := range reportedQBs {
-		pl := playerNamed(p, name)
-		if pl == nil {
-			continue
-		}
-		reads.Cases[name] = tradeCost(p, pl, needyQBClub(p, pl.Team))
-	}
-	if herbert := playerNamed(p, "Justin Herbert"); herbert != nil {
-		jets := tradeCost(p, herbert, "NYJ")
-		reads.Cases["Justin Herbert to NYJ"] = jets
-		reads.Cases["Justin Herbert to the top-8 club"] = tradeCost(p, herbert, topQBClub(p, herbert.Team))
-		// Gate 3d (Lane 332): at least 2 firsts, or none while the Jets
-		// would give 2 firsts and the Chargers ask more.
-		reads.Verdicts["3d"] = (jets.Cost != nil && *jets.Cost >= herbertFirsts) ||
-			(jets.Cost == nil && jets.Reservation >= herbertFirsts)
-	}
-	for _, pos := range []string{"EDGE", "WR", "CB"} {
-		pl := topAt(p, pos)
-		reads.Cases[pl.Name+" ("+pos+")"] = tradeCost(p, pl, weakestClub(p, pl.Team, pos))
-	}
-	for _, group := range [][]costRead{reads.Gate3a, reads.Gate3b, reads.Gate3c} {
-		for _, c := range group {
-			t.Logf("%s %s to %s: neutral %.1f, holder loss %.1f, receiving %.1f, cost %s %v, reservation %.2f firsts",
-				c.Player, c.Holder, c.Receiver, c.Neutral, c.HolderLoss, c.Receiving, c.costText(), c.Picks, c.Reservation)
-		}
-	}
-	for name, c := range reads.Cases {
-		t.Logf("case %s (%s to %s): neutral %.1f, cost %s, reservation %.2f", name, c.Holder, c.Receiver, c.Neutral, c.costText(), c.Reservation)
-	}
-	t.Logf("verdicts %v (strong edge rule met %v), 2028 first %.2f", reads.Verdicts, met, reads.FirstMean)
-	if path := os.Getenv("NFLDRAFT_ANCHORS_OUT"); path != "" {
-		raw, err := json.MarshalIndent(reads, "", "  ")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(path, raw, 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
 }

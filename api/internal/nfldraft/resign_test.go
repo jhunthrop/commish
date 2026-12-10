@@ -26,10 +26,11 @@ func withResign(id string, r *Resign) func(*Pack) {
 // worth (5.5, 5.0, 4.5 points) every season.
 var cheapResign = withResign(finalYearSafety, &Resign{Probability: 0.61, ExpectedAPY: 3000000, Seasons: []int{2028, 2029, 2030}})
 
-// resignReference is the amended §2 term written out plainly (Lanes 319 and
-// 329): in each of his re-sign seasons, probability x (r x his upgrade over
-// the frame's club without him - expected APY in points), none when the new
-// deal would cost more than he adds, times the season's weight.
+// resignReference is the amended §2 term written out plainly (Lanes 319,
+// 329 and 333): in each of his re-sign seasons, probability x (his
+// premium-scaled upgrade over the frame's club without him - expected APY
+// in points), none when the new deal would cost more than he adds, times
+// the season's weight.
 func resignReference(p *Pack, f frame, pl *Player) float64 {
 	total := 0.0
 	for _, season := range pl.Resign.Seasons {
@@ -42,12 +43,12 @@ func resignReference(p *Pack, f frame, pl *Player) float64 {
 		}
 		slices.SortFunc(others, cmpDesc)
 		k := starterSlots[pl.Position]
-		worth := tradeWorth(pl.TradeWorthBySeason, pl.WorthBySeason)[s]
+		worth := p.playerWorth(pl)[s]
 		up := worth
 		if len(others) >= k {
 			up = max(0, worth-others[k-1])
 		}
-		surplus := max(0, p.premiumOf(pl.Position)*up-float64(pl.Resign.ExpectedAPY)*pointsPerDollar)
+		surplus := max(0, up-float64(pl.Resign.ExpectedAPY)*pointsPerDollar)
 		total += f.weights[s] * pl.Resign.Probability * surplus
 	}
 	return total

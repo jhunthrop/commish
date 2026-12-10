@@ -236,7 +236,7 @@ func (d draft) frame(team string) frame {
 		base.club = club
 		return base
 	}
-	f := frame{weights: base.weights, need: need, club: club}
+	f := frame{weights: base.weights, need: need, club: club, seller: base.seller}
 	if base.pickValue != nil {
 		f.pickValue, f.has = pickValues(d.p, d.p.idx.byRank, f)
 	}

@@ -5,8 +5,12 @@ Every veteran trade of 2016 to 2025 that cost the receiving club a first- or sec
 as of its date. Per trade, `p_i` is the first value on a 0.001 grid in [0, 10] at which the receiving club's
 neutral balance (the median club's gain from what it received less what it sent, under the upgrade rule with
 the trade's position at `p_i` and every other at 1) reaches 0. Per position the median, shrunk toward 1 by
-`n / (n + 5)`, 1 under three trades. Writes the table and every trade; the shipped table is
-`money.POSITION_PREMIUM`, copied from it.
+`n / (n + 5)`, 1 under three trades. Writes the table and every trade; the shipped table lives in the
+`draftsim/trade-terms` artifact (`trade_terms`), published from it.
+
+Lane 333: the premium scales each holding in its veteran seasons only, so `B(p)` rebuilds the neutral club at the
+trade's position for each `p`. Lane 333 did not re-run this fit: its trade terms keep Lane 332's table for every
+position but QB.
 """
 
 import json
@@ -22,13 +26,13 @@ from typing import Any, Final
 from sqlalchemy import Connection
 
 from research.draftsim.value.build import Core
-from research.draftsim.value.frame import Asset, Club, Frame, PickAsset, frame_gain
+from research.draftsim.value.frame import Asset, Club, Frame, PickAsset, frame_gain, premium_scaled
 from research.draftsim.value.load import load_inputs
-from research.draftsim.value.money import FREE_AGENCY_SHARE
 from research.draftsim.value.qb_trades import VeteranTrade, select_trades
 from research.draftsim.value.teams_codes import POSITIONS
 from research.draftsim.value.trade_gate import GateLens, gate_core
-from research.draftsim.value.upgrade import club_holdings, median_club
+from research.draftsim.value.trade_terms import TradeTermsError, latest_terms
+from research.draftsim.value.upgrade import club_holdings, median_club, veteran_flags
 from research.draftsim.value.upgrade_gate import live_lens, mean_next_first, price_item
 
 LOG: Final = logging.getLogger(__name__)
@@ -42,18 +46,25 @@ Balance = Callable[[float], float]
 
 
 def neutral_median_club(core: Core) -> Mapping[str, Mapping[str, tuple[float, ...]]]:
-    """The neutral frame's club: league-median starters at trade worth (rule 2.4)."""
-    return median_club(club_holdings(core), len(core.neutral_weights))
+    """The neutral frame's club: league-median starters at trade worth, every premium 1 (rule 2.4)."""
+    return median_club(club_holdings(core, {}), len(core.neutral_weights))
 
 
 def neutral_balance(
     core: Core, position: str, receives: Sequence[Asset], sends: Sequence[Asset], free_agency_share: float
 ) -> Balance:
-    """`B(p)`: the receiving club's neutral gain with `position` at premium `p`, every other at 1."""
-    holdings = neutral_median_club(core)
+    """`B(p)`: the receiving club's neutral gain with `position` at premium `p`, every other at 1; the neutral club's
+    holdings at the position scaled by `p` in their veteran seasons before the median is taken."""
+    raw = club_holdings(core, {})
+    horizon = len(core.neutral_weights)
 
     def balance(premium: float) -> float:
-        club = Club(holdings, {position: premium}, free_agency_share)
+        clubs = {
+            team: {**by_pos, position: {pid: premium_scaled(v, veteran_flags(core, pid), premium)
+                                        for pid, v in by_pos.get(position, {}).items()}}
+            for team, by_pos in raw.items()
+        }  # fmt: skip
+        club = Club(median_club(clubs, horizon), {position: premium}, free_agency_share)
         return frame_gain(Frame(core.neutral_weights, {}, club=club), receives, sends)
 
     return balance
@@ -96,7 +107,7 @@ class PricedTrade:
                 "picks_given_firsts": self.picks_given_firsts}  # fmt: skip
 
 
-def price_trade(core: Core, trade: VeteranTrade, free_agency_share: float = FREE_AGENCY_SHARE) -> PricedTrade:
+def price_trade(core: Core, trade: VeteranTrade, free_agency_share: float) -> PricedTrade:
     """One trade's `p_i` in its pack."""
     assets = [price_item(core, item) for item in trade.items]
     if any(a is None for a in assets):
@@ -124,14 +135,16 @@ def premium_table(priced: Sequence[PricedTrade]) -> dict[str, dict[str, Any]]:
     }  # fmt: skip
 
 
-def price_all(conn: Connection, trades: Sequence[VeteranTrade], lens: GateLens) -> list[PricedTrade]:
+def price_all(
+    conn: Connection, trades: Sequence[VeteranTrade], lens: GateLens, free_agency_share: float
+) -> list[PricedTrade]:
     """Every trade in a pack as of its date, one pack per date."""
     cores: dict[date, Core] = {}
     out: list[PricedTrade] = []
     for trade in trades:
         if trade.trade_date not in cores:
             cores[trade.trade_date] = gate_core(load_inputs(conn, trade.trade_date.year, trade.moment), lens)
-        row = price_trade(cores[trade.trade_date], trade)
+        row = price_trade(cores[trade.trade_date], trade, free_agency_share)
         LOG.info("%s %s %s: p %s", trade.trade_date, trade.receiver, trade.position, row.premium)
         out.append(row)
     return out
@@ -139,7 +152,10 @@ def price_all(conn: Connection, trades: Sequence[VeteranTrade], lens: GateLens) 
 
 def run_premium(conn: Connection, now: datetime, results_path: Path | None) -> dict[str, Any]:
     """Section 3 on the store, written to `results_path`."""
-    priced = price_all(conn, select_trades(conn), live_lens(conn, now))
+    terms = latest_terms(conn)
+    if terms is None:
+        raise TradeTermsError("no trade terms (draftsim/trade-terms) are published: the fit reads their share.")
+    priced = price_all(conn, select_trades(conn), live_lens(conn, now), terms.free_agency_share)
     summary = {"table": premium_table(priced), "trades": [row.payload() for row in priced]}
     if results_path is not None:
         results_path.write_text(json.dumps(summary, indent=2, sort_keys=True, default=float) + "\n")

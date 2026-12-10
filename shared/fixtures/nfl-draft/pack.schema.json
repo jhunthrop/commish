@@ -172,6 +172,7 @@
           "age": { "type": "number", "minimum": 18 },
           "worth_by_season": { "$ref": "#/$defs/points" },
           "trade_worth_by_season": { "$ref": "#/$defs/points", "description": "Lane 332: a veteran's contract-blended worth, what the trade valuation reads. Absent (a rookie deal), worth_by_season." },
+          "veteran_by_season": { "type": "array", "items": { "type": "boolean" }, "description": "Lane 333: per horizon season, whether it reads as a veteran's (the blend and the position premium apply) or a rookie deal's (a first-round pick's original five-year term, the option season included: model worth, no premium). Absent with trade_worth_by_season, every season is a veteran's." },
           "resign": { "$ref": "#/$defs/resign" },
           "contract": {
             "type": "array",
@@ -226,7 +227,7 @@
       }
     },
     "position_premium": {
-      "description": "Lane 332: p[pos], the multiplier on worth at a position inside the upgrade rule, measured on the 2016 to 2025 veteran trades that cost a first- or second-round pick. A player's on-field value in a frame is p[pos] times his upgrade over the club's starters. Absent, the engine reads 1 everywhere.",
+      "description": "Lane 332: p[pos], the multiplier on worth at a position inside the upgrade rule, measured on the 2016 to 2025 veteran trades that cost a first- or second-round pick. Lane 333: p[QB] is fit to the founder's prices; p multiplies each holding in its veteran seasons only, before the starters are summed. Absent, the engine reads 1 everywhere.",
       "type": "object",
       "additionalProperties": false,
       "patternProperties": { "^(QB|RB|WR|TE|OT|IOL|EDGE|IDL|LB|CB|S|K|P|LS)$": { "type": "number", "minimum": 0 } }
@@ -236,6 +237,16 @@
       "type": "number",
       "minimum": 0,
       "maximum": 1
+    },
+    "seller_rule": {
+      "description": "Lane 333: a rebuild club's frame reads a veteran it sends, aged at least rebuild_age at the pack's first season, at rebuild_discount times his held worth in every season past the first. Absent, no discount.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rebuild_discount", "rebuild_age"],
+      "properties": {
+        "rebuild_discount": { "type": "number", "minimum": 0, "maximum": 1 },
+        "rebuild_age": { "type": "number", "minimum": 18 }
+      }
     },
     "prospects": {
       "type": "array",

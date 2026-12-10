@@ -14,6 +14,9 @@ type frame struct {
 	// slots a prospect was available for. Nil when picks use slot_value.
 	pickValue []float64
 	has       []bool
+	// seller is the pack's seller rule in a rebuild club's frame, nil in
+	// any other (Lane 333).
+	seller *SellerRule
 }
 
 func (f frame) needOf(pos string) float64 {
@@ -29,7 +32,7 @@ func buildFrames(p *Pack, ix *index) (map[string]frame, frame) {
 	targetRule := !p.HasFallback(fallbackTradeMargin)
 	out := make(map[string]frame, len(p.Teams))
 	for _, t := range p.Teams {
-		f := frame{weights: t.SeasonWeights, need: t.Need, club: ix.clubs[t.Team]}
+		f := frame{weights: t.SeasonWeights, need: t.Need, club: ix.clubs[t.Team], seller: sellerFor(p, t.Window)}
 		if ix.need != nil {
 			f.need = ix.need.startNeeds(t.Team)
 		}
@@ -49,6 +52,16 @@ func buildFrames(p *Pack, ix *index) (map[string]frame, frame) {
 		neutral.pickValue, neutral.has = pickValues(p, ix.byRank, neutral)
 	}
 	return out, neutral
+}
+
+// rebuildWindow is the window whose frame reads by the seller rule.
+const rebuildWindow = "rebuild"
+
+func sellerFor(p *Pack, window string) *SellerRule {
+	if window != rebuildWindow {
+		return nil
+	}
+	return p.SellerRule
 }
 
 // rookieWorth is a prospect's weighted worth over the rookie deal's seasons.
@@ -125,18 +138,19 @@ func weighted(weights, values []float64) float64 {
 }
 
 // playerValue is a player's value to a team holding (receiving false) or
-// receiving him (contracts §2, amended by Lanes 329 and 332): p[pos] times
-// his upgrade over the club's starters at his position in each season his
-// contract covers, less his cost, the season weighted. A receiving team
-// pays cap_number less the prorated bonus, which stays behind; a holding
-// team saves its cap_number, the draft year's at the free-agency share
-// only. His re-sign rights add on top.
+// receiving him (contracts §2, amended by Lanes 329, 332 and 333): his
+// premium-scaled upgrade over the club's starters at his position in each
+// season his contract covers, less his cost, the season weighted. A
+// receiving team pays cap_number less the prorated bonus, which stays
+// behind; a holding team saves its cap_number, the draft year's at the
+// free-agency share only, and reads him by its seller rule. His re-sign
+// rights add on top.
 func (p *Pack) playerValue(f frame, pl *Player, receiving bool) float64 {
 	onField := p.onFieldGain(f, []*Player{pl}, nil)
 	if !receiving {
 		onField = -p.onFieldGain(f, nil, []*Player{pl})
 	}
-	return onField - p.playerCost(f, pl, receiving) + p.resignValue(f, pl)
+	return onField - p.playerCost(f, pl, receiving) + p.resignValue(f, pl, !receiving)
 }
 
 // playerCost is a player's weighted cap cost to a team receiving him (the
@@ -163,17 +177,21 @@ func (p *Pack) playerCost(f frame, pl *Player, receiving bool) float64 {
 }
 
 // resignValue is what holding a player's re-sign rights is worth to a team
-// (contracts §2, amended by Lanes 319, 329 and 332): in each of his re-sign
-// seasons, the chance his club re-signs him times p[pos] x his upgrade over
-// the new deal's APY, times the season's weight. A season where the new
-// deal costs more than he adds adds nothing: the club holding his rights
-// can let him go. The rights move with him in a trade.
-func (p *Pack) resignValue(f frame, pl *Player) float64 {
+// (contracts §2, amended by Lanes 319, 329, 332 and 333): in each of his
+// re-sign seasons, the chance his club re-signs him times his
+// premium-scaled upgrade over the new deal's APY, times the season's
+// weight, a player the team sends read by its seller rule. A season where
+// the new deal costs more than he adds adds nothing: the club holding his
+// rights can let him go. The rights move with him in a trade.
+func (p *Pack) resignValue(f frame, pl *Player, sending bool) float64 {
 	r := pl.Resign
 	if r == nil || r.Probability == 0 {
 		return 0
 	}
-	rate := p.premiumOf(pl.Position)
+	worth := p.playerWorth(pl)
+	if sending {
+		worth = sentWorth(f, pl, worth)
+	}
 	cost := float64(r.ExpectedAPY) * pointsPerDollar
 	total := 0.0
 	for _, season := range r.Seasons {
@@ -181,7 +199,7 @@ func (p *Pack) resignValue(f frame, pl *Player) float64 {
 		if s < 0 || s >= len(f.weights) {
 			continue
 		}
-		total += f.weights[s] * r.Probability * max(0, rate*p.upgradeIn(f, pl, s, tradeWorth(pl.TradeWorthBySeason, pl.WorthBySeason)[s])-cost)
+		total += f.weights[s] * r.Probability * max(0, p.upgradeIn(f, pl, s, worth[s])-cost)
 	}
 	return total
 }
@@ -235,7 +253,7 @@ func (p *Pack) frameGain(f frame, receives, sends []asset) float64 {
 			continue
 		}
 		in = append(in, a.player)
-		gain += p.resignValue(f, a.player) - p.playerCost(f, a.player, true)
+		gain += p.resignValue(f, a.player, false) - p.playerCost(f, a.player, true)
 	}
 	for _, a := range sends {
 		if a.player == nil {
@@ -243,7 +261,7 @@ func (p *Pack) frameGain(f frame, receives, sends []asset) float64 {
 			continue
 		}
 		out = append(out, a.player)
-		gain += p.playerCost(f, a.player, false) - p.resignValue(f, a.player) - f.weights[0]*deadPoints(a.player)
+		gain += p.playerCost(f, a.player, false) - p.resignValue(f, a.player, true) - f.weights[0]*deadPoints(a.player)
 	}
 	return gain + p.onFieldGain(f, in, out)
 }

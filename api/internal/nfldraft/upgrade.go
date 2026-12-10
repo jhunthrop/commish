@@ -9,10 +9,12 @@ import (
 )
 
 // Trade value is the upgrade over the starters (contracts §2, amended by
-// Lanes 329 and 332; research/draftsim/value/frame.py and upgrade.py are the
-// reference): a player's on-field value to a club is the change in its
-// starters' total trade worth at his position when he joins or leaves,
-// times the pack's position_premium, the same function both ways.
+// Lanes 329, 332 and 333; research/draftsim/value/frame.py and upgrade.py
+// are the reference): a player's on-field value to a club is the change in
+// its starters' total trade worth at his position when he joins or leaves,
+// the same function both ways. The pack's position_premium multiplies each
+// holding in its veteran seasons before the starters are summed (Lane 333),
+// and a rebuild club reads an old veteran it sends by the seller rule.
 
 // starterSlots is how many starters a club fields at each position.
 var starterSlots = map[string]int{
@@ -24,7 +26,7 @@ var starterSlots = map[string]int{
 const medianPrefix = "median:"
 
 // clubHoldings is what a club holds by position: each player's held worth
-// by horizon season, by player id. Never changed once built: a session's
+// by horizon season, premium-scaled, by player id. Never changed once built: a session's
 // moves build a new map for each position they touch.
 type clubHoldings map[string]map[string][]float64
 
@@ -55,6 +57,43 @@ func tradeWorth(trade, model []float64) []float64 {
 	return model
 }
 
+// premiumWorth is a player's trade worth with p[pos] in his veteran seasons
+// (Lane 333): none without trade worth, every season without flags.
+func (p *Pack) premiumWorth(pos string, trade, model []float64, veteran []bool) []float64 {
+	worth := tradeWorth(trade, model)
+	if trade == nil {
+		return worth
+	}
+	rate := p.premiumOf(pos)
+	out := make([]float64, len(worth))
+	for s, w := range worth {
+		out[s] = w
+		if veteran == nil || veteran[s] {
+			out[s] = rate * w
+		}
+	}
+	return out
+}
+
+func (p *Pack) playerWorth(pl *Player) []float64 {
+	return p.premiumWorth(pl.Position, pl.TradeWorthBySeason, pl.WorthBySeason, pl.VeteranBySeason)
+}
+
+// sentWorth is a player a club sends as its frame reads him: past the first
+// season times the seller rule's discount when the frame is a rebuild
+// club's and he is a veteran old enough (Lane 333).
+func sentWorth(f frame, pl *Player, worth []float64) []float64 {
+	rule := f.seller
+	if rule == nil || pl.TradeWorthBySeason == nil || pl.Age < rule.RebuildAge {
+		return worth
+	}
+	out := slices.Clone(worth)
+	for s := 1; s < len(out); s++ {
+		out[s] *= rule.RebuildDiscount
+	}
+	return out
+}
+
 // heldIn is the worth a club holds of a player in each of the first n
 // seasons: all of it in a season his contract covers (a void year does
 // not), his re-sign chance's share in a season his re-signing counts in,
@@ -76,7 +115,7 @@ func (p *Pack) heldIn(worth []float64, contract []ContractYear, resign *Resign, 
 }
 
 func (p *Pack) heldOver(pl *Player) []float64 {
-	return p.heldIn(tradeWorth(pl.TradeWorthBySeason, pl.WorthBySeason), pl.Contract, pl.Resign, len(p.Seasons))
+	return p.heldIn(p.playerWorth(pl), pl.Contract, pl.Resign, len(p.Seasons))
 }
 
 // buildClubs is every club's holdings at the draft's start: its players and
@@ -98,7 +137,7 @@ func buildClubs(p *Pack) map[string]clubHoldings {
 	}
 	for i := range p.PendingFreeAgents {
 		fa := &p.PendingFreeAgents[i]
-		worth := tradeWorth(fa.TradeWorthBySeason, fa.WorthBySeason)
+		worth := p.premiumWorth(fa.Position, fa.TradeWorthBySeason, fa.WorthBySeason, nil)
 		add(fa.Team, fa.Position, fa.PlayerID, p.heldIn(worth, nil, &fa.Resign, len(p.Seasons)))
 	}
 	return out
@@ -221,18 +260,19 @@ func startersTotal(values []float64, pos string) float64 {
 	return total
 }
 
-// onField is what a player adds to a club's holdings: his trade worth in
-// each season his contract covers that is not a void year.
+// onField is what a player adds to a club's holdings: his premium-scaled
+// trade worth in each season his contract covers that is not a void year.
 func (p *Pack) onField(pl *Player) []float64 {
-	return p.heldIn(tradeWorth(pl.TradeWorthBySeason, pl.WorthBySeason), pl.Contract, nil, len(p.Seasons))
+	return p.heldIn(p.playerWorth(pl), pl.Contract, nil, len(p.Seasons))
 }
 
 // onFieldGain is a club's on-field gain from a trade's players: at each
-// position they play, the starters' total after the trade less before,
-// season weighted and times p[pos]. A player sent counts at his
-// contract seasons only (his re-sign seasons are his rights, resignValue),
-// added first when the club does not hold him (the neutral club), so a
-// single player's gain is his upgrade over the club without him, either way.
+// position they play, the premium-scaled starters' total after the trade
+// less before, season weighted. A player sent counts at his contract
+// seasons only (his re-sign seasons are his rights, resignValue), read by
+// the frame's seller rule, added first when the club does not hold him
+// (the neutral club), so a single player's gain is his upgrade over the
+// club without him, either way.
 func (p *Pack) onFieldGain(f frame, receives, sends []*Player) float64 {
 	positions := map[string]bool{}
 	for _, pl := range slices.Concat(receives, sends) {
@@ -249,7 +289,7 @@ func (p *Pack) onFieldGain(f frame, receives, sends []*Player) float64 {
 			if pl.Position != pos {
 				continue
 			}
-			before[pl.PlayerID] = p.onField(pl)
+			before[pl.PlayerID] = sentWorth(f, pl, p.onField(pl))
 			gone[pl.PlayerID] = true
 		}
 		var after [][]float64
@@ -263,9 +303,8 @@ func (p *Pack) onFieldGain(f frame, receives, sends []*Player) float64 {
 				after = append(after, p.onField(pl))
 			}
 		}
-		rate := p.premiumOf(pos)
 		for s, w := range f.weights {
-			total += w * rate * (startersTotal(column(after, s), pos) - startersTotal(column(slices.Collect(maps.Values(before)), s), pos))
+			total += w * (startersTotal(column(after, s), pos) - startersTotal(column(slices.Collect(maps.Values(before)), s), pos))
 		}
 	}
 	return total

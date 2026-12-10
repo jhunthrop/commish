@@ -6,17 +6,20 @@ import (
 	"testing"
 )
 
-// The upgrade rule's hand cases (Lanes 329 and 332), the same numbers as
-// research/tests/test_draftsim_upgrade.py: a club holding quarterbacks of
-// 30 and 5, season weights 1 and 0.5, p[QB] = 2.
+// The upgrade rule's hand cases (Lanes 329, 332 and 333), the same numbers
+// as research/tests/test_draftsim_upgrade.py: a club holding veteran
+// quarterbacks of 30 and 5, season weights 1 and 0.5, p[QB] = 2, so its
+// premium-scaled holdings are 60 and 10.
 
 func upgradePack() *Pack {
 	return &Pack{Seasons: []int{2027, 2028}, PositionPremium: map[string]float64{"QB": 2}}
 }
 
+// handQB is a veteran quarterback: his trade worth is his worth.
 func handQB(id string, worth float64, cap, bonus int64) *Player {
 	return &Player{PlayerID: id, Position: "QB", WorthBySeason: []float64{worth, worth},
-		Contract: []ContractYear{{Season: 2027, CapNumber: cap, ProratedBonus: bonus}, {Season: 2028, CapNumber: cap}}}
+		TradeWorthBySeason: []float64{worth, worth},
+		Contract:           []ContractYear{{Season: 2027, CapNumber: cap, ProratedBonus: bonus}, {Season: 2028, CapNumber: cap}}}
 }
 
 func handFrame(club map[string][]float64) frame {
@@ -24,9 +27,10 @@ func handFrame(club map[string][]float64) frame {
 }
 
 var (
-	handClub     = map[string][]float64{"a": {30, 30}, "b": {5, 5}}
+	handClub     = map[string][]float64{"a": {60, 60}, "b": {10, 10}}
 	handIncoming = handQB("x", 40, 50e6, 10e6)
-	handStarter  = handQB("a", 30, 20e6, 0)
+	handStarter  = func() *Player { pl := handQB("a", 30, 20e6, 0); pl.Age = 31; return pl }()
+	handSeller   = &SellerRule{RebuildDiscount: 0.5, RebuildAge: 30}
 )
 
 func near(t *testing.T, what string, got, want float64) {
@@ -39,20 +43,20 @@ func near(t *testing.T, what string, got, want float64) {
 func TestUpgradeHandCases(t *testing.T) {
 	p, f := upgradePack(), handFrame(handClub)
 	in, out := asset{player: handIncoming}, asset{player: handStarter}
-	// On the field 2 x (10 + 5) = 30, cost 40 + 25 = 65; need does not multiply.
+	// On the field (80 - 60) + 0.5 x 20 = 30, cost 40 + 25 = 65; need does not multiply.
 	near(t, "receiving", p.frameGain(f, []asset{in}, nil), -35)
 	near(t, "receiving, one asset", p.playerValue(f, handIncoming, true), -35)
-	// On the field -2 x (25 + 12.5) = -75, cap saved 20 + 10.
+	// On the field -(50 + 25) = -75, cap saved 20 + 10.
 	near(t, "holding", p.frameGain(f, nil, []asset{out}), -45)
 	near(t, "holding, one asset", -p.playerValue(f, handStarter, false), -45)
-	// Jointly the starter goes from 30 to 40: +30, then -65 + 30.
+	// Jointly the starter goes from 60 to 80: +30, then -65 + 30.
 	near(t, "one position, jointly", p.frameGain(f, []asset{in}, []asset{out}), -5)
 	// A club that does not hold him (the neutral one) loses his upgrade over
-	// it: 2 x -(20 + 10), cap 75 saved, 10 of bonus dead.
-	neutral := handFrame(map[string][]float64{"m": {20, 20}})
+	// it: -(40 + 20), cap 75 saved, 10 of bonus dead.
+	neutral := handFrame(map[string][]float64{"m": {40, 40}})
 	near(t, "sent by a club that does not hold him", p.frameGain(neutral, nil, []asset{in}), -60+75-10)
 	// Re-sign rights follow the upgrade: 30 on the field at no cost, then
-	// 0.5 x 0.5 x max(0, 2 x 10 - 15).
+	// 0.5 x 0.5 x max(0, 20 - 15).
 	rights := handQB("r", 40, 0, 0)
 	rights.Resign = &Resign{Probability: 0.5, ExpectedAPY: 15e6, Seasons: []int{2028}}
 	rights.Contract = []ContractYear{{Season: 2027}, {Season: 2028}}
@@ -90,13 +94,13 @@ func TestFreeAgencyShareHandCases(t *testing.T) {
 	p, f := upgradePack(), handFrame(handClub)
 	share := 0.1
 	p.FreeAgencyShare = &share
-	// On the field -2 x (25 + 12.5) = -75, cap saved 0.1 x 20 + 0.5 x 20.
+	// On the field -(50 + 25) = -75, cap saved 0.1 x 20 + 0.5 x 20.
 	near(t, "holding", p.frameGain(f, nil, []asset{{player: handStarter}}), -63)
 	near(t, "receiving", p.frameGain(f, []asset{{player: handIncoming}}, nil), -35)
 }
 
 // TestTheRuleReadsTradeWorth: a veteran's contract-blended worth is what
-// the upgrade reads (Lane 332): 2 x (30 + 0.5 x 30) = 90, cost 65.
+// the upgrade reads (Lane 332): (120 - 60) + 0.5 x 60 = 90, cost 65.
 func TestTheRuleReadsTradeWorth(t *testing.T) {
 	p, f := upgradePack(), handFrame(handClub)
 	veteran := handQB("v", 40, 50e6, 10e6)
@@ -123,5 +127,43 @@ func TestSessionMovesReachTheClub(t *testing.T) {
 	}
 	if _, ok := d.clubOf("KC")["QB"]["00-0099020"]; !ok {
 		t.Fatal("a quarterback traded in is not Kansas City's")
+	}
+}
+
+// TestThePremiumAppliesInVeteranSeasonsOnly (Lane 333): an option season
+// reads as a rookie deal, and a rookie deal reads at 1 in every season.
+func TestThePremiumAppliesInVeteranSeasonsOnly(t *testing.T) {
+	p, f := upgradePack(), handFrame(handClub)
+	optioned := handQB("o", 40, 50e6, 10e6)
+	optioned.VeteranBySeason = []bool{false, true}
+	// Season 0: 40 against 60 adds nothing; season 1 at 80: 0.5 x 20 = 10.
+	near(t, "option season", p.frameGain(f, []asset{{player: optioned}}, nil), 10-65)
+	rookie := handQB("r", 40, 50e6, 10e6)
+	rookie.TradeWorthBySeason = nil
+	near(t, "rookie deal", p.frameGain(f, []asset{{player: rookie}}, nil), -65)
+}
+
+// TestTheSellerRule (Lane 333): a rebuild club discounts an old veteran it
+// sends past the first season; a younger one and a received one are
+// unchanged.
+func TestTheSellerRule(t *testing.T) {
+	p, f := upgradePack(), handFrame(handClub)
+	f.seller = handSeller
+	// He reads 60 then 30: on the field -(50 + 0.5 x 20) = -60, cap saved 30.
+	near(t, "old veteran sent", p.frameGain(f, nil, []asset{{player: handStarter}}), -30)
+	near(t, "old veteran, one asset", -p.playerValue(f, handStarter, false), -30)
+	young := *handStarter
+	young.Age = 29
+	near(t, "younger veteran sent", p.frameGain(f, nil, []asset{{player: &young}}), -45)
+	old := *handIncoming
+	old.Age = 33
+	near(t, "received", p.frameGain(f, []asset{{player: &old}}, nil), -35)
+}
+
+// TestTheSellerRuleIsARebuildClubs: only a rebuild window's frame carries it.
+func TestTheSellerRuleIsARebuildClubs(t *testing.T) {
+	p := &Pack{SellerRule: handSeller}
+	if sellerFor(p, "rebuild") != handSeller || sellerFor(p, "contend") != nil || sellerFor(p, "middle") != nil {
+		t.Fatal("the seller rule must read in a rebuild club's frame only")
 	}
 }

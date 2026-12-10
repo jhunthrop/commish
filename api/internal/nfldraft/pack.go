@@ -56,8 +56,19 @@ type Pack struct {
 	// when absent): the cap a club saves by sending a player in the draft
 	// window counts at it.
 	FreeAgencyShare *float64 `json:"free_agency_share,omitempty"`
+	// SellerRule is how a rebuild club reads an old veteran it sends
+	// (contracts §1, Lane 333; optional, no discount when absent).
+	SellerRule *SellerRule `json:"seller_rule,omitempty"`
 
 	idx index
+}
+
+// SellerRule: a rebuild club reads a veteran it sends, aged at least
+// RebuildAge at the pack's first season, at RebuildDiscount times his held
+// worth in every season past the first (Lane 333).
+type SellerRule struct {
+	RebuildDiscount float64 `json:"rebuild_discount"`
+	RebuildAge      float64 `json:"rebuild_age"`
 }
 
 // LeagueCap is one season's salary cap.
@@ -153,8 +164,13 @@ type Player struct {
 	// TradeWorthBySeason is a veteran's contract-blended worth, what the
 	// trade valuation reads (Lane 332; absent for a rookie deal, which
 	// reads WorthBySeason).
-	TradeWorthBySeason []float64      `json:"trade_worth_by_season,omitempty"`
-	Contract           []ContractYear `json:"contract"`
+	TradeWorthBySeason []float64 `json:"trade_worth_by_season,omitempty"`
+	// VeteranBySeason marks the seasons that read as a veteran's, where the
+	// position premium applies (Lane 333): a first-round pick's original
+	// five-year term reads as a rookie deal. Absent, every season with trade
+	// worth is a veteran's.
+	VeteranBySeason []bool         `json:"veteran_by_season,omitempty"`
+	Contract        []ContractYear `json:"contract"`
 	// Resign is his club's chance to re-sign him when his deal ends inside
 	// the horizon (Lane 318; nil otherwise).
 	Resign *Resign `json:"resign,omitempty"`
@@ -269,6 +285,9 @@ func (p *Pack) validateSeries(n int) error {
 		errs = append(errs, check("player "+pl.PlayerID, len(pl.WorthBySeason)))
 		if pl.TradeWorthBySeason != nil {
 			errs = append(errs, check("player "+pl.PlayerID+" trade worth", len(pl.TradeWorthBySeason)))
+		}
+		if pl.VeteranBySeason != nil {
+			errs = append(errs, check("player "+pl.PlayerID+" veteran seasons", len(pl.VeteranBySeason)))
 		}
 	}
 	for _, fa := range p.PendingFreeAgents {

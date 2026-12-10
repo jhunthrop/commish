@@ -18,6 +18,11 @@ Lane 332 (docs/research/2026-12-10-nfl-draft-contract-worth-preregistration.md s
 is the player's trade worth (a veteran's contract-blended worth), every holding at a position is multiplied by
 its premium `p[pos]` (so the upgrade is `p x U`), and a club sending a player saves his draft-year cap number at
 the free-agency share only, later seasons in full.
+
+Lane 333 (docs/research/2026-12-10-nfl-draft-qb-prices-preregistration.md sections 2 and 4): the premium multiplies
+each holding in its veteran seasons only (a rookie season, and every season of a player without a veteran contract,
+reads at 1), before the starters are summed: a club's holdings are carried premium-scaled. A rebuild club reads a
+veteran it sends, aged at least the seller rule's age, at the rule's discount in every season past the first.
 """
 
 from collections.abc import Mapping, Sequence
@@ -27,6 +32,7 @@ from typing import Final
 
 from research.draftsim.value.money import POINT
 from research.draftsim.value.teams_codes import STARTERS
+from research.draftsim.value.trade_terms import SellerRule
 
 Holdings = Mapping[str, Mapping[str, tuple[float, ...]]]  # position to player id to held worth by season
 _NO_HOLDINGS: Final[Holdings] = MappingProxyType({})
@@ -48,14 +54,37 @@ class PlayerAsset:
     resign_seasons: tuple[int, ...] = ()
     # Lane 332: a veteran's contract-blended worth, what the upgrade rule reads; None reads `worth_by_season`.
     trade_worth_by_season: tuple[float, ...] | None = None
+    # Lane 333: which seasons read as a veteran's (None: every season, when he carries trade worth) and his age at
+    # the pack's first season (the seller rule's test; None never qualifies).
+    veteran_by_season: tuple[bool, ...] | None = None
+    age: float | None = None
 
     @property
     def trade_worth(self) -> tuple[float, ...]:
         return self.trade_worth_by_season if self.trade_worth_by_season is not None else self.worth_by_season
 
-    def on_field(self) -> tuple[float, ...]:
-        """His trade worth in the seasons his deal covers, not a void year: what he adds to a club's holdings."""
-        return tuple(w if c else 0.0 for w, c in zip(self.trade_worth, self.covered, strict=True))
+    def premium_worth(self, premium: float) -> tuple[float, ...]:
+        """His trade worth with the premium in his veteran seasons (Lane 333 section 2)."""
+        veteran = veteran_seasons(self.trade_worth_by_season, self.veteran_by_season)
+        return premium_scaled(self.trade_worth, veteran, premium)
+
+    def on_field(self, premium: float) -> tuple[float, ...]:
+        """His premium-scaled worth in the seasons his deal covers, not a void year: what he adds to a club."""
+        return tuple(w if c else 0.0 for w, c in zip(self.premium_worth(premium), self.covered, strict=True))
+
+
+def veteran_seasons(trade_worth: Sequence[float] | None, flags: Sequence[bool] | None) -> tuple[bool, ...] | None:
+    """Which seasons read as a veteran's: none without trade worth, every one without flags (Lane 333)."""
+    if trade_worth is None:
+        return None
+    return tuple(flags) if flags is not None else (True,) * len(trade_worth)
+
+
+def premium_scaled(worth: Sequence[float], veteran: Sequence[bool] | None, premium: float) -> tuple[float, ...]:
+    """`p x worth` in a veteran season, worth in a rookie season."""
+    if veteran is None:
+        return tuple(worth)
+    return tuple(premium * w if v else w for w, v in zip(worth, veteran, strict=True))
 
 
 @dataclass(frozen=True)
@@ -70,16 +99,26 @@ Asset = PlayerAsset | PickAsset
 
 @dataclass(frozen=True)
 class Club:
-    """What a frame's club holds by position (Lane 329 rule 2.1), the position premiums `p[pos]` its holdings are
-    multiplied by (Lane 332 section 3, absent 1) and the share of a draft-year cap number it saves by sending a
-    player (`free_agency_share`, 1 for none)."""
+    """What a frame's club holds by position (Lane 329 rule 2.1), premium-scaled (Lane 333 section 2), the position
+    premiums `p[pos]` a player it reads is scaled by (Lane 332 section 3, absent 1), the share of a draft-year cap
+    number it saves by sending a player (`free_agency_share`, 1 for none) and, for a rebuild club, the seller rule
+    it reads the veterans it sends with (Lane 333 section 4; None for any other club)."""
 
     holdings: Holdings = _NO_HOLDINGS
     premiums: Mapping[str, float] = field(default_factory=dict)
     free_agency_share: float = 1.0
+    seller: SellerRule | None = None
 
     def premium_of(self, position: str) -> float:
         return self.premiums.get(position, 1.0)
+
+    def sent_worth(self, player: PlayerAsset, worth: Sequence[float]) -> tuple[float, ...]:
+        """A player it sends, read by the seller rule: `worth` past the first season times the discount when he
+        is a veteran old enough."""
+        rule = self.seller
+        if rule is None or player.trade_worth_by_season is None or player.age is None or player.age < rule.rebuild_age:
+            return tuple(worth)
+        return tuple(w if s == 0 else w * rule.rebuild_discount for s, w in enumerate(worth))
 
     def at(self, position: str) -> Mapping[str, tuple[float, ...]]:
         return self.holdings.get(position, {})
@@ -139,38 +178,40 @@ def _cost(frame: Frame, player: PlayerAsset, *, receiving: bool) -> float:
     )
 
 
-def resign_value(frame: Frame, club: Club, player: PlayerAsset) -> float:
-    """Rule 2.3's re-sign value: in each re-sign season, chance x max(0, p x upgrade - the new deal's APY)."""
+def resign_value(frame: Frame, club: Club, player: PlayerAsset, *, sending: bool = False) -> float:
+    """Rule 2.3's re-sign value: in each re-sign season, chance x max(0, upgrade - the new deal's APY), the upgrade
+    read on premium-scaled worth (Lane 333), the seller rule's discount on a player the club sends."""
     if player.resign_probability <= 0 or not player.resign_seasons:
         return 0.0
-    ups = upgrade(club.at(player.position), player.position, player.player_id, player.trade_worth)
-    rate, apy = club.premium_of(player.position), player.resign_apy / POINT
-    return sum(
-        frame.weights[s] * player.resign_probability * max(0.0, rate * ups[s] - apy) for s in player.resign_seasons
-    )
+    worth = player.premium_worth(club.premium_of(player.position))
+    if sending:
+        worth = club.sent_worth(player, worth)
+    ups = upgrade(club.at(player.position), player.position, player.player_id, worth)
+    apy = player.resign_apy / POINT
+    return sum(frame.weights[s] * player.resign_probability * max(0.0, ups[s] - apy) for s in player.resign_seasons)
 
 
 def onfield_gain(
     club: Club, weights: Sequence[float], receives: Sequence[PlayerAsset], sends: Sequence[PlayerAsset]
 ) -> float:
-    """Rule 2.2's joint on-field gain: per position, the starters' total after the trade less before, times the
-    position's premium `p[pos]`. A player sent counts at his contract seasons only (his re-sign seasons are his rights), added first
-    when the club does not hold him (the neutral club)."""
+    """Rule 2.2's joint on-field gain: per position, the premium-scaled starters' total after the trade less before.
+    A player sent counts at his contract seasons only (his re-sign seasons are his rights), read by the club's seller
+    rule, and is added first when the club does not hold him (the neutral club)."""
     total = 0.0
     for position in sorted({p.position for p in (*receives, *sends)}):
+        rate = club.premium_of(position)
         before = dict(club.at(position))
         sent = [p for p in sends if p.position == position]
         for player in sent:
-            before[player.player_id] = player.on_field()
+            before[player.player_id] = club.sent_worth(player, player.on_field(rate))
         gone = {p.player_id for p in sent}
         after = [v for pid, v in before.items() if pid not in gone]
-        after += [p.on_field() for p in receives if p.position == position]
-        rate = club.premium_of(position)
+        after += [p.on_field(rate) for p in receives if p.position == position]
         for s, weight in enumerate(weights):
             change = starters_total([v[s] for v in after], position) - starters_total(
                 [v[s] for v in before.values()], position
             )
-            total += weight * rate * change
+            total += weight * change
     return total
 
 
@@ -187,7 +228,8 @@ def _value(frame: Frame, asset: Asset, *, receiving: bool) -> float:
         return _legacy_player_value(frame, asset, receiving=receiving)
     sign = 1.0 if receiving else -1.0
     onfield = onfield_gain(frame.club, frame.weights, [asset] if receiving else [], [] if receiving else [asset])
-    return sign * onfield - _cost(frame, asset, receiving=receiving) + resign_value(frame, frame.club, asset)
+    rights = resign_value(frame, frame.club, asset, sending=not receiving)
+    return sign * onfield - _cost(frame, asset, receiving=receiving) + rights
 
 
 def asset_value(frame: Frame, asset: Asset, *, receiving: bool) -> float:
@@ -216,7 +258,7 @@ def frame_gain(frame: Frame, receives: Sequence[Asset], sends: Sequence[Asset]) 
         _cost(frame, p, receiving=True) for p in players_in
     )
     rights = sum(resign_value(frame, club, p) for p in players_in) - sum(
-        resign_value(frame, club, p) for p in players_out
+        resign_value(frame, club, p, sending=True) for p in players_out
     )
     return onfield_gain(club, frame.weights, players_in, players_out) + picks + costs + rights - dead
 
