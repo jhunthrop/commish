@@ -47,6 +47,10 @@ type Pack struct {
 	// pick and trade; without, need stays the pack's.
 	TeamsMedianByPosition map[string]float64   `json:"teams_median_by_position,omitempty"`
 	NeedDepthWeights      map[string][]float64 `json:"need_depth_weights,omitempty"`
+	// UpgradeRateByPosition is r[pos], the price of an upgrade point at a
+	// position: its draft capital per starter point found over the
+	// league's (contracts §1, Lane 329; optional, 1 everywhere when absent).
+	UpgradeRateByPosition map[string]float64 `json:"upgrade_rate_by_position,omitempty"`
 
 	idx index
 }

@@ -1,7 +1,7 @@
 {
   "data": {
     "legal": true,
-    "neutral_balance": -39.1,
+    "neutral_balance": -30.7,
     "outlook": "likely_yes",
     "problems": [],
     "suitors": [
@@ -121,7 +121,7 @@
           "kind": "player",
           "player_id": "00-0099017"
         },
-        "points": 61.6,
+        "points": -0,
         "team": "CHI"
       },
       {
@@ -129,7 +129,7 @@
           "kind": "player",
           "player_id": "00-0099018"
         },
-        "points": 32.8,
+        "points": 22,
         "team": "CHI"
       },
       {
@@ -137,7 +137,7 @@
           "kind": "player",
           "player_id": "00-0099019"
         },
-        "points": 44,
+        "points": -21.1,
         "team": "CHI"
       },
       {
@@ -201,7 +201,7 @@
           "kind": "player",
           "player_id": "00-0099008"
         },
-        "points": 20.6,
+        "points": -2,
         "team": "NYG"
       },
       {
@@ -217,7 +217,7 @@
           "kind": "player",
           "player_id": "00-0099010"
         },
-        "points": -3.6,
+        "points": -6,
         "team": "NYG"
       },
       {

@@ -70,19 +70,7 @@ func (r *needRule) add(team, pos, id string, held []float64) {
 // of it in a season his contract covers (a void year does not), his re-sign
 // chance's share in a season his re-signing counts in, none otherwise.
 func (p *Pack) heldWorth(worth []float64, contract []ContractYear, resign *Resign) []float64 {
-	out := make([]float64, len(needSeasonWeights))
-	for s := range out {
-		season := p.Seasons[s]
-		share := 0.0
-		switch {
-		case slices.ContainsFunc(contract, func(c ContractYear) bool { return c.Season == season && !c.Void }):
-			share = 1
-		case resign != nil && slices.Contains(resign.Seasons, season):
-			share = resign.Probability
-		}
-		out[s] = worth[s] * share
-	}
-	return out
+	return p.heldIn(worth, contract, resign, len(needSeasonWeights))
 }
 
 // positionValue is a position's held worth: in each need season the
@@ -237,15 +225,18 @@ func (d draft) liveNeed(team string) map[string]float64 {
 	return out
 }
 
-// frame is a team's frame as the session stands: its need read live, and
-// when its pick rule values picks, those values from the live need.
+// frame is a team's frame as the session stands: its need read live, its
+// club's holdings as they stand (Lane 329), and when its pick rule values
+// picks, those values from the live need.
 func (d draft) frame(team string) frame {
 	base := d.p.idx.frames[team]
+	club := d.clubOf(team)
 	need := d.liveNeed(team)
 	if need == nil {
+		base.club = club
 		return base
 	}
-	f := frame{weights: base.weights, need: need}
+	f := frame{weights: base.weights, need: need, club: club}
 	if base.pickValue != nil {
 		f.pickValue, f.has = pickValues(d.p, d.p.idx.byRank, f)
 	}
