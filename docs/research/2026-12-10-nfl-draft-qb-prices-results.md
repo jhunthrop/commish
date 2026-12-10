@@ -5,8 +5,12 @@ or gate number; amendments A1 and A2). Numbers in `2026-12-10-nfl-draft-qb-price
 2027-20261210T1817Z: one built from trade terms v2 (no seller rule), one from v3 (the corrected harness's seller
 rule). Both are in the lane's scratch folder.
 
-**Verdict: does not ship.** Gate 2 fails under both harnesses. Gate 6 fails: first-round QBs are 3.98 a draft
-against a 3.92 bound, and Herbert's neutral value is -21.1. Gates 1, 3, 4 and 5 pass.
+**Verdict as preregistered: does not ship.** Gate 2 fails under both harnesses. Gate 6 fails: first-round QBs are
+3.98 a draft against a 3.92 bound, and Herbert's neutral value is -21.1. Gates 1, 3, 4 and 5 pass.
+
+**After the founder's rulings (amendment A3, the last section): gates 3 to 6 pass and gate 2's receivers count is
+waived.** That is the founder's call, not this preregistration's result. Everything above the last section is the
+preregistered read and is unchanged.
 
 ## Fifth-year options (section 2)
 
@@ -108,3 +112,68 @@ Houston (Watson) and Green Bay (Rodgers). Indianapolis was a middle club when it
 - **Bottom 10:** Darnold -41.2, Lane Johnson -40.7, Willis -40.7, A.J. Brown -38.0, Pierce -36.5, Mayfield -36.3,
   Metcalf -32.2, Hines-Allen -32.1, Sutton -31.6, McLaurin -30.2.
 - **Herbert's neutral value: -21.1.**
+
+## After the founder's rulings (amendment A3)
+
+The founder approved three rulings after every gate was read: a player's neutral value is his going rate; a rebuild
+club's seller floor at 0.8 of the going rate; the first-round QB band's upper bound 4.0. Trade terms v4 on dev are
+p[QB] 1.38 and the seller rule 0.35 at age 26 with a floor of 0.8. Dev pack 2027-20261210T1842Z was built from
+them. The engine suite on that pack runs 91 tests and passes them all.
+
+**The founder's trades.** The Chargers are the member and the Jets answer. No. 4 is the Jets' pick from
+Indianapolis.
+
+| Offer | Jets' answer | Jets' gain (margin 0) | Chargers' neutral balance |
+|---|---|---:|---:|
+| No. 1 and Herbert for No. 4 | **accepted** | 93.4 | -93.8 |
+| Herbert for No. 4 | **accepted** | 33.0 | -38.1 |
+| Herbert for No. 4 and No. 11 (reported only) | declined, wants 3.2 more | -3.2 | -4.9 |
+
+For the last offer the Jets counter: Herbert and the Chargers' 2028 sixth for No. 4 and No. 11.
+
+**Herbert's going rate: 70.0 points, 2.75 mean 2028 firsts** (the band is 2 to 3).
+
+**Gates.**
+
+- **Gate 2.**
+  - The receivers count is waived by the rulings. On v4 the receivers accept 3 of 7 (Denver, Cleveland and the
+    Jets).
+  - The senders accept 4 of 7. Under the floor, Seattle no longer sends Wilson (gain -21.7). It was 5 of 7
+    without the floor.
+  - Gate 1 is unchanged: the rule's real rate is 0.012, the same as the current reference's, and lopsided
+    offers are declined 0.955 of the time.
+  - The Python gate harness still reads the old neutral frame in its neutral columns. It reads the floor through
+    the going rates.
+- **Gate 3: PASS.** Herbert to the Jets is 2.37 firsts and the elite median is 4.86.
+- **Gate 4: PASS.**
+  - Buffalo, Cincinnati and Kansas City decline 5 firsts from Indianapolis. Their gains are -78.4, -75.5 and
+    -83.0.
+  - The rebuild clubs still sell their veteran starting QBs to Indianapolis: the Chargers (Herbert) at a gain
+    of 41.4, Miami (Willis) at 54.7 and Philadelphia (Hurts) at 44.6.
+- **Gate 5: PASS, on reservations.** Neither of the top edge rusher's trades clears in 8 picks. The reservations
+  are -0.27 (Houston) and 1.42 (the Chargers).
+- **Gate 6: PASS.**
+  - First-round QBs come to 3.86 a draft, inside both the old 3.92 bound and the new 4.0 one.
+  - Herbert's neutral value is 70.0, and no veteran is below minus his remaining cap.
+  - Smith goes No. 1 in 90.1% of drafts.
+  - The Chargers get an offer at No. 1 in 198 of 200 sessions.
+  - Specialists: K 2.00, P 2.00.
+  - Crosby for a sixth: Las Vegas wants 17.9 more. Collins for a sixth: Houston wants 10.8 more.
+
+**Reported cases.**
+
+| Case | Going rate | Holder loss | Receiver's gain | Cost (8 picks) |
+|---|---:|---:|---:|---|
+| Herbert to the Jets (the Chargers a computer club) | 70.0 | 58.6 | 70.7 | none fits |
+| Herbert to San Francisco | 70.0 | 58.6 | -147.2 | none |
+| Allen to Indianapolis | 140.0 | 197.8 | 149.1 | none |
+| Burrow to Indianapolis | 151.1 | 194.9 | 162.5 | none |
+| Mahomes to Indianapolis | 115.1 | 202.4 | 127.4 | none |
+
+**Top 20 by neutral value (the going rate):** Lawrence 176.4, Love 163.9, Purdy 161.6, Prescott 151.4, Burrow
+151.1, Goff 147.4, Allen 140.0, Mahomes 115.1, Stafford 106.8, Hurts 87.4, Jalen Carter 71.9, Sewell 71.1,
+Herbert 70.0, Trent Williams 63.1, Cross 58.9, Darnell Wright 56.9, Andrew Thomas 55.1, Mayfield 54.2, Wirfs 52.6,
+Bolles 51.3.
+
+**Bottom 10:** Lane Johnson -40.7, A.J. Brown -26.7, Pierce -26.4, Metcalf -21.4, McLaurin -20.8, Sutton -20.8,
+Hines-Allen -20.2, Collins -18.9, D.J. Moore -17.8, Jeudy -17.1.
