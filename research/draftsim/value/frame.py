@@ -23,6 +23,9 @@ Lane 333 (docs/research/2026-12-10-nfl-draft-qb-prices-preregistration.md sectio
 each holding in its veteran seasons only (a rookie season, and every season of a player without a veteran contract,
 reads at 1), before the starters are summed: a club's holdings are carried premium-scaled. A rebuild club reads a
 veteran it sends, aged at least the seller rule's age, at the rule's discount in every season past the first.
+
+Lane 333 amendment A3 (a founder ruling after the gates were read): a rebuild club never holds such a veteran below
+the rule's `going_rate_floor` times his going rate (`going.going_rate`).
 """
 
 from collections.abc import Mapping, Sequence
@@ -108,17 +111,39 @@ class Club:
     premiums: Mapping[str, float] = field(default_factory=dict)
     free_agency_share: float = 1.0
     seller: SellerRule | None = None
+    # Amendment A3: the going rates (`going.going_rate`) of the players the seller rule reads, by player id.
+    going_rates: Mapping[str, float] = field(default_factory=dict)
 
     def premium_of(self, position: str) -> float:
         return self.premiums.get(position, 1.0)
 
+    def seller_reads(self, player: PlayerAsset) -> bool:
+        """Whether the seller rule reads him: a rebuild club's and a veteran at least the rule's age."""
+        rule = self.seller
+        return (
+            rule is not None
+            and player.trade_worth_by_season is not None
+            and player.age is not None
+            and player.age >= rule.rebuild_age
+        )
+
     def sent_worth(self, player: PlayerAsset, worth: Sequence[float]) -> tuple[float, ...]:
         """A player it sends, read by the seller rule: `worth` past the first season times the discount when he
         is a veteran old enough."""
-        rule = self.seller
-        if rule is None or player.trade_worth_by_season is None or player.age is None or player.age < rule.rebuild_age:
+        if self.seller is None or not self.seller_reads(player):
             return tuple(worth)
-        return tuple(w if s == 0 else w * rule.rebuild_discount for s, w in enumerate(worth))
+        discount = self.seller.rebuild_discount
+        return tuple(w if s == 0 else w * discount for s, w in enumerate(worth))
+
+    def floor_lift(self, player: PlayerAsset, held: float) -> float:
+        """Amendment A3: what lifts a holding value `held` the seller rule reads to the rule's floor times his going
+        rate; 0 when it is already there or there is no floor."""
+        rule = self.seller
+        if rule is None or not rule.going_rate_floor or not self.seller_reads(player):
+            return 0.0
+        if player.player_id not in self.going_rates:
+            raise KeyError(f"no going rate for {player.player_id}, a veteran the seller rule reads")
+        return max(0.0, rule.going_rate_floor * self.going_rates[player.player_id] - held)
 
     def at(self, position: str) -> Mapping[str, tuple[float, ...]]:
         return self.holdings.get(position, {})
@@ -221,15 +246,21 @@ def _pick_value(frame: Frame, asset: PickAsset) -> float:
     return sum(w * x for w, x in zip(frame.weights, asset.surplus_by_season, strict=True))
 
 
+def _rule_value(frame: Frame, club: Club, player: PlayerAsset, *, receiving: bool) -> float:
+    """A player's value under the rule before the seller rule's floor."""
+    sign = 1.0 if receiving else -1.0
+    onfield = onfield_gain(club, frame.weights, [player] if receiving else [], [] if receiving else [player])
+    rights = resign_value(frame, club, player, sending=not receiving)
+    return sign * onfield - _cost(frame, player, receiving=receiving) + rights
+
+
 def _value(frame: Frame, asset: Asset, *, receiving: bool) -> float:
     if isinstance(asset, PickAsset):
         return _pick_value(frame, asset)
     if frame.club is None:
         return _legacy_player_value(frame, asset, receiving=receiving)
-    sign = 1.0 if receiving else -1.0
-    onfield = onfield_gain(frame.club, frame.weights, [asset] if receiving else [], [] if receiving else [asset])
-    rights = resign_value(frame, frame.club, asset, sending=not receiving)
-    return sign * onfield - _cost(frame, asset, receiving=receiving) + rights
+    value = _rule_value(frame, frame.club, asset, receiving=receiving)
+    return value if receiving else value + frame.club.floor_lift(asset, value)
 
 
 def asset_value(frame: Frame, asset: Asset, *, receiving: bool) -> float:
@@ -260,7 +291,10 @@ def frame_gain(frame: Frame, receives: Sequence[Asset], sends: Sequence[Asset]) 
     rights = sum(resign_value(frame, club, p) for p in players_in) - sum(
         resign_value(frame, club, p, sending=True) for p in players_out
     )
-    return onfield_gain(club, frame.weights, players_in, players_out) + picks + costs + rights - dead
+    floors = sum(
+        club.floor_lift(p, _rule_value(frame, club, p, receiving=False)) for p in players_out if club.seller_reads(p)
+    )
+    return onfield_gain(club, frame.weights, players_in, players_out) + picks + costs + rights - dead - floors
 
 
 def accepts(frame: Frame, margin: float, receives: Sequence[Asset], sends: Sequence[Asset]) -> bool:

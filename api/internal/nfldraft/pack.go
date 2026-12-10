@@ -65,10 +65,13 @@ type Pack struct {
 
 // SellerRule: a rebuild club reads a veteran it sends, aged at least
 // RebuildAge at the pack's first season, at RebuildDiscount times his held
-// worth in every season past the first (Lane 333).
+// worth in every season past the first, and never holds him below
+// GoingRateFloor times his going rate (Lane 333, the floor by amendment A3;
+// absent, no floor).
 type SellerRule struct {
 	RebuildDiscount float64 `json:"rebuild_discount"`
 	RebuildAge      float64 `json:"rebuild_age"`
+	GoingRateFloor  float64 `json:"going_rate_floor,omitempty"`
 }
 
 // LeagueCap is one season's salary cap.

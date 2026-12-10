@@ -152,7 +152,7 @@ type costRead struct {
 	Player      string   `json:"player"`
 	Holder      string   `json:"holder"`
 	Receiver    string   `json:"receiver"`
-	Neutral     float64  `json:"neutral_receiving"`
+	Neutral     float64  `json:"going_rate"`
 	HolderLoss  float64  `json:"holder_loss"`
 	Receiving   float64  `json:"receiving_value"`
 	Cost        *float64 `json:"cost_firsts"`
@@ -183,7 +183,7 @@ func tradeCost(p *Pack, pl *Player, receiver string) costRead {
 	player := []asset{playerAsset(pl)}
 	first := anchorFirstValue(p)
 	out := costRead{Player: pl.Name, Holder: holder, Receiver: receiver,
-		Neutral: p.frameGain(nf, player, nil), HolderLoss: -p.frameGain(hf, nil, player), Receiving: p.frameGain(rf, player, nil)}
+		Neutral: p.goingRate(pl), HolderLoss: -p.frameGain(hf, nil, player), Receiving: p.frameGain(rf, player, nil)}
 	var terms []pickTerms
 	for _, a := range d.teamPicks(receiver) {
 		terms = append(terms, pickTerms{a: a, holder: p.pickValue(hf, a), recv: p.pickValue(rf, a), nv: p.pickValue(nf, a)})

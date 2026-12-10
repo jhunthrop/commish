@@ -25,6 +25,22 @@ def test_terms_come_from_the_fits_with_the_founder_s_qb_premium_and_the_seller_r
     assert TradeTerms.from_payload(terms.payload()).payload() == terms.payload()
 
 
+def test_the_going_rate_floor_rides_with_the_seller_rule() -> None:
+    """Amendment A3: the floor is part of the rule the pack carries, and out of range it fails fast."""
+    seller_fit = {"seller": {"chosen": {"rebuild_discount": 0.35, "rebuild_age": 26.0}}}
+    terms = terms_from_fits(PREMIUM_RESULTS, SHARE, None, seller_fit, seller_floor=0.8)
+    assert terms.pack_fields()["seller_rule"] == {
+        "rebuild_discount": 0.35,
+        "rebuild_age": 26.0,
+        "going_rate_floor": 0.8,
+    }
+    assert TradeTerms.from_payload(terms.payload()).seller == SellerRule(0.35, 26.0, 0.8)
+    with pytest.raises(TradeTermsError):
+        TradeTerms.from_payload(
+            {**terms.payload(), "seller_rule": {**terms.payload()["seller_rule"], "going_rate_floor": 1.5}}
+        )
+
+
 def test_no_seller_rule_ships_nothing_of_it() -> None:
     terms = terms_from_fits(PREMIUM_RESULTS, SHARE, None, {"seller": {"chosen": None}})
     assert terms.seller is None

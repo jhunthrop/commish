@@ -161,3 +161,28 @@ fix (`upgrade_gate.before_trade`) reads each club's holdings without the players
 reported: the preregistered harness's (run first, under which gate 2 fails and no seller grid point reaches 5 of 7)
 and the corrected one's. The ship verdict follows the stricter of the two; the corrected read is for the
 coordinator's call.
+
+**A3 (2026-12-10, founder rulings after every gate was read; not loosened gates in disguise).** The founder tried,
+on main, the Chargers sending No. 1 and Herbert to the Jets for No. 4 and ruled the Jets should take it. On the
+with-seller pack the Jets do (their gain 93.4), but they decline Herbert alone for No. 4 (gain 33.0 against a
+margin of 0) because the neutral frame read Herbert at -21.1 and called the Jets an overpayer. The founder approved
+three rulings, recorded here as rulings, not as results of this preregistration:
+
+1. *The going rate.* A player's neutral value is what a club that needs him pays: the mean of his receiving value
+   over the 5 clubs it is largest for, his own club excluded, each club read at its start-of-draft holdings in the
+   neutral season weights (the reference's `core.neutral_weights`, the middle window; the engine's neutral weights,
+   the clubs' average). Picks keep their neutral value. This one number is the trade screen's points, the neutral
+   balance and the neutral shortfall (`neutralShort`), in the engine (`going.go`) and the reference (`going.py`), in
+   parity on hand cases. The sender's dead money stays a separate term of the neutral balance, as before. Gate 6's
+   sanity read and the reported neutral values read the going rate.
+2. *The seller floor.* A rebuild club's holding value of a veteran its seller rule reads is at least 0.8 times his
+   going rate (`seller_rule.going_rate_floor`, in the `draftsim/trade-terms` artifact and the pack).
+   `rebuild_discount` 0.35 and `rebuild_age` 26 stay under that floor.
+3. *The first-round QB band's upper bound is 4.0* (was 3.92): the excess is the 2027 board, which carries six
+   quarterbacks in its top 32 (Mestemaker 7, Simmons 11, Carr 14, Mensah 27, Manning 28, Moore 31).
+
+Gate 2's receivers count (3 of 7 under the corrected harness, 4 needed) is waived by these rulings; it is still
+reported. Gates 3 to 6 are read again under them on a new dev pack. New engine tests on the real pack: the founder's
+trade accepted, Herbert alone for No. 4 accepted, the Chargers asking No. 4 and No. 11 for Herbert reported,
+Herbert's going rate 2 to 3 mean 2028 firsts, the contenders still declining 5 firsts, Crosby and Collins not given
+away.

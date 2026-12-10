@@ -9,8 +9,9 @@ import (
 
 // Gate 6 of the contract worth round (Lane 332,
 // docs/research/2026-12-10-nfl-draft-contract-worth-preregistration.md
-// section 6) on a real pack: no veteran's neutral receiving value is below
-// minus his remaining cap, and Herbert's is positive. NFLDRAFT_SANITY_OUT
+// section 6) on a real pack: no veteran's neutral value (his going rate,
+// Lane 333 amendment A3) is below minus his remaining cap, and Herbert's is
+// positive. NFLDRAFT_SANITY_OUT
 // names a JSON file the top 20 and bottom 10 are written to.
 
 const (
@@ -46,7 +47,7 @@ func TestVeteranNeutralValuesAreSane(t *testing.T) {
 			continue
 		}
 		r := neutralRead{Name: pl.Name, Team: pl.Team, Position: pl.Position,
-			Neutral: p.frameGain(p.idx.neutral, []asset{playerAsset(pl)}, nil), Remaining: remainingCap(p, pl)}
+			Neutral: p.goingRate(pl), Remaining: remainingCap(p, pl)}
 		if r.Neutral < -r.Remaining-1e-9 {
 			t.Errorf("%s (%s): neutral %.1f below minus his remaining cap %.1f", r.Name, r.Team, r.Neutral, r.Remaining)
 		}
@@ -57,7 +58,7 @@ func TestVeteranNeutralValuesAreSane(t *testing.T) {
 	}
 	slices.SortStableFunc(reads, func(a, b neutralRead) int { return cmpDesc(a.Neutral, b.Neutral) })
 	if herbert := playerNamed(p, "Justin Herbert"); herbert != nil {
-		v := p.frameGain(p.idx.neutral, []asset{playerAsset(herbert)}, nil)
+		v := p.goingRate(herbert)
 		t.Logf("Herbert's neutral value %.1f", v)
 		if v <= 0 {
 			t.Errorf("Herbert's neutral value is %.1f, want positive", v)

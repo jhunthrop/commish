@@ -4,8 +4,9 @@
 - `upgrade-gates [--results PATH]`: gates 1 and 2 of the upgrade rule under the published trade terms.
 - `qb-prices --qb-premium P [--results PATH]`: Lane 333's seller grid and gates 1 and 2 with `p[QB] = P` (the engine's
   founder's-prices fit), publishing nothing.
-- `trade-terms --premium-results PATH --free-agency-share S [--qb-fit PATH] [--seller-fit PATH]`: publishes the next
-  `draftsim/trade-terms` version from the fits' recorded outputs.
+- `trade-terms --premium-results PATH --free-agency-share S [--qb-fit PATH] [--seller-fit PATH] [--seller-floor F]`:
+  publishes the next `draftsim/trade-terms` version from the fits' recorded outputs, the seller rule with amendment
+  A3's going-rate floor.
 """
 
 import argparse
@@ -36,6 +37,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--free-agency-share", type=float, help="trade-terms: Lane 331's share")
     parser.add_argument("--qb-fit", type=Path, help="trade-terms: the engine fit's output (p_qb)")
     parser.add_argument("--seller-fit", type=Path, help="trade-terms: the qb-prices run's results")
+    parser.add_argument("--seller-floor", type=float, default=0.0, help="trade-terms: the going-rate floor (A3)")
 
 
 def _read_json(path: Path | None) -> dict[str, Any] | None:
@@ -78,7 +80,7 @@ def _terms(conn: Any, args: argparse.Namespace) -> str:
     if premium is None or args.free_agency_share is None:
         raise TradeTermsError("trade-terms needs --premium-results and --free-agency-share.")
     terms = terms_from_fits(premium.get("premium", premium), args.free_agency_share, _read_json(args.qb_fit),
-                            _read_json(args.seller_fit))  # fmt: skip
+                            _read_json(args.seller_fit), args.seller_floor)  # fmt: skip
     now = datetime.now(UTC)
     version = publish_terms(conn, terms, now, f"trade terms {now:%Y-%m-%d}: {sorted(terms.provenance.values())}")
     return f"trade terms v{version}: {terms.payload()}"

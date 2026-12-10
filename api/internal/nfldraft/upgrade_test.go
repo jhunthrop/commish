@@ -167,3 +167,39 @@ func TestTheSellerRuleIsARebuildClubs(t *testing.T) {
 		t.Fatal("the seller rule must read in a rebuild club's frame only")
 	}
 }
+
+// TestGoingRateHandCase (Lane 333 amendment A3): the mean receiving value
+// over the five clubs it is largest for, his own club excluded. He reads
+// 80 a season at p[QB] = 2 and costs 65: 55 at an empty club, 40 over a
+// starter of 10, -35 over 60, -50 over 70, -65 over 90.
+func TestGoingRateHandCase(t *testing.T) {
+	p := upgradePack()
+	pl := *handIncoming
+	pl.Team = "OWN"
+	clubs := map[string]clubHoldings{
+		"OWN": {}, "E": {}, "H": {}, "B": {"QB": {"b": {10, 10}}}, "A": {"QB": {"a": {60, 60}}},
+		"F": {"QB": {"f": {70, 70}}}, "G": {"QB": {"g": {90, 90}}},
+	}
+	teams := []string{"OWN", "A", "B", "E", "F", "G", "H"}
+	near(t, "going rate", p.goingRateIn(clubs, teams, []float64{1, 0.5}, &pl), (55+55+40-35-50)/5.0)
+	near(t, "fewer clubs than five", p.goingRateIn(clubs, []string{"OWN", "A", "B"}, []float64{1, 0.5}, &pl), (40-35)/2.0)
+}
+
+// TestTheSellerFloor (Lane 333 amendment A3): a rebuild club holds an old
+// veteran at no less than the floor times his going rate. The rule reads
+// him at 30; a going rate of 50 lifts him to 40 at a floor of 0.8, not at
+// 0.5.
+func TestTheSellerFloor(t *testing.T) {
+	p, f := upgradePack(), handFrame(handClub)
+	p.idx.going = map[string]float64{handStarter.PlayerID: 50}
+	for _, c := range []struct{ floor, want float64 }{{0.8, 40}, {0.5, 30}} {
+		rule := *handSeller
+		rule.GoingRateFloor = c.floor
+		f.seller = &rule
+		near(t, "held", p.playerValue(f, handStarter, false), c.want)
+		near(t, "sent", p.frameGain(f, nil, []asset{{player: handStarter}}), -c.want)
+	}
+	young := *handStarter
+	young.Age = 29
+	near(t, "younger veteran, no floor", p.frameGain(f, nil, []asset{{player: &young}}), -45)
+}

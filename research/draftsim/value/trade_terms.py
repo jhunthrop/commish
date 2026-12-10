@@ -28,13 +28,25 @@ class TradeTermsError(ResearchError, ValueError):
 @dataclass(frozen=True)
 class SellerRule:
     """Lane 333 section 4: a rebuild club reads a veteran it sends, aged at least `rebuild_age` at the pack's first
-    season, at `rebuild_discount` times his held worth in every season past the first."""
+    season, at `rebuild_discount` times his held worth in every season past the first. Amendment A3 (a founder
+    ruling): the club never holds him below `going_rate_floor` times his going rate (0, no floor)."""
 
     rebuild_discount: float
     rebuild_age: float
+    going_rate_floor: float = 0.0
 
     def payload(self) -> dict[str, float]:
-        return {"rebuild_discount": self.rebuild_discount, "rebuild_age": self.rebuild_age}
+        out = {"rebuild_discount": self.rebuild_discount, "rebuild_age": self.rebuild_age}
+        if self.going_rate_floor:
+            out["going_rate_floor"] = self.going_rate_floor
+        return out
+
+    @staticmethod
+    def from_payload(raw: Mapping[str, Any]) -> "SellerRule":
+        floor = float(raw.get("going_rate_floor", 0.0))
+        if not 0.0 <= floor <= 1.0:
+            raise TradeTermsError(f"the seller rule's going-rate floor {floor} is outside 0 to 1")
+        return SellerRule(float(raw["rebuild_discount"]), float(raw["rebuild_age"]), floor)
 
 
 @dataclass(frozen=True)
@@ -76,9 +88,10 @@ class TradeTerms:
         unknown = set(premiums) - set(POSITIONS)
         if unknown or not 0.0 <= share <= 1.0:
             raise TradeTermsError(f"trade terms out of range: positions {sorted(unknown)}, share {share}")
-        seller = (
-            SellerRule(float(seller_raw["rebuild_discount"]), float(seller_raw["rebuild_age"])) if seller_raw else None
-        )
+        try:
+            seller = SellerRule.from_payload(seller_raw) if seller_raw else None
+        except (KeyError, TypeError, ValueError, AttributeError) as error:
+            raise TradeTermsError(f"the seller rule is malformed: {error}") from error
         provenance = {str(k): str(v) for k, v in payload.get("provenance", {}).items()}
         return TradeTerms(premiums, share, seller, provenance)
 
@@ -111,9 +124,11 @@ def terms_from_fits(
     free_agency_share: float,
     qb_fit: Mapping[str, Any] | None = None,
     seller_fit: Mapping[str, Any] | None = None,
+    seller_floor: float = 0.0,
 ) -> TradeTerms:
     """The terms from the fits' recorded outputs: Lane 332's premium table (its `position-premium` results), Lane
-    331's share, Lane 333's `p[QB]` (the engine fit's `p_qb`) and seller rule (the `qb-prices` run's `chosen`)."""
+    331's share, Lane 333's `p[QB]` (the engine fit's `p_qb`) and seller rule (the `qb-prices` run's `chosen`), with
+    amendment A3's going-rate floor."""
     try:
         premiums = {str(pos): float(row["p"]) for pos, row in premium_results["table"].items()}
     except (KeyError, TypeError, ValueError, AttributeError) as error:
@@ -125,8 +140,10 @@ def terms_from_fits(
     seller = None
     if seller_fit is not None and seller_fit["seller"]["chosen"] is not None:
         chosen = seller_fit["seller"]["chosen"]
-        seller = SellerRule(float(chosen["rebuild_discount"]), float(chosen["rebuild_age"]))
+        seller = SellerRule(float(chosen["rebuild_discount"]), float(chosen["rebuild_age"]), seller_floor)
         provenance["seller_rule"] = "lane 333 seller grid (qb-prices)"
+        if seller_floor:
+            provenance["going_rate_floor"] = "lane 333 amendment A3, a founder ruling"
     return TradeTerms.from_payload(
         {"position_premium": premiums, "free_agency_share": free_agency_share,
          "seller_rule": seller.payload() if seller else None, "provenance": provenance}

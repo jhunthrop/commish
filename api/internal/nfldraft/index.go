@@ -30,6 +30,8 @@ type index struct {
 	need    *needRule
 	frames  map[string]frame
 	neutral frame
+	// going is each pack player's going rate (Lane 333 amendment A3).
+	going map[string]float64
 	// slotCurve is the neutral expected value at each slot, never rising.
 	slotCurve []float64
 }
@@ -82,6 +84,7 @@ func buildIndex(p *Pack) index {
 	ix.clubs = buildClubs(p)
 	ix.need = buildNeedRule(p)
 	ix.frames, ix.neutral = buildFrames(p, &ix)
+	ix.going = goingRates(p, &ix)
 	ix.slotCurve = slotCurve(p, ix.neutral)
 	return ix
 }

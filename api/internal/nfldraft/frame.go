@@ -143,9 +143,18 @@ func weighted(weights, values []float64) float64 {
 // season his contract covers, less his cost, the season weighted. A
 // receiving team pays cap_number less the prorated bonus, which stays
 // behind; a holding team saves its cap_number, the draft year's at the
-// free-agency share only, and reads him by its seller rule. His re-sign
-// rights add on top.
+// free-agency share only, and reads him by its seller rule, never below the
+// rule's floor (amendment A3). His re-sign rights add on top.
 func (p *Pack) playerValue(f frame, pl *Player, receiving bool) float64 {
+	v := p.ruleValue(f, pl, receiving)
+	if receiving {
+		return v
+	}
+	return v + p.floorLift(f, pl, v)
+}
+
+// ruleValue is playerValue before the seller rule's floor.
+func (p *Pack) ruleValue(f frame, pl *Player, receiving bool) float64 {
 	onField := p.onFieldGain(f, []*Player{pl}, nil)
 	if !receiving {
 		onField = -p.onFieldGain(f, nil, []*Player{pl})
@@ -262,6 +271,9 @@ func (p *Pack) frameGain(f frame, receives, sends []asset) float64 {
 		}
 		out = append(out, a.player)
 		gain += p.playerCost(f, a.player, false) - p.resignValue(f, a.player, true) - f.weights[0]*deadPoints(a.player)
+		if sellerReads(f, a.player) {
+			gain -= p.floorLift(f, a.player, p.ruleValue(f, a.player, false))
+		}
 	}
 	return gain + p.onFieldGain(f, in, out)
 }

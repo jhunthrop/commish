@@ -57,13 +57,12 @@ func (d draft) outlook(s sides, v verdict) apitypes.NFLDraftOutlook {
 
 // neutralSize is the larger side of a trade in the neutral frame.
 func (d draft) neutralSize(s sides) float64 {
-	n := d.p.idx.neutral
 	in, out := 0.0, 0.0
 	for _, a := range s.gives {
-		in += d.p.assetValue(n, a, true)
+		in += d.p.neutralValue(a)
 	}
 	for _, a := range s.gets {
-		out += d.p.assetValue(n, a, false)
+		out += d.p.neutralValue(a)
 	}
 	return math.Max(math.Abs(in), math.Abs(out))
 }
@@ -80,16 +79,16 @@ func (d draft) fill(s sides, v verdict) *apitypes.NFLDraftOffer {
 }
 
 // assetValues is every asset from and with hold, in neutral points as each
-// side of a trade counts it: from's as sent (its dead money included), with's
-// as received, so the get side less the give side is the neutral balance.
+// side of a trade counts it: a player at his going rate, from's sent
+// players with their dead money, so the get side less the give side is the
+// neutral balance.
 func (d draft) assetValues(from, with string) []apitypes.NFLDraftAssetValue {
-	n := d.p.idx.neutral
 	out := []apitypes.NFLDraftAssetValue{}
 	add := func(team string, receiving bool) {
 		for _, a := range append(d.teamPicks(team), d.teamPlayers(team)...) {
-			v := d.p.assetValue(n, a, receiving)
+			v := d.p.neutralValue(a)
 			if !receiving && a.player != nil {
-				v += n.weights[0] * deadPoints(a.player)
+				v += d.p.idx.neutral.weights[0] * deadPoints(a.player)
 			}
 			out = append(out, apitypes.NFLDraftAssetValue{Team: team, Asset: a.ref, Points: points(v)})
 		}

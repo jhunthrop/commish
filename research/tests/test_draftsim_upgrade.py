@@ -10,7 +10,8 @@ from dataclasses import replace
 
 import pytest
 
-from research.draftsim.value.frame import Club, Frame, PickAsset, PlayerAsset, frame_gain, upgrade
+from research.draftsim.value.frame import Club, Frame, PickAsset, PlayerAsset, asset_value, frame_gain, upgrade
+from research.draftsim.value.going import going_rate, neutral_gain
 from research.draftsim.value.trade_terms import SellerRule
 from research.draftsim.value.upgrade import median_club
 from research.draftsim.value.upgrade_gate import before_trade
@@ -128,3 +129,34 @@ def test_a_gate_reads_the_receiver_s_club_before_the_trade() -> None:
     booked = _frame({**CLUB, "x": (80.0, 80.0)})
     assert frame_gain(booked, [INCOMING], []) == pytest.approx(-65.0)  # read against himself, he adds nothing
     assert frame_gain(before_trade(booked, [INCOMING]), [INCOMING], []) == pytest.approx(-35.0)
+
+
+def test_the_going_rate_is_the_mean_over_the_five_clubs_he_is_worth_most_to() -> None:
+    """Amendment A3, mirrored in upgrade_test.go: he reads 80 a season and costs 65, so 55 at an empty club, 40 over a
+    starter of 10, -35 over 60, -50 over 70, -65 over 90; his own club is excluded."""
+    held: dict[str, dict[str, tuple[float, ...]]] = {
+        "OWN": {}, "E": {}, "H": {}, "B": {"b": (10.0, 10.0)}, "A": {"a": (60.0, 60.0)},
+        "F": {"f": (70.0, 70.0)}, "G": {"g": (90.0, 90.0)},
+    }  # fmt: skip
+    clubs = {team: Club({"QB": h}, RATES) for team, h in held.items()}
+    assert going_rate(clubs, WEIGHTS, INCOMING, "OWN") == pytest.approx((55 + 55 + 40 - 35 - 50) / 5)
+    few = {team: clubs[team] for team in ("OWN", "A", "B")}
+    assert going_rate(few, WEIGHTS, INCOMING, "OWN") == pytest.approx((40 - 35) / 2)
+
+
+def test_a_rebuild_club_holds_an_old_veteran_at_the_going_rate_floor() -> None:
+    """Amendment A3: the rule reads him at 30; a going rate of 50 lifts him to 40 at a floor of 0.8, not at 0.5."""
+    for floor, want in ((0.8, 40.0), (0.5, 30.0)):
+        frame = _frame(CLUB, replace(SELLER, going_rate_floor=floor))
+        assert frame.club is not None
+        frame = replace(frame, club=replace(frame.club, going_rates={"a": 50.0}))
+        assert asset_value(frame, STARTER, receiving=False) == pytest.approx(want)
+        assert frame_gain(frame, [], [STARTER]) == pytest.approx(-want)
+    assert frame_gain(frame, [], [replace(STARTER, age=29.0)]) == pytest.approx(-45.0)
+
+
+def test_the_neutral_gain_reads_going_rates_and_dead_money() -> None:
+    neutral = Frame(WEIGHTS, {}, club=Club({"QB": {"m": (40.0, 40.0)}}, RATES))
+    pick = PickAsset("p", (10.0, 4.0))
+    # In: the pick, 10 + 0.5 x 4 = 12; out: his going rate 20 and his 10 of bonus dead.
+    assert neutral_gain(neutral, {"x": 20.0}, [pick], [INCOMING]) == pytest.approx(12 - 20 - 10)

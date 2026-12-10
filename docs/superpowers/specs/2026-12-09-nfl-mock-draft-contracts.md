@@ -92,6 +92,7 @@ Amendment, Lane 333 (2026-12-10), the QB premium at the founder's prices, seller
 - `players[].veteran_by_season` (one boolean per horizon season): whether the season reads as a veteran's. A first-round pick's original five-year term, the option season included, reads as a rookie deal: `trade_worth_by_season` is `worth_by_season` there and no premium applies. Absent with trade worth, every season is a veteran's.
 - `position_premium` now multiplies each holding in its veteran seasons only, before the starters are summed (a rookie deal reads at 1); `p[QB]` is fit to the founder's prices. The values, `free_agency_share` and `seller_rule` come from the `draftsim/trade-terms` model artifact; a pack built without one carries none of them.
 - `seller_rule` (`{"rebuild_discount": d, "rebuild_age": a}`): a rebuild club's frame reads a veteran it sends, aged at least `a` at the pack's first season, at `d` times his held worth in every season past the first. Absent, no discount.
+- `seller_rule.going_rate_floor` (optional, 0 to 1; amendment A3, a founder ruling): such a club never holds the veteran below this share of his going rate. Absent, no floor. The going rate (§2, the engine's `going.go`) is a player's neutral value: the mean of his receiving value over the 5 clubs it is largest for, his own excluded, in the neutral season weights; picks keep their neutral value; it is the trade screen's points, the neutral balance and the neutral shortfall.
 
 ## 2. Trade rules the engine enforces (API)
 

@@ -83,15 +83,20 @@ func (p *Pack) playerWorth(pl *Player) []float64 {
 // season times the seller rule's discount when the frame is a rebuild
 // club's and he is a veteran old enough (Lane 333).
 func sentWorth(f frame, pl *Player, worth []float64) []float64 {
-	rule := f.seller
-	if rule == nil || pl.TradeWorthBySeason == nil || pl.Age < rule.RebuildAge {
+	if !sellerReads(f, pl) {
 		return worth
 	}
 	out := slices.Clone(worth)
 	for s := 1; s < len(out); s++ {
-		out[s] *= rule.RebuildDiscount
+		out[s] *= f.seller.RebuildDiscount
 	}
 	return out
+}
+
+// sellerReads is whether the frame's seller rule reads pl: a rebuild club's
+// frame and a veteran at least the rule's age.
+func sellerReads(f frame, pl *Player) bool {
+	return f.seller != nil && pl.TradeWorthBySeason != nil && pl.Age >= f.seller.RebuildAge
 }
 
 // heldIn is the worth a club holds of a player in each of the first n

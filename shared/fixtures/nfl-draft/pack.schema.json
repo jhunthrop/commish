@@ -245,7 +245,13 @@
       "required": ["rebuild_discount", "rebuild_age"],
       "properties": {
         "rebuild_discount": { "type": "number", "minimum": 0, "maximum": 1 },
-        "rebuild_age": { "type": "number", "minimum": 18 }
+        "rebuild_age": { "type": "number", "minimum": 18 },
+        "going_rate_floor": {
+          "description": "Lane 333 amendment A3: a rebuild club holds such a veteran at no less than this share of his going rate. Absent, no floor.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
       }
     },
     "prospects": {

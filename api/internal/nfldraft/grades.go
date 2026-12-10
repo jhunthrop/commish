@@ -134,7 +134,7 @@ func (d draft) tradeSides(s sides) []TradeSide {
 			}
 		}
 		return TradeSide{Team: team, Frame: d.p.frameGain(f, in, out) + dead, Dead: dead,
-			Neutral: d.p.frameGain(d.p.idx.neutral, in, out), Roster: roster}
+			Neutral: d.p.neutralGain(in, out), Roster: roster}
 	}
 	return []TradeSide{side(s.offer.FromTeam, s.gets, s.gives), side(s.offer.WithTeam, s.gives, s.gets)}
 }
