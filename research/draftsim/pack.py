@@ -39,10 +39,12 @@ from research.draftsim.value.build import (
     fit_values,
     future_picks,
 )
-from research.draftsim.value.expiring import Resign
+from research.draftsim.value.expiring import Resign, ResignChoice
 from research.draftsim.value.gm import GmProfile, profiles
 from research.draftsim.value.load import PackInputs
 from research.draftsim.value.prospects import prospect_worth
+from research.draftsim.value.resign import FEATURE_SETS
+from research.draftsim.value.resign_events import draft_rounds
 from research.draftsim.value.results import GateRecord
 from research.draftsim.value.teams_codes import NFLVERSE_TEAMS, POSITIONS, TEAM_NAMES, current_team_code, pack_position
 from research.errors import ResearchError
@@ -250,7 +252,8 @@ def build_from(inputs: PackInputs, sources: PackSources, built_at: datetime) -> 
         raise PackError(f"the {inputs.draft_year} draft order is empty; the pack needs every slot.")
     gate = sources.gate.for_pack()
     sources = replace(sources, gate=gate)
-    fits = fit_values(inputs, gate.failed_positions, resign_model=gate.resign_model)
+    choice = ResignChoice(gate.resign_model, draft_rounds(inputs.draft_picks), FEATURE_SETS[gate.resign_round])
+    fits = fit_values(inputs, gate.failed_positions, resign=choice)
     core = build_core(inputs, fits, max(p.overall for p in sources.order), live=True)
     gm = profiles(sources.gate.m0, inputs.trades, inputs.draft_picks, sources.gate.overpayments, NFLVERSE_TEAMS)
     return assemble(core, sources, gm, built_at, inputs.caps_known), fits

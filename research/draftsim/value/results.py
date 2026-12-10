@@ -43,12 +43,14 @@ class GateRecord:
     fallbacks: tuple[FallbackPiece, ...] = field(default_factory=tuple)
     pick_rule: bool = False  # round 3 passed: current picks are worth what the team's pick rule takes there
     resign_model: bool = False  # Lane 318's gate passed: the chance to re-sign comes from the model, not the rates
+    resign_round: int = 3  # the model's round: 3, or 4 once round 4's gate passed (Lane 326)
 
     def payload(self) -> dict[str, Any]:
         return {"failed_positions": sorted(self.failed_positions), "m0": self.m0,
                 "overpayments": {t: [round(x, 4) for x in v] for t, v in sorted(self.overpayments.items())},
                 "fallbacks": [{"piece": f.piece, "label": f.label} for f in self.fallbacks],
-                "pick_rule": self.pick_rule, "resign_model": self.resign_model}  # fmt: skip
+                "pick_rule": self.pick_rule, "resign_model": self.resign_model,
+                "resign_round": self.resign_round}  # fmt: skip
 
     @staticmethod
     def from_payload(payload: Mapping[str, Any]) -> "GateRecord":
@@ -57,6 +59,7 @@ class GateRecord:
             {str(t): [float(x) for x in v] for t, v in payload["overpayments"].items()},
             tuple(FallbackPiece(str(f["piece"]), str(f["label"])) for f in payload["fallbacks"]),
             bool(payload.get("pick_rule", False)), bool(payload.get("resign_model", False)),
+            int(payload.get("resign_round", 3)),
         )  # fmt: skip
 
     def with_fallback(self, piece: FallbackPiece) -> "GateRecord":
@@ -67,6 +70,10 @@ class GateRecord:
         kept = tuple(f for f in self.fallbacks if f.piece != RESIGN_PIECE)
         fallbacks = kept if passed else (*kept, FallbackPiece(RESIGN_PIECE, RESIGN_LABEL))
         return replace(self, fallbacks=fallbacks, resign_model=passed)
+
+    def with_resign_round(self, resign_round: int) -> "GateRecord":
+        """The record after a later re-sign round's gate passed: the model, in that round's features."""
+        return replace(self.with_resign(passed=True), resign_round=resign_round)
 
     def for_pack(self) -> "GateRecord":
         """The record a pack reads: off the model, the `resign` fallback is always named (older records lack it)."""

@@ -3,7 +3,10 @@
 `--task gates-round3 [--results PATH]`: round 3's trade gate (current picks valued by each team's pick
 rule), run once; a pass records
 the next `draftsim/gates` version; `--task resign-gate-round3 [--results PATH]`: Lane 321's re-sign gate (round 3,
-which supersedes rounds 1 and 2), run once, its verdict recorded in the next `draftsim/gates` version.
+which supersedes rounds 1 and 2), run once, its verdict recorded in the next `draftsim/gates` version;
+`--task resign-gate-round4 [--results PATH]`: Lane 326's round 4 gate on the expiries after the 2026 season, run
+once on or after 2027-09-10, a pass recorded; `--task resign-round4-describe [--results PATH]`: round 4's
+descriptive run on 2022 to 2025 and the named cases, recording nothing.
 
 Writes RESEARCH_DATABASE_URL. The pack runs through `python -m research.draftsim --task pack`.
 """
@@ -15,9 +18,12 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
+from sqlalchemy import Engine
+
 from research.db.engine import make_engine
 from research.db.url import database_url_from_env
 from research.draftsim.value.resign_gate import run_resign_gate
+from research.draftsim.value.resign_round4 import run_describe, run_resign_gate_round4
 from research.draftsim.value.round3 import run_round3
 from research.draftsim.value.run import run_gates
 from research.draftsim.value.season_inputs import FIRST_SNAP_SEASON, ingest_player_seasons
@@ -25,17 +31,41 @@ from research.pipeline.http import LiveFetcher
 from research.pipeline.nflverse.client import NflverseClient
 
 
+def _round4(engine: Engine, task: str, results: Path | None) -> int:
+    run = run_resign_gate_round4 if task == "resign-gate-round4" else run_describe
+    try:
+        with engine.begin() as conn:
+            summary = run(conn, datetime.now(UTC), results)
+    finally:
+        engine.dispose()
+    judged = summary.get("round4_all_events", summary)
+    gate, subgroup = judged["gate"], judged["subgroup"]
+    sys.stdout.write(
+        f"{task}: skill {gate['skill']:.3f}, slope {gate['slope']:.3f}, rookie-deal spearman "
+        f"{subgroup['spearman']}, quartile gap {subgroup['quartile_gap']} on {gate['n_holdout']} events, "
+        f"{'PASS' if judged['passed'] else 'FAIL'}" + chr(10)
+    )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m research.draftsim.value")
     parser.add_argument(
-        "--task", choices=("season-inputs", "gates", "gates-round3", "resign-gate-round3"), required=True
-    )
+        "--task",
+        choices=(
+            "season-inputs", "gates", "gates-round3", "resign-gate-round3", "resign-gate-round4",
+            "resign-round4-describe",
+        ),
+        required=True,
+    )  # fmt: skip
     parser.add_argument("--first", type=int, default=FIRST_SNAP_SEASON)
     parser.add_argument("--last", type=int)
     parser.add_argument("--results", type=Path)
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     engine = make_engine(database_url_from_env())
+    if args.task in ("resign-gate-round4", "resign-round4-describe"):
+        return _round4(engine, args.task, args.results)
     if args.task == "resign-gate-round3":
         try:
             with engine.begin() as conn:

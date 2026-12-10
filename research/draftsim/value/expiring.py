@@ -15,9 +15,11 @@ import pandas as pd
 
 from research.draftsim.value.load import ContractView
 from research.draftsim.value.resign import (
+    ROUND3,
     ApyModel,
     CalibratedTrees,
     FallbackTable,
+    FeatureSet,
     fit_apy,
     fit_calibrated_trees,
     fit_fallback,
@@ -27,6 +29,7 @@ from research.draftsim.value.resign_events import (
     SEASONS_PAST_END,
     ClubBooks,
     Expiry,
+    Round4Events,
     cap_of,
     contract_end,
     feature_row,
@@ -48,6 +51,7 @@ class ResignFits:
     apy: ApyModel
     events: int
     reads: SeasonReads  # every player's season reads, for the expiring players (round 2)
+    rounds: Mapping[str, int]  # each player's draft round, for the expiring players (round 4)
 
     def probabilities(self, frame: pd.DataFrame) -> np.ndarray:
         return self.predictor.predict(frame)
@@ -57,14 +61,35 @@ class ResignFits:
                 "apy": self.apy.payload()}  # fmt: skip
 
 
+@dataclass(frozen=True)
+class ResignChoice:
+    """What the gates chose for the re-sign piece: the model (in a round's `features`) or the labeled rates, and
+    each player's draft round (round 4 reads it; earlier rounds ignore it)."""
+
+    model: bool
+    rounds: Mapping[str, int]
+    features: FeatureSet = ROUND3
+
+
 def fit_resign(
-    contracts: Sequence[ContractView], values: pd.DataFrame, caps: Mapping[int, float], draft_year: int, *, model: bool
+    contracts: Sequence[ContractView],
+    values: pd.DataFrame,
+    caps: Mapping[int, float],
+    draft_year: int,
+    choice: ResignChoice,
 ) -> ResignFits:
-    events = labeled_events(contracts, values, caps, range(FIRST_EVENT_END, draft_year - LABEL_LAG + 1))
+    """The re-sign piece on every event a pack for `draft_year` can label; round 4's events when its features are."""
+    ends = range(FIRST_EVENT_END, draft_year - LABEL_LAG + 1)
+    round4 = Round4Events(choice.rounds) if choice.features.window_events else None
+    events = labeled_events(contracts, values, caps, ends, round4=round4)
     if events.empty:
         raise ValueError(f"no re-sign events end from {FIRST_EVENT_END} to {draft_year - LABEL_LAG}.")
-    predictor: CalibratedTrees | FallbackTable = fit_calibrated_trees(events) if model else fit_fallback(events)
-    return ResignFits("model" if model else "fallback", predictor, fit_apy(events), len(events), SeasonReads.of(values))
+    predictor: CalibratedTrees | FallbackTable = (
+        fit_calibrated_trees(events, choice.features) if choice.model else fit_fallback(events)
+    )
+    apy = fit_apy(events[events["window"] == 0])  # the new deal's cost stays on round 3's events
+    kind: Choice = "model" if choice.model else "fallback"
+    return ResignFits(kind, predictor, apy, len(events), SeasonReads.of(values), choice.rounds)
 
 
 @dataclass(frozen=True)
